@@ -3043,6 +3043,122 @@ class CommentSuite extends BaseDottySuite {
     runTestAssert[Source](code, layout)(tree)
   }
 
+  test("colon template body: class without a body, DSLC at the body's indentation, outdent") {
+    val code =
+      """|object O:
+         |  class B
+         |  // c
+         |object P
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  class B
+         |  // c
+         |}
+         |object P
+         |""".stripMargin,
+    )("end Defn.Class, Type.Name: // c")
+  }
+
+  test("colon template body: class without a body, deeper DSLC, outdent") {
+    val code =
+      """|object O:
+         |  class B
+         |    // c
+         |object P
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  class B
+         |  // c
+         |}
+         |object P
+         |""".stripMargin,
+    )("end Defn.Class, Type.Name: // c")
+  }
+
+  test("colon template body: class without a body, ASLC, DSLC at the body's indentation, outdent") {
+    val code =
+      """|object O:
+         |  class B // c1
+         |  // c2
+         |object P
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  class B // c1
+         |  // c2
+         |}
+         |object P
+         |""".stripMargin,
+    )(
+      """|end Defn.Class, Type.Name: // c1
+         |  // c2""".stripMargin,
+    )
+  }
+
+  test("braceless def body: if-then without else, DSLC at the body's indentation, outdent") {
+    val code =
+      """|def f =
+         |  if c then h()
+         |  // c
+         |val z = 1
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = {
+         |  if (c) h()
+         |  // c
+         |}
+         |val z = 1
+         |""".stripMargin,
+    )("end Term.If, Term.Apply, Term.ArgClause: // c")
+  }
+
+  test("braceless def body: return without expr, DSLC at the body's indentation, outdent") {
+    val code =
+      """|def f =
+         |  g()
+         |  return
+         |  // c
+         |val z = 1
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = {
+         |  g()
+         |  return
+         |  // c
+         |}
+         |val z = 1
+         |""".stripMargin,
+    )("end Term.Return: // c")
+  }
+
+  test("braceless match: empty last case body, DSLC at the case indentation, outdent") {
+    val code =
+      """|def f =
+         |  x match
+         |    case 1 => b
+         |    case _ =>
+         |    // c
+         |val z = 1
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = x match {
+         |  case 1 => b
+         |  case _ =>
+         |  // c
+         |}
+         |val z = 1
+         |""".stripMargin,
+    )("end Case: // c")
+  }
+
   test("import: ASLC, then a DSLC at the end of input") {
     val code =
       """|import p3.a3 // ct3
@@ -5759,6 +5875,125 @@ class CommentSuite extends BaseDottySuite {
          |}
          |""".stripMargin,
     )("end Term.Name: // c1")
+  }
+
+  test("case: fewer-braces lambda in the guard, if-then match, DSLC before the arrow") {
+    val code =
+      """|def f = x match
+         |  case y if xs.exists: z =>
+         |    try g(z) catch case e => if p then e match
+         |      case X => true
+         |    // c
+         |    => 1
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = x match {
+         |  case y if xs.exists {
+         |    z => try g(z) catch {
+         |      case e =>
+         |        if (p) e match {
+         |          case X =>
+         |            true
+         |            // c
+         |        }
+         |    }
+         |  } => 1
+         |}
+         |""".stripMargin,
+    )("end Lit.Boolean: // c")
+  }
+
+  test("fewer-braces lambda: if-then match, DSLC at the indentation of the body, outdent") {
+    val code =
+      """|def f =
+         |  xs.foreach: z =>
+         |    if p then z match
+         |      case X => true
+         |    // c
+         |  g
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = {
+         |  xs.foreach {
+         |    z => {
+         |      if (p) z match {
+         |        case X => true
+         |      }
+         |      // c
+         |    }
+         |  }
+         |  g
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.If, Term.Match, Term.CasesBlock: // c"),
+    )("end Term.If: // c")
+  }
+
+  test("try: same-line catch case, if-then match, DSLC at the indentation of the try, statement") {
+    val code =
+      """|def f =
+         |  try g catch case e => if p then e match
+         |    case X => true
+         |  // c
+         |  h
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = {
+         |  try g catch {
+         |    case e =>
+         |      if (p) e match {
+         |        case X => true
+         |      }
+         |    // c
+         |  }
+         |  h
+         |}
+         |""".stripMargin,
+    )("end Case: // c")
+  }
+
+  test("braceless try: if-then match, DSLC at the outer indentation, catch") {
+    val code =
+      """|def f =
+         |  try
+         |    if p then x match
+         |      case X => true
+         |  // c
+         |  catch case e => h
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = try if (p) x match {
+         |  case X => true
+         |} catch {
+         |  // c
+         |  case e => h
+         |}
+         |""".stripMargin,
+    )("beg Case: // c")
+  }
+
+  test("braceless try: if-then match, DSLC at the outer indentation, finally") {
+    val code =
+      """|def f =
+         |  try
+         |    if p then x match
+         |      case X => true
+         |  // c
+         |  finally h
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = try if (p) x match {
+         |  case X => true
+         |}
+         |// c
+         |finally h
+         |""".stripMargin,
+    )("beg Term.Name: // c")
   }
 
   test("match type: DSLC between the pattern and the arrow") {
