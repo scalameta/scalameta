@@ -2069,6 +2069,3269 @@ class Scala3PositionSuite extends BasePositionSuite {
 
   checkPositions[Source](
     """|object a:
+       |  class B
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B</stats0>
+       |<templ>Template :
+       |  class B</templ>
+       |<body>Template.Body :
+       |  class B</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B
+       |  // c</stats0>
+       |<templ>Template :
+       |  class B
+       |  // c</templ>
+       |<body>Template.Body :
+       |  class B
+       |  // c</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template   // c@@</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  class B
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  class B
+       |  // c
+       |}</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B  
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B  
+       |  // c</stats0>
+       |<templ>Template :
+       |  class B  
+       |  // c</templ>
+       |<body>Template.Body :
+       |  class B  
+       |  // c</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@  </ctor>
+       |<templ>Template   // c@@</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B
+       |    // c</stats0>
+       |<templ>Template :
+       |  class B
+       |    // c</templ>
+       |<body>Template.Body :
+       |  class B
+       |    // c</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause     // c@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template     // c@@</templ>
+       |<body>Template.Body     // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B
+       |    // c
+       |}</stats0>
+       |<templ>Template {
+       |  class B
+       |    // c
+       |}</templ>
+       |<body>Template.Body {
+       |  class B
+       |    // c
+       |}</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B</stats0>
+       |<templ>Template :
+       |  class B</templ>
+       |<body>Template.Body :
+       |  class B</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B
+       |
+       |  // c</stats0>
+       |<templ>Template :
+       |  class B
+       |
+       |  // c</templ>
+       |<body>Template.Body :
+       |  class B
+       |
+       |  // c</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template   // c@@</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B
+       |
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  class B
+       |
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  class B
+       |
+       |  // c
+       |}</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B</stats0>
+       |<templ>Template :
+       |  class B</templ>
+       |<body>Template.Body :
+       |  class B</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B // c@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@ // c</ctor>
+       |<templ>Template   class B // c@@</templ>
+       |<body>Template.Body   class B // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B // c
+       |}</stats0>
+       |<templ>Template {
+       |  class B // c
+       |}</templ>
+       |<body>Template.Body {
+       |  class B // c
+       |}</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B // c@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@ // c</ctor>
+       |<templ>Template   class B // c@@</templ>
+       |<body>Template.Body   class B // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B // c1
+       |  // c2
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B // c1
+       |  // c2</stats0>
+       |<templ>Template :
+       |  class B // c1
+       |  // c2</templ>
+       |<body>Template.Body :
+       |  class B // c1
+       |  // c2</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   // c2@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@ // c1</ctor>
+       |<templ>Template   // c2@@</templ>
+       |<body>Template.Body   // c2@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B // c1
+       |  // c2
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B // c1
+       |  // c2
+       |}</stats0>
+       |<templ>Template {
+       |  class B // c1
+       |  // c2
+       |}</templ>
+       |<body>Template.Body {
+       |  class B // c1
+       |  // c2
+       |}</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B // c1@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@ // c1</ctor>
+       |<templ>Template   class B // c1@@</templ>
+       |<body>Template.Body   class B // c1@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B</stats0>
+       |<templ>Template :
+       |  class B</templ>
+       |<body>Template.Body :
+       |  class B</body>
+       |<stats0>Defn.Class class B</stats0>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
+       |<ctor>Ctor.Primary   class B@@</ctor>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B extends C
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B extends C</stats0>
+       |<templ>Template :
+       |  class B extends C</templ>
+       |<body>Template.Body :
+       |  class B extends C</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   class B extends C@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B extends C
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B extends C
+       |  // c</stats0>
+       |<templ>Template :
+       |  class B extends C
+       |  // c</templ>
+       |<body>Template.Body :
+       |  class B extends C
+       |  // c</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B extends C
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B extends C
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  class B extends C
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  class B extends C
+       |  // c
+       |}</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   class B extends C@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B extends C
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B extends C
+       |    // c</stats0>
+       |<templ>Template :
+       |  class B extends C
+       |    // c</templ>
+       |<body>Template.Body :
+       |  class B extends C
+       |    // c</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body     // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B extends C
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B extends C
+       |    // c
+       |}</stats0>
+       |<templ>Template {
+       |  class B extends C
+       |    // c
+       |}</templ>
+       |<body>Template.Body {
+       |  class B extends C
+       |    // c
+       |}</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   class B extends C@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B extends C
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B extends C</stats0>
+       |<templ>Template :
+       |  class B extends C</templ>
+       |<body>Template.Body :
+       |  class B extends C</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   class B extends C@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B extends C
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B extends C
+       |
+       |  // c</stats0>
+       |<templ>Template :
+       |  class B extends C
+       |
+       |  // c</templ>
+       |<body>Template.Body :
+       |  class B extends C
+       |
+       |  // c</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B extends C
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B extends C
+       |
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  class B extends C
+       |
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  class B extends C
+       |
+       |  // c
+       |}</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   class B extends C@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B extends C // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B extends C</stats0>
+       |<templ>Template :
+       |  class B extends C</templ>
+       |<body>Template.Body :
+       |  class B extends C</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C // c</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C // c</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   class B extends C // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  class B extends C // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  class B extends C // c
+       |}</stats0>
+       |<templ>Template {
+       |  class B extends C // c
+       |}</templ>
+       |<body>Template.Body {
+       |  class B extends C // c
+       |}</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C // c</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C // c</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   class B extends C // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  class B extends C
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  class B extends C</stats0>
+       |<templ>Template :
+       |  class B extends C</templ>
+       |<body>Template.Body :
+       |  class B extends C</body>
+       |<stats0>Defn.Class class B extends C</stats0>
+       |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
+       |<ctor>Ctor.Primary   class B @@extends C</ctor>
+       |<templ>Template extends C</templ>
+       |<body>Template.Body   class B extends C@@</body>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  trait B
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  trait B</stats0>
+       |<templ>Template :
+       |  trait B</templ>
+       |<body>Template.Body :
+       |  trait B</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  trait B
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  trait B
+       |  // c</stats0>
+       |<templ>Template :
+       |  trait B
+       |  // c</templ>
+       |<body>Template.Body :
+       |  trait B
+       |  // c</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template   // c@@</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  trait B
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  trait B
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  trait B
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  trait B
+       |  // c
+       |}</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  trait B
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  trait B
+       |    // c</stats0>
+       |<templ>Template :
+       |  trait B
+       |    // c</templ>
+       |<body>Template.Body :
+       |  trait B
+       |    // c</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause     // c@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template     // c@@</templ>
+       |<body>Template.Body     // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  trait B
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  trait B
+       |    // c
+       |}</stats0>
+       |<templ>Template {
+       |  trait B
+       |    // c
+       |}</templ>
+       |<body>Template.Body {
+       |  trait B
+       |    // c
+       |}</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  trait B
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  trait B</stats0>
+       |<templ>Template :
+       |  trait B</templ>
+       |<body>Template.Body :
+       |  trait B</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  trait B
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  trait B
+       |
+       |  // c</stats0>
+       |<templ>Template :
+       |  trait B
+       |
+       |  // c</templ>
+       |<body>Template.Body :
+       |  trait B
+       |
+       |  // c</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template   // c@@</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  trait B
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  trait B
+       |
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  trait B
+       |
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  trait B
+       |
+       |  // c
+       |}</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  trait B // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  trait B</stats0>
+       |<templ>Template :
+       |  trait B</templ>
+       |<body>Template.Body :
+       |  trait B</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   trait B // c@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@ // c</ctor>
+       |<templ>Template   trait B // c@@</templ>
+       |<body>Template.Body   trait B // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  trait B // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  trait B // c
+       |}</stats0>
+       |<templ>Template {
+       |  trait B // c
+       |}</templ>
+       |<body>Template.Body {
+       |  trait B // c
+       |}</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   trait B // c@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@ // c</ctor>
+       |<templ>Template   trait B // c@@</templ>
+       |<body>Template.Body   trait B // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  trait B
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  trait B</stats0>
+       |<templ>Template :
+       |  trait B</templ>
+       |<body>Template.Body :
+       |  trait B</body>
+       |<stats0>Defn.Trait trait B</stats0>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
+       |<ctor>Ctor.Primary   trait B@@</ctor>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  object B
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  object B</stats0>
+       |<templ>Template :
+       |  object B</templ>
+       |<body>Template.Body :
+       |  object B</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  object B
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  object B
+       |  // c</stats0>
+       |<templ>Template :
+       |  object B
+       |  // c</templ>
+       |<body>Template.Body :
+       |  object B
+       |  // c</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   // c@@</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  object B
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  object B
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  object B
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  object B
+       |  // c
+       |}</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  object B
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  object B
+       |    // c</stats0>
+       |<templ>Template :
+       |  object B
+       |    // c</templ>
+       |<body>Template.Body :
+       |  object B
+       |    // c</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template     // c@@</templ>
+       |<body>Template.Body     // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  object B
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  object B
+       |    // c
+       |}</stats0>
+       |<templ>Template {
+       |  object B
+       |    // c
+       |}</templ>
+       |<body>Template.Body {
+       |  object B
+       |    // c
+       |}</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  object B
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  object B</stats0>
+       |<templ>Template :
+       |  object B</templ>
+       |<body>Template.Body :
+       |  object B</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  object B
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  object B
+       |
+       |  // c</stats0>
+       |<templ>Template :
+       |  object B
+       |
+       |  // c</templ>
+       |<body>Template.Body :
+       |  object B
+       |
+       |  // c</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   // c@@</templ>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  object B
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  object B
+       |
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  object B
+       |
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  object B
+       |
+       |  // c
+       |}</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  object B // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  object B</stats0>
+       |<templ>Template :
+       |  object B</templ>
+       |<body>Template.Body :
+       |  object B</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   object B // c@@</templ>
+       |<body>Template.Body   object B // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  object B // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  object B // c
+       |}</stats0>
+       |<templ>Template {
+       |  object B // c
+       |}</templ>
+       |<body>Template.Body {
+       |  object B // c
+       |}</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   object B // c@@</templ>
+       |<body>Template.Body   object B // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  object B
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  object B</stats0>
+       |<templ>Template :
+       |  object B</templ>
+       |<body>Template.Body :
+       |  object B</body>
+       |<stats0>Defn.Object object B</stats0>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a:
+       |  case B
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a:
+       |  case B</stats0>
+       |<tparamClause>Type.ParamClause enum a@@:</tparamClause>
+       |<ctor>Ctor.Primary enum a@@:</ctor>
+       |<templ>Template :
+       |  case B</templ>
+       |<body>Template.Body :
+       |  case B</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a:
+       |  case B
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a:
+       |  case B
+       |  // c</stats0>
+       |<tparamClause>Type.ParamClause enum a@@:</tparamClause>
+       |<ctor>Ctor.Primary enum a@@:</ctor>
+       |<templ>Template :
+       |  case B
+       |  // c</templ>
+       |<body>Template.Body :
+       |  case B
+       |  // c</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a {
+       |  case B
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a {
+       |  case B
+       |  // c
+       |}</stats0>
+       |<tparamClause>Type.ParamClause enum a @@{</tparamClause>
+       |<ctor>Ctor.Primary enum a @@{</ctor>
+       |<templ>Template {
+       |  case B
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  case B
+       |  // c
+       |}</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a:
+       |  case B
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a:
+       |  case B
+       |    // c</stats0>
+       |<tparamClause>Type.ParamClause enum a@@:</tparamClause>
+       |<ctor>Ctor.Primary enum a@@:</ctor>
+       |<templ>Template :
+       |  case B
+       |    // c</templ>
+       |<body>Template.Body :
+       |  case B
+       |    // c</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause     // c@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a {
+       |  case B
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a {
+       |  case B
+       |    // c
+       |}</stats0>
+       |<tparamClause>Type.ParamClause enum a @@{</tparamClause>
+       |<ctor>Ctor.Primary enum a @@{</ctor>
+       |<templ>Template {
+       |  case B
+       |    // c
+       |}</templ>
+       |<body>Template.Body {
+       |  case B
+       |    // c
+       |}</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a:
+       |  case B
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a:
+       |  case B</stats0>
+       |<tparamClause>Type.ParamClause enum a@@:</tparamClause>
+       |<ctor>Ctor.Primary enum a@@:</ctor>
+       |<templ>Template :
+       |  case B</templ>
+       |<body>Template.Body :
+       |  case B</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a:
+       |  case B
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a:
+       |  case B
+       |
+       |  // c</stats0>
+       |<tparamClause>Type.ParamClause enum a@@:</tparamClause>
+       |<ctor>Ctor.Primary enum a@@:</ctor>
+       |<templ>Template :
+       |  case B
+       |
+       |  // c</templ>
+       |<body>Template.Body :
+       |  case B
+       |
+       |  // c</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a {
+       |  case B
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a {
+       |  case B
+       |
+       |  // c
+       |}</stats0>
+       |<tparamClause>Type.ParamClause enum a @@{</tparamClause>
+       |<ctor>Ctor.Primary enum a @@{</ctor>
+       |<templ>Template {
+       |  case B
+       |
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  case B
+       |
+       |  // c
+       |}</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a:
+       |  case B // c
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a:
+       |  case B</stats0>
+       |<tparamClause>Type.ParamClause enum a@@:</tparamClause>
+       |<ctor>Ctor.Primary enum a@@:</ctor>
+       |<templ>Template :
+       |  case B</templ>
+       |<body>Template.Body :
+       |  case B</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   case B // c@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@ // c</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a {
+       |  case B // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a {
+       |  case B // c
+       |}</stats0>
+       |<tparamClause>Type.ParamClause enum a @@{</tparamClause>
+       |<ctor>Ctor.Primary enum a @@{</ctor>
+       |<templ>Template {
+       |  case B // c
+       |}</templ>
+       |<body>Template.Body {
+       |  case B // c
+       |}</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   case B // c@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@ // c</ctor>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|enum a:
+       |  case B
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Enum enum a:
+       |  case B</stats0>
+       |<tparamClause>Type.ParamClause enum a@@:</tparamClause>
+       |<ctor>Ctor.Primary enum a@@:</ctor>
+       |<templ>Template :
+       |  case B</templ>
+       |<body>Template.Body :
+       |  case B</body>
+       |<stats0>Defn.EnumCase case B</stats0>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
+       |<ctor>Ctor.Primary   case B@@</ctor>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  given C()
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  given C()</stats0>
+       |<templ>Template :
+       |  given C()</templ>
+       |<body>Template.Body :
+       |  given C()</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   given C()@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  given C()
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  given C()
+       |  // c</stats0>
+       |<templ>Template :
+       |  given C()
+       |  // c</templ>
+       |<body>Template.Body :
+       |  given C()
+       |  // c</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  given C()
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  given C()
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  given C()
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  given C()
+       |  // c
+       |}</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   given C()@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  given C()
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  given C()
+       |    // c</stats0>
+       |<templ>Template :
+       |  given C()
+       |    // c</templ>
+       |<body>Template.Body :
+       |  given C()
+       |    // c</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body     // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  given C()
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  given C()
+       |    // c
+       |}</stats0>
+       |<templ>Template {
+       |  given C()
+       |    // c
+       |}</templ>
+       |<body>Template.Body {
+       |  given C()
+       |    // c
+       |}</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   given C()@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  given C()
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  given C()</stats0>
+       |<templ>Template :
+       |  given C()</templ>
+       |<body>Template.Body :
+       |  given C()</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   given C()@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  given C()
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  given C()
+       |
+       |  // c</stats0>
+       |<templ>Template :
+       |  given C()
+       |
+       |  // c</templ>
+       |<body>Template.Body :
+       |  given C()
+       |
+       |  // c</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  given C()
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  given C()
+       |
+       |  // c
+       |}</stats0>
+       |<templ>Template {
+       |  given C()
+       |
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  given C()
+       |
+       |  // c
+       |}</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   given C()@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  given C() // c
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  given C()</stats0>
+       |<templ>Template :
+       |  given C()</templ>
+       |<body>Template.Body :
+       |  given C()</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   given C() // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a {
+       |  given C() // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a {
+       |  given C() // c
+       |}</stats0>
+       |<templ>Template {
+       |  given C() // c
+       |}</templ>
+       |<body>Template.Body {
+       |  given C() // c
+       |}</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   given C() // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
+       |  given C()
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Object object a:
+       |  given C()</stats0>
+       |<templ>Template :
+       |  given C()</templ>
+       |<body>Template.Body :
+       |  given C()</body>
+       |<stats0>Defn.Given given C()</stats0>
+       |<templ>Template C()</templ>
+       |<inits0>Init C()</inits0>
+       |<argClauses0>Term.ArgClause ()</argClauses0>
+       |<body>Template.Body   given C()@@</body>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a:
+       |  type T
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a:
+       |  type T</stats0>
+       |<tparamClause>Type.ParamClause trait a@@:</tparamClause>
+       |<ctor>Ctor.Primary trait a@@:</ctor>
+       |<templ>Template :
+       |  type T</templ>
+       |<body>Template.Body :
+       |  type T</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a:
+       |  type T
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a:
+       |  type T
+       |  // c</stats0>
+       |<tparamClause>Type.ParamClause trait a@@:</tparamClause>
+       |<ctor>Ctor.Primary trait a@@:</ctor>
+       |<templ>Template :
+       |  type T
+       |  // c</templ>
+       |<body>Template.Body :
+       |  type T
+       |  // c</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<bounds>Type.Bounds   // c@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a {
+       |  type T
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a {
+       |  type T
+       |  // c
+       |}</stats0>
+       |<tparamClause>Type.ParamClause trait a @@{</tparamClause>
+       |<ctor>Ctor.Primary trait a @@{</ctor>
+       |<templ>Template {
+       |  type T
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  type T
+       |  // c
+       |}</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a:
+       |  type T
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a:
+       |  type T
+       |    // c</stats0>
+       |<tparamClause>Type.ParamClause trait a@@:</tparamClause>
+       |<ctor>Ctor.Primary trait a@@:</ctor>
+       |<templ>Template :
+       |  type T
+       |    // c</templ>
+       |<body>Template.Body :
+       |  type T
+       |    // c</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause     // c@@</tparamClause>
+       |<bounds>Type.Bounds     // c@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a {
+       |  type T
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a {
+       |  type T
+       |    // c
+       |}</stats0>
+       |<tparamClause>Type.ParamClause trait a @@{</tparamClause>
+       |<ctor>Ctor.Primary trait a @@{</ctor>
+       |<templ>Template {
+       |  type T
+       |    // c
+       |}</templ>
+       |<body>Template.Body {
+       |  type T
+       |    // c
+       |}</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a:
+       |  type T
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a:
+       |  type T</stats0>
+       |<tparamClause>Type.ParamClause trait a@@:</tparamClause>
+       |<ctor>Ctor.Primary trait a@@:</ctor>
+       |<templ>Template :
+       |  type T</templ>
+       |<body>Template.Body :
+       |  type T</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a:
+       |  type T
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a:
+       |  type T
+       |
+       |  // c</stats0>
+       |<tparamClause>Type.ParamClause trait a@@:</tparamClause>
+       |<ctor>Ctor.Primary trait a@@:</ctor>
+       |<templ>Template :
+       |  type T
+       |
+       |  // c</templ>
+       |<body>Template.Body :
+       |  type T
+       |
+       |  // c</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<bounds>Type.Bounds   // c@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a {
+       |  type T
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a {
+       |  type T
+       |
+       |  // c
+       |}</stats0>
+       |<tparamClause>Type.ParamClause trait a @@{</tparamClause>
+       |<ctor>Ctor.Primary trait a @@{</ctor>
+       |<templ>Template {
+       |  type T
+       |
+       |  // c
+       |}</templ>
+       |<body>Template.Body {
+       |  type T
+       |
+       |  // c
+       |}</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a:
+       |  type T // c
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a:
+       |  type T</stats0>
+       |<tparamClause>Type.ParamClause trait a@@:</tparamClause>
+       |<ctor>Ctor.Primary trait a@@:</ctor>
+       |<templ>Template :
+       |  type T</templ>
+       |<body>Template.Body :
+       |  type T</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   type T // c@@</tparamClause>
+       |<bounds>Type.Bounds   type T // c@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a {
+       |  type T // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a {
+       |  type T // c
+       |}</stats0>
+       |<tparamClause>Type.ParamClause trait a @@{</tparamClause>
+       |<ctor>Ctor.Primary trait a @@{</ctor>
+       |<templ>Template {
+       |  type T // c
+       |}</templ>
+       |<body>Template.Body {
+       |  type T // c
+       |}</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   type T // c@@</tparamClause>
+       |<bounds>Type.Bounds   type T // c@@</bounds>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|trait a:
+       |  type T
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Trait trait a:
+       |  type T</stats0>
+       |<tparamClause>Type.ParamClause trait a@@:</tparamClause>
+       |<ctor>Ctor.Primary trait a@@:</ctor>
+       |<templ>Template :
+       |  type T</templ>
+       |<body>Template.Body :
+       |  type T</body>
+       |<stats0>Decl.Type type T</stats0>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  if c then h()
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  if c then h()</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  if c then h()</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  if c then h()
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  if c then h()
+       |  // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  if c then h()
+       |  // c</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  g()
+       |  if c then h()
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  g()
+       |  if c then h()
+       |  // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  g()
+       |  if c then h()
+       |  // c
+       |}</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  if c then h()
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  if c then h()
+       |    // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  if c then h()
+       |    // c</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit     // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  g()
+       |  if c then h()
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  g()
+       |  if c then h()
+       |    // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  g()
+       |  if c then h()
+       |    // c
+       |}</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  if c then h()
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  if c then h()</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  if c then h()</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  if c then h()
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  if c then h()
+       |
+       |  // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  if c then h()
+       |
+       |  // c</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  g()
+       |  if c then h()
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  g()
+       |  if c then h()
+       |
+       |  // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  g()
+       |  if c then h()
+       |
+       |  // c
+       |}</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  if c then h() // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  if c then h()</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  if c then h()</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   if c then h() // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  g()
+       |  if c then h() // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  g()
+       |  if c then h() // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  g()
+       |  if c then h() // c
+       |}</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   if c then h() // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  if c then h()
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  if c then h()</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  if c then h()</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.If if c then h()</stats1>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  if c then
+       |    h()
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  if c then
+       |    h()</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.If if c then
+       |    h()</body>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit     h()@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  if c then
+       |    h()
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  if c then
+       |    h()
+       |  // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block if c then
+       |    h()
+       |  // c</body>
+       |<stats0>Term.If if c then
+       |    h()</stats0>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  if c then
+       |    h()
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  if c then
+       |    h()
+       |  // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  if c then
+       |    h()
+       |  // c
+       |}</body>
+       |<stats0>Term.If if c then
+       |    h()</stats0>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit     h()@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  if c then
+       |    h()
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  if c then
+       |    h()
+       |    // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.If if c then
+       |    h()
+       |    // c</body>
+       |<thenp>Term.Block h()
+       |    // c</thenp>
+       |<stats0>Term.Apply h()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit     // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  if c then
+       |    h()
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  if c then
+       |    h()
+       |    // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  if c then
+       |    h()
+       |    // c
+       |}</body>
+       |<stats0>Term.If if c then
+       |    h()
+       |    // c</stats0>
+       |<thenp>Term.Block h()
+       |    // c</thenp>
+       |<stats0>Term.Apply h()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit @@}</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  if c then
+       |    h()
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  if c then
+       |    h()</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.If if c then
+       |    h()</body>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit     h()@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  if c then
+       |    h()
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  if c then
+       |    h()
+       |
+       |  // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block if c then
+       |    h()
+       |
+       |  // c</body>
+       |<stats0>Term.If if c then
+       |    h()</stats0>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit   // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  if c then
+       |    h()
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  if c then
+       |    h()
+       |
+       |  // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  if c then
+       |    h()
+       |
+       |  // c
+       |}</body>
+       |<stats0>Term.If if c then
+       |    h()</stats0>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit @@}</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  if c then
+       |    h() // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  if c then
+       |    h()</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.If if c then
+       |    h()</body>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit     h() // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  if c then
+       |    h() // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  if c then
+       |    h() // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  if c then
+       |    h() // c
+       |}</body>
+       |<stats0>Term.If if c then
+       |    h()</stats0>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit @@}</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  if c then
+       |    h()
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  if c then
+       |    h()</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.If if c then
+       |    h()</body>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit     h()@@</elsep>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g(xs.map: x =>
+       |    if c then
+       |      h())
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g(xs.map: x =>
+       |    if c then
+       |      h())</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Apply g(xs.map: x =>
+       |    if c then
+       |      h())</body>
+       |<argClause>Term.ArgClause (xs.map: x =>
+       |    if c then
+       |      h())</argClause>
+       |<values0>Term.Apply xs.map: x =>
+       |    if c then
+       |      h()</values0>
+       |<fun>Term.Select xs.map</fun>
+       |<values0>Term.Block : x =>
+       |    if c then
+       |      h()</values0>
+       |<stats0>Term.Function x =>
+       |    if c then
+       |      h()</stats0>
+       |<paramClause>Term.ParamClause x</paramClause>
+       |<values0>Term.Param x</values0>
+       |<body>Term.If if c then
+       |      h()</body>
+       |<thenp>Term.Apply h()</thenp>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<elsep>Lit.Unit       h()@@)</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f =
+       |  xs.foreach: z =>
+       |    if p then z match
+       |      case X => true
+       |      // c
+       |  g
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f =
+       |  xs.foreach: z =>
+       |    if p then z match
+       |      case X => true
+       |      // c
+       |  g</stats0>
+       |<body>Term.Block xs.foreach: z =>
+       |    if p then z match
+       |      case X => true
+       |      // c
+       |  g</body>
+       |<stats0>Term.Apply xs.foreach: z =>
+       |    if p then z match
+       |      case X => true
+       |      // c</stats0>
+       |<fun>Term.Select xs.foreach</fun>
+       |<values0>Term.Block : z =>
+       |    if p then z match
+       |      case X => true
+       |      // c</values0>
+       |<stats0>Term.Function z =>
+       |    if p then z match
+       |      case X => true
+       |      // c</stats0>
+       |<paramClause>Term.ParamClause z</paramClause>
+       |<values0>Term.Param z</values0>
+       |<body>Term.If if p then z match
+       |      case X => true
+       |      // c</body>
+       |<thenp>Term.Match z match
+       |      case X => true
+       |      // c</thenp>
+       |<casesBlock>Term.CasesBlock case X => true
+       |      // c</casesBlock>
+       |<cases0>Case case X => true</cases0>
+       |<elsep>Lit.Unit       // c@@</elsep>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  return
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  return</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  return</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   return@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  return
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  return
+       |  // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  return
+       |  // c</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   // c@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  g()
+       |  return
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  g()
+       |  return
+       |  // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  g()
+       |  return
+       |  // c
+       |}</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   return@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  return
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  return
+       |    // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  return
+       |    // c</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit     // c@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  g()
+       |  return
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  g()
+       |  return
+       |    // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  g()
+       |  return
+       |    // c
+       |}</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   return@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  return
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  return</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  return</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   return@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  return
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  return
+       |
+       |  // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  return
+       |
+       |  // c</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   // c@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  g()
+       |  return
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  g()
+       |  return
+       |
+       |  // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  g()
+       |  return
+       |
+       |  // c
+       |}</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   return@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  return // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  return</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  return</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   return // c@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit = {
+       |  g()
+       |  return // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit = {
+       |  g()
+       |  return // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit = {</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block {
+       |  g()
+       |  return // c
+       |}</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   return // c@@</expr>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(): Unit =
+       |  g()
+       |  return
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(): Unit =
+       |  g()
+       |  return</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup ()</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(): Unit =</tparamClause>
+       |<paramClauses0>Term.ParamClause ()</paramClauses0>
+       |<body>Term.Block g()
+       |  return</body>
+       |<stats0>Term.Apply g()</stats0>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<stats1>Term.Return return</stats1>
+       |<expr>Lit.Unit   return@@</expr>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =></stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match
+       |  case 1 => g()
+       |  case _ =></body>
+       |<casesBlock>Term.CasesBlock case 1 => g()
+       |  case _ =></casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block   case _ =>@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |  // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match
+       |  case 1 => g()
+       |  case _ =>
+       |  // c</body>
+       |<casesBlock>Term.CasesBlock case 1 => g()
+       |  case _ =>
+       |  // c</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ =>
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ =>
+       |  // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match {</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match {
+       |  case 1 => g()
+       |  case _ =>
+       |  // c
+       |}</body>
+       |<casesBlock>Term.CasesBlock {
+       |  case 1 => g()
+       |  case _ =>
+       |  // c
+       |}</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block @@}</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |    // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match
+       |  case 1 => g()
+       |  case _ =>
+       |    // c</body>
+       |<casesBlock>Term.CasesBlock case 1 => g()
+       |  case _ =>
+       |    // c</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block     // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ =>
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ =>
+       |    // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match {</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match {
+       |  case 1 => g()
+       |  case _ =>
+       |    // c
+       |}</body>
+       |<casesBlock>Term.CasesBlock {
+       |  case 1 => g()
+       |  case _ =>
+       |    // c
+       |}</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block @@}</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |// c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =></stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match
+       |  case 1 => g()
+       |  case _ =></body>
+       |<casesBlock>Term.CasesBlock case 1 => g()
+       |  case _ =></casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block   case _ =>@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |  // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |  // c</body>
+       |<casesBlock>Term.CasesBlock case 1 => g()
+       |  case _ =>
+       |
+       |  // c</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |  // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |  // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match {</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match {
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |  // c
+       |}</body>
+       |<casesBlock>Term.CasesBlock {
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |  // c
+       |}</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block @@}</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |    // c</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |    // c</body>
+       |<casesBlock>Term.CasesBlock case 1 => g()
+       |  case _ =>
+       |
+       |    // c</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block     // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |    // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |    // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match {</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match {
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |    // c
+       |}</body>
+       |<casesBlock>Term.CasesBlock {
+       |  case 1 => g()
+       |  case _ =>
+       |
+       |    // c
+       |}</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block @@}</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f: Unit = try g()
+       |catch
+       |  case _ =>
+       |
+       |    // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f: Unit = try g()
+       |catch
+       |  case _ =>
+       |
+       |    // c</stats0>
+       |<body>Term.Try try g()
+       |catch
+       |  case _ =>
+       |
+       |    // c</body>
+       |<expr>Term.Apply g()</expr>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<catchClause>Term.CasesBlock case _ =>
+       |
+       |    // c</catchClause>
+       |<cases0>Case case _ =></cases0>
+       |<body>Term.Block     // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f: Unit = try g()
+       |catch case _ =>
+       |
+       |  // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f: Unit = try g()
+       |catch case _ =>
+       |
+       |  // c</stats0>
+       |<body>Term.Try try g()
+       |catch case _ =>
+       |
+       |  // c</body>
+       |<expr>Term.Apply g()</expr>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<catchClause>Term.CasesBlock case _ =>
+       |
+       |  // c</catchClause>
+       |<cases0>Case case _ =></cases0>
+       |<body>Term.Block   // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ => // c
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =></stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match
+       |  case 1 => g()
+       |  case _ =></body>
+       |<casesBlock>Term.CasesBlock case 1 => g()
+       |  case _ =></casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block   case _ => // c@@</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ => // c
+       |}
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match {
+       |  case 1 => g()
+       |  case _ => // c
+       |}</stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match {</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match {
+       |  case 1 => g()
+       |  case _ => // c
+       |}</body>
+       |<casesBlock>Term.CasesBlock {
+       |  case 1 => g()
+       |  case _ => // c
+       |}</casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block @@}</body>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =>
+       |val z = 1
+       |""".stripMargin,
+    """|<stats0>Defn.Def def f(x: Int): Unit = x match
+       |  case 1 => g()
+       |  case _ =></stats0>
+       |<paramClauseGroups0>Member.ParamClauseGroup (x: Int)</paramClauseGroups0>
+       |<tparamClause>Type.ParamClause def f@@(x: Int): Unit = x match</tparamClause>
+       |<paramClauses0>Term.ParamClause (x: Int)</paramClauses0>
+       |<body>Term.Match x match
+       |  case 1 => g()
+       |  case _ =></body>
+       |<casesBlock>Term.CasesBlock case 1 => g()
+       |  case _ =></casesBlock>
+       |<cases0>Case case 1 => g()</cases0>
+       |<body>Term.Apply g()</body>
+       |<argClause>Term.ArgClause ()</argClause>
+       |<cases1>Case case _ =></cases1>
+       |<body>Term.Block   case _ =>@@</body>
+       |<stats1>Defn.Val val z = 1</stats1>
+       |""".stripMargin,
+    showFieldName = true,
+  )
+
+  checkPositions[Source](
+    """|object a:
        |   try baz
        |   catch case ex: Baz => foo
        |

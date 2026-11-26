@@ -134,4 +134,67 @@ class Issue4913Suite extends ParseSuite {
        |""".stripMargin,
   )
 
+  check(
+    """|object A:
+       |  class C // c
+       |""".stripMargin,
+    """|ctor:   class C@@ // c
+       |ctor name:   class C@@ // c
+       |""".stripMargin,
+    dialects.Scala3,
+  )
+
+  check(
+    """|object A {
+       |  class C // c
+       |}
+       |""".stripMargin,
+    """|ctor:   class C@@ // c
+       |ctor name:   class C@@ // c
+       |""".stripMargin,
+    dialects.Scala3,
+  )
+
+  check(
+    """|object B:
+       |  new C // c
+       |""".stripMargin,
+    """|init name:   new C@@ // c
+       |""".stripMargin,
+    dialects.Scala3,
+  )
+
+  check(
+    """|object B {
+       |  new C // c
+       |}
+       |""".stripMargin,
+    """|init name:   new C@@ // c
+       |""".stripMargin,
+    dialects.Scala3,
+  )
+
+  check(
+    """|object D:
+       |  class E extends C // c
+       |""".stripMargin,
+    """|ctor:   class E @@extends C // c
+       |ctor name:   class E @@extends C // c
+       |init name:   class E extends C@@ // c
+       |""".stripMargin,
+    dialects.Scala3,
+  )
+
+  check(
+    """|object D {
+       |  class E extends C // c
+       |}
+       |""".stripMargin,
+    """|ctor:   class E @@extends C // c
+       |ctor name:   class E @@extends C // c
+       |init name:   class E extends C@@ // c
+       |""".stripMargin,
+    dialects.Scala3,
+  )
+
 }
