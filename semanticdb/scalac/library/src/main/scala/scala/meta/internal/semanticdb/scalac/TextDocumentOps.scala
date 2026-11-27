@@ -2379,8 +2379,8 @@ trait TextDocumentOps {
           )
 
         def getCached(gt: g.Tree, gpos: gu.Position): s.Synthetic = cached(gt)(gt match {
-          case t: g.ApplyImplicitView => synApplyImplicitView(t, gpos.toSRange)
-          case t: g.ApplyToImplicitArgs => synApplyToImplicitArgs(t, gpos.toSRange)
+          case t: g.ApplyImplicitView => synApplyImplicitView(t, srange(gpos))
+          case t: g.ApplyToImplicitArgs => synApplyToImplicitArgs(t, srange(gpos))
           case t: g.TypeApply => getTypeApply(t, isWithinFor = false)
           case t: g.Apply =>
             val res = cachedIfSelect(t.fun)
@@ -2411,10 +2411,10 @@ trait TextDocumentOps {
             syn(pos, s.SelectTree(qual, Some(gt.toSemanticId)), usePos)
           def resPos(pos: s.Range) = res(pos.toSemanticOriginal, pos)
           val qual = gt.qualifier
-          if (isSyntheticForName(gt)) res(cachedForOrOrig(qual), qual.toRange)
-          else if (isSyntheticOtherName(gt)) resPos(qual.toRange)
-          else if (gt.pos.isTransparent && !qual.pos.isRange && isOpAssignCall(gt))
-            resPos(gt.toRange) // a(i) += v: `a`'s range is moved to `a.update` instead
+          if (isSyntheticForName(gt)) res(cachedForOrOrig(qual), srange(qual))
+          else if (isSyntheticOtherName(gt)) resPos(srange(qual))
+          else if (gt.pos.isTransparent && !qual.pos.isRange && isOpAssignCall(gt)) // a(i) += v
+            resPos(srange(gt)) // `a`'s range is moved to `a.update` instead
           else null
         }
 
@@ -2447,7 +2447,7 @@ trait TextDocumentOps {
           val fun = if (isWithinFor) cachedForApplyFun(gt.fun) else null
           if (null ne fun) syn(res(fun.tree))
           else if (gt.args.headOption.exists(!_.pos.isRange)) {
-            val pos = gt.fun.toRange
+            val pos = srange(gt.fun)
             val noApply = gt.fun match {
               case f: g.Apply =>
                 cached(f)(null)
@@ -2537,7 +2537,7 @@ trait TextDocumentOps {
           })
 
         // use it when we don't want to output the original in `synthetics`
-        private def uncachedOrig(gt: g.Tree): s.Tree = sourcePos(gt).toSRange.toSemanticOriginal
+        private def uncachedOrig(gt: g.Tree): s.Tree = srange(sourcePos(gt)).toSemanticOriginal
         private def cachedOrOrig(gt: g.Tree)(res: => s.Synthetic) = {
           val x = cached(gt)(res)
           if (null ne x) x.tree else uncachedOrig(gt)
@@ -2559,7 +2559,7 @@ trait TextDocumentOps {
             }
             val arg = s.FunctionTree(farg.vparams.map(toParamId), cachedForOrOrig(body))
             val st = s.ApplyTree(x.tree, List(arg))
-            if (usePos) syn(gt.toRange, st) else syn(st)
+            if (usePos) syn(srange(gt), st) else syn(st)
           }
         }
 
@@ -2604,6 +2604,9 @@ trait TextDocumentOps {
           case t: g.TypeApply => getTypeApply(t, isWithinFor = true)
           case _ => null
         })
+
+        private def srange(gpos: gu.Position): s.Range = gpos.toSRange
+        private def srange(gt: g.Tree): s.Range = srange(gt.pos)
       }
 
       def tryFindSynthetic(gtree: g.Tree): Unit = if (config.synthetics.isOn) {
