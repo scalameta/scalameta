@@ -2825,7 +2825,8 @@ object TextDocumentOps {
 
     // the last tree at `offset` or before it
     private[scalac] def mbefore(offset: Int): m.Tree = {
-      val i = self.lastIndexWhere(_ ne null, offset)
+      var i = math.min(offset, self.length - 1)
+      while (i >= 0 && (null eq self(i))) i -= 1
       if (i < 0) null else self(i)
     }
 
