@@ -215,6 +215,13 @@ trait TextDocumentOps {
       // the first non-null value of `f` on the trees that end at `offset`, innermost first
       def mendOf[A >: Null <: AnyRef](offset: Int)(f: m.Tree => A): A =
         mtreeOf[A](mend(offset), offset, atEnd = true)(f)
+      // the innermost tree that contains `offset`, or null
+      def mtreeAt(offset: Int): m.Tree = {
+        @tailrec
+        def iter(mtree: m.Tree): m.Tree =
+          if ((null eq mtree) || mtree.contains(offset)) mtree else iter(mtree.parentOrNull)
+        iter(mtrees.mbefore(offset))
+      }
       // an anonymous name, `this` and `_` have lookups of their own
       def asName(mtree: m.Tree): m.Name = mtree match {
         case _: m.Name.Anonymous | _: m.Name.This | _: m.Name.Placeholder => null
@@ -1941,14 +1948,6 @@ trait TextDocumentOps {
             i += 1
           }
           pos.trunc(i)
-        }
-
-        /** the innermost tree that contains `offset`, or null */
-        private def mtreeAt(offset: Int): m.Tree = {
-          @tailrec
-          def iter(mtree: m.Tree): m.Tree =
-            if ((null eq mtree) || mtree.contains(offset)) mtree else iter(mtree.parentOrNull)
-          iter(mtrees.mbefore(offset))
         }
 
         /** the outermost named argument >= `gstart`, it value covering `gpos` */
