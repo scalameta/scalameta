@@ -2077,6 +2077,18 @@ trait TextDocumentOps {
           if (p.gparam ne g.NoSymbol) success(mname, p.gparam)
         }
 
+        /** records the `*Dynamic` method that scalac calls for a written name, at that name */
+        private def tryDynamicName(gapp: g.Apply): Unit = gapp.args match {
+          case (glit: g.Literal) :: Nil if glit.pos.isTransparent =>
+            val gsel = funSelect(gapp.fun)
+            if ((null ne gsel) && g.treeInfo.isApplyDynamicName(gsel.name)) {
+              val mname = mnameAt(glit.pos.start)
+              if ((null ne mname) && mname.value == glit.value.stringValue)
+                success(mname, gsel.symbol)
+            }
+          case _ =>
+        }
+
         private def traverseNoOriginal(gtree: g.Tree): Unit = gtree match {
           case t: g.DefTree => processDefTree(t)
           case t: g.Function => processFunction(t)
@@ -2213,7 +2225,9 @@ trait TextDocumentOps {
           case _ =>
             tryFindSynthetic(t)
             t match {
-              case t: g.Apply if t.pos.isRange => tryNamedArgs(t)
+              case t: g.Apply if t.pos.isRange =>
+                tryNamedArgs(t)
+                tryDynamicName(t)
               case _ =>
             }
             // fix #2040
