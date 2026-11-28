@@ -5,15 +5,10 @@ import scala.meta.internal.metacp._
 import scala.meta.metacp._
 
 object Metacp {
-  def main(args: Array[String]): Unit = sys.exit(process(args, Reporter()))
-
-  private def process(args: Array[String], reporter: Reporter): Int = {
+  def main(args: Array[String]): Unit = {
+    val reporter = Reporter()
     implicit val settings: Settings = getSettings(args, reporter)
-    if (null eq settings) 1
-    else {
-      val result = process(reporter)
-      if (result.isSuccess) 0 else 1
-    }
+    if (null eq settings) sys.exit(1) else sys.exit(if (process(reporter).isSuccess) 0 else 1)
   }
 
   private def getSettings(args: Array[String], reporter: Reporter): Settings = {
