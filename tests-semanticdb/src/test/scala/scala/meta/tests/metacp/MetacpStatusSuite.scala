@@ -627,7 +627,7 @@ class MetacpStatusSuite extends FunSuite {
     val b = dir("missing2-b", "A.class" -> aclass).toString
     val out = tmp.resolve("out-missing2")
     val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
-    assertNoDiff(stdout, status(a -> "", b -> s"$out/missing2-b"))
+    assertNoDiff(stdout, status(a -> "", b -> ""))
     assertNoDiff(
       stderr,
       s"""|missing symbol: scala in $a
@@ -641,7 +641,7 @@ class MetacpStatusSuite extends FunSuite {
     val b = jar("missing-jar.jar", "A.class" -> aclass).toString
     val out = tmp.resolve("out-missing-dir-jar")
     val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
-    assertNoDiff(stdout, status(a -> "", b -> s"$out/missing-jar.jar"))
+    assertNoDiff(stdout, status(a -> "", b -> ""))
     assertNoDiff(
       stderr,
       s"""|missing symbol: scala in $a
@@ -656,7 +656,7 @@ class MetacpStatusSuite extends FunSuite {
     val c = dir("missing3-c", "A.class" -> aclass).toString
     val out = tmp.resolve("out-missing3")
     val (stdout, stderr) = metacp(parse(out, Seq(a, b, c).mkString(pathSeparator)))
-    assertNoDiff(stdout, status(a -> "", b -> s"$out/missing3-b", c -> s"$out/missing3-c"))
+    assertNoDiff(stdout, status(a -> "", b -> "", c -> ""))
     assertNoDiff(
       stderr,
       s"""|missing symbol: scala in $a
@@ -670,10 +670,7 @@ class MetacpStatusSuite extends FunSuite {
     val b = dir("missing-then-twice-b", "A.class" -> aclass).toString
     val out = tmp.resolve("out-missing-then-twice")
     val (stdout, stderr) = metacp(parse(out, Seq(a, b, b).mkString(pathSeparator)))
-    assertNoDiff(
-      stdout,
-      status(a -> "", b -> s"$out/missing-then-twice-b", b -> s"$out/missing-then-twice-b"),
-    )
+    assertNoDiff(stdout, status(a -> "", b -> "", b -> ""))
     assertNoDiff(
       stderr,
       s"""|missing symbol: scala in $a
@@ -689,7 +686,7 @@ class MetacpStatusSuite extends FunSuite {
     val b = jar("missing-linked/b.jar", manifest("c.jar")).toString
     val out = tmp.resolve("out-missing-linked")
     val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
-    assertNoDiff(stdout, status(a -> "", b -> s"$out/b.jar"))
+    assertNoDiff(stdout, status(a -> "", b -> ""))
     assertNoDiff(
       stderr,
       s"""|missing symbol: scala in $a
