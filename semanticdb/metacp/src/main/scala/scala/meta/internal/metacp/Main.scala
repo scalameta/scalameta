@@ -186,10 +186,9 @@ class Main(settings: Settings, reporter: Reporter) {
             .fromClassNode(AbsolutePath(path).toClassNode, classpathIndex, settings, reporter)
             .foreach(_.save(out))
         catch {
-          case ex: MissingSymbolException => if (missingSymbols.add(ex.symbol)) {
-              reporter.err.println(s"${ex.getMessage} in $arg")
-              ok.elem = false
-            }
+          case ex: MissingSymbolException =>
+            if (missingSymbols.add(ex.symbol)) reporter.err.println(s"${ex.getMessage} in $arg")
+            ok.elem = false
           case ex: Throwable =>
             reporter.err.println(s"error: can't convert $path in $arg")
             ex.printStackTrace(reporter.err)
