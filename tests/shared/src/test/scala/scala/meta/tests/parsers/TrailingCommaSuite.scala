@@ -4,7 +4,7 @@ package parsers
 
 // Tests from https://github.com/scala/scala/pull/5245/files
 class TrailingCommaSuite extends ParseSuite {
-  implicit val Scala2122: Dialect = scala.meta.dialects.Scala212.copy(allowTrailingCommas = true)
+  implicit val Scala2122: Dialect = scala.meta.dialects.Scala212.withAllowTrailingCommas(true)
 
   checkErrors(
     """trait ValDcl { val foo, bar, = 23 }""",

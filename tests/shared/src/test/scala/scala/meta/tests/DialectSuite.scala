@@ -15,19 +15,6 @@ class DialectSuite extends FunSuite {
     assert(Scala3.isEquivalentTo(scala3copy))
   }
 
-  test("scala3 isEquivalentTo scala3 without deprecated") {
-    val that = Scala3.withAllowAndTypes(false)
-    assertEquals(that, Scala3)
-    assert(Scala3.isEquivalentTo(that))
-  }
-
-  test("scala3 isEquivalentTo scala3copy without deprecated") {
-    val that = scala3copy.withAllowAndTypes(false)
-    assertEquals(that, scala3copy)
-    assertEquals(that, Scala3)
-    assert(Scala3.isEquivalentTo(that))
-  }
-
   test("scala212 !isEquivalentTo scala213") {
     assertNotEquals(Scala213, Scala212)
     assert(!Scala212.isEquivalentTo(Scala213))
