@@ -8,11 +8,12 @@ import scala.meta.tests._
 import scala.meta.tests.cli.CliTestUtils
 
 import java.io.File.pathSeparator
-import java.io.{ByteArrayOutputStream, IOException, PrintStream}
+import java.io.{ByteArrayOutputStream, IOException, OutputStream, PrintStream}
 import java.net.URI
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file._
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.jar._
 import java.util.zip.{ZipException, ZipFile}
 
@@ -169,6 +170,25 @@ class MetacpStatusSuite extends FunSuite {
     // a pool thread may end after the run returned
     threads.foreach(_.join(10000))
     threads.filter(_.isAlive).map(_.getName).toList
+  }
+
+  /** The sorted names of the pool threads that write to stderr in a run. */
+  private def stderrThreads(implicit settings: Settings): List[String] = {
+    val names = ConcurrentHashMap.newKeySet[String]()
+    val err = new OutputStream {
+      override def write(b: Int): Unit = names.add(Thread.currentThread.getName)
+    }
+    Metacp.process(Reporter().withSilentOut().withErr(new PrintStream(err, true, "UTF-8")))
+    names.toArray(new Array[String](0)).filter(_.startsWith("metacp-")).sorted.toList
+  }
+
+  /** `stderrThreads` of three directories with a broken classfile after `--par limit`. */
+  private def threads(name: String, limit: String): Option[List[String]] = {
+    val bad = "Bad.class" -> Array[Byte](1, 2, 3)
+    val classpath = (0 until 3).map(i => dir(s"$name-$i", bad)).mkString(pathSeparator)
+    val out = tmp.resolve(s"out-$name")
+    Settings.parse(List("--out", out.toString, "--par", limit, classpath), Reporter().withSilentErr())
+      .map(stderrThreads(_))
   }
 
   private def verbose(stderr: String): List[String] = stderr.linesIterator
@@ -1068,6 +1088,23 @@ class MetacpStatusSuite extends FunSuite {
     assertNoDiff(err.toString("UTF-8"), s"missing symbol: scala in $missing")
     assertEquals(Files.exists(out.resolve("corrupt-last")), usesPool(3))
     assertEquals(metacpThreads(), Nil)
+  }
+
+  test("--par 2 as the last argument") {
+    val out = tmp.resolve("out-par-last")
+    val (stdout, stderr) =
+      metacp(Settings.parse(List("--out", out.toString, "--par", "2"), Reporter()).get)
+    assertNoDiff(stdout, status("2" -> s"$out/2"))
+    assertNoDiff(stderr, "")
+  }
+
+  test("--par 1 before three directories with a broken classfile")(
+    assertEquals(threads("par1", "1"), None),
+  )
+
+  test("--par 2 before three directories with a broken classfile") {
+    val names = threads("par2", "2")
+    assertEquals(names, None)
   }
 
   test("output directory of an earlier run") {
