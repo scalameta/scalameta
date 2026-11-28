@@ -84,7 +84,10 @@ object PlatformFileIO extends NioFileIO {
   def withJarFileSystem[T](path: AbsolutePath, create: Boolean, close: Boolean = false)(
       f: AbsolutePath => T,
   ): T = {
-    val fs = newJarFileSystem(path, create)
+    val fs =
+      if (create || !close) newJarFileSystem(path, create)
+      // do not register it, so that no other reader of this jar shares it
+      else FileSystems.newFileSystem(path.toNIO, null: ClassLoader)
     val root = AbsolutePath(fs.getPath("/"))
     if (create || close)
       try f(root)

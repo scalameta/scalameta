@@ -1069,7 +1069,7 @@ class MetacpStatusSuite extends FunSuite {
       .newFileSystem(URI.create(s"jar:${in.toUri}"), new java.util.HashMap[String, String]())
     try {
       metacp(parse(tmp.resolve("out-caller"), in.toString))
-      assertEquals(fs.isOpen, false)
+      assertEquals(fs.isOpen, true)
     } finally if (fs.isOpen) fs.close()
   }
 
