@@ -12,10 +12,13 @@ import java.io.IOException
 import java.nio.file._
 import java.nio.file.attribute.BasicFileAttributes
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.jar._
 
 import scala.collection.{immutable, mutable}
+import scala.concurrent.{ExecutionContextExecutorService, Future}
 import scala.runtime.BooleanRef
+import scala.util.{Failure, Success, Try}
 
 class Main(reporter: Reporter)(implicit settings: Settings) {
 
@@ -26,9 +29,9 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
     includeJdk = settings.includeJdk,
     reporter,
   )
-  private val missingSymbols = mutable.Set.empty[String]
+  private val missingSymbols = ConcurrentHashMap.newKeySet[String]()
 
-  def process(): Result = {
+  def process(): Future[Try[Result]] = {
     if (settings.out.isFile)
       throw new FileAlreadyExistsException(settings.out.toString, null, "--out must not be a file")
     if (!settings.out.isDirectory) Files.createDirectories(settings.out.toNIO)
@@ -65,10 +68,32 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
     }
     inputs.foreach(name)
 
-    Job.foreach(inputs.indices, if (settings.verbose) reporter.err else devnull)(i =>
-      inputs(i).failed = !processInput(i, inputs),
-    )
-    result(cpargs, files, inputs)
+    val stream = if (settings.verbose) reporter.err else devnull
+    val threads =
+      if (settings.par) math.min(Runtime.getRuntime.availableProcessors, inputs.length) else 1
+    if (threads > 1) {
+      val track = new Job.Track(inputs.length, stream)
+      implicit val pool: ExecutionContextExecutorService = PlatformExecutionContexts
+        .createContext(threads, namePrefix = Some("metacp"))
+      // never throw, so that every future completes
+      def step(i: Int): Try[Unit] =
+        try {
+          try inputs(i).failed = !processInput(i, inputs)
+          finally track.afterEach()
+          Success(())
+        } catch { case e: Throwable => Failure(e) }
+      Future.traverse(inputs.indices: IndexedSeq[Int])(i => Future(step(i))).map { steps =>
+        pool.shutdown()
+        try {
+          steps.foreach(_.get)
+          track.afterAll()
+          Success(result(cpargs, files, inputs))
+        } catch { case e: Throwable => Failure(e) }
+      }(ExecutionContexts.parasitic)
+    } else {
+      Job.foreach(inputs.indices, stream)(i => inputs(i).failed = !processInput(i, inputs))
+      Future.successful(Success(result(cpargs, files, inputs)))
+    }
   }
 
   private def result(
@@ -88,7 +113,7 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
         }
       } else None
 
-    if (missingSymbols.nonEmpty) reporter.err.println(
+    if (!missingSymbols.isEmpty) reporter.err.println(
       "NOTE. To fix 'missing symbol' errors please provide a complete --classpath or --dependency-classpath. " +
         "The provided classpath or classpaths should include the Scala library as well as JDK jars such as rt.jar.",
     )
