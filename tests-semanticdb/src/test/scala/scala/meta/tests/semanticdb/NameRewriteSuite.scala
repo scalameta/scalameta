@@ -275,9 +275,13 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[8:14..8:17): n5d => _empty_/n5d#
        |[8:17..8:17):  => _empty_/n5d#`<init>`().
        |[9:2..9:3): d => _empty_/n5.d.
+       |[9:4..9:7): foo => _empty_/n5d#selectDynamic().
        |[10:2..10:3): d => _empty_/n5.d.
+       |[10:4..10:7): bar => _empty_/n5d#applyDynamic().
        |[11:2..11:3): d => _empty_/n5.d.
+       |[11:4..11:7): baz => _empty_/n5d#updateDynamic().
        |[12:2..12:3): d => _empty_/n5.d.
+       |[12:4..12:7): qux => _empty_/n5d#applyDynamicNamed().
        |""".stripMargin,
   )
 
@@ -349,13 +353,21 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[7:14..7:17): n5e => _empty_/n5e#
        |[7:17..7:17):  => _empty_/n5e#`<init>`().
        |[8:2..8:3): d => _empty_/n5f.d.
+       |[8:4..8:7): foo => _empty_/n5e#selectDynamic().
+       |[8:8..8:11): bar => _empty_/n5e#selectDynamic().
        |[9:2..9:3): d => _empty_/n5f.d.
+       |[9:4..9:7): foo => _empty_/n5e#applyDynamic().
        |[9:8..9:11): Int => scala/Int#
        |[10:2..10:3): d => _empty_/n5f.d.
+       |[10:4..10:7): foo => _empty_/n5e#applyDynamic().
        |[11:2..11:3): d => _empty_/n5f.d.
+       |[11:4..11:7): foo => _empty_/n5e#selectDynamic().
+       |[11:8..11:10): += => _empty_/n5e#applyDynamic().
        |[12:2..12:3): d => _empty_/n5f.d.
+       |[12:4..12:7): foo => _empty_/n5e#applyDynamic().
        |[12:11..12:19): toString => scala/Any#toString().
        |[13:3..13:4): d => _empty_/n5f.d.
+       |[13:6..13:9): foo => _empty_/n5e#selectDynamic().
        |[14:2..14:3): d => _empty_/n5f.d.
        |[14:4..14:17): selectDynamic => _empty_/n5e#selectDynamic().
        |""".stripMargin,
@@ -522,14 +534,19 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[9:14..9:17): n5k => _empty_/n5k#
        |[9:17..9:17):  => _empty_/n5k#`<init>`().
        |[10:2..10:3): d => _empty_/n5l.d.
+       |[10:4..10:7): foo => _empty_/n5k#selectDynamic().
        |[11:2..11:3): d => _empty_/n5l.d.
+       |[11:4..11:7): foo => _empty_/n5k#applyDynamic().
        |[12:2..12:3): d => _empty_/n5l.d.
        |[13:2..13:3): d => _empty_/n5l.d.
+       |[13:4..13:5): - => _empty_/n5k#applyDynamic().
        |[14:7..14:8): x <= local0
        |[14:12..14:13): d => _empty_/n5l.d.
+       |[14:14..14:17): foo => _empty_/n5k#selectDynamic().
        |[14:25..14:26): x => local0
        |[15:2..15:3): g => _empty_/n5l.g().
        |[15:4..15:5): d => _empty_/n5l.d.
+       |[15:6..15:9): foo => _empty_/n5k#selectDynamic().
        |""".stripMargin,
     "Occurrences",
     ScalaVersion.Scala212 ->
@@ -579,14 +596,19 @@ class NameRewriteSuite extends SemanticdbSuite {
          |[9:14..9:17): n5k => _empty_/n5k#
          |[9:17..9:17):  => _empty_/n5k#`<init>`().
          |[10:2..10:3): d => _empty_/n5l.d.
+         |[10:4..10:7): foo => _empty_/n5k#selectDynamic().
          |[11:2..11:3): d => _empty_/n5l.d.
+         |[11:4..11:7): foo => _empty_/n5k#applyDynamic().
          |[12:2..12:3): d => _empty_/n5l.d.
          |[13:2..13:3): d => _empty_/n5l.d.
+         |[13:4..13:5): - => _empty_/n5k#applyDynamic().
          |[14:7..14:8): x <= local0
          |[14:12..14:13): d => _empty_/n5l.d.
+         |[14:14..14:17): foo => _empty_/n5k#selectDynamic().
          |[14:25..14:26): x => local0
          |[15:2..15:3): g => _empty_/n5l.g().
          |[15:4..15:5): d => _empty_/n5l.d.
+         |[15:6..15:9): foo => _empty_/n5k#selectDynamic().
          |""".stripMargin,
   )
 
@@ -673,15 +695,19 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[5:17..5:17):  => _empty_/n5m#`<init>`().
        |[6:7..6:8): x <= local0
        |[6:12..6:13): d => _empty_/n5n.d.
+       |[6:14..6:17): foo => _empty_/n5m#selectDynamic().
        |[6:25..6:26): x => local0
        |[7:7..7:8): x <= local1
        |[7:12..7:13): d => _empty_/n5n.d.
+       |[7:14..7:17): foo => _empty_/n5m#selectDynamic().
        |[7:19..7:20): y <= local2
        |[7:24..7:25): d => _empty_/n5n.d.
+       |[7:26..7:29): bar => _empty_/n5m#selectDynamic().
        |[7:37..7:38): x => local1
        |[7:39..7:40): + => scala/Int#`+`(+4).
        |[7:41..7:42): y => local2
        |[8:2..8:3): d => _empty_/n5n.d.
+       |[8:4..8:7): foo => _empty_/n5m#selectDynamic().
        |[8:8..8:11): map => scala/collection/immutable/List#map().
        |[8:12..8:13): x <= local3
        |[8:17..8:18): x => local3
@@ -707,15 +733,19 @@ class NameRewriteSuite extends SemanticdbSuite {
          |[5:17..5:17):  => _empty_/n5m#`<init>`().
          |[6:7..6:8): x <= local0
          |[6:12..6:13): d => _empty_/n5n.d.
+         |[6:14..6:17): foo => _empty_/n5m#selectDynamic().
          |[6:25..6:26): x => local0
          |[7:7..7:8): x <= local1
          |[7:12..7:13): d => _empty_/n5n.d.
+         |[7:14..7:17): foo => _empty_/n5m#selectDynamic().
          |[7:19..7:20): y <= local2
          |[7:24..7:25): d => _empty_/n5n.d.
+         |[7:26..7:29): bar => _empty_/n5m#selectDynamic().
          |[7:37..7:38): x => local1
          |[7:39..7:40): + => scala/Int#`+`(+4).
          |[7:41..7:42): y => local2
          |[8:2..8:3): d => _empty_/n5n.d.
+         |[8:4..8:7): foo => _empty_/n5m#selectDynamic().
          |[8:8..8:11): map => scala/collection/immutable/List#map().
          |[8:12..8:13): x <= local3
          |[8:17..8:18): x => local3
@@ -807,8 +837,10 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[5:17..5:17):  => _empty_/n5o#`<init>`().
        |[6:6..6:7): a <= _empty_/n5p.a.
        |[6:10..6:11): d => _empty_/n5p.d.
+       |[6:12..6:15): foo => _empty_/n5o#selectDynamic().
        |[7:6..7:7): b <= _empty_/n5p.b.
        |[7:11..7:12): d => _empty_/n5p.d.
+       |[7:13..7:16): foo => _empty_/n5o#selectDynamic().
        |""".stripMargin,
   )
 
@@ -889,12 +921,21 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[8:17..8:17):  => _empty_/n5g#`<init>`().
        |[9:2..9:3): d => _empty_/n5h.d.
        |[10:2..10:3): d => _empty_/n5h.d.
+       |[10:4..10:7): foo => _empty_/n5g#selectDynamic().
        |[11:2..11:3): d => _empty_/n5h.d.
+       |[11:4..11:13): `foo-bar` => _empty_/n5g#selectDynamic().
        |[12:2..12:3): d => _empty_/n5h.d.
+       |[12:4..12:7): foo => _empty_/n5g#selectDynamic().
+       |[12:8..12:11): bar => _empty_/n5g#applyDynamic().
        |[13:2..13:3): d => _empty_/n5h.d.
+       |[13:4..13:7): foo => _empty_/n5g#selectDynamic().
+       |[13:8..13:11): baz => _empty_/n5g#updateDynamic().
        |[14:2..14:3): d => _empty_/n5h.d.
+       |[14:4..14:7): foo => _empty_/n5g#applyDynamicNamed().
        |[15:2..15:3): d => _empty_/n5h.d.
+       |[15:4..15:7): foo => _empty_/n5g#applyDynamicNamed().
        |[16:4..16:5): d => _empty_/n5h.d.
+       |[16:8..16:11): foo => _empty_/n5g#selectDynamic().
        |""".stripMargin,
   )
 
@@ -975,9 +1016,12 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[8:14..8:17): n5r => _empty_/n5r#
        |[8:17..8:17):  => _empty_/n5r#`<init>`().
        |[9:2..9:3): d => _empty_/n5s.d.
+       |[9:4..9:7): foo => _empty_/n5q#selectDynamic().
        |[9:8..9:11): Int => scala/Int#
        |[10:2..10:3): d => _empty_/n5s.d.
+       |[10:4..10:7): bar => _empty_/n5q#updateDynamic().
        |[11:2..11:3): d => _empty_/n5s.d.
+       |[11:4..11:7): qux => _empty_/n5q#applyDynamicNamed().
        |[11:8..11:11): Int => scala/Int#
        |""".stripMargin,
   )
@@ -1053,14 +1097,19 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[8:38..8:39): t => _empty_/n5v.show().(t)
        |[8:40..8:46): source => sourcecode/Text#source.
        |[9:2..9:3): d => _empty_/n5v.d.
+       |[9:4..9:7): foo => _empty_/n5t#selectDynamic().
        |[10:2..10:3): d => _empty_/n5v.d.
+       |[10:4..10:7): foo => _empty_/n5t#selectDynamic().
        |[10:8..10:9): x => _empty_/n5u#`x_=`().
        |[10:8..10:9): x => _empty_/n5u#x().
        |[10:10..10:12): += => scala/Int#`+`(+4).
        |[11:2..11:3): s => scala/StringContext#s().
        |[11:6..11:7): d => _empty_/n5v.d.
+       |[11:8..11:11): foo => _empty_/n5t#selectDynamic().
        |[12:2..12:6): show => _empty_/n5v.show().
        |[12:7..12:8): d => _empty_/n5v.d.
+       |[12:9..12:12): foo => _empty_/n5t#selectDynamic().
+       |[13:4..13:6): +: => _empty_/n5t#applyDynamic().
        |[13:7..13:8): d => _empty_/n5v.d.
        |""".stripMargin,
   )
@@ -1117,7 +1166,9 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[3:45..3:46): i => _empty_/n5w.applyDynamic().(i)
        |[5:7..5:10): n5x <= _empty_/n5x.
        |[6:2..6:5): n5w => _empty_/n5w.
+       |[6:6..6:9): foo => _empty_/n5w.selectDynamic().
        |[7:2..7:5): n5w => _empty_/n5w.
+       |[7:6..7:9): bar => _empty_/n5w.applyDynamic().
        |""".stripMargin,
   )
 

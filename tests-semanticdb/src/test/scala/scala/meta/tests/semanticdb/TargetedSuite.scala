@@ -1403,8 +1403,10 @@ class TargetedSuite extends SemanticdbSuite {
        |[6:15..6:15):  => ur/D#`<init>`().
        |[7:6..7:7): a <= ur/R.a.
        |[7:10..7:11): d => ur/R.d.
+       |[7:12..7:15): foo => ur/D#applyDynamicNamed().
        |[8:6..8:7): b <= ur/R.b.
        |[8:10..8:11): d => ur/R.d.
+       |[8:12..8:15): foo => ur/D#applyDynamicNamed().
        |[9:6..9:7): c <= ur/R.c.
        |[9:10..9:11): d => ur/R.d.
        |[9:12..9:29): applyDynamicNamed => ur/D#applyDynamicNamed().
@@ -1607,10 +1609,13 @@ class TargetedSuite extends SemanticdbSuite {
        |[6:15..6:15):  => uv/D#`<init>`().
        |[7:6..7:7): a <= uv/V.a.
        |[7:10..7:11): d => uv/V.d.
+       |[7:12..7:15): foo => uv/D#applyDynamicNamed().
        |[8:6..8:7): b <= uv/V.b.
        |[8:10..8:11): d => uv/V.d.
+       |[8:12..8:15): foo => uv/D#applyDynamicNamed().
        |[9:6..9:7): c <= uv/V.c.
        |[9:10..9:11): d => uv/V.d.
+       |[9:12..9:15): foo => uv/D#applyDynamicNamed().
        |""".stripMargin,
     "Occurrences",
   )
