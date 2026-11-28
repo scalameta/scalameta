@@ -8,9 +8,6 @@ import scala.meta.internal.dialects._
  * A dialect is used to configure what Scala syntax is allowed during tokenization and parsing.
  */
 final class Dialect private[meta] (
-    // Are `&` intersection types supported by this dialect?
-    @deprecated("allowAndTypes unneeded, infix types are supported", "4.5.1")
-    private[meta] val allowAndTypes: Boolean = false, // unused
     // Are extractor varargs specified using ats, i.e. is `case Extractor(xs @ _*)` legal or not?
     val allowAtForExtractorVarargs: Boolean = false,
     // Can case classes be declared without a parameter list?
@@ -36,9 +33,6 @@ final class Dialect private[meta] (
     val allowInlineMods: Boolean = false,
     // Are literal types allowed, i.e. is `val a : 42 = 42` legal or not?
     val allowLiteralTypes: Boolean = false,
-    // Are `|` (union types) supported by this dialect?
-    @deprecated("allowOrTypes unneeded, infix types are supported", "4.5.1")
-    private[meta] val allowOrTypes: Boolean = false, // unused
     // Are naked underscores allowed after $ in pattern interpolators, i.e. is `case q"$_ + $_" =>` legal or not?
     val allowSpliceUnderscores: Boolean = false,
     // Are terms on the top level supported by this dialect?
@@ -51,17 +45,10 @@ final class Dialect private[meta] (
     val allowTraitParameters: Boolean = false,
     // Are type lambdas allowed, i.e. is `[T] => (T, T)` legal or not?
     val allowTypeLambdas: Boolean = false,
-    // Are view bounds supported by this dialect?
-    // def f[A <% Int](a: A)
-    // Removed in Dotty.
-    @deprecated("allowViewBounds unneeded, it was only used for an error", ">4.10.2")
-    private[meta] val allowViewBounds: Boolean = false,
     // Are XML literals supported by this dialect?
     // We plan to deprecate XML literal syntax, and some dialects
     // might go ahead and drop support completely.
     val allowXmlLiterals: Boolean = false,
-    @deprecated("toplevelSeparator has never been used", ">4.4.35")
-    private[meta] val toplevelSeparator: String = "", // unused
     // Are numeric literal underscore separators, i.e. `1_000_000` legal or not?
     val allowNumericLiteralUnderscoreSeparators: Boolean = false,
     // Can try body contain any expression? (2.13.1 https://github.com/scala/scala/pull/8071)
@@ -91,9 +78,6 @@ final class Dialect private[meta] (
     val allowSignificantIndentation: Boolean = false,
     // Dotty changed wildcard for types from `_` to `?`
     val allowQuestionMarkAsTypeWildcard: Boolean = false,
-    // Dotty rejects placeholder as Type parameter
-    @deprecated("allowTypeParamUnderscore not used", "4.14.1")
-    private[meta] val allowTypeParamUnderscore: Boolean = false,
     // Dotty allows by-name repeated parameters
     val allowByNameRepeatedParameters: Boolean = false,
     // Dotty allows lazy val abstract values
@@ -244,8 +228,6 @@ final class Dialect private[meta] (
   def allowTermUnquotes: Boolean = unquoteType.isInstanceOf[UnquoteType.Term]
   def allowMultilinePrograms: Boolean = unquoteType.isMultiline
 
-  @deprecated("allowAndTypes unneeded, infix types are supported", "4.5.1")
-  private[meta] def withAllowAndTypes(newValue: Boolean): Dialect = this
   def withAllowAtForExtractorVarargs(newValue: Boolean): Dialect =
     privateCopy(allowAtForExtractorVarargs = newValue)
   @deprecated("unused", ">4.17.3")
@@ -262,8 +244,6 @@ final class Dialect private[meta] (
   def withAllowInlineMods(newValue: Boolean): Dialect = privateCopy(allowInlineMods = newValue)
   def withAllowLiteralTypes(newValue: Boolean): Dialect = privateCopy(allowLiteralTypes = newValue)
   def withAllowMultilinePrograms(newValue: Boolean): Dialect = ???
-  @deprecated("allowOrTypes unneeded, infix types are supported", "4.5.1")
-  private[meta] def withAllowOrTypes(newValue: Boolean): Dialect = this
   def withAllowPatUnquotes(newValue: Boolean): Dialect = ???
   def withAllowSpliceUnderscores(newValue: Boolean): Dialect =
     privateCopy(allowSpliceUnderscores = newValue)
@@ -274,11 +254,7 @@ final class Dialect private[meta] (
   def withAllowTraitParameters(newValue: Boolean): Dialect =
     privateCopy(allowTraitParameters = newValue)
   def withAllowTypeLambdas(newValue: Boolean): Dialect = privateCopy(allowTypeLambdas = newValue)
-  @deprecated("allowViewBounds unneeded, it was only used for an error", ">4.10.2")
-  private[meta] def withAllowViewBounds(newValue: Boolean): Dialect = this
   def withAllowXmlLiterals(newValue: Boolean): Dialect = privateCopy(allowXmlLiterals = newValue)
-  @deprecated("toplevelSeparator has never been used", ">4.4.35")
-  private[meta] def withToplevelSeparator(newValue: String): Dialect = this
   def withAllowNumericLiteralUnderscoreSeparators(newValue: Boolean): Dialect =
     privateCopy(allowNumericLiteralUnderscoreSeparators = newValue)
   def withAllowTryWithAnyExpr(newValue: Boolean): Dialect =
@@ -302,11 +278,6 @@ final class Dialect private[meta] (
     privateCopy(allowSignificantIndentation = newValue)
   def withAllowQuestionMarkAsTypeWildcard(newValue: Boolean): Dialect =
     privateCopy(allowQuestionMarkAsTypeWildcard = newValue)
-  @deprecated("use allowQuestionMarkAsTypeWildcard", ">4.5.13")
-  private[meta] def allowQuestionMarkPlaceholder: Boolean = allowQuestionMarkAsTypeWildcard
-  @deprecated("use withAllowQuestionMarkAsTypeWildcard", ">4.5.13")
-  private[meta] def withAllowQuestionMarkPlaceholder(newValue: Boolean): Dialect =
-    withAllowQuestionMarkAsTypeWildcard(newValue)
 
   @deprecated("allowTypeParamUnderscore not used", "4.14.1")
   def withAllowTypeParamUnderscore(newValue: Boolean): Dialect = this
@@ -356,12 +327,6 @@ final class Dialect private[meta] (
     privateCopy(allowUnderscoreAsTypePlaceholder = newValue)
   def withAllowStarAsTypePlaceholder(newValue: Boolean): Dialect =
     privateCopy(allowStarAsTypePlaceholder = newValue)
-  @deprecated("use withAllowUnderscoreAsTypePlaceholder", ">4.5.13")
-  private[meta] def withAllowPlusMinusUnderscoreAsPlaceholder(newValue: Boolean): Dialect =
-    withAllowUnderscoreAsTypePlaceholder(newValue)
-  @deprecated("use allowUnderscoreAsTypePlaceholder", ">4.5.13")
-  private[meta] def allowPlusMinusUnderscoreAsPlaceholder: Boolean =
-    allowUnderscoreAsTypePlaceholder
 
   def withAllowGivenImports(newValue: Boolean): Dialect = privateCopy(allowGivenImports = newValue)
 
@@ -635,46 +600,6 @@ final class Dialect private[meta] (
       this.treatUnicodeEscapesAsOrdinary == that.treatUnicodeEscapesAsOrdinary &&
       this.allowDedentedStringLiterals == that.allowDedentedStringLiterals &&
       this.allowImprovedTypeClassesSyntax == that.allowImprovedTypeClassesSyntax
-
-  @deprecated("Use withX method instead", "4.3.11")
-  private[meta] def copy(
-      allowAndTypes: Boolean = true, // unused
-      allowAtForExtractorVarargs: Boolean = this.allowAtForExtractorVarargs,
-      allowCaseClassWithoutParameterList: Boolean = false, // unused
-      allowColonForExtractorVarargs: Boolean = this.allowColonForExtractorVarargs,
-      allowEnums: Boolean = this.allowEnums,
-      allowImplicitByNameParameters: Boolean = this.allowImplicitByNameParameters,
-      allowInlineIdents: Boolean = this.allowInlineIdents,
-      allowInlineMods: Boolean = this.allowInlineMods,
-      allowLiteralTypes: Boolean = this.allowLiteralTypes,
-      allowMultilinePrograms: Boolean = true, // unused
-      allowOrTypes: Boolean = true, // unused
-      allowPatUnquotes: Boolean = false, // unused
-      allowSpliceUnderscores: Boolean = this.allowSpliceUnderscores,
-      allowTermUnquotes: Boolean = false, // unused
-      allowToplevelTerms: Boolean = this.allowToplevelTerms,
-      allowTrailingCommas: Boolean = this.allowTrailingCommas,
-      allowTraitParameters: Boolean = this.allowTraitParameters,
-      allowTypeLambdas: Boolean = this.allowTypeLambdas,
-      allowViewBounds: Boolean = true, // unused
-      allowXmlLiterals: Boolean = this.allowXmlLiterals,
-      toplevelSeparator: String = "", // unused
-  ): Dialect = privateCopy(
-    unquoteType = UnquoteType.None,
-    allowAtForExtractorVarargs = allowAtForExtractorVarargs,
-    allowColonForExtractorVarargs = allowColonForExtractorVarargs,
-    allowEnums = allowEnums,
-    allowImplicitByNameParameters = allowImplicitByNameParameters,
-    allowInlineIdents = allowInlineIdents,
-    allowInlineMods = allowInlineMods,
-    allowLiteralTypes = allowLiteralTypes,
-    allowSpliceUnderscores = allowSpliceUnderscores,
-    allowToplevelTerms = allowToplevelTerms,
-    allowTrailingCommas = allowTrailingCommas,
-    allowTraitParameters = allowTraitParameters,
-    allowTypeLambdas = allowTypeLambdas,
-    allowXmlLiterals = allowXmlLiterals,
-  )
 
   private[meta] def unquoteParentOrThis(): Dialect =
     if (null eq unquoteParentDialect) this else unquoteParentDialect
