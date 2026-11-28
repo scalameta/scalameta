@@ -105,8 +105,7 @@ object Settings {
           loop(settings.copy(scalaLibrarySynthetics = true), true, rest)
         case "--par" :: rest if allowOptions => loop(settings.copy(par = true), true, rest)
         case "--verbose" :: rest if allowOptions => loop(settings.copy(verbose = true), true, rest)
-        case "--usejavacp" :: rest if allowOptions =>
-          loop(settings.copy(usejavacp = true), true, rest)
+        case "--usejavacp" :: rest if allowOptions => loop(settings.withUsejavacp(true), true, rest)
         case "--stub-broken-signatures" :: rest if allowOptions =>
           loop(settings.copy(stubBrokenSignatures = true), true, rest)
         case "--log-broken-signatures" :: rest if allowOptions =>
