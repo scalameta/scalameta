@@ -636,6 +636,20 @@ class MetacpStatusSuite extends FunSuite {
     )
   }
 
+  test("--usejavacp with the Scala library") {
+    val a = Paths.get(classOf[Option[_]].getProtectionDomain.getCodeSource.getLocation.toURI)
+      .toString
+    val out = tmp.resolve("out-usejavacp")
+    val (stdout, stderr) = metacp(parse(out, a, "--usejavacp"))
+    assertNoDiff(stdout, status(a -> ""))
+    assertNoDiff(
+      stderr,
+      s"""|missing symbol: java in $a
+          |$note
+          |""".stripMargin,
+    )
+  }
+
   test("missing symbol in a directory and a jar") {
     val a = dir("missing-dir", "A.class" -> aclass).toString
     val b = jar("missing-jar.jar", "A.class" -> aclass).toString
