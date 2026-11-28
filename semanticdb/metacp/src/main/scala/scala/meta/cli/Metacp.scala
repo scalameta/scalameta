@@ -8,17 +8,21 @@ object Metacp {
   def main(args: Array[String]): Unit = sys.exit(process(args, Reporter()))
 
   private def process(args: Array[String], reporter: Reporter): Int = {
-    val expandedArgs = Args.expand(args)
-    Settings.parse(expandedArgs, reporter) match {
-      case Some(settings) =>
-        val result = process(settings, reporter)
-        if (result.isSuccess) 0 else 1
-      case None => 1
+    implicit val settings: Settings = getSettings(args, reporter)
+    if (null eq settings) 1
+    else {
+      val result = process(reporter)
+      if (result.isSuccess) 0 else 1
     }
   }
 
-  def process(settings: Settings, reporter: Reporter): Result = {
-    val main = new Main(settings, reporter)
-    main.process()
+  private def getSettings(args: Array[String], reporter: Reporter): Settings = {
+    val expandedArgs = Args.expand(args)
+    Settings.parse(expandedArgs, reporter).orNull
   }
+
+  def process(settings: Settings, reporter: Reporter): Result = process(reporter)(settings)
+
+  private[meta] def process(reporter: Reporter)(implicit settings: Settings): Result =
+    new Main(reporter).process()
 }
