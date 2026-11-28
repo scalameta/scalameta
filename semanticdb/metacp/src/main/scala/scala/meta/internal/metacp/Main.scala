@@ -34,8 +34,8 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
     if (!settings.out.isDirectory) Files.createDirectories(settings.out.toNIO)
 
     val classpath = settings.classpath.entries
-    val classpathLen = classpath.length
-    val cpargs = classpath.zip(settings.classpathArgs).zipWithIndex
+    val cpargs: List[((AbsolutePath, String), Int)] = classpath.zip(settings.classpathArgs)
+      .zipWithIndex
 
     val inputs = mutable.ArrayBuffer.empty[Input]
     val indices = mutable.HashMap.empty[Path, Int]
@@ -51,26 +51,32 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
           i
       }
     }
-    val files = new Array[Int](classpathLen)
+    val files = new Array[Int](classpath.length)
     cpargs.foreach { case ((cp, arg), i) => files(i) = visit(cp, arg) }
 
-    val outputs = new Array[AbsolutePath](inputs.length)
     val names = mutable.HashSet.empty[String]
     val reserve =
       (x: AbsolutePath) => names.add(x.toNIO.getFileName.toString.toLowerCase(Locale.ROOT))
-    def name(i: Int) = if (outputs(i) eq null) outputs(i) = outputName(inputs(i).path, reserve)
+    val name = (input: Input) => input.setOutputName(reserve)
     files.foreach { i =>
-      name(i)
-      inputs(i).links.foreach(name)
+      val input = inputs(i)
+      name(input)
+      input.links.foreach(x => name(inputs(x)))
     }
-    inputs.indices.foreach(name)
+    inputs.foreach(name)
 
-    val failed = new Array[Boolean](inputs.length)
     Job.foreach(inputs.indices, if (settings.verbose) reporter.err else devnull)(i =>
-      failed(i) = !processInput(inputs(i), outputs(i), outputs),
+      inputs(i).failed = !processInput(i, inputs),
     )
-    def ok(i: Int, seen: mutable.BitSet): Boolean =
-      if (seen.add(i)) !failed(i) && inputs(i).links.forall(ok(_, seen)) else true
+    result(cpargs, files, inputs)
+  }
+
+  private def result(
+      cpargs: List[((AbsolutePath, String), Int)],
+      files: Array[Int],
+      inputs: mutable.ArrayBuffer[Input],
+  ): Result = {
+    def ok(i: Int, seen: mutable.BitSet): Boolean = !seen.add(i) || inputs(i).ok(ok(_, seen))
 
     val scalaLibrarySynthetics =
       if (settings.scalaLibrarySynthetics) {
@@ -87,68 +93,38 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
         "The provided classpath or classpaths should include the Scala library as well as JDK jars such as rt.jar.",
     )
 
-    val nl = System.lineSeparator()
-    val sb = new java.lang.StringBuilder("{").append(nl).append("  \"status\": {").append(nl)
+    import org.scalameta.internal.ScalaCompat.EOL
+    val sb = new java.lang.StringBuilder("{").append(EOL).append("  \"status\": {").append(EOL)
     val orderedStatus = immutable.ListMap.newBuilder[AbsolutePath, Option[AbsolutePath]]
     cpargs.foreach { case ((cp, arg), i) =>
       val file = files(i)
-      val output = if (ok(file, new mutable.BitSet)) Some(outputs(file)) else None
+      val output = if (ok(file, new mutable.BitSet)) Some(inputs(file).output) else None
       orderedStatus += cp -> output
       sb.append("    ").json(arg).append(": ").json(output.fold("")(_.toString))
-      if (i != classpathLen - 1) sb.append(',')
-      sb.append(nl)
+      if (i != files.length - 1) sb.append(',')
+      sb.append(EOL)
     }
-    sb.append("  },").append(nl).append("  \"scalaLibrarySynthetics\": ")
-      .json(scalaLibrarySynthetics.fold("")(_.toString)).append(nl).append('}').append(nl)
+    sb.append("  },").append(EOL).append("  \"scalaLibrarySynthetics\": ")
+      .json(scalaLibrarySynthetics.fold("")(_.toString)).append(EOL).append('}').append(EOL)
     reporter.out.print(sb)
 
     Result(orderedStatus.result(), scalaLibrarySynthetics)
   }
 
-  private def processInput(
-      input: Input,
-      output: AbsolutePath,
-      outputs: Array[AbsolutePath],
-  ): Boolean = withOutput(input.path, output) { out =>
-    if (input.links.nonEmpty) {
-      val manifest = new Manifest
-      val attributes = manifest.getMainAttributes
-      attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0")
-      val classPath = input.links.map(outputs(_).toNIO.getFileName).mkString(" ")
-      attributes.put(Attributes.Name.CLASS_PATH, classPath)
-      val dir = Files.createDirectories(out.root.resolve("META-INF").toNIO)
-      val os = Files.newOutputStream(dir.resolve("MANIFEST.MF"))
-      try manifest.write(os)
-      finally os.close()
-    }
-    convertClasspathEntry(input.path, input.arg, out.root)
-  }
-
-  /**
-   * An output entry that is either a directory or a jar.
-   *
-   * @param output
-   *   the output directory or jar file on disk that is returned to the user.
-   * @param root
-   *   the output directory or the NIO FileSystem jar root path if output is a jar file.
-   */
-  private case class OutputEntry(output: AbsolutePath, root: AbsolutePath)
-
-  private def outputName(entry: AbsolutePath, reserve: AbsolutePath => Boolean): AbsolutePath = {
-    val name = entry.toNIO.normalize().getFileName.toString
-    val base = name.stripSuffix(JarExtension)
-    val ext = if (name ne base) JarExtension else ""
-    val pred: AbsolutePath => Boolean = if (name ne base) !_.isFile else !_.isDirectory
-    Iterator.from(0).map(i => settings.out.resolve(if (i == 0) name else s"$base-$i$ext"))
-      .filter(x => pred(x) && reserve(x)).next()
-  }
-
-  private def withOutput[T](entry: AbsolutePath, output: AbsolutePath)(f: OutputEntry => T): T =
-    if (isJar(entry)) PlatformFileIO
-      .withJarFileSystem(output, create = true)(jarRoot => f(OutputEntry(output, jarRoot)))
-    else {
-      Files.createDirectories(output.toNIO)
-      f(OutputEntry(output, output))
+  private def processInput(i: Int, inputs: collection.IndexedSeq[Input]): Boolean =
+    withOutput(inputs(i).path, inputs(i).output) { out =>
+      if (inputs(i).links.nonEmpty) {
+        val manifest = new Manifest
+        val attributes = manifest.getMainAttributes
+        attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0")
+        val classPath = inputs(i).links.map(inputs(_).output.toNIO.getFileName).mkString(" ")
+        attributes.put(Attributes.Name.CLASS_PATH, classPath)
+        val dir = Files.createDirectories(out.root.resolve("META-INF").toNIO)
+        val os = Files.newOutputStream(dir.resolve("MANIFEST.MF"))
+        try manifest.write(os)
+        finally os.close()
+      }
+      convertClasspathEntry(inputs(i).path, inputs(i).arg, out.root)
     }
 
   /** The existing files and directories that the `Class-Path` of a jar's manifest lists. */
@@ -226,7 +202,24 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
 
 object Main {
 
-  private case class Input(path: AbsolutePath, arg: String, links: List[Int])
+  private case class Input(path: AbsolutePath, arg: String, links: List[Int]) {
+    var failed: Boolean = false
+    var output: AbsolutePath = _
+    def setOutputName(reserve: AbsolutePath => Boolean)(implicit settings: Settings): Unit =
+      if (null eq output) output = outputName(path, reserve)
+    def ok(f: Int => Boolean): Boolean = !failed && links.forall(f)
+  }
+
+  private def outputName(entry: AbsolutePath, reserve: AbsolutePath => Boolean)(implicit
+      settings: Settings,
+  ): AbsolutePath = {
+    val name = entry.toNIO.normalize().getFileName.toString
+    val base = name.stripSuffix(JarExtension)
+    val ext = if (name ne base) JarExtension else ""
+    val pred: AbsolutePath => Boolean = if (name ne base) !_.isFile else !_.isDirectory
+    Iterator.from(0).map(i => settings.out.resolve(if (i == 0) name else s"$base-$i$ext"))
+      .filter(x => pred(x) && reserve(x)).next()
+  }
 
   implicit class ImplicitStringBuilder(val sb: java.lang.StringBuilder) extends AnyVal {
     // escape non-ASCII too, so that stdout in any charset keeps the string
@@ -255,5 +248,15 @@ object Main {
   private val JarExtension = ".jar"
   private def isJar(entry: AbsolutePath): Boolean = PathIO.fileExtension(entry.toNIO) ==
     JarExtension
+
+  private case class OutputEntry(output: AbsolutePath, root: AbsolutePath)
+
+  private def withOutput[T](entry: AbsolutePath, output: AbsolutePath)(f: OutputEntry => T): T =
+    if (isJar(entry)) PlatformFileIO
+      .withJarFileSystem(output, create = true)(jarRoot => f(OutputEntry(output, jarRoot)))
+    else {
+      Files.createDirectories(output.toNIO)
+      f(OutputEntry(output, output))
+    }
 
 }
