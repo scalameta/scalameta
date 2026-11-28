@@ -18,7 +18,7 @@ import java.util.zip.{ZipException, ZipFile}
 
 import scala.util.Properties
 
-import munit.FunSuite
+import munit.{FunSuite, Location}
 
 class MetacpStatusSuite extends FunSuite {
 
@@ -48,8 +48,12 @@ class MetacpStatusSuite extends FunSuite {
     jar
   }
 
-  private def parse(out: Path, classpath: String, flags: String*): Settings = Settings
-    .parse(List("--out", out.toString) ++ flags :+ classpath, Reporter()).get
+  protected def par: Boolean = false
+
+  private def parse(out: Path, classpath: String, flags: String*): Settings = Settings.parse(
+    List("--out", out.toString) ++ flags ++ (if (par) List("--par") else Nil) :+ classpath,
+    Reporter(),
+  ).get
 
   private def metacp(implicit settings: Settings): (String, String) = {
     val (_, stdout, stderr) = CliTestUtils.withReporter(reporter => Metacp.process(reporter))
@@ -134,6 +138,60 @@ class MetacpStatusSuite extends FunSuite {
 
   private def errors(stderr: String): List[String] = stderr.linesIterator
     .filter(_.startsWith("error: ")).toList
+
+  private def stderr(charset: String)(implicit settings: Settings): String = {
+    val bytes = new ByteArrayOutputStream
+    Metacp.process(Reporter().withSilentOut().withErr(new PrintStream(bytes, true, charset)))
+    new String(bytes.toByteArray, charset)
+  }
+
+  /** The exception that a run throws, and its stderr. */
+  private def failing(implicit settings: Settings): (Throwable, String) = {
+    val bytes = new ByteArrayOutputStream
+    val reporter = Reporter().withSilentOut().withErr(new PrintStream(bytes, true, "UTF-8"))
+    val thrown = intercept[Exception](Metacp.process(reporter))
+    (thrown, new String(bytes.toByteArray, UTF_8))
+  }
+
+  private def metacpThreads(): List[String] = {
+    val threads = Thread.getAllStackTraces.keySet.toArray(new Array[Thread](0))
+      .filter(_.getName.startsWith("metacp-"))
+    // a pool thread may end after the run returned
+    threads.foreach(_.join(10000))
+    threads.filter(_.isAlive).map(_.getName).toList
+  }
+
+  private def verbose(stderr: String): List[String] = stderr.linesIterator
+    .map(_.replaceFirst("^Job finished in .*", "Job finished in")).toList
+
+  /**
+   * The lines of `stderr` without stack frames, since frames differ between threads. An exception
+   * line has only the class, since the JIT may throw a preallocated exception without a message.
+   */
+  private def withoutFrames(stderr: String): List[String] = stderr.linesIterator
+    .filterNot(_.startsWith("\t")).map(_.replaceFirst("^((?:[\\w$]+\\.)+[\\w$]+): .*", "$1")).toList
+
+  /**
+   * Under --par, `lines` sorted, and each missing-symbol line of a `shared` symbol without its
+   * classpath entry. That entry is whichever one misses the symbol first.
+   */
+  private def unordered(lines: List[String], shared: String*): List[String] =
+    if (par) lines.map(line =>
+      shared.map(symbol => s"missing symbol: $symbol").find(prefix => line.startsWith(s"$prefix in "))
+        .getOrElse(line),
+    ).sorted
+    else lines
+
+  private def assertStderr(obtained: String, expected: String, shared: String*)(implicit
+      loc: Location,
+  ): Unit =
+    if (par) assertEquals(
+      unordered(obtained.linesIterator.toList, shared: _*),
+      unordered(expected.linesIterator.toList, shared: _*),
+    )
+    else assertNoDiff(obtained, expected)
+
+  private val badThrown = "java.lang.ArrayIndexOutOfBoundsException"
 
   test("#1791: relative directory") {
     val in = relative(dir("reldir"))
@@ -628,11 +686,12 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-missing2")
     val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
     assertNoDiff(stdout, status(a -> "", b -> ""))
-    assertNoDiff(
+    assertStderr(
       stderr,
       s"""|missing symbol: scala in $a
           |$note
           |""".stripMargin,
+      shared = "scala",
     )
   }
 
@@ -651,11 +710,12 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-missing-dir-jar")
     val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
     assertNoDiff(stdout, status(a -> "", b -> ""))
-    assertNoDiff(
+    assertStderr(
       stderr,
       s"""|missing symbol: scala in $a
           |$note
           |""".stripMargin,
+      shared = "scala",
     )
   }
 
@@ -666,11 +726,12 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-missing3")
     val (stdout, stderr) = metacp(parse(out, Seq(a, b, c).mkString(pathSeparator)))
     assertNoDiff(stdout, status(a -> "", b -> "", c -> ""))
-    assertNoDiff(
+    assertStderr(
       stderr,
       s"""|missing symbol: scala in $a
           |$note
           |""".stripMargin,
+      shared = "scala",
     )
   }
 
@@ -680,11 +741,12 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-missing-then-twice")
     val (stdout, stderr) = metacp(parse(out, Seq(a, b, b).mkString(pathSeparator)))
     assertNoDiff(stdout, status(a -> "", b -> "", b -> ""))
-    assertNoDiff(
+    assertStderr(
       stderr,
       s"""|missing symbol: scala in $a
           |$note
           |""".stripMargin,
+      shared = "scala",
     )
   }
 
@@ -696,11 +758,12 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-missing-linked")
     val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
     assertNoDiff(stdout, status(a -> "", b -> ""))
-    assertNoDiff(
+    assertStderr(
       stderr,
       s"""|missing symbol: scala in $a
           |$note
           |""".stripMargin,
+      shared = "scala",
     )
   }
 
@@ -710,7 +773,7 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-missing-diff")
     val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
     assertNoDiff(stdout, status(a -> "", b -> ""))
-    assertNoDiff(
+    assertStderr(
       stderr,
       s"""|missing symbol: scala in $a
           |missing symbol: com/javacp/ClassSuffix#Inner# in $b
@@ -994,6 +1057,7 @@ class MetacpStatusSuite extends FunSuite {
     intercept[ZipException](Metacp.process(parse(out, classpath), reporter))
     assertNoDiff(err.toString("UTF-8"), s"missing symbol: scala in $missing")
     assertEquals(Files.exists(out.resolve("corrupt-last")), false)
+    assertEquals(metacpThreads(), Nil)
   }
 
   test("output directory of an earlier run") {
@@ -1060,6 +1124,216 @@ class MetacpStatusSuite extends FunSuite {
     val (result, _, stderr) = run(parse(out, in, "--include-scala-library-synthetics"))
     val synthetics = AbsolutePath(out.resolve("scala-library-synthetics-1.jar"))
     assertEquals(result.scalaLibrarySynthetics, Some(synthetics))
+    assertNoDiff(stderr, "")
+  }
+
+  test("jars of one name in eight directories") {
+    val ins = (0 until 8).map { i =>
+      dir(s"eight/$i")
+      jar(s"eight/$i/lib.jar", classfile("Coin")).toString
+    }
+    val outs = "lib.jar" +: (1 until 8).map(i => s"lib-$i.jar")
+    val out = tmp.resolve("out-eight")
+    val (stdout, stderr) = metacp(parse(out, ins.mkString(pathSeparator)))
+    assertNoDiff(stdout, status(ins.zip(outs).map { case (in, o) => in -> s"$out/$o" }: _*))
+    assertNoDiff(stderr, "")
+    assertEquals(out.toFile.list().sorted.toList, outs.sorted.toList)
+  }
+
+  test("one thousand empty directories") {
+    val ins = (0 until 1000).map(i => dir(s"thousand/$i").toString)
+    val out = tmp.resolve("out-thousand")
+    val (stdout, stderr) = metacp(parse(out, ins.mkString(pathSeparator)))
+    assertNoDiff(stdout, status(ins.indices.map(i => ins(i) -> s"$out/$i"): _*))
+    assertNoDiff(stderr, "")
+  }
+
+  test("threads after a run of two directories") {
+    val classpath = s"${dir("threads-a")}$pathSeparator${dir("threads-b")}"
+    metacp(parse(tmp.resolve("out-threads"), classpath))
+    assertEquals(metacpThreads(), Nil)
+  }
+
+  test("broken classfile, then a missing symbol") {
+    val broken = dir("then-broken", "Bad.class" -> Array[Byte](1, 2, 3)).toString
+    val missing = dir("then-missing", "A.class" -> aclass).toString
+    val out = tmp.resolve("out-then")
+    val (stdout, stderr) = metacp(parse(out, s"$broken$pathSeparator$missing"))
+    assertNoDiff(stdout, status(broken -> "", missing -> ""))
+    val bad = AbsolutePath(broken).resolve("Bad.class")
+    assertEquals(
+      unordered(withoutFrames(stderr)),
+      unordered(List(
+        s"error: can't convert $bad in $broken",
+        badThrown,
+        s"missing symbol: scala in $missing",
+        note,
+      )),
+    )
+  }
+
+  test("jar with two broken classfiles and a missing symbol") {
+    val bad = Array[Byte](1, 2, 3)
+    val in = jar("two-broken.jar", "Bad.class" -> bad, "A.class" -> aclass, "Bad2.class" -> bad)
+    val classpath = s"$in$pathSeparator${dir("two-broken-empty")}"
+    val (_, stderr) = metacp(parse(tmp.resolve("out-two-broken"), classpath))
+    assertEquals(
+      withoutFrames(stderr),
+      List(
+        s"error: can't convert /Bad2.class in $in",
+        badThrown,
+        s"missing symbol: scala in $in",
+        s"error: can't convert /Bad.class in $in",
+        badThrown,
+        note,
+      ),
+    )
+  }
+
+  test("symbol missing in a directory and in a jar with two broken classfiles") {
+    val bad = Array[Byte](1, 2, 3)
+    val earlier = dir("two-broken-earlier", "A.class" -> aclass)
+    val in =
+      jar("two-broken-after.jar", "Bad.class" -> bad, "A.class" -> aclass, "Bad2.class" -> bad)
+    val classpath = List(earlier, in, dir("two-broken-after-empty")).mkString(pathSeparator)
+    val (_, stderr) = metacp(parse(tmp.resolve("out-two-broken-after"), classpath))
+    assertEquals(
+      unordered(withoutFrames(stderr), shared = "scala"),
+      unordered(
+        List(
+          s"missing symbol: scala in $earlier",
+          s"error: can't convert /Bad2.class in $in",
+          badThrown,
+          s"error: can't convert /Bad.class in $in",
+          badThrown,
+          note,
+        ),
+        shared = "scala",
+      ),
+    )
+  }
+
+  test("missing symbol in a directory with non-ASCII characters, stderr in windows-1252") {
+    assume(Properties.isWin || System.getProperty("sun.jnu.encoding") == "UTF-8")
+    val in = dir("missing-café", "A.class" -> aclass).toString
+    val empty = dir("missing-café-empty").toString
+    val out = tmp.resolve("out-missing-café")
+    assertNoDiff(
+      stderr("windows-1252")(parse(out, s"$in$pathSeparator$empty")),
+      s"""|missing symbol: scala in $in
+          |$note
+          |""".stripMargin,
+    )
+  }
+
+  test("broken classfile in a directory with non-ASCII characters, stderr in windows-1252") {
+    assume(Properties.isWin || System.getProperty("sun.jnu.encoding") == "UTF-8")
+    val in = dir("broken-café", "Bad.class" -> Array[Byte](1, 2, 3)).toString
+    val empty = dir("broken-café-empty").toString
+    val out = tmp.resolve("out-broken-café")
+    val bad = AbsolutePath(in).resolve("Bad.class")
+    assertEquals(
+      stderr("windows-1252")(parse(out, s"$in$pathSeparator$empty")).linesIterator.next(),
+      s"error: can't convert $bad in $in",
+    )
+  }
+
+  test("broken signatures in two directories") {
+    val a = dir("signatures-a", "A.class" -> aclass).toString
+    val b = dir("signatures-b", "A.class" -> aclass).toString
+    val out = tmp.resolve("out-signatures-two")
+    val flags = List("--stub-broken-signatures", "--log-broken-signatures")
+    val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b", flags: _*))
+    assertNoDiff(stdout, status(a -> s"$out/signatures-a", b -> s"$out/signatures-b"))
+    assertStderr(
+      stderr,
+      """|broken signature for _empty_/A#: missing symbol: scala
+         |broken signature for _empty_/A#b().: missing symbol: <empty>.B
+         |broken signature for _empty_/A#: missing symbol: scala
+         |broken signature for _empty_/A#b().: missing symbol: <empty>.B
+         |""".stripMargin,
+    )
+  }
+
+  test("scala library synthetics with two directories") {
+    val a = dir("synthetics-a").toString
+    val b = dir("synthetics-b").toString
+    val out = tmp.resolve("out-synthetics-two")
+    val synthetics = "--include-scala-library-synthetics"
+    val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b", synthetics))
+    val expected = rawStatus(
+      s"${out.resolve("scala-library-synthetics.jar")}",
+      a -> s"${out.resolve("synthetics-a")}",
+      b -> s"${out.resolve("synthetics-b")}",
+    )
+    assertNoDiff(stdout, expected.replace("\\", "\\\\"))
+    assertNoDiff(stderr, "")
+  }
+
+  test("--verbose with two directories") {
+    val classpath = s"${dir("verbose-a")}$pathSeparator${dir("verbose-b")}"
+    val (_, stderr) = metacp(parse(tmp.resolve("out-verbose"), classpath, "--verbose"))
+    assertEquals(verbose(stderr), List("Job finished in"))
+  }
+
+  test("--verbose with a missing symbol in the first of two directories") {
+    val a = dir("verbose-missing-a", "A.class" -> aclass).toString
+    val b = dir("verbose-missing-b").toString
+    val out = tmp.resolve("out-verbose-missing")
+    val (_, stderr) = metacp(parse(out, s"$a$pathSeparator$b", "--verbose"))
+    assertEquals(verbose(stderr), List(s"missing symbol: scala in $a", "Job finished in", note))
+  }
+
+  test("--verbose with a corrupt jar after a directory") {
+    val a = dir("verbose-corrupt-a").toString
+    val corrupt = Files.write(dir("verbose-corrupt").resolve("corrupt.jar"), Array[Byte](1, 2, 3))
+    val out = tmp.resolve("out-verbose-corrupt")
+    val (thrown, stderr) = failing(parse(out, s"$a$pathSeparator$corrupt", "--verbose"))
+    assertEquals(thrown.getClass.getName, "java.util.zip.ZipException")
+    assertNoDiff(stderr, "")
+  }
+
+  test("broken classfile after a corrupt jar") {
+    val missing = dir("after-corrupt-missing", "A.class" -> aclass).toString
+    val corrupt = Files.write(dir("after-corrupt").resolve("corrupt.jar"), Array[Byte](1, 2, 3))
+    val broken = dir("after-corrupt-broken", "Bad.class" -> Array[Byte](1, 2, 3)).toString
+    val out = tmp.resolve("out-after-corrupt")
+    val classpath = List(missing, corrupt.toString, broken).mkString(pathSeparator)
+    val (thrown, stderr) = failing(parse(out, classpath))
+    assertEquals(thrown.getClass.getName, "java.util.zip.ZipException")
+    assertEquals(
+      unordered(withoutFrames(stderr)),
+      unordered(List(s"missing symbol: scala in $missing")),
+    )
+    assertEquals(Files.exists(out.resolve("after-corrupt-broken")), false)
+  }
+
+  test("empty zip file, then a corrupt jar") {
+    val zip = Files.write(dir("zip-first").resolve("x.zip"), Array[Byte]())
+    val corrupt = Files.write(tmp.resolve("zip-first/corrupt.jar"), Array[Byte](1, 2, 3))
+    val out = tmp.resolve("out-zip-first")
+    val (thrown, stderr) = failing(parse(out, s"$zip$pathSeparator$corrupt"))
+    assertEquals(thrown.getClass.getName, "java.lang.RuntimeException")
+    assertEquals(thrown.getMessage, s"Expected jar file, obtained $zip")
+    assertNoDiff(stderr, "")
+    assertEquals(Files.exists(out.resolve("corrupt.jar")), false)
+  }
+
+  test("corrupt jar, then an empty zip file") {
+    val zip = Files.write(dir("zip-last").resolve("x.zip"), Array[Byte]())
+    val corrupt = Files.write(tmp.resolve("zip-last/corrupt.jar"), Array[Byte](1, 2, 3))
+    val out = tmp.resolve("out-zip-last")
+    val (thrown, stderr) = failing(parse(out, s"$corrupt$pathSeparator$zip"))
+    assertEquals(thrown.getClass.getName, "java.util.zip.ZipException")
+    assertNoDiff(stderr, "")
+    assertEquals(Files.exists(out.resolve("x.zip")), false)
+  }
+
+  test("--out that is a file") {
+    val out = Files.write(tmp.resolve("out-file"), Array[Byte]())
+    val classpath = s"${dir("out-file-a")}$pathSeparator${dir("out-file-b")}"
+    val (thrown, stderr) = failing(parse(out, classpath))
+    assertEquals(thrown.getClass.getName, "java.nio.file.FileAlreadyExistsException")
     assertNoDiff(stderr, "")
   }
 
