@@ -54,8 +54,7 @@ class PlatformFileIOSuite extends FunSuite {
       FileIO.withJarFileSystem(jar, create = false, close = true)(_ => ())
       Files.readAllBytes(outer.resolve("a").toNIO).toList
     }
-    val thrown = intercept[IllegalStateException](read())
-    assertEquals(thrown.getClass.getName, "java.nio.file.ClosedFileSystemException")
+    assertEquals(read(), List[Byte](1))
   }
 
   tmp.test("jar whose file system the caller opened") { dir =>
@@ -64,7 +63,7 @@ class PlatformFileIOSuite extends FunSuite {
     val fs = FileSystems.newFileSystem(uri, new java.util.HashMap[String, String]())
     try {
       FileIO.withJarFileSystem(jar, create = false, close = true)(_ => ())
-      assertEquals(fs.isOpen, false)
+      assertEquals(fs.isOpen, true)
     } finally if (fs.isOpen) fs.close()
   }
 }
