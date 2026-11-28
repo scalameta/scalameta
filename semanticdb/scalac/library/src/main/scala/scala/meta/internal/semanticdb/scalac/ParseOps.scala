@@ -1,5 +1,7 @@
 package scala.meta.internal.semanticdb.scalac
 
+import scala.meta.parsers._
+
 import scala.{meta => m}
 
 trait ParseOps {

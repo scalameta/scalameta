@@ -5,6 +5,7 @@ import org.scalameta.internal.ScalaCompat.EOL
 import scala.meta.interactive.InteractiveSemanticdb
 import scala.meta.internal.{semanticdb => s}
 import scala.meta.io._
+import scala.meta.transversers._
 
 import java.io.{File, PrintWriter}
 

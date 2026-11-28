@@ -1,6 +1,8 @@
 package scala.meta.tests.semanticdb
 
 import scala.meta.internal.semanticdb.scalac.TextDocumentOps.patOwner
+import scala.meta.parsers._
+import scala.meta.transversers._
 import scala.meta.{Pat, Stat, Term, dialects}
 
 class PatternDesugaringSuite extends SemanticdbSuite {

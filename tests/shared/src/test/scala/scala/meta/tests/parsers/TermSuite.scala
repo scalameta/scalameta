@@ -2,7 +2,6 @@ package scala.meta.tests
 package parsers
 
 import scala.meta._
-import scala.meta.internal.trees.XtensionTreesName
 
 import scala.language.implicitConversions
 
@@ -1723,6 +1722,7 @@ class TermSuite extends ParseSuite {
     (":=", true),
   ).foreach { case (op, isAssignment) =>
     test(s"isAssignmentOp($op) == $isAssignment") {
+      import scala.meta.internal.trees._
       matchSubStructure[Term](op, { case x: Name if x.isAssignmentOp == isAssignment => })
       matchSubStructure[Term](
         s"a $op b",
