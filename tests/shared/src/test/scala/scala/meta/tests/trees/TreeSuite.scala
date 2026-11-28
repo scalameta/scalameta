@@ -2,7 +2,7 @@ package scala.meta.tests
 package trees
 
 import scala.meta._
-import scala.meta.internal.trees._
+import scala.meta.internal.trees.Unary
 
 import scala.annotation.nowarn
 
@@ -61,6 +61,7 @@ class TreeSuite extends TreeSuiteBase {
 
   Seq(("+", Unary.Plus), ("-", Unary.Minus), ("~", Unary.Tilde), ("!", Unary.Not)).foreach {
     case (op, unary) => test(s"Unary.$unary") {
+        import scala.meta.internal.trees._
         assertEquals(unary.op, op)
         assertEquals(Unary.opMap.get(op), Some(unary))
         assert(op.isUnaryOp)
