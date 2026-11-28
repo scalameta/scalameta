@@ -10,6 +10,13 @@ import java.nio.file.Files
 
 class ArgsSuite extends munit.FunSuite {
 
+  /** The `par` and the classpath arguments that metacp parses, and its stderr. */
+  private def metacpPar(args: String*): (Option[(Boolean, List[String])], String) = {
+    val (settings, _, stderr) = CliTestUtils
+      .withReporter(reporter => metacp.Settings.parse(args.toList, reporter))
+    (settings.map(settings => (settings.par, settings.classpathArgs)), stderr)
+  }
+
   /** The classpath arguments, `verbose` and `par` that metacp parses, and its stderr. */
   private def metacpParse(args: String*): (Option[(List[String], Boolean, Boolean)], String) = {
     val (settings, _, stderr) = CliTestUtils
@@ -96,6 +103,18 @@ class ArgsSuite extends munit.FunSuite {
 
   test("metacp: -- twice then a directory")(
     assertEquals(metacpParse("--", "--", "a"), (Some((List("a"), false, false)), "")),
+  )
+
+  test("metacp: --par 2 as the last argument")(
+    assertEquals(metacpPar("--par", "2"), (Some((true, List("2"))), "")),
+  )
+
+  test("metacp: --par before a directory")(
+    assertEquals(metacpPar("--par", "dir"), (Some((true, List("dir"))), "")),
+  )
+
+  test("metacp: --par 0 as the last argument")(
+    assertEquals(metacpPar("--par", "0"), (Some((true, List("0"))), "")),
   )
 
 }
