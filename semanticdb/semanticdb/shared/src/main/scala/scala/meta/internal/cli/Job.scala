@@ -13,7 +13,7 @@ object Job {
     track.afterAll()
   }
 
-  private class Track(n: Int, stream: PrintStream) {
+  class Track(n: Int, stream: PrintStream) {
     private val startStamp = System.nanoTime()
     private val lastStamp = new AtomicLong(startStamp)
     private val i = new AtomicInteger(0)
@@ -27,7 +27,7 @@ object Job {
         val elapsedSeconds = 1.0 * (currStamp - startStamp) / 1000000000
         val remainingSeconds = elapsedSeconds * (n - i1) / i1
         val remaining = "%.2f".format(remainingSeconds) + "s"
-        stream.println(s"($i/$n) $remaining remaining")
+        stream.println(s"($i1/$n) $remaining remaining")
       }
     }
 

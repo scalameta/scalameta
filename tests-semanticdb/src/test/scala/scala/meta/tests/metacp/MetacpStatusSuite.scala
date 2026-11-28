@@ -16,6 +16,8 @@ import java.util.Locale
 import java.util.jar._
 import java.util.zip.{ZipException, ZipFile}
 
+import scala.concurrent.Await
+import scala.concurrent.duration.Duration
 import scala.util.Properties
 
 import munit.{FunSuite, Location}
@@ -49,6 +51,8 @@ class MetacpStatusSuite extends FunSuite {
   }
 
   protected def par: Boolean = false
+  private def usesPool(inputs: Int) = par &&
+    math.min(Runtime.getRuntime.availableProcessors, inputs) >= 2
 
   private def parse(out: Path, classpath: String, flags: String*): Settings = Settings.parse(
     List("--out", out.toString) ++ flags ++ (if (par) List("--par") else Nil) :+ classpath,
@@ -151,6 +155,12 @@ class MetacpStatusSuite extends FunSuite {
     val reporter = Reporter().withSilentOut().withErr(new PrintStream(bytes, true, "UTF-8"))
     val thrown = intercept[Exception](Metacp.process(reporter))
     (thrown, new String(bytes.toByteArray, UTF_8))
+  }
+
+  /** The class of the exception that fails `processAsync`. */
+  private def failingAsync(implicit settings: Settings): Option[String] = {
+    val future = Metacp.processAsync(Reporter().withSilentOut().withSilentErr())
+    Await.ready(future, Duration(1, "min")).value.flatMap(_.failed.toOption).map(_.getClass.getName)
   }
 
   private def metacpThreads(): List[String] = {
@@ -1056,7 +1066,7 @@ class MetacpStatusSuite extends FunSuite {
     val reporter = Reporter().withSilentOut().withErr(new PrintStream(err, true, "UTF-8"))
     intercept[ZipException](Metacp.process(parse(out, classpath), reporter))
     assertNoDiff(err.toString("UTF-8"), s"missing symbol: scala in $missing")
-    assertEquals(Files.exists(out.resolve("corrupt-last")), false)
+    assertEquals(Files.exists(out.resolve("corrupt-last")), usesPool(3))
     assertEquals(metacpThreads(), Nil)
   }
 
@@ -1301,11 +1311,15 @@ class MetacpStatusSuite extends FunSuite {
     val classpath = List(missing, corrupt.toString, broken).mkString(pathSeparator)
     val (thrown, stderr) = failing(parse(out, classpath))
     assertEquals(thrown.getClass.getName, "java.util.zip.ZipException")
+    val bad = AbsolutePath(broken).resolve("Bad.class")
     assertEquals(
       unordered(withoutFrames(stderr)),
-      unordered(List(s"missing symbol: scala in $missing")),
+      unordered(
+        s"missing symbol: scala in $missing" ::
+          (if (usesPool(3)) List(s"error: can't convert $bad in $broken", badThrown) else Nil),
+      ),
     )
-    assertEquals(Files.exists(out.resolve("after-corrupt-broken")), false)
+    assertEquals(Files.exists(out.resolve("after-corrupt-broken")), usesPool(3))
   }
 
   test("empty zip file, then a corrupt jar") {
@@ -1316,7 +1330,7 @@ class MetacpStatusSuite extends FunSuite {
     assertEquals(thrown.getClass.getName, "java.lang.RuntimeException")
     assertEquals(thrown.getMessage, s"Expected jar file, obtained $zip")
     assertNoDiff(stderr, "")
-    assertEquals(Files.exists(out.resolve("corrupt.jar")), false)
+    assertEquals(Files.exists(out.resolve("corrupt.jar")), usesPool(2))
   }
 
   test("corrupt jar, then an empty zip file") {
@@ -1326,7 +1340,7 @@ class MetacpStatusSuite extends FunSuite {
     val (thrown, stderr) = failing(parse(out, s"$corrupt$pathSeparator$zip"))
     assertEquals(thrown.getClass.getName, "java.util.zip.ZipException")
     assertNoDiff(stderr, "")
-    assertEquals(Files.exists(out.resolve("x.zip")), false)
+    assertEquals(Files.exists(out.resolve("x.zip")), usesPool(2))
   }
 
   test("--out that is a file") {
@@ -1335,6 +1349,17 @@ class MetacpStatusSuite extends FunSuite {
     val (thrown, stderr) = failing(parse(out, classpath))
     assertEquals(thrown.getClass.getName, "java.nio.file.FileAlreadyExistsException")
     assertNoDiff(stderr, "")
+    assertEquals(
+      failingAsync(parse(out, classpath)),
+      Some("java.nio.file.FileAlreadyExistsException"),
+    )
+  }
+
+  test("processAsync with a corrupt jar after a directory") {
+    val a = dir("async-a").toString
+    val corrupt = Files.write(dir("async-corrupt").resolve("corrupt.jar"), Array[Byte](1, 2, 3))
+    val async = failingAsync(parse(tmp.resolve("out-async"), s"$a$pathSeparator$corrupt"))
+    assertEquals(async, Some("java.util.zip.ZipException"))
   }
 
   test("jar whose file system the caller opened") {
