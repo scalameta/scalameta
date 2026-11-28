@@ -4,17 +4,8 @@ import scala.meta.internal.cli.Args
 import scala.meta.internal.metacp._
 import scala.meta.metacp._
 
-import java.io._
-
 object Metacp {
   def main(args: Array[String]): Unit = sys.exit(process(args, Reporter()))
-
-  @deprecated("Use `process(Settings.parse(args.toList).get, Reporter())`.", "3.5.0")
-  private[meta] def process(args: Array[String]): Int = process(args, Reporter())
-
-  @deprecated("Use `process(Settings.parse(args.toList).get, Reporter(out, err))`.", "3.5.0")
-  private[meta] def process(args: Array[String], out: PrintStream, err: PrintStream): Int =
-    process(args, Reporter().withOut(out).withErr(err))
 
   private def process(args: Array[String], reporter: Reporter): Int = {
     val expandedArgs = Args.expand(args)
