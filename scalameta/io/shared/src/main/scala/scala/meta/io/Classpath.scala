@@ -10,9 +10,6 @@ final case class Classpath(entries: List[AbsolutePath]) {
   /** Keep only the entries matching the predicate. */
   def filter(f: AbsolutePath => Boolean): Classpath = Classpath(entries.filter(f))
 
-  @deprecated("Use .entries instead", "4.0.0")
-  private[meta] def shallow: List[AbsolutePath] = entries
-
   def syntax: String = entries.mkString(pathSeparator)
   def structure: String = s"""Classpath("$syntax")"""
   override def toString: String = syntax
