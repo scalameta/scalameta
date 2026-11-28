@@ -636,6 +636,97 @@ class MetacpStatusSuite extends FunSuite {
     )
   }
 
+  test("missing symbol in a directory and a jar") {
+    val a = dir("missing-dir", "A.class" -> aclass).toString
+    val b = jar("missing-jar.jar", "A.class" -> aclass).toString
+    val out = tmp.resolve("out-missing-dir-jar")
+    val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
+    assertNoDiff(stdout, status(a -> "", b -> s"$out/missing-jar.jar"))
+    assertNoDiff(
+      stderr,
+      s"""|missing symbol: scala in $a
+          |$note
+          |""".stripMargin,
+    )
+  }
+
+  test("missing symbol in three directories") {
+    val a = dir("missing3-a", "A.class" -> aclass).toString
+    val b = dir("missing3-b", "A.class" -> aclass).toString
+    val c = dir("missing3-c", "A.class" -> aclass).toString
+    val out = tmp.resolve("out-missing3")
+    val (stdout, stderr) = metacp(parse(out, Seq(a, b, c).mkString(pathSeparator)))
+    assertNoDiff(stdout, status(a -> "", b -> s"$out/missing3-b", c -> s"$out/missing3-c"))
+    assertNoDiff(
+      stderr,
+      s"""|missing symbol: scala in $a
+          |$note
+          |""".stripMargin,
+    )
+  }
+
+  test("missing symbol in a directory, then a directory passed twice") {
+    val a = dir("missing-then-twice-a", "A.class" -> aclass).toString
+    val b = dir("missing-then-twice-b", "A.class" -> aclass).toString
+    val out = tmp.resolve("out-missing-then-twice")
+    val (stdout, stderr) = metacp(parse(out, Seq(a, b, b).mkString(pathSeparator)))
+    assertNoDiff(
+      stdout,
+      status(a -> "", b -> s"$out/missing-then-twice-b", b -> s"$out/missing-then-twice-b"),
+    )
+    assertNoDiff(
+      stderr,
+      s"""|missing symbol: scala in $a
+          |$note
+          |""".stripMargin,
+    )
+  }
+
+  test("missing symbol in a directory and in a jar that a manifest links") {
+    val a = dir("missing-linked-a", "A.class" -> aclass).toString
+    dir("missing-linked")
+    jar("missing-linked/c.jar", "A.class" -> aclass)
+    val b = jar("missing-linked/b.jar", manifest("c.jar")).toString
+    val out = tmp.resolve("out-missing-linked")
+    val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
+    assertNoDiff(stdout, status(a -> "", b -> s"$out/b.jar"))
+    assertNoDiff(
+      stderr,
+      s"""|missing symbol: scala in $a
+          |$note
+          |""".stripMargin,
+    )
+  }
+
+  test("directory and jar that miss different symbols") {
+    val a = dir("missing-diff", "A.class" -> aclass).toString
+    val b = jar("missing-diff.jar", classfile("ClassSuffix")).toString
+    val out = tmp.resolve("out-missing-diff")
+    val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b"))
+    assertNoDiff(stdout, status(a -> "", b -> ""))
+    assertNoDiff(
+      stderr,
+      s"""|missing symbol: scala in $a
+          |missing symbol: com/javacp/ClassSuffix#Inner# in $b
+          |$note
+          |""".stripMargin,
+    )
+  }
+
+  test("directory with two classfiles that miss one symbol") {
+    val bclass = Files.readAllBytes(Paths.get(BuildInfo.databaseClasspath).resolve("B.class"))
+    val in = dir("missing-two-classes", "A.class" -> aclass, "B.class" -> bclass).toString
+    val out = tmp.resolve("out-missing-two-classes")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> ""))
+    assertNoDiff(
+      stderr,
+      s"""|missing symbol: scala in $in
+          |$note
+          |""".stripMargin,
+    )
+  }
+
   test("directory with a missing symbol passed twice") {
     val in = dir("missing-twice", "A.class" -> aclass).toString
     val out = tmp.resolve("out-missing-twice")
