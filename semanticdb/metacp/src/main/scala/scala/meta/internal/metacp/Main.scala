@@ -17,7 +17,7 @@ import java.util.jar._
 import scala.collection.{immutable, mutable}
 import scala.runtime.BooleanRef
 
-class Main(settings: Settings, reporter: Reporter) {
+class Main(reporter: Reporter)(implicit settings: Settings) {
 
   import Main._
 

@@ -50,15 +50,14 @@ class MetacpStatusSuite extends FunSuite {
   private def parse(out: Path, classpath: String, flags: String*): Settings = Settings
     .parse(List("--out", out.toString) ++ flags :+ classpath, Reporter()).get
 
-  private def metacp(settings: Settings): (String, String) = {
-    val (_, stdout, stderr) = CliTestUtils
-      .withReporter(reporter => Metacp.process(settings, reporter))
+  private def metacp(implicit settings: Settings): (String, String) = {
+    val (_, stdout, stderr) = CliTestUtils.withReporter(reporter => Metacp.process(reporter))
     (stdout, stderr)
   }
 
-  private def stdout(settings: Settings, charset: String): String = {
+  private def stdout(charset: String)(implicit settings: Settings): String = {
     val bytes = new ByteArrayOutputStream
-    Metacp.process(settings, Reporter().withOut(new PrintStream(bytes, true, charset)).withSilentErr())
+    Metacp.process(Reporter().withOut(new PrintStream(bytes, true, charset)).withSilentErr())
     new String(bytes.toByteArray, charset)
   }
 
@@ -76,8 +75,8 @@ class MetacpStatusSuite extends FunSuite {
 
   private def unix(): Unit = assume(!Properties.isWin, "Windows rejects this file name")
 
-  private def run(settings: Settings): (Result, String, String) = CliTestUtils
-    .withReporter(reporter => Metacp.process(settings, reporter))
+  private def run(implicit settings: Settings): (Result, String, String) = CliTestUtils
+    .withReporter(reporter => Metacp.process(reporter))
 
   private def classfile(name: String): (String, Array[Byte]) = s"com/javacp/$name.class" ->
     Files.readAllBytes(Paths.get(BuildInfo.databaseClasspath).resolve(s"com/javacp/$name.class"))
@@ -330,7 +329,7 @@ class MetacpStatusSuite extends FunSuite {
       val in = dir(name).toString
       val out = tmp.resolve(s"out-$charset")
       val expected = status(in -> s"$out/$name").replace(name, printed)
-      assertNoDiff(stdout(parse(out, in), charset), expected)
+      assertNoDiff(stdout(charset)(parse(out, in)), expected)
     }
 
   nonAsciiStdout("US-ASCII", "caf\\u00e9 \\u20ac \\ud83d\\ude00 \u007f")
@@ -361,7 +360,7 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-bytes")
     val expected = status(a -> s"$out/bytes-a", b -> s"$out/bytes\u007fb")
     assertEquals(
-      stdout(parse(out, s"$a$pathSeparator$b"), "US-ASCII"),
+      stdout("US-ASCII")(parse(out, s"$a$pathSeparator$b")),
       expected.replace("\n", System.lineSeparator()),
     )
   }
