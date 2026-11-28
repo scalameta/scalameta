@@ -640,13 +640,8 @@ class MetacpStatusSuite extends FunSuite {
       .toString
     val out = tmp.resolve("out-usejavacp")
     val (stdout, stderr) = metacp(parse(out, a, "--usejavacp"))
-    assertNoDiff(stdout, status(a -> ""))
-    assertNoDiff(
-      stderr,
-      s"""|missing symbol: java in $a
-          |$note
-          |""".stripMargin,
-    )
+    assertNoDiff(stdout, status(a -> s"$out/${Paths.get(a).getFileName}"))
+    assertNoDiff(stderr, "")
   }
 
   test("missing symbol in a directory and a jar") {
