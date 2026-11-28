@@ -21,13 +21,22 @@ object PathIO {
   def fromUnix(path: String): String =
     if (isWindows) path.replace('/', File.separatorChar) else path
 
+  @deprecated // still used downstream
+  def extension(path: Path): String = {
+    val filename = path.getFileName.toString
+    val idx = fileExtensionIndex(filename)
+    if (idx == -1) "" else filename.substring(idx + 1)
+  }
+
   /** Returns the extension of the file name, with its dot, or an empty string if it has none. */
   def fileExtension(path: Path): String = fileExtension(path.getFileName.toString)
 
   def fileExtension(filename: String): String = {
-    val idx = filename.lastIndexOf('.')
+    val idx = fileExtensionIndex(filename)
     if (idx == -1) "" else filename.substring(idx)
   }
+
+  private def fileExtensionIndex(filename: String): Int = filename.lastIndexOf('.')
 
   /**
    * Returns the parent directory of the absolute string path
