@@ -91,7 +91,7 @@ object DotcRewriter {
   }
 
   private def rewrite(path: String, text: String): Option[String] = {
-    val source = dialects.Scala3(Input.VirtualFile(path, text)).parse[Source].get
+    val source = Input.VirtualFile(path, text).parseWith[Source](dialects.Scala3).get
     val fileObjects = source
       .collect { case t: Defn.Object if parents(t.templ).contains(FileObject) => t }
     if (fileObjects.nonEmpty) None

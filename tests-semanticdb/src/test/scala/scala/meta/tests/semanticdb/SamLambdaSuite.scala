@@ -20,7 +20,7 @@ class SamLambdaSuite extends SemanticdbSuite {
   ): Unit = test(s"$name: names") {
     import scala.meta._
     val occurrences = computeDatabaseSectionFromSnippet(code, "Occurrences").linesIterator.toList
-    val obtained = dialects.Scala213(code).parse[Source].get.collect { case n: Name =>
+    val obtained = code.parseWith[Source](dialects.Scala213).get.collect { case n: Name =>
       val p = n.pos
       val range = s"[${p.startLine}:${p.startColumn}..${p.endLine}:${p.endColumn}):"
       val found = occurrences.filter(_.startsWith(range))
@@ -36,7 +36,7 @@ class SamLambdaSuite extends SemanticdbSuite {
     import scala.meta._
     val occurrences = computeDatabaseFromSnippet(code).occurrences
     val obtained = mutable.LinkedHashSet.empty[String]
-    dialects.Scala213(code).parse[Source].get.traverse { case t =>
+    code.parseWith[Source](dialects.Scala213).get.traverse { case t =>
       val p = t.pos
       val (bl, bc, el, ec) = (p.startLine, p.startColumn, p.endLine, p.endColumn)
       occurrences.find(_.range.contains(s.Range(bl, bc, el, ec))).foreach { o =>

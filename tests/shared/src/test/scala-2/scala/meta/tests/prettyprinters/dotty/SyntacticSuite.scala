@@ -7,10 +7,7 @@ class SyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
   private implicit val dialect: Dialect = dialects.Scala3
 
   test("literalTypes") {
-    assertEquals(
-      dialects.Scala3("val a: \"42\" = \"42\"").parse[Stat].get.syntax,
-      "val a: \"42\" = \"42\"",
-    )
+    assertEquals("val a: \"42\" = \"42\"".parse[Stat].get.syntax, "val a: \"42\" = \"42\"")
     assertEquals(pat("_: 42").reprint, "_: 42")
     assertEquals(pat("_: 42f").reprint, "_: 42f")
     assertEquals(pat("_: 42d").reprint, "_: 42d")

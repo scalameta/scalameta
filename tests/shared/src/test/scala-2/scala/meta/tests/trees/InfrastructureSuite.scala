@@ -9,14 +9,14 @@ class InfrastructureSuite extends TreeSuiteBase {
 
   test("become for Quasi-0") {
     val dialect = this.dialect.unquoteTerm(multiline = false)
-    val q = dialect("$hello").parse[Term].get.asInstanceOf[Term.Quasi]
+    val q = "$hello".parseWith[Term](dialect).get.asInstanceOf[Term.Quasi]
     assertTree(q.become[Type])(Type.Quasi(0, tname("hello")))
     assertEquals(q.become[Type].pos.toString, """[0,6) in str($hello)""")
   }
 
   test("become for Quasi-1") {
     val dialect = this.dialect.unquoteTerm(multiline = false)
-    val Term.Block(List(q: Stat.Quasi)) = dialect("..$hello").parse[Stat].get
+    val Term.Block(List(q: Stat.Quasi)) = "..$hello".parseWith[Stat](dialect).get
     assertTree(q.become[Type])(Type.Quasi(1, Type.Quasi(0, tname("hello"))))
     assertEquals(q.become[Type].pos.toString, """[0,8) in str(..$hello)""")
   }

@@ -6,13 +6,18 @@ import scala.meta.inputs._
 
 private[meta] trait Api {
 
-  implicit class XtensionParseInputLike[T](inputLike: T) {
+  implicit class XtensionParseInputLike[T](self: T) {
+
+    def parseWith[U](
+        dialect: Dialect,
+    )(implicit convert: Convert[T, Input], parser: Parse[U]): Parsed[U] =
+      parser(convert(self), dialect)
 
     def parse[U](implicit
         convert: Convert[T, Input],
         parse: Parse[U],
         dialect: Dialect,
-    ): Parsed[U] = (dialect, convert(inputLike)).parse[U]
+    ): Parsed[U] = parseWith(dialect)
 
   }
 

@@ -124,7 +124,7 @@ class DialectSyntaxSuite extends TreeSuiteBase {
   private def checkReparse(name: String, tree: => Stat)(
       expected: (Dialect, Stat)*,
   )(implicit loc: munit.Location): Unit = test(name)(expected.foreach { case (dialect, stat) =>
-    val reparsed = dialect(tree.reprint(dialect)).parse[Stat].get
+    val reparsed = tree.reprint(dialect).parseWith[Stat](dialect).get
     assertEquals(reparsed.structure, stat.structure, s"dialect: $dialect")
   })
 

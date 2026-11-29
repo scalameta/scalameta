@@ -14,7 +14,7 @@ trait ParseOps {
       val dialect = explicitDialect.orElse(m.Dialect.standards.get(language))
         .getOrElse(sys.error(s"unsupported dialect $language"))
 
-      dialect(unit.source.toInput).parse[m.Source].get
+      unit.source.toInput.parseWith[m.Source](dialect).get
     }
 
   }

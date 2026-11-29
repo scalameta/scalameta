@@ -4,11 +4,20 @@ import scala.meta._
 import scala.meta.inputs.InputException
 import scala.meta.parsers.{Parse, ParserOptions}
 import scala.meta.tests.TreeSuiteBase
+import scala.meta.tests.io.TestTree
 import scala.meta.tokenizers.{Tokenize, TokenizeException, Tokenized}
 
 class ParsedSuite extends TreeSuiteBase {
 
   implicit val dialect: Dialect = dialects.Scala213
+
+  private val tmp = FunFixture[AbsolutePath](_ => TestTree.mkdtemp(), TestTree.delete)
+
+  private def writeFile(root: AbsolutePath): AbsolutePath = {
+    val path = root.resolve("a.scala")
+    TestTree.writeBytes(path, Array[Byte]('a'))
+    path
+  }
 
   private def error(parsed: Parsed[Tree]): Parsed.Error = parsed match {
     case e: Parsed.Error => e
@@ -109,6 +118,52 @@ class ParsedSuite extends TreeSuiteBase {
       (e.pos.start, e.message, e.details.getClass.getName),
       (0, "custom", classOf[CustomInputException].getName),
     )
+  }
+
+  test("string, full implicit list") {
+    val tree = "a".parse[Term](implicitly, implicitly, dialects.Scala3).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("string, named implicit list") {
+    val tree = "a".parse[Term](convert = implicitly, parse = implicitly, dialect = dialects.Scala3)
+      .get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("dialect and input, named implicit list") {
+    val tree = (dialects.Scala3, Input.String("a")).parse[Term](parse = implicitly).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("input and dialect, named implicit list") {
+    val tree = (Input.String("a"), dialects.Scala3).parse[Term](parse = implicitly).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("string, explicit dialect") {
+    val tree = "a".parseWith[Term](dialects.Scala3).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("input, explicit dialect") {
+    val tree = Input.String("a").parseWith[Term](dialects.Scala3).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("tokens, explicit dialect") {
+    val tree = "a".tokenize.get.parseWith[Term](dialects.Scala3).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  tmp.test("path, explicit dialect") { root =>
+    val tree = writeFile(root).parseWith[Term](dialects.Scala3).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  tmp.test("file, explicit dialect") { root =>
+    val tree = writeFile(root).toFile.parseWith[Term](dialects.Scala3).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
   }
 
   test("ammonite script") {

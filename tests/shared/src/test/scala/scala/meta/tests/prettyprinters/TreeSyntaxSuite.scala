@@ -2457,7 +2457,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   private def printAndParse(tree: Tree)(implicit d: Dialect): (String, Either[String, Stat]) = {
     val printed = TreeSyntax.reprint(tree)(d).toString
-    val parsed = d(s"{\n$printed\n}").parse[Term] match {
+    val parsed = s"{\n$printed\n}".parseWith[Term](d) match {
       case Parsed.Success(Term.Block(stat :: Nil)) => Right(stat)
       case Parsed.Success(other) => Right(other)
       case e: Parsed.Error => Left(e.message)
@@ -2983,11 +2983,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   test("line comment before an alphanumeric operator in a placeholder function") {
     implicit val dialect: Dialect = dialects.Scala3
-    val tree = dialect(
+    val tree =
       """|xs.map(_.value
          |  // c
-         |  min 10 max 0)""".stripMargin,
-    ).parse[Term].get
+         |  min 10 max 0)""".stripMargin.parse[Term].get
     val (printed, parsed) = printAndParse(tree)
     assertNoDiff(
       printed,

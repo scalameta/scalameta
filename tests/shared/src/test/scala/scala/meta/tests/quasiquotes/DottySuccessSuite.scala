@@ -566,7 +566,7 @@ $unquoted */ b""",
          |  a
          |end f /* foo
          |$x */ def g = 1""".stripMargin
-    val parsed = dialects.Scala3.unquoteTerm(multiline = true)(code).parse[Stat]
+    val parsed = code.parseWith[Stat](dialects.Scala3.unquoteTerm(multiline = true))
     assertEquals(
       parsed.toEither.left.map(_.message).map(_.children.map(_.productPrefix)),
       Right(List("Defn.Def", "Term.EndMarker", "Defn.Def")),

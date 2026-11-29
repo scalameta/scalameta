@@ -13,7 +13,7 @@ class DotcOutputSuite extends munit.FunSuite {
   /** Returns each annotation in `files` for which `DotcRewriter.kept` is false, with its path. */
   private def unkept(files: SortedMap[String, String]): List[String] = files.toList
     .flatMap { case (path, text) =>
-      dialects.Scala3(Input.VirtualFile(path, text)).parse[Source].get.collect {
+      Input.VirtualFile(path, text).parseWith[Source](dialects.Scala3).get.collect {
         case t: Mod.Annot if !DotcRewriter.kept(t) => s"$path: ${t.pos.text}"
       }
     }

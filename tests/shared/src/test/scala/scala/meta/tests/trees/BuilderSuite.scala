@@ -107,7 +107,7 @@ class BuilderSuite extends TreeSuiteBase {
     val fresh = Term.Name.newBuilder("x").result()
     assertEquals(fresh.origin.dialectOpt, Some(dialects.Scala213))
     assertEquals(fresh.pos, Position.None)
-    val parsed = dialect("a + xy").parse[Term].get.asInstanceOf[Term.ApplyInfix].args.head
+    val parsed = "a + xy".parse[Term].get.asInstanceOf[Term.ApplyInfix].args.head
     val tree = Term.Name.newBuilder("xy").origin(parsed.origin).result()
     assertEquals(tree.pos.start, 4)
     assertEquals(tree.pos.end, 6)
@@ -115,7 +115,7 @@ class BuilderSuite extends TreeSuiteBase {
   }
 
   test("origin: a copy") {
-    val parsed = dialect("a + xy").parse[Term].get.asInstanceOf[Term.ApplyInfix].args.head
+    val parsed = "a + xy".parse[Term].get.asInstanceOf[Term.ApplyInfix].args.head
       .asInstanceOf[Term.Name]
     val copied = parsed.toBuilder.result()
     assert(copied ne parsed)
@@ -128,7 +128,7 @@ class BuilderSuite extends TreeSuiteBase {
   }
 
   test("toBuilder: the original's comments stay") {
-    val source = dialect("/* c */ x // d").parse[Term].get.asInstanceOf[Term.Name]
+    val source = "/* c */ x // d".parse[Term].get.asInstanceOf[Term.Name]
     val tree = source.toBuilder.result()
     assert(tree ne source)
     assertTree(tree)(source)
@@ -149,7 +149,7 @@ class BuilderSuite extends TreeSuiteBase {
   }
 
   test("toBuilder: one field changed") {
-    val source = dialect("if (a) b else c").parse[Term].get.asInstanceOf[Term.If]
+    val source = "if (a) b else c".parse[Term].get.asInstanceOf[Term.If]
     val tree = source.toBuilder.elsep(int(3)).result()
     assert(tree ne source)
     assertTree(tree)(Term.If(tname("a"), tname("b"), int(3)))

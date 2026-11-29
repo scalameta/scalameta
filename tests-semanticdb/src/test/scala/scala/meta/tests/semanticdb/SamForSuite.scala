@@ -21,7 +21,7 @@ class SamForSuite extends SemanticdbSuite {
     import scala.meta._
     val occurrences = computeDatabaseFromSnippet(code).occurrences
     val obtained = mutable.LinkedHashSet.empty[String]
-    dialects.Scala213(code).parse[Source].get.traverse { case t =>
+    code.parseWith[Source](dialects.Scala213).get.traverse { case t =>
       val p = t.pos
       val (bl, bc, el, ec) = (p.startLine, p.startColumn, p.endLine, p.endColumn)
       occurrences.find(_.range.contains(s.Range(bl, bc, el, ec))).foreach { o =>
