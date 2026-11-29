@@ -1094,17 +1094,28 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-par-last")
     val (stdout, stderr) =
       metacp(Settings.parse(List("--out", out.toString, "--par", "2"), Reporter()).get)
-    assertNoDiff(stdout, status("2" -> s"$out/2"))
+    assertNoDiff(
+      stdout,
+      """|{
+         |  "status": {
+         |  },
+         |  "scalaLibrarySynthetics": ""
+         |}
+         |""".stripMargin,
+    )
     assertNoDiff(stderr, "")
   }
 
   test("--par 1 before three directories with a broken classfile")(
-    assertEquals(threads("par1", "1"), None),
+    assertEquals(threads("par1", "1"), Some(Nil)),
   )
 
   test("--par 2 before three directories with a broken classfile") {
     val names = threads("par2", "2")
-    assertEquals(names, None)
+    assertEquals(
+      names,
+      Some(if (Runtime.getRuntime.availableProcessors >= 2) List("metacp-1", "metacp-2") else Nil),
+    )
   }
 
   test("output directory of an earlier run") {

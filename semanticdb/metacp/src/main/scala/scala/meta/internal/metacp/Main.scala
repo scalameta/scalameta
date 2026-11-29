@@ -69,8 +69,8 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
     inputs.foreach(name)
 
     val stream = if (settings.verbose) reporter.err else devnull
-    val threads =
-      if (settings.par) math.min(Runtime.getRuntime.availableProcessors, inputs.length) else 1
+    val limit = math.min(settings.par, inputs.length)
+    val threads = if (limit > 1) math.min(limit, Runtime.getRuntime.availableProcessors) else 1
     if (threads > 1) {
       val track = new Job.Track(inputs.length, stream)
       implicit val pool: ExecutionContextExecutorService = PlatformExecutionContexts
