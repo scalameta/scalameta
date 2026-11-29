@@ -1,8 +1,8 @@
-package scala.meta.internal.common
+package scala.meta.internal
 
 import org.scalameta.internal.ScalaCompat
 
-object Implicits {
+object CommonImplicits {
 
   implicit class ImplicitString(private val value: String) extends AnyVal {
     def tq(repl: String = "QQQ"): String = value.replace(repl, "\"\"\"")

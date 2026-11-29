@@ -1,7 +1,7 @@
 package scala.meta.tests
 package io
 
-import scala.meta.internal.io.Implicits._
+import scala.meta.internal.IoImplicits._
 import scala.meta.internal.io.PlatformFlags.{isJS, isNative}
 import scala.meta.internal.io._
 import scala.meta.io._

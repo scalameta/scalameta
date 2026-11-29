@@ -1,5 +1,6 @@
-package scala.meta.internal.io
+package scala.meta.internal
 
+import scala.meta.internal.io._
 import scala.meta.io.{AbsolutePath, Classpath}
 
 import java.nio.file.{FileVisitor, Files, Path}
@@ -7,7 +8,7 @@ import java.util.jar.Manifest
 
 import scala.io.Codec
 
-object Implicits {
+object IoImplicits {
 
   implicit class XtensionClasspath(private val cp: Classpath) extends AnyVal {
 

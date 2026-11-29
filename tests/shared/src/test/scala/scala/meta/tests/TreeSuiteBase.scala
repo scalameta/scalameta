@@ -1,7 +1,7 @@
 package scala.meta.tests
 
 import scala.meta._
-import scala.meta.internal.common.Implicits
+import scala.meta.internal.CommonImplicits
 import scala.meta.internal.inputs._
 import scala.meta.internal.tokenizers.ScalametaTokenizer
 import scala.meta.tests.parsers.CommonTrees
@@ -119,8 +119,8 @@ abstract class TreeSuiteBase extends FunSuite with CommonTrees {
     def reprint(implicit dialect: Dialect): String = TreeSyntax.reprint(tree).toString
   }
 
-  protected implicit def implicitString(value: String): Implicits.ImplicitString =
-    new Implicits.ImplicitString(value)
+  protected implicit def implicitString(value: String): CommonImplicits.ImplicitString =
+    new CommonImplicits.ImplicitString(value)
 
   protected def assertOriginalSyntax(tree: Tree, original: String)(implicit loc: Location): Unit =
     assertNoDiff(tree.toString, original, tree.structure)

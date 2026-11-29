@@ -1,7 +1,7 @@
 package org.scalameta
 package tests
 
-import scala.meta.internal.common.Implicits._
+import scala.meta.internal.CommonImplicits._
 
 import scala.language.experimental.macros
 import scala.reflect.internal.util.Position
