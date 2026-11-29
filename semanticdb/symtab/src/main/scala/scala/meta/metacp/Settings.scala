@@ -2,7 +2,7 @@ package scala.meta.metacp
 
 import scala.meta.cli._
 import scala.meta.internal.io.PathIO
-import scala.meta.io.{AbsolutePath, Classpath}
+import scala.meta.io._
 
 import scala.annotation.tailrec
 
@@ -11,7 +11,7 @@ final class Settings private (
     val classpath: Classpath,
     val dependencyClasspath: Classpath,
     val scalaLibrarySynthetics: Boolean,
-    val par: Boolean,
+    val par: Int,
     val verbose: Boolean,
     val usejavacp: Boolean,
     val includeJdk: Boolean,
@@ -26,7 +26,7 @@ final class Settings private (
     classpath = Classpath(Nil),
     dependencyClasspath = Classpath(Nil),
     scalaLibrarySynthetics = false,
-    par = false,
+    par = 0,
     verbose = false,
     usejavacp = false,
     includeJdk = false,
@@ -47,7 +47,7 @@ final class Settings private (
 
   def withScalaLibrarySynthetics(include: Boolean): Settings = copy(scalaLibrarySynthetics = include)
 
-  def withPar(par: Boolean): Settings = copy(par = par)
+  def withPar(par: Int): Settings = copy(par = par)
 
   def withVerbose(verbose: Boolean): Settings = copy(verbose = verbose)
 
@@ -66,7 +66,7 @@ final class Settings private (
       classpath: Classpath = classpath,
       dependencyClasspath: Classpath = dependencyClasspath,
       scalaLibrarySynthetics: Boolean = scalaLibrarySynthetics,
-      par: Boolean = par,
+      par: Int = par,
       verbose: Boolean = verbose,
       usejavacp: Boolean = usejavacp,
       includeJdk: Boolean = includeJdk,
@@ -111,7 +111,10 @@ object Settings {
         loop(rest, settings.withScalaLibrarySynthetics(false))
       case "--include-scala-library-synthetics" :: rest =>
         loop(rest, settings.withScalaLibrarySynthetics(true))
-      case "--par" :: rest => loop(rest, settings.withPar(true))
+      case "--par" :: rest => rest.headOption.flatMap(_.toIntOption) match {
+          case Some(par) if par >= 0 => loop(rest.tail, settings.withPar(par))
+          case _ => loop(rest, settings.withPar(Int.MaxValue))
+        }
       case "--verbose" :: rest => loop(rest, settings.withVerbose(true))
       case "--usejavacp" :: rest => loop(rest, settings.withUsejavacp(true))
       case "--stub-broken-signatures" :: rest => loop(rest, settings.withStubBrokenSignatures(true))

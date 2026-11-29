@@ -11,14 +11,14 @@ import java.nio.file.Files
 class ArgsSuite extends munit.FunSuite {
 
   /** The `par` and the classpath arguments that metacp parses, and its stderr. */
-  private def metacpPar(args: String*): (Option[(Boolean, List[String])], String) = {
+  private def metacpPar(args: String*): (Option[(Int, List[String])], String) = {
     val (settings, _, stderr) = CliTestUtils
       .withReporter(reporter => metacp.Settings.parse(args.toList, reporter))
     (settings.map(settings => (settings.par, settings.classpathArgs)), stderr)
   }
 
   /** The classpath arguments, `verbose` and `par` that metacp parses, and its stderr. */
-  private def metacpParse(args: String*): (Option[(List[String], Boolean, Boolean)], String) = {
+  private def metacpParse(args: String*): (Option[(List[String], Boolean, Int)], String) = {
     val (settings, _, stderr) = CliTestUtils
       .withReporter(reporter => metacp.Settings.parse(args.toList, reporter))
     (settings.map(settings => (settings.classpathArgs, settings.verbose, settings.par)), stderr)
@@ -55,7 +55,7 @@ class ArgsSuite extends munit.FunSuite {
   }
 
   test("metacp: --out then --verbose")(
-    assertEquals(metacpParse("--out", "d", "--verbose"), (Some((Nil, true, false)), "")),
+    assertEquals(metacpParse("--out", "d", "--verbose"), (Some((Nil, true, 0)), "")),
   )
 
   test("metacp: --par then -1")(
@@ -63,11 +63,11 @@ class ArgsSuite extends munit.FunSuite {
   )
 
   test("metacp: -- then a flag")(
-    assertEquals(metacpParse("--", "--odd"), (Some((List("--odd"), false, false)), "")),
+    assertEquals(metacpParse("--", "--odd"), (Some((List("--odd"), false, 0)), "")),
   )
 
   test("metacp: --par then 2 and a directory")(
-    assertEquals(metacpParse("--par", "2", "dir"), (None, s"unsupported argument dir$EOL")),
+    assertEquals(metacpParse("--par", "2", "dir"), (Some((List("dir"), false, 2)), "")),
   )
 
   test("metacp: --out alone")(
@@ -84,10 +84,10 @@ class ArgsSuite extends munit.FunSuite {
     (None, s"--cache-dir is deprecated, use --out instead$EOL"),
   ))
 
-  test("metacp: a directory")(assertEquals(metacpParse("a"), (Some((List("a"), false, false)), "")))
+  test("metacp: a directory")(assertEquals(metacpParse("a"), (Some((List("a"), false, 0)), "")))
   test("metacp: an unknown flag")(assertEquals(metacpParse("-x"), (None, s"unsupported flag -x$EOL")))
-  test("metacp: no arguments")(assertEquals(metacpParse(), (Some((Nil, false, false)), "")))
-  test("metacp: -- alone")(assertEquals(metacpParse("--"), (Some((Nil, false, false)), "")))
+  test("metacp: no arguments")(assertEquals(metacpParse(), (Some((Nil, false, 0)), "")))
+  test("metacp: -- alone")(assertEquals(metacpParse("--"), (Some((Nil, false, 0)), "")))
 
   test("metacp: -- then two directories")(
     assertEquals(metacpParse("--", "a", "b"), (None, s"unsupported argument b$EOL")),
@@ -98,23 +98,23 @@ class ArgsSuite extends munit.FunSuite {
   )
 
   test("metacp: --par then -- and 2")(
-    assertEquals(metacpParse("--par", "--", "2"), (Some((List("2"), false, true)), "")),
+    assertEquals(metacpParse("--par", "--", "2"), (Some((List("2"), false, Int.MaxValue)), "")),
   )
 
   test("metacp: -- twice then a directory")(
-    assertEquals(metacpParse("--", "--", "a"), (Some((List("a"), false, false)), "")),
+    assertEquals(metacpParse("--", "--", "a"), (Some((List("a"), false, 0)), "")),
   )
 
   test("metacp: --par 2 as the last argument")(
-    assertEquals(metacpPar("--par", "2"), (Some((true, List("2"))), "")),
+    assertEquals(metacpPar("--par", "2"), (Some((2, Nil)), "")),
   )
 
   test("metacp: --par before a directory")(
-    assertEquals(metacpPar("--par", "dir"), (Some((true, List("dir"))), "")),
+    assertEquals(metacpPar("--par", "dir"), (Some((Int.MaxValue, List("dir"))), "")),
   )
 
   test("metacp: --par 0 as the last argument")(
-    assertEquals(metacpPar("--par", "0"), (Some((true, List("0"))), "")),
+    assertEquals(metacpPar("--par", "0"), (Some((0, Nil)), "")),
   )
 
 }
