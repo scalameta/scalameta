@@ -9,6 +9,7 @@ import scala.meta.tests.cli.CliTestUtils
 
 import java.io.File.pathSeparator
 import java.io.{ByteArrayOutputStream, IOException, PrintStream}
+import java.net.URI
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file._
 import java.util.Locale
@@ -1060,6 +1061,16 @@ class MetacpStatusSuite extends FunSuite {
     val synthetics = AbsolutePath(out.resolve("scala-library-synthetics-1.jar"))
     assertEquals(result.scalaLibrarySynthetics, Some(synthetics))
     assertNoDiff(stderr, "")
+  }
+
+  test("jar whose file system the caller opened") {
+    val in = jar("caller.jar", classfile("Coin"))
+    val fs = FileSystems
+      .newFileSystem(URI.create(s"jar:${in.toUri}"), new java.util.HashMap[String, String]())
+    try {
+      metacp(parse(tmp.resolve("out-caller"), in.toString))
+      assertEquals(fs.isOpen, false)
+    } finally if (fs.isOpen) fs.close()
   }
 
 }
