@@ -69,7 +69,7 @@ class ArgsSuite extends munit.FunSuite {
 
   test("metacp: --cache-dir alone") {
     val parsed = metacpParse("--cache-dir")
-    assertEquals(parsed, (None, s"unsupported flag --cache-dir$EOL"))
+    assertEquals(parsed, (None, s"--cache-dir is deprecated, use --out instead$EOL"))
   }
 
   test("metacp: --cache-dir then a directory")(assertEquals(

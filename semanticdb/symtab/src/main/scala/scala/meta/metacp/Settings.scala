@@ -37,8 +37,11 @@ final class Settings private (
 
   def withOut(out: AbsolutePath): Settings = copy(out = out)
 
+  private[meta] def withClasspath(classpath: Classpath, args: List[String]): Settings =
+    copy(classpath = classpath, classpathArgs = args)
   def withClasspath(classpath: Classpath): Settings =
-    copy(classpath = classpath, classpathArgs = classpath.entries.map(_.toString))
+    withClasspath(classpath, classpath.entries.map(_.toString))
+  def withClasspath(args: List[String]): Settings = withClasspath(Classpath.fromPaths(args), args)
 
   def withDependencyClasspath(classpath: Classpath): Settings = copy(dependencyClasspath = classpath)
 
@@ -87,41 +90,43 @@ final class Settings private (
 }
 
 object Settings {
-  def parse(args: List[String], reporter: Reporter): Option[Settings] = {
+
+  def parse(args: List[String]): Either[String, Settings] = {
     @tailrec
-    def loop(settings: Settings, allowOptions: Boolean, args: List[String]): Option[Settings] =
-      args match {
-        case "--" :: rest => loop(settings, false, rest)
-        case "--out" :: out :: rest if allowOptions =>
-          loop(settings.copy(out = AbsolutePath(out)), true, rest)
-        case "--cache-dir" :: _ :: _ if allowOptions =>
-          reporter.err.println("--cache-dir is deprecated, use --out instead")
-          None
-        case "--dependency-classpath" :: dependencyClasspath :: rest if allowOptions =>
-          loop(settings.copy(dependencyClasspath = Classpath(dependencyClasspath)), true, rest)
-        case "--exclude-scala-library-synthetics" :: rest if allowOptions =>
-          loop(settings.copy(scalaLibrarySynthetics = false), true, rest)
-        case "--include-scala-library-synthetics" :: rest if allowOptions =>
-          loop(settings.copy(scalaLibrarySynthetics = true), true, rest)
-        case "--par" :: rest if allowOptions => loop(settings.copy(par = true), true, rest)
-        case "--verbose" :: rest if allowOptions => loop(settings.copy(verbose = true), true, rest)
-        case "--usejavacp" :: rest if allowOptions => loop(settings.withUsejavacp(true), true, rest)
-        case "--stub-broken-signatures" :: rest if allowOptions =>
-          loop(settings.copy(stubBrokenSignatures = true), true, rest)
-        case "--log-broken-signatures" :: rest if allowOptions =>
-          loop(settings.copy(logBrokenSignatures = true), true, rest)
-        case flag :: _ if allowOptions && flag.startsWith("-") =>
-          reporter.err.println(s"unsupported flag $flag")
-          None
-        case cp :: Nil =>
-          val args = Classpath.toPaths(cp)
-          Some(settings.copy(classpath = Classpath.fromPaths(args), classpathArgs = args))
-        case _ :: arg :: _ =>
-          reporter.err.println(s"unsupported argument $arg")
-          None
-        case Nil => Some(settings)
-      }
-    loop(Settings(), allowOptions = true, args)
+    def loopNoOpts(args: List[String], settings: Settings): Either[String, Settings] = args match {
+      case arg :: rest =>
+        if (arg == "--") loopNoOpts(rest, settings)
+        else if (rest.isEmpty) Right(settings.withClasspath(Classpath.toPaths(arg)))
+        else Left(s"unsupported argument ${rest.head}")
+      case _ => Right(settings)
+    }
+    @tailrec
+    def loop(args: List[String], settings: Settings): Either[String, Settings] = args match {
+      case "--" :: rest => loopNoOpts(rest, settings)
+      case "--out" :: arg :: rest => loop(rest, settings.withOut(AbsolutePath(arg)))
+      case "--cache-dir" :: _ => Left("--cache-dir is deprecated, use --out instead")
+      case "--dependency-classpath" :: arg :: rest =>
+        loop(rest, settings.withDependencyClasspath(Classpath(arg)))
+      case "--exclude-scala-library-synthetics" :: rest =>
+        loop(rest, settings.withScalaLibrarySynthetics(false))
+      case "--include-scala-library-synthetics" :: rest =>
+        loop(rest, settings.withScalaLibrarySynthetics(true))
+      case "--par" :: rest => loop(rest, settings.withPar(true))
+      case "--verbose" :: rest => loop(rest, settings.withVerbose(true))
+      case "--usejavacp" :: rest => loop(rest, settings.withUsejavacp(true))
+      case "--stub-broken-signatures" :: rest => loop(rest, settings.withStubBrokenSignatures(true))
+      case "--log-broken-signatures" :: rest => loop(rest, settings.withLogBrokenSignatures(true))
+      case arg :: _ if arg.startsWith("-") => Left(s"unsupported flag $arg")
+      case _ => loopNoOpts(args, settings)
+    }
+    loop(args, new Settings())
+  }
+
+  def parse(args: List[String], reporter: Reporter): Option[Settings] = parse(args) match {
+    case Left(msg) =>
+      reporter.err.println(msg)
+      None
+    case Right(settings) => Some(settings)
   }
 
   def defaultOut: AbsolutePath = PathIO.workingDirectory.resolve("out")
