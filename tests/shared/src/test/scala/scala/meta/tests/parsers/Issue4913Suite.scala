@@ -18,7 +18,7 @@ class Issue4913Suite extends ParseSuite {
       val line = code.split("\n", -1)(pos.startLine)
       sb.append(label).append(": ").append(line.patch(pos.startColumn, "@@", 0)).append("\n")
     }
-    dialect(code).parse[Source].get.traverse {
+    code.parseWith[Source](dialect).get.traverse {
       case t: Ctor.Primary =>
         at("ctor", t)
         at("ctor name", t.name)

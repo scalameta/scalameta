@@ -85,7 +85,7 @@ class CorpusBenchmark {
     var i = 0
     while (i < inputs.length) {
       val (src, dialect) = inputs(i)
-      bh.consume((dialect, Input.String(src)).tokenize.get)
+      bh.consume(Input.String(src).tokenizeWith(dialect).get)
       i += 1
     }
   }
@@ -95,7 +95,7 @@ class CorpusBenchmark {
     var i = 0
     while (i < inputs.length) {
       val (src, dialect) = inputs(i)
-      bh.consume((dialect, Input.String(src)).parse[Source].get)
+      bh.consume(Input.String(src).parseWith[Source](dialect).get)
       i += 1
     }
   }

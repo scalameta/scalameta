@@ -38,7 +38,7 @@ class TreeSuite extends TreeSuiteBase {
   // The same `Term.Name` shape appears both at binding sites (definitions) and use sites
   // (references); `isDefinition`/`isReference` let callers tell them apart.
   test("Name.isDefinition/isReference: val binding vs use") {
-    val tree = dialects.Scala213("val x = y").parse[Stat].get
+    val tree = "val x = y".parseWith[Stat](dialects.Scala213).get
     val names = tree.collect { case n: Term.Name => n.value -> n }.toMap
     assert(names("x").isDefinition)
     assert(!names("x").isReference)
@@ -47,7 +47,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Name.isDefinition/isReference: def binding vs use") {
-    val tree = dialects.Scala213("def foo = bar").parse[Stat].get
+    val tree = "def foo = bar".parseWith[Stat](dialects.Scala213).get
     val names = tree.collect { case n: Term.Name => n.value -> n }.toMap
     assert(names("foo").isDefinition)
     assert(names("bar").isReference)
@@ -71,7 +71,7 @@ class TreeSuite extends TreeSuiteBase {
   test(s"Unary opMap size")(assertEquals(Unary.opMap.size, 4))
 
   test("parentOrNull/parentOrNoTree walk the parent chain without Option") {
-    val tree = dialects.Scala213("val x = y").parse[Stat].get
+    val tree = "val x = y".parseWith[Stat](dialects.Scala213).get
     val name = tree.collect { case n: Term.Name => n }.find(_.value == "y").get
     // one step up reaches the enclosing tree, matching the Option-based parent
     assertEquals(name.parentOrNull, name.parent.get)

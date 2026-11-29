@@ -6,13 +6,20 @@ import scala.meta.inputs._
 
 private[meta] trait Api {
 
-  implicit class XtensionTokenizeInputLike[T](inputLike: T) {
+  implicit class XtensionTokenizeInputLike[T](self: T) {
+
+    def tokenizeWith(
+        dialect: Dialect,
+    )(implicit convert: Convert[T, Input], tokenizer: Tokenize): Tokenized = {
+      val input = convert(self)
+      input.tokenizerOptions.getTokenize.apply(input, dialect)
+    }
 
     def tokenize(implicit
         convert: Convert[T, Input],
         tokenize: Tokenize,
         dialect: Dialect,
-    ): Tokenized = (dialect, convert(inputLike)).tokenize
+    ): Tokenized = tokenizeWith(dialect)
 
   }
 

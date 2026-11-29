@@ -8073,7 +8073,7 @@ class PatternDesugaringSuite extends SemanticdbSuite {
   private def checkPatOwner(name: String, code: String, expected: String)(implicit
       loc: munit.Location,
   ): Unit = test(s"patOwner: $name") {
-    val tree = dialects.Scala213(code).parse[Stat].get
+    val tree = code.parseWith[Stat](dialects.Scala213).get
     val mtree = tree.collect { case t @ (_: Pat.Var | _: Term.Name) if t.toString == "a" => t }.head
     val obtained = patOwner(mtree) match {
       case null => "null"

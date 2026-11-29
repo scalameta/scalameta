@@ -30,7 +30,7 @@ class ChildrenSuite extends ParseSuite {
       """|
          |class Foo derives A[T], B[T] {  }
          |""".stripMargin
-    val tree = dialects.Scala3(source).parse[Stat].get
+    val tree = source.parseWith[Stat](dialects.Scala3).get
     val containsBinaryCompatFields = tree.hasChild {
       case t: Template => t.hasChild(c => c.is[Type.Apply] && c.toString == "A[T]")
       case _ => false

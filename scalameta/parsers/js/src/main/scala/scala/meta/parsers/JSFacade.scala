@@ -82,7 +82,7 @@ object JSFacade {
   private[this] def parse[A <: Tree: Parse](code: String, settings: Settings): js.Dictionary[Any] =
     extractDialect(settings) match {
       case Left(error) => js.Dictionary("error" -> error)
-      case Right(dialect) => dialect(code).parse[A] match {
+      case Right(dialect) => code.parseWith[A](dialect) match {
           case x: Parsed.Success[_] => toNode(x.tree).asInstanceOf[js.Dictionary[Any]]
           case x: Parsed.Error => js.Dictionary(
               "error" -> x.message,

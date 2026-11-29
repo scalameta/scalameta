@@ -295,8 +295,10 @@ class SurfaceSuite extends FunSuite {
          |* T(implicit scala.meta.prettyprinters.Structure[T]).structure: String
          |* T(implicit scala.meta.prettyprinters.Syntax[T]).syntax: String
          |* T.parse(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input], scala.meta.parsers.Parse[U], scala.meta.Dialect): scala.meta.parsers.Parsed[U]
+         |* T.parseWith(scala.meta.Dialect)(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input], scala.meta.parsers.Parse[U]): scala.meta.parsers.Parsed[U]
          |* T.show(implicit Style[T]): String
          |* T.tokenize(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input], scala.meta.tokenizers.Tokenize, scala.meta.Dialect): scala.meta.tokenizers.Tokenized
+         |* T.tokenizeWith(scala.meta.Dialect)(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input], scala.meta.tokenizers.Tokenize): scala.meta.tokenizers.Tokenized
          |* T.withDialectIfRootAndNotSet(implicit scala.meta.Dialect): T
          |* scala.meta.Dialect.apply(T)(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input]): (scala.meta.Dialect, scala.meta.inputs.Input)
          |* scala.meta.Dialect.apply(scala.meta.Tree): (scala.meta.Dialect, scala.meta.Tree)

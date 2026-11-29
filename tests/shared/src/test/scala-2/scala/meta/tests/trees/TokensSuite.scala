@@ -9,13 +9,13 @@ class TokensSuite extends TreeSuiteBase {
   implicit val dialect: Dialect = dialects.Scala211
 
   test("Tree.tokens: parsed, same dialect") {
-    val tree = dialects.Scala211("foo + bar // baz").parse[Term].get
+    val tree = "foo + bar // baz".parse[Term].get
     assertEquals(tree.syntax, "foo + bar // baz")
     assertEquals(tree.tokens.syntax, "foo + bar // baz")
   }
 
   test("Tree.tokens: parsed, different dialect") {
-    val tree = dialects.Scala210("foo + bar // baz").parse[Term].get
+    val tree = "foo + bar // baz".parseWith[Term](dialects.Scala210).get
     assertEquals(tree.toString, "foo + bar // baz")
     val tokens = tree.tokens
     assertEquals(tokens.syntax, "foo + bar // baz")
@@ -66,7 +66,7 @@ class TokensSuite extends TreeSuiteBase {
   }
 
   test("inline can be used as an identifier") {
-    val tree = dialects.Scala211("{ val inline = 42 }").parse[Term].get
+    val tree = "{ val inline = 42 }".parse[Term].get
     assertEquals(tree.syntax, "{ val inline = 42 }")
   }
 

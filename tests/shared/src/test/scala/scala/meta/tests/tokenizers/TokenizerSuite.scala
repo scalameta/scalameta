@@ -3,6 +3,7 @@ package tokenizers
 
 import scala.meta._
 import scala.meta.parsers.Parse
+import scala.meta.tests.io.TestTree
 import scala.meta.tests.parsers.MoreHelpers._
 import scala.meta.tokenizers.TokenizerOptions
 import scala.meta.tokens.Token._
@@ -14,6 +15,14 @@ class TokenizerSuite extends BaseTokenizerSuite {
   override protected implicit val dialect: Dialect = dialects.Scala211
   override protected implicit def tokenizerOptions: TokenizerOptions =
     new TokenizerOptions(groupWhitespace = true)
+
+  private val tmp = FunFixture[AbsolutePath](_ => TestTree.mkdtemp(), TestTree.delete)
+
+  private def writeFile(root: AbsolutePath): AbsolutePath = {
+    val path = root.resolve("a.scala")
+    TestTree.writeBytes(path, Array[Byte]('a'))
+    path
+  }
 
   test("showCode without comments - simple")(
     assertTokenizedAsSyntax("class C  {\t val x = 2}\n\n", "class C  {\t val x = 2}\n\n"),
@@ -3051,6 +3060,59 @@ class TokenizerSuite extends BaseTokenizerSuite {
     testTokenizedStructLinesEscaped(s"$title (2.12)", dialects.Scala212)(code, exp212)
     testTokenizedStructLinesEscaped(s"$title (2.13)", dialects.Scala213)(code, exp213)
     testTokenizedStructLinesEscaped(s"$title (3.0)", dialects.Scala30)(code, exp3)
+  }
+
+  test("string, full implicit list") {
+    val tokens = "a".tokenize(implicitly, implicitly, dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("input, full implicit list") {
+    val tokens = Input.String("a").tokenize(implicitly, implicitly, dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("string, named implicit list") {
+    val tokens = "a".tokenize(convert = implicitly, tokenize = implicitly, dialect = dialects.Scala3)
+      .get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("input, named implicit list") {
+    val tokens = Input.String("a")
+      .tokenize(convert = implicitly, tokenize = implicitly, dialect = dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("tokens, named implicit list") {
+    val tokens = "a".tokenize.get
+      .tokenize(convert = implicitly, tokenize = implicitly, dialect = dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("string, explicit dialect") {
+    val tokens = "a".tokenizeWith(dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("input, explicit dialect") {
+    val tokens = Input.String("a").tokenizeWith(dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("tokens, explicit dialect") {
+    val tokens = "a".tokenize.get.tokenizeWith(dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  tmp.test("path, explicit dialect") { root =>
+    val tokens = writeFile(root).tokenizeWith(dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  tmp.test("file, explicit dialect") { root =>
+    val tokens = writeFile(root).toFile.tokenizeWith(dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
   }
 
 }
