@@ -634,8 +634,10 @@ class NameRewriteSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|[10:2..10:7): d.foo => *(Int)
        |  Int => scala/math/Ordering.Int.
-       |[14:12..14:17): d.foo => *[Int]
+       |[14:2..14:26): for (x <- d.foo) yield x => orig(d.foo).map[Int]({(x) => orig(x)})
+       |  map => scala/collection/immutable/List#map().
        |  Int => scala/Int#
+       |  x => local0
        |[14:12..14:17): d.foo => *(Int)
        |  Int => scala/math/Ordering.Int.
        |[15:4..15:9): d.foo => toS(*)
@@ -765,12 +767,16 @@ class NameRewriteSuite extends SemanticdbSuite {
        |  d.foo.map(x => x)
        |}
        |""".stripMargin,
-    """|[6:12..6:17): d.foo => *[Int]
+    """|[6:2..6:26): for (x <- d.foo) yield x => orig(d.foo).map[Int]({(x) => orig(x)})
+       |  map => scala/collection/immutable/List#map().
        |  Int => scala/Int#
-       |[7:12..7:17): d.foo => *[Int]
+       |  x => local0
+       |[7:2..7:42): for (x <- d.foo; y <- d.bar) yield x + y => orig(d.foo).flatMap[Int]({(x) => orig(d.bar).map[Int]({(y) => orig(x + y)})})
+       |  flatMap => scala/collection/immutable/List#flatMap().
        |  Int => scala/Int#
-       |[7:24..7:29): d.bar => *[Int]
-       |  Int => scala/Int#
+       |  x => local1
+       |  map => scala/collection/immutable/List#map().
+       |  y => local2
        |[8:2..8:11): d.foo.map => *[Int]
        |  Int => scala/Int#
        |""".stripMargin,
@@ -946,32 +952,35 @@ class NameRewriteSuite extends SemanticdbSuite {
   checkSection(
     "other fors over a selection on a Dynamic: synthetics",
     dynamicOtherFors,
-    """|[19:12..19:17): a.foo => *[Unit]
+    """|[19:2..19:29): for (x <- a.foo) println(x) => orig(a.foo).foreach[Unit]({(x) => orig(println(x))})
+       |  foreach => scala/collection/immutable/List#foreach().
        |  Unit => scala/Unit#
-       |[20:2..20:35): for (x <- a.foo if x > 0) yield x => orig(a.foo if x > 0).map[Int]({(x) => orig(x)})
+       |  x => local0
+       |[20:2..20:35): for (x <- a.foo if x > 0) yield x => orig(a.foo).withFilter({(x) => orig(x > 0)}).map[Int]({(x) => orig(x)})
+       |  withFilter => scala/collection/IterableOps#withFilter().
+       |  x => local1
        |  map => scala/collection/WithFilter#map().
        |  Int => scala/Int#
-       |  x => local1
-       |[21:2..21:26): for (x <- b.foo) yield x => *((`macro-expandee` : ClassTag[Int]))
+       |[21:2..21:26): for (x <- b.foo) yield x => orig(b.foo).map[Int]({(x) => orig(x)})((`macro-expandee` : ClassTag[Int]))
+       |  map => scala/collection/ArrayOps#map().
+       |  Int => scala/Int#
+       |  x => local2
        |  ClassTag => scala/reflect/ClassTag#
-       |  Int => scala/Int#
-       |[21:12..21:17): b.foo => *[Int]
-       |  Int => scala/Int#
        |[21:12..21:17): b.foo => intArrayOps(*)
        |  intArrayOps => scala/Predef.intArrayOps().
        |[21:12..21:17): b.foo => *(Int)
        |  Int => scala/math/Ordering.Int.
-       |[22:2..22:39): for (x <- xs; y <- a.foo) yield x + y => orig(xs).flatMap[Int]({(x) => orig(y <- a.foo) yield x + y)})
+       |[22:2..22:39): for (x <- xs; y <- a.foo) yield x + y => orig(xs).flatMap[Int]({(x) => orig(a.foo).map[Int]({(y) => orig(x + y)})})
        |  flatMap => scala/collection/immutable/List#flatMap().
        |  Int => scala/Int#
        |  x => local3
-       |[22:21..22:26): a.foo => *[Int]
-       |  Int => scala/Int#
-       |[23:12..23:17): a.foo => *[Int]
-       |  Int => scala/Int#
-       |[23:19..23:39): y <- xs) yield x + y => orig(xs).map[Int]({(y) => orig(x + y)})
        |  map => scala/collection/immutable/List#map().
+       |  y => local4
+       |[23:2..23:39): for (x <- a.foo; y <- xs) yield x + y => orig(a.foo).flatMap[Int]({(x) => orig(xs).map[Int]({(y) => orig(x + y)})})
+       |  flatMap => scala/collection/immutable/List#flatMap().
        |  Int => scala/Int#
+       |  x => local5
+       |  map => scala/collection/immutable/List#map().
        |  y => local6
        |[24:2..24:31): for ((x, 1) <- c.foo) yield x => orig(c.foo).map[Int]({(x$1) => orig(x)})
        |  map => scala/collection/WithFilter#map().
@@ -1074,11 +1083,11 @@ class NameRewriteSuite extends SemanticdbSuite {
        |[5:6..5:7): a <= _empty_/n6e.a.
        |[5:14..5:17): n6d => _empty_/n6d#
        |[5:17..5:17):  => _empty_/n6d#`<init>`().
-       |[6:7..6:8): x <= local1
+       |[6:7..6:8): x <= local0
        |[6:12..6:13): a => _empty_/n6e.a.
        |[6:14..6:17): foo => _empty_/n6d#selectDynamic().
        |[6:19..6:20): y <= local2
-       |[6:23..6:24): x => local1
+       |[6:23..6:24): x => local0
        |[6:25..6:26): + => scala/Int#`+`(+4).
        |[6:36..6:37): y => local2
        |""".stripMargin,
@@ -1121,13 +1130,12 @@ class NameRewriteSuite extends SemanticdbSuite {
        |  for (x <- a.foo; y = x + 1) yield y
        |}
        |""".stripMargin,
-    """|[6:2..6:37): for (x <- a.foo; y = x + 1) yield y => orig(x <- a.foo; y = x + 1).map[Int]({(x$1) => orig(y)})
+    """|[6:2..6:37): for (x <- a.foo; y = x + 1) yield y => orig(a.foo).map[Tuple2[Int, Int]]({(x) => orig(y = x + 1)}).map[Int]({(x$1) => orig(y)})
        |  map => scala/collection/immutable/List#map().
-       |  Int => scala/Int#
-       |  x$1 => local0
-       |[6:12..6:17): a.foo => *[Tuple2[Int, Int]]
        |  Tuple2 => scala/Tuple2#
        |  Int => scala/Int#
+       |  x => local0
+       |  x$1 => local1
        |""".stripMargin,
     "Synthetics",
     ScalaVersion.Scala212 ->

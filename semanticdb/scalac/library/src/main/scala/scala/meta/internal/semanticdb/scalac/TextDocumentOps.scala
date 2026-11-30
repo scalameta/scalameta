@@ -2670,7 +2670,8 @@ trait TextDocumentOps {
   }
 
   private def isSyntheticForName(gt: g.Select): Boolean = isForName(gt.name) &&
-    gt.pos == gt.qualifier.pos
+    // the points of equal ranges may differ, as on a `Dynamic`; `==` also accepts offsets
+    (gt.pos.sameRange(gt.qualifier.pos) || gt.pos == gt.qualifier.pos)
 
   private def isSyntheticOtherName(gt: g.Select): Boolean = isOtherName(gt.name) &&
     gt.pos == gt.qualifier.pos
