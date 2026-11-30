@@ -807,6 +807,349 @@ class NameRewriteSuite extends SemanticdbSuite {
          |""".stripMargin,
   )
 
+  private val dynamicOtherFors =
+    """|import scala.language.dynamics
+       |class n5y extends Dynamic {
+       |  def selectDynamic(n: String): List[Int] = null
+       |}
+       |class n5z extends Dynamic {
+       |  def selectDynamic(n: String)(implicit o: Ordering[Int]): Array[Int] = null
+       |}
+       |class n6b extends Dynamic {
+       |  def selectDynamic(n: String): List[(Int, Int)] = null
+       |}
+       |class n6c extends Dynamic {
+       |  def selectDynamic[T](n: String): List[T] = null
+       |}
+       |object n6a {
+       |  val a = new n5y
+       |  val b = new n5z
+       |  val c = new n6b
+       |  val d = new n6c
+       |  def xs: List[Int] = null
+       |  for (x <- a.foo) println(x)
+       |  for (x <- a.foo if x > 0) yield x
+       |  for (x <- b.foo) yield x
+       |  for (x <- xs; y <- a.foo) yield x + y
+       |  for (x <- a.foo; y <- xs) yield x + y
+       |  for ((x, 1) <- c.foo) yield x
+       |  for (x <- d.foo[Int]) yield x
+       |}
+       |""".stripMargin
+
+  occurrences(
+    "other fors over a selection on a Dynamic",
+    dynamicOtherFors,
+    """|[0:7..0:12): scala => scala/
+       |[0:13..0:21): language => scala/language.
+       |[0:22..0:30): dynamics => scala/language.dynamics.
+       |[1:6..1:9): n5y <= _empty_/n5y#
+       |[1:10..1:10):  <= _empty_/n5y#`<init>`().
+       |[1:18..1:25): Dynamic => scala/Dynamic#
+       |[1:25..1:25):  => java/lang/Object#`<init>`().
+       |[2:6..2:19): selectDynamic <= _empty_/n5y#selectDynamic().
+       |[2:20..2:21): n <= _empty_/n5y#selectDynamic().(n)
+       |[2:23..2:29): String => scala/Predef.String#
+       |[2:32..2:36): List => scala/package.List#
+       |[2:37..2:40): Int => scala/Int#
+       |[4:6..4:9): n5z <= _empty_/n5z#
+       |[4:10..4:10):  <= _empty_/n5z#`<init>`().
+       |[4:18..4:25): Dynamic => scala/Dynamic#
+       |[4:25..4:25):  => java/lang/Object#`<init>`().
+       |[5:6..5:19): selectDynamic <= _empty_/n5z#selectDynamic().
+       |[5:20..5:21): n <= _empty_/n5z#selectDynamic().(n)
+       |[5:23..5:29): String => scala/Predef.String#
+       |[5:40..5:41): o <= _empty_/n5z#selectDynamic().(o)
+       |[5:43..5:51): Ordering => scala/package.Ordering#
+       |[5:52..5:55): Int => scala/Int#
+       |[5:59..5:64): Array => scala/Array#
+       |[5:65..5:68): Int => scala/Int#
+       |[7:6..7:9): n6b <= _empty_/n6b#
+       |[7:10..7:10):  <= _empty_/n6b#`<init>`().
+       |[7:18..7:25): Dynamic => scala/Dynamic#
+       |[7:25..7:25):  => java/lang/Object#`<init>`().
+       |[8:6..8:19): selectDynamic <= _empty_/n6b#selectDynamic().
+       |[8:20..8:21): n <= _empty_/n6b#selectDynamic().(n)
+       |[8:23..8:29): String => scala/Predef.String#
+       |[8:32..8:36): List => scala/package.List#
+       |[8:38..8:41): Int => scala/Int#
+       |[8:43..8:46): Int => scala/Int#
+       |[10:6..10:9): n6c <= _empty_/n6c#
+       |[10:10..10:10):  <= _empty_/n6c#`<init>`().
+       |[10:18..10:25): Dynamic => scala/Dynamic#
+       |[10:25..10:25):  => java/lang/Object#`<init>`().
+       |[11:6..11:19): selectDynamic <= _empty_/n6c#selectDynamic().
+       |[11:20..11:21): T <= _empty_/n6c#selectDynamic().[T]
+       |[11:23..11:24): n <= _empty_/n6c#selectDynamic().(n)
+       |[11:26..11:32): String => scala/Predef.String#
+       |[11:35..11:39): List => scala/package.List#
+       |[11:40..11:41): T => _empty_/n6c#selectDynamic().[T]
+       |[13:7..13:10): n6a <= _empty_/n6a.
+       |[14:6..14:7): a <= _empty_/n6a.a.
+       |[14:14..14:17): n5y => _empty_/n5y#
+       |[14:17..14:17):  => _empty_/n5y#`<init>`().
+       |[15:6..15:7): b <= _empty_/n6a.b.
+       |[15:14..15:17): n5z => _empty_/n5z#
+       |[15:17..15:17):  => _empty_/n5z#`<init>`().
+       |[16:6..16:7): c <= _empty_/n6a.c.
+       |[16:14..16:17): n6b => _empty_/n6b#
+       |[16:17..16:17):  => _empty_/n6b#`<init>`().
+       |[17:6..17:7): d <= _empty_/n6a.d.
+       |[17:14..17:17): n6c => _empty_/n6c#
+       |[17:17..17:17):  => _empty_/n6c#`<init>`().
+       |[18:6..18:8): xs <= _empty_/n6a.xs().
+       |[18:10..18:14): List => scala/package.List#
+       |[18:15..18:18): Int => scala/Int#
+       |[19:7..19:8): x <= local0
+       |[19:12..19:13): a => _empty_/n6a.a.
+       |[19:14..19:17): foo => _empty_/n5y#selectDynamic().
+       |[19:19..19:26): println => scala/Predef.println(+1).
+       |[19:27..19:28): x => local0
+       |[20:7..20:8): x <= local1
+       |[20:12..20:13): a => _empty_/n6a.a.
+       |[20:14..20:17): foo => _empty_/n5y#selectDynamic().
+       |[20:21..20:22): x => local1
+       |[20:23..20:24): > => scala/Int#`>`(+3).
+       |[20:34..20:35): x => local1
+       |[21:7..21:8): x <= local2
+       |[21:12..21:13): b => _empty_/n6a.b.
+       |[21:14..21:17): foo => _empty_/n5z#selectDynamic().
+       |[21:25..21:26): x => local2
+       |[22:7..22:8): x <= local3
+       |[22:12..22:14): xs => _empty_/n6a.xs().
+       |[22:16..22:17): y <= local4
+       |[22:21..22:22): a => _empty_/n6a.a.
+       |[22:23..22:26): foo => _empty_/n5y#selectDynamic().
+       |[22:34..22:35): x => local3
+       |[22:36..22:37): + => scala/Int#`+`(+4).
+       |[22:38..22:39): y => local4
+       |[23:7..23:8): x <= local5
+       |[23:12..23:13): a => _empty_/n6a.a.
+       |[23:14..23:17): foo => _empty_/n5y#selectDynamic().
+       |[23:19..23:20): y <= local6
+       |[23:24..23:26): xs => _empty_/n6a.xs().
+       |[23:34..23:35): x => local5
+       |[23:36..23:37): + => scala/Int#`+`(+4).
+       |[23:38..23:39): y => local6
+       |[24:8..24:9): x <= local8
+       |[24:17..24:18): c => _empty_/n6a.c.
+       |[24:19..24:22): foo => _empty_/n6b#selectDynamic().
+       |[24:30..24:31): x => local8
+       |[25:7..25:8): x <= local9
+       |[25:12..25:13): d => _empty_/n6a.d.
+       |[25:14..25:17): foo => _empty_/n6c#selectDynamic().
+       |[25:18..25:21): Int => scala/Int#
+       |[25:30..25:31): x => local9
+       |""".stripMargin,
+  )
+
+  checkSection(
+    "other fors over a selection on a Dynamic: synthetics",
+    dynamicOtherFors,
+    """|[19:12..19:17): a.foo => *[Unit]
+       |  Unit => scala/Unit#
+       |[20:2..20:35): for (x <- a.foo if x > 0) yield x => orig(a.foo if x > 0).map[Int]({(x) => orig(x)})
+       |  map => scala/collection/WithFilter#map().
+       |  Int => scala/Int#
+       |  x => local1
+       |[21:2..21:26): for (x <- b.foo) yield x => *((`macro-expandee` : ClassTag[Int]))
+       |  ClassTag => scala/reflect/ClassTag#
+       |  Int => scala/Int#
+       |[21:12..21:17): b.foo => *[Int]
+       |  Int => scala/Int#
+       |[21:12..21:17): b.foo => intArrayOps(*)
+       |  intArrayOps => scala/Predef.intArrayOps().
+       |[21:12..21:17): b.foo => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[22:2..22:39): for (x <- xs; y <- a.foo) yield x + y => orig(xs).flatMap[Int]({(x) => orig(y <- a.foo) yield x + y)})
+       |  flatMap => scala/collection/immutable/List#flatMap().
+       |  Int => scala/Int#
+       |  x => local3
+       |[22:21..22:26): a.foo => *[Int]
+       |  Int => scala/Int#
+       |[23:12..23:17): a.foo => *[Int]
+       |  Int => scala/Int#
+       |[23:19..23:39): y <- xs) yield x + y => orig(xs).map[Int]({(y) => orig(x + y)})
+       |  map => scala/collection/immutable/List#map().
+       |  Int => scala/Int#
+       |  y => local6
+       |[24:2..24:31): for ((x, 1) <- c.foo) yield x => orig(c.foo).map[Int]({(x$1) => orig(x)})
+       |  map => scala/collection/WithFilter#map().
+       |  Int => scala/Int#
+       |  x$1 => local7
+       |[25:12..25:22): d.foo[Int] => *[Int]
+       |  Int => scala/Int#
+       |""".stripMargin,
+    "Synthetics",
+    ScalaVersion.Scala212 ->
+      """|[19:12..19:17): a.foo => *[Unit]
+         |  Unit => scala/Unit#
+         |[20:2..20:35): for (x <- a.foo if x > 0) yield x => orig(a.foo if x > 0).map[Int, List[Int]]({(x) => orig(x)})(List.canBuildFrom[Int])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local1
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[21:2..21:26): for (x <- b.foo) yield x => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+         |  canBuildFrom => scala/Array.canBuildFrom().
+         |  ClassTag => scala/reflect/ClassTag#
+         |  Int => scala/Int#
+         |[21:12..21:13): b => intArrayOps(*)
+         |  intArrayOps => scala/Predef.intArrayOps().
+         |[21:12..21:13): b => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[21:12..21:17): b.foo => *[Int, Array[Int]]
+         |  Int => scala/Int#
+         |  Array => scala/Array#
+         |[22:2..22:39): for (x <- xs; y <- a.foo) yield x + y => orig(xs).flatMap[Int, List[Int]]({(x) => orig(y <- a.foo) yield x + y)})(List.canBuildFrom[Int])
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local3
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[22:16..22:39): y <- a.foo) yield x + y => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[22:21..22:26): a.foo => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[23:2..23:39): for (x <- a.foo; y <- xs) yield x + y => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[23:12..23:17): a.foo => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[23:19..23:39): y <- xs) yield x + y => orig(xs).map[Int, List[Int]]({(y) => orig(x + y)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  y => local6
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[24:2..24:31): for ((x, 1) <- c.foo) yield x => orig(c.foo).map[Int, List[Int]]({(x$1) => orig(x)})(List.canBuildFrom[Int])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x$1 => local7
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[25:2..25:31): for (x <- d.foo[Int]) yield x => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[25:12..25:22): d.foo[Int] => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |""".stripMargin,
+  )
+
+  checkSection(
+    "a for over a selection on a Dynamic, with a value definition: occurrences",
+    """|import scala.language.dynamics
+       |class n6d extends Dynamic {
+       |  def selectDynamic(n: String): List[Int] = null
+       |}
+       |object n6e {
+       |  val a = new n6d
+       |  for (x <- a.foo; y = x + 1) yield y
+       |}
+       |""".stripMargin,
+    """|[0:7..0:12): scala => scala/
+       |[0:13..0:21): language => scala/language.
+       |[0:22..0:30): dynamics => scala/language.dynamics.
+       |[1:6..1:9): n6d <= _empty_/n6d#
+       |[1:10..1:10):  <= _empty_/n6d#`<init>`().
+       |[1:18..1:25): Dynamic => scala/Dynamic#
+       |[1:25..1:25):  => java/lang/Object#`<init>`().
+       |[2:6..2:19): selectDynamic <= _empty_/n6d#selectDynamic().
+       |[2:20..2:21): n <= _empty_/n6d#selectDynamic().(n)
+       |[2:23..2:29): String => scala/Predef.String#
+       |[2:32..2:36): List => scala/package.List#
+       |[2:37..2:40): Int => scala/Int#
+       |[4:7..4:10): n6e <= _empty_/n6e.
+       |[5:6..5:7): a <= _empty_/n6e.a.
+       |[5:14..5:17): n6d => _empty_/n6d#
+       |[5:17..5:17):  => _empty_/n6d#`<init>`().
+       |[6:7..6:8): x <= local1
+       |[6:12..6:13): a => _empty_/n6e.a.
+       |[6:14..6:17): foo => _empty_/n6d#selectDynamic().
+       |[6:19..6:20): y <= local2
+       |[6:23..6:24): x => local1
+       |[6:25..6:26): + => scala/Int#`+`(+4).
+       |[6:36..6:37): y => local2
+       |""".stripMargin,
+    "Occurrences",
+    ScalaVersion.Scala212 ->
+      """|[0:7..0:12): scala => scala/
+         |[0:13..0:21): language => scala/language.
+         |[0:22..0:30): dynamics => scala/language.dynamics.
+         |[1:6..1:9): n6d <= _empty_/n6d#
+         |[1:10..1:10):  <= _empty_/n6d#`<init>`().
+         |[1:18..1:25): Dynamic => scala/Dynamic#
+         |[1:25..1:25):  => java/lang/Object#`<init>`().
+         |[2:6..2:19): selectDynamic <= _empty_/n6d#selectDynamic().
+         |[2:20..2:21): n <= _empty_/n6d#selectDynamic().(n)
+         |[2:23..2:29): String => scala/Predef.String#
+         |[2:32..2:36): List => scala/package.List#
+         |[2:37..2:40): Int => scala/Int#
+         |[4:7..4:10): n6e <= _empty_/n6e.
+         |[5:6..5:7): a <= _empty_/n6e.a.
+         |[5:14..5:17): n6d => _empty_/n6d#
+         |[5:17..5:17):  => _empty_/n6d#`<init>`().
+         |[6:7..6:8): x <= local1
+         |[6:12..6:13): a => _empty_/n6e.a.
+         |[6:14..6:17): foo => _empty_/n6d#selectDynamic().
+         |[6:19..6:20): y <= local2
+         |[6:23..6:24): x => local1
+         |[6:25..6:26): + => scala/Int#`+`(+4).
+         |[6:36..6:37): y => local2
+         |""".stripMargin,
+  )
+
+  checkSection(
+    "a for over a selection on a Dynamic, with a value definition: synthetics",
+    """|import scala.language.dynamics
+       |class n6d extends Dynamic {
+       |  def selectDynamic(n: String): List[Int] = null
+       |}
+       |object n6e {
+       |  val a = new n6d
+       |  for (x <- a.foo; y = x + 1) yield y
+       |}
+       |""".stripMargin,
+    """|[6:2..6:37): for (x <- a.foo; y = x + 1) yield y => orig(x <- a.foo; y = x + 1).map[Int]({(x$1) => orig(y)})
+       |  map => scala/collection/immutable/List#map().
+       |  Int => scala/Int#
+       |  x$1 => local0
+       |[6:12..6:17): a.foo => *[Tuple2[Int, Int]]
+       |  Tuple2 => scala/Tuple2#
+       |  Int => scala/Int#
+       |""".stripMargin,
+    "Synthetics",
+    ScalaVersion.Scala212 ->
+      """|[6:2..6:37): for (x <- a.foo; y = x + 1) yield y => orig(x <- a.foo; y = x + 1).map[Int, List[Int]]({(x$1) => orig(y)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x$1 => local0
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[6:7..6:28): x <- a.foo; y = x + 1 => *(List.canBuildFrom[Tuple2[Int, Int]])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[6:12..6:17): a.foo => *[Tuple2[Int, Int], List[Tuple2[Int, Int]]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |""".stripMargin,
+  )
+
   occurrences(
     "a postfix selection on a Dynamic",
     """|import scala.language.{dynamics, postfixOps}
