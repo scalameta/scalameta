@@ -8,6 +8,7 @@ class InvariantFailedException(message: String) extends Exception(message)
 object InvariantFailedException {
   def raise(invariant: String, failures: List[String], debuggees: Map[String, Any]): Nothing =
     raise(invariant, null, failures, debuggees)
+
   def raise(
       invariant: String,
       clue: String,
@@ -25,4 +26,5 @@ object InvariantFailedException {
     ExceptionHelpers.formatDebuggees(sb, debuggees)
     throw new InvariantFailedException(sb.result())
   }
+
 }

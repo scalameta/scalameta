@@ -100,4 +100,5 @@ class FinalValConstantSuite extends FunSuite {
     assert(!tpe.isInstanceOf[s.ConstantType], s"got ${plain.signature}")
     assert(tpe.isInstanceOf[s.TypeRef], s"expected scala.Int TypeRef, got $tpe")
   }
+
 }

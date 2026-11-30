@@ -31,4 +31,5 @@ class EqualProps extends munit.FunSuite {
     }
     assert(errors.isEmpty)
   }
+
 }

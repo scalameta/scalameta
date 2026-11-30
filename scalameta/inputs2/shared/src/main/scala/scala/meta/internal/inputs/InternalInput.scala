@@ -69,4 +69,5 @@ trait InternalInput {
     }
     Tokens.pack(offset - a(lo), lo)
   }
+
 }

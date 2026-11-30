@@ -21,4 +21,5 @@ trait DebugFinder {
     debugFinder.traverse(tree)
     debugFinder.debuggees.map(tree => tree.toString -> tree.duplicate).toMap
   }
+
 }

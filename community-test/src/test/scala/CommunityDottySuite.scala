@@ -46,6 +46,7 @@ class CommunityDottySuite extends FunSuite {
       dialect: Dialect,
       dialectAlt: Option[Dialect] = None,
   )
+
   case class TestStats(
       checkedFiles: Int,
       errors: Int,

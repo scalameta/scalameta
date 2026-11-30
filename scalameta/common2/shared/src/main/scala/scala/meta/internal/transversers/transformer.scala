@@ -108,4 +108,5 @@ class TransformerMacros(val c: Context) extends TransverserMacros {
         throw new UnsupportedOperationException(errorHeader + errorDetails)
       }
     """
+
 }

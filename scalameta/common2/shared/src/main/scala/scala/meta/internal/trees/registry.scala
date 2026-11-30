@@ -20,6 +20,7 @@ class RegistryMacros(val c: Context) extends AstReflection with MacroHelpers {
   lazy val u: c.universe.type = c.universe
   lazy val mirror: u.Mirror = c.mirror
   import c.universe._
+
   def impl(annottees: Tree*): Tree = annottees.transformAnnottees {
     new ImplTransformer {
       override def transformModule(mdef: ModuleDef): ModuleDef = {
@@ -35,4 +36,5 @@ class RegistryMacros(val c: Context) extends AstReflection with MacroHelpers {
       }
     }
   }
+
 }

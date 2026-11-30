@@ -8,4 +8,5 @@ private[testkit] object ScalaCompat {
     case xs: Iterable[A @unchecked] => xs.foreach(f)
     case _ => xs.iterator.foreach(f)
   }
+
 }

@@ -6,6 +6,7 @@ import scala.meta._
 import scala.language.implicitConversions
 
 object CommonTrees {
+
   trait LowPriorityDefinitions {
 
     final def nameOrCapset[A](name: String, fname: String => A, fcapset: String => A): A = {
@@ -16,9 +17,11 @@ object CommonTrees {
     final def tname(name: String): Term.Name = Term.Name(name)
     final def tnameComments(name: String)(begComment: String*)(endComment: String*): Term.Name =
       Term.Name.newBuilder(name).begComment(begComment).endComment(endComment).result()
+
     final def tnameComments(begComment: Option[Tree.Comments] = None)(name: String)(
         endComment: Option[Tree.Comments] = None,
     ): Term.Name = Term.Name.newBuilder(name).begComment(begComment).endComment(endComment).result()
+
     final def tnameCapset(name: String) = Term.CapSetName(name)
     final def tnameOrCapset(name: String): Term.Ref = nameOrCapset(name, tname, tnameCapset)
     implicit def implicitStringToTerm(obj: String): Term.Name = tname(obj)
@@ -45,46 +48,57 @@ object CommonTrees {
       comments(objs.map(comment): _*)
 
   }
+
 }
 
 trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
 
   object Nothing {
+
     def unapply(tree: Tree): Boolean = tree match {
       case Type.Name("Nothing") => true
       case _ => false
     }
+
   }
 
   object Any {
+
     def unapply(tree: Tree): Boolean = tree match {
       case Type.Name("Any") => true
       case _ => false
     }
+
   }
 
   object EmptySelf {
     def apply(): Self = Self(anon, None)
+
     def unapply(tree: Tree): Boolean = tree match {
       case Self(Name.Anonymous(), None) => true
       case _ => false
     }
+
   }
 
   object EmptyCtor {
     def apply() = Ctor.Primary(Nil, anon, Seq.empty[Term.ParamClause])
+
     def unapply(tree: Tree): Boolean = tree match {
       case Ctor.Primary(Nil, Name.Anonymous(), Nil) => true
       case _ => false
     }
+
   }
 
   object EmptyTemplate {
     def apply(): Template = tpl()
+
     def unapply(tree: Tree): Boolean = tree match {
       case Template(Nil, Nil, EmptySelf(), Nil) => true
       case _ => false
     }
+
   }
 
   final val anon = meta.Name.Anonymous()
@@ -107,6 +121,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
     case "_" => phName
     case _ => f(name)
   }
+
   final def mname(name: String): meta.Name = meta.Name(name)
   final def mtname(name: String): meta.Name = nameOr(name, tname)
   implicit def implicitStringToName(obj: String): meta.Name = mtname(obj)
@@ -173,6 +188,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
 
   final def pparam(s: String): Type.Param = pparam(s, noBounds)
   final def pparam(s: String, bounds: Type.Bounds): Type.Param = pparam(Nil, s, bounds = bounds)
+
   final def pparam(
       mods: List[Mod],
       s: String,
@@ -187,10 +203,12 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
     .endComment(op.endComment).result()
 
   final def pinfix(lt: Type, op: String, rt: Type): Type.ApplyInfix = Type.ApplyInfix(lt, op, rt)
+
   final def pselect(lt: Term.Ref, op: Term.Name, ops: Term.Name*): Type.Select = ops match {
     case Seq() => Type.Select(lt, t2pname(op))
     case ops :+ last => Type.Select(tselect(lt, op, ops: _*), t2pname(last))
   }
+
   final def papply(tpe: Type, args: Type*): Type.Apply = Type.Apply(tpe, args.toList)
   final def pfunc(params: Type.FuncParamClause, res: Type): Type.Function = Type
     .Function(params, res)
@@ -233,6 +251,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
   final val noBounds = Type.Bounds.empty
   final def loBound(bound: Type): Type.Bounds = Type.Bounds(Some(bound), None)
   final def hiBound(bound: Type): Type.Bounds = Type.Bounds(None, Some(bound))
+
   final def bounds(
       lo: Type = null,
       hi: Type = null,

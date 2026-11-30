@@ -53,10 +53,12 @@ class InfixParensSuite extends TreeSuiteBase {
   // alphanumeric ops have the lowest precedence
   checkTerm(tinfix(tinfix(tname("a"), "max", tname("b")), "+", tname("c")), "(a max b) + c")
   checkTerm(tinfix(tname("a"), "max", tinfix(tname("b"), "+", tname("c"))), "a max b + c")
+
   checkTerm(
     tinfix(tinfix(tname("a"), "<", tname("b")), "&&", tinfix(tname("c"), "<", tname("d"))),
     "a < b && c < d",
   )
+
   checkTerm(tinfix(tinfix(tname("a"), "&&", tname("b")), "||", tname("c")), "a && b || c")
   checkTerm(tinfix(tname("a"), "&&", tinfix(tname("b"), "||", tname("c"))), "a && (b || c)")
 
@@ -105,23 +107,27 @@ class InfixParensSuite extends TreeSuiteBase {
   checkType(pinfix(pinfix(pname("A"), "::", pname("B")), "::", pname("C")), "(A :: B) :: C")
   // mixed associativity forces parens regardless of the precedence flag
   checkType(pinfix(pinfix(pname("A"), "&", pname("B")), "::", pname("C")), "(A & B) :: C")
+
   // without useInfixTypePrecedence (213) all type ops rank equal: only the side rule fires
   checkTypeBoth(
     pinfix(pinfix(pname("A"), "|", pname("B")), "&", pname("C")),
     scala213 = "A | B & C",
     scala3 = "(A | B) & C",
   )
+
   checkTypeBoth(
     pinfix(pname("A"), "|", pinfix(pname("B"), "&", pname("C"))),
     scala213 = "A | (B & C)",
     scala3 = "A | B & C",
   )
+
   // control: parens in both dialects, for different reasons (side rule vs precedence)
   checkTypeBoth(
     pinfix(pname("A"), "&", pinfix(pname("B"), "|", pname("C"))),
     scala213 = "A & (B | C)",
     scala3 = "A & (B | C)",
   )
+
   // Type.And/Type.Or delegate to the same infix machinery
   test("type: Type.And/Type.Or delegate to ApplyInfix parenthesization") {
     val tree = Type.And(Type.Or(pname("A"), pname("B")), pname("C"))

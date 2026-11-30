@@ -167,4 +167,5 @@ class Macros(val c: Context) extends MacroHelpers {
     // println("=====")
     c.untypecheck(prop.emit)
   }
+
 }

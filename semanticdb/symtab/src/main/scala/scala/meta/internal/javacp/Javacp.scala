@@ -356,6 +356,7 @@ object Javacp {
   }
 
   private case class TypeParameterInfo(value: TypeParameter, symbol: String)
+
   private def addTypeParameters(typeParameters: TypeParameters, ownerSymbol: String, scope: Scope)(
       implicit classSymbols: ClassSymbols,
   ): (Scope, List[s.SymbolInformation]) = {
@@ -372,6 +373,7 @@ object Javacp {
     }
     nextScope -> infos.map(info => addTypeParameter(info, nextScope))
   }
+
   private def addTypeParameter(typeParameter: TypeParameterInfo, scope: Scope)(implicit
       classSymbols: ClassSymbols,
   ): s.SymbolInformation = {
@@ -449,6 +451,7 @@ object Javacp {
       val term = name.stripSuffix(MODULE_SUFFIX_STRING)
       if (term ne name) d.Term(term) else d.Type(name)
     }
+
   }
 
   private def ssym(asmName: String): String = {
@@ -537,6 +540,7 @@ object Javacp {
   ): s.Type = s.TypeRef(prefix, symbol, args)
 
   private implicit class XtensionTypeArgument(private val self: TypeArgument) extends AnyVal {
+
     // FIXME: https://github.com/scalameta/scalameta/issues/1563
     def toSemanticTpe(scope: Scope)(implicit classSymbols: ClassSymbols): s.Type = self match {
       case ReferenceTypeArgument(None, referenceTypeSignature) => referenceTypeSignature
@@ -545,6 +549,7 @@ object Javacp {
         // FIXME: https://github.com/scalameta/scalameta/issues/1703
         styperef("local_wildcard")
     }
+
   }
 
   private implicit class XtensionJavaTypeSignature(private val self: JavaTypeSignature)
@@ -555,11 +560,13 @@ object Javacp {
 
   private implicit class XtensionTypeArgumentsOption(private val self: Option[TypeArguments])
       extends AnyVal {
+
     def toSemanticTpe(scope: Scope)(implicit classSymbols: ClassSymbols): List[s.Type] =
       self match {
         case Some(targs: TypeArguments) => targs.all.map(_.toSemanticTpe(scope))
         case _ => Nil
       }
+
   }
 
   private implicit class XtensionAccess(private val asmAccess: Int) extends AnyVal {

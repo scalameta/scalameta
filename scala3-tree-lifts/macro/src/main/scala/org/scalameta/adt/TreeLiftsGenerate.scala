@@ -42,7 +42,9 @@ class TreeLiftsGenerateMacros(val c: Context)
     val nonQuasis = root.allLeafs.filter(leaf => !(leaf.tpe <:< QuasiSymbol.toType))
     Some(QuasiSymbol.asBranch +: nonQuasis)
   }
+
   def customMatcher(adt: Adt, defName: String, localName: TermName): Option[String] = None
+
   def customWrapper(
       adt: Adt,
       defName: String,

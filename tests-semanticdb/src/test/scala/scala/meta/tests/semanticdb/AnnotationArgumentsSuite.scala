@@ -321,9 +321,11 @@ class AnnotationArgumentsSuite extends FunSuite {
   test("class")(check("p/K#", """@p/sa#(1, "a")""", """@p/sa#(1, "a")"""))
   test("literal arguments")(check("p/K#literal().", """@p/sa#(1, "a")""", """@p/sa#(1, "a")"""))
   test("folded literals")(check("p/K#folded().", """@p/sa#(-1, "ab")""", """@p/sa#(-1, "ab")"""))
+
   test("negative long and short")(
     check("p/K#negative().", """@p/sl#(-129L, -2)""", """@p/sl#(-129L, -2)"""),
   )
+
   test("constant arguments")(check("p/K#constant().", """@p/sa#(1, "s")""", """@p/sa#(1, "s")"""))
 
   test("folded constants")(

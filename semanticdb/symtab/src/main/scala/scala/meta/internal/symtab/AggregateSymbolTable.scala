@@ -8,6 +8,7 @@ import scala.annotation.tailrec
 final class AggregateSymbolTable private (private val symtabs: List[SymbolTable])
     extends SymbolTable {
   override def toString: String = s"AggregateSymbolTable($symtabs)"
+
   def info(symbol: String): Option[SymbolInformation] = {
     @tailrec
     def loop(ss: List[SymbolTable]): Option[SymbolInformation] = ss match {
@@ -19,9 +20,11 @@ final class AggregateSymbolTable private (private val symtabs: List[SymbolTable]
     }
     loop(symtabs)
   }
+
 }
 
 object AggregateSymbolTable {
+
   def apply(symtabs: Iterable[SymbolTable]): SymbolTable = {
     val buf = List.newBuilder[SymbolTable]
     symtabs.foreach {
@@ -30,4 +33,5 @@ object AggregateSymbolTable {
     }
     new AggregateSymbolTable(buf.result())
   }
+
 }

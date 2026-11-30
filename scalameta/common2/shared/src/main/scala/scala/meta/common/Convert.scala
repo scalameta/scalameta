@@ -11,6 +11,7 @@ trait Convert[A, B] {
 }
 
 object Convert {
+
   def apply[A, B](f: A => B): Convert[A, B] = new Convert[A, B] {
     def apply(a: A): B = f(a)
   }

@@ -11,6 +11,7 @@ import scala.tools.asm.signature.SignatureReader
  *   https://docs.oracle.com/javase/specs/jvms/se8/html/jvms-4.html#jvms-4.7.9.1
  */
 sealed trait JavaTypeSignature extends Printable
+
 object JavaTypeSignature {
 
   /**
@@ -27,12 +28,14 @@ object JavaTypeSignature {
     signatureReader.accept(visitor)
     visitor.result()
   }
+
 }
 
 // NOTE: We use Scala-friendly names for base types instead of the Java primitive keywords.
 abstract class BaseType(val name: String) extends JavaTypeSignature with Product {
   override final def print(sb: StringBuilder): Unit = sb.append(this.productPrefix)
 }
+
 object BaseType {
   case object B extends BaseType("Byte")
   case object C extends BaseType("Char")
@@ -54,13 +57,16 @@ case class ClassTypeSignature(
     simpleClassTypeSignature: SimpleClassTypeSignature,
     classTypeSignatureSuffix: List[ClassTypeSignatureSuffix],
 ) extends ReferenceTypeSignature with ThrowsSignature {
+
   override def print(sb: StringBuilder): Unit = {
     sb.append('L')
     simpleClassTypeSignature.print(sb)
     classTypeSignatureSuffix.foreach(_.print(sb))
     sb.append(';')
   }
+
 }
+
 object ClassTypeSignature {
   def simple(name: String): ClassTypeSignature =
     ClassTypeSignature(SimpleClassTypeSignature(name, None), Nil)
@@ -68,18 +74,22 @@ object ClassTypeSignature {
 
 case class TypeVariableSignature(identifier: String)
     extends ReferenceTypeSignature with ThrowsSignature {
+
   override def print(sb: StringBuilder): Unit = {
     sb.append('T')
     sb.append(identifier)
     sb.append(';')
   }
+
 }
 
 case class ArrayTypeSignature(javaTypeSignature: JavaTypeSignature) extends ReferenceTypeSignature {
+
   override def print(sb: StringBuilder): Unit = {
     sb.append("[")
     javaTypeSignature.print(sb)
   }
+
 }
 
 // JVMS deviation. There is no PackageSpecifier, we encode the path in the
@@ -87,6 +97,7 @@ case class ArrayTypeSignature(javaTypeSignature: JavaTypeSignature) extends Refe
 case class SimpleClassTypeSignature(identifier: String, typeArguments: Option[TypeArguments])
     extends Printable {
   require(identifier != null)
+
   def print(sb: StringBuilder): Unit = {
     sb.append(identifier)
     typeArguments match {
@@ -97,24 +108,30 @@ case class SimpleClassTypeSignature(identifier: String, typeArguments: Option[Ty
       case None =>
     }
   }
+
 }
 
 case class TypeArguments(head: TypeArgument, tail: List[TypeArgument]) extends Printable {
   def all: List[TypeArgument] = head :: tail
+
   override def print(sb: StringBuilder): Unit = {
     head.print(sb)
     tail.foreach(_.print(sb))
   }
+
 }
 
 trait TypeArgument extends Printable
+
 case object WildcardTypeArgument extends TypeArgument {
   override def print(sb: StringBuilder): Unit = sb.append('*')
 }
+
 case class ReferenceTypeArgument(
     wildcard: Option[WildcardIndicator],
     referenceTypeSignature: ReferenceTypeSignature,
 ) extends TypeArgument {
+
   override def print(sb: StringBuilder): Unit = {
     wildcard match {
       case Some(w: WildcardIndicator) => w.print(sb)
@@ -122,11 +139,13 @@ case class ReferenceTypeArgument(
     }
     referenceTypeSignature.print(sb)
   }
+
 }
 
 sealed class WildcardIndicator(wildcard: Char) extends Printable {
   override def print(sb: StringBuilder): Unit = sb.append(wildcard)
 }
+
 object WildcardIndicator {
   case object Plus extends WildcardIndicator('+')
   case object Minus extends WildcardIndicator('-')
@@ -134,12 +153,15 @@ object WildcardIndicator {
   // star here makes it easier to implement TypeArgumentVisitor.
   case object Star extends WildcardIndicator('*')
 }
+
 case class ClassTypeSignatureSuffix(simpleClassTypeSignature: SimpleClassTypeSignature)
     extends Printable {
+
   override def print(sb: StringBuilder): Unit = {
     sb.append('.')
     simpleClassTypeSignature.print(sb)
   }
+
 }
 
 case class ClassSignature(
@@ -148,6 +170,7 @@ case class ClassSignature(
     superinterfaceSignatures: List[ClassTypeSignature],
 ) extends Printable {
   def parents: List[ClassTypeSignature] = superclassSignature :: superinterfaceSignatures
+
   override def print(sb: StringBuilder): Unit = {
     typeParameters match {
       case Some(tp: TypeParameters) => tp.print(sb)
@@ -156,23 +179,29 @@ case class ClassSignature(
     superclassSignature.print(sb)
     superinterfaceSignatures.foreach(_.print(sb))
   }
+
 }
+
 object ClassSignature {
+
   def simple(superClass: String, interfaces: List[String]): ClassSignature = ClassSignature(
     None,
     ClassTypeSignature.simple(superClass),
     interfaces.map(ClassTypeSignature.simple),
   )
+
 }
 
 case class TypeParameters(head: TypeParameter, tail: List[TypeParameter]) extends Printable {
   def all: List[TypeParameter] = head :: tail
+
   override def print(sb: StringBuilder): Unit = {
     sb.append('<')
     head.print(sb)
     tail.foreach(_.print(sb))
     sb.append('>')
   }
+
 }
 
 case class TypeParameter(
@@ -180,18 +209,22 @@ case class TypeParameter(
     classBound: ClassBound,
     interfaceBounds: List[InterfaceBound],
 ) extends Printable {
+
   def upperBounds: List[ReferenceTypeSignature] = classBound match {
     case ClassBound(Some(sig)) => sig :: interfaceBounds.map(_.referenceTypeSignature)
     case ClassBound(_) => interfaceBounds.map(_.referenceTypeSignature)
   }
+
   override def print(sb: StringBuilder): Unit = {
     sb.append(identifier)
     classBound.print(sb)
     interfaceBounds.foreach(_.print(sb))
   }
+
 }
 
 case class ClassBound(referenceTypeSignature: Option[ReferenceTypeSignature]) extends Printable {
+
   override def print(sb: StringBuilder): Unit = {
     sb.append(':')
     referenceTypeSignature match {
@@ -199,13 +232,16 @@ case class ClassBound(referenceTypeSignature: Option[ReferenceTypeSignature]) ex
       case _ =>
     }
   }
+
 }
 
 case class InterfaceBound(referenceTypeSignature: ReferenceTypeSignature) extends Printable {
+
   override def print(sb: StringBuilder): Unit = {
     sb.append(':')
     referenceTypeSignature.print(sb)
   }
+
 }
 
 case class MethodSignature(
@@ -214,6 +250,7 @@ case class MethodSignature(
     result: JavaTypeSignature,
     throws: List[ThrowsSignature],
 ) extends Printable {
+
   override def print(sb: StringBuilder): Unit = {
     typeParameters match {
       case Some(tp: TypeParameters) => tp.print(sb)
@@ -226,21 +263,30 @@ case class MethodSignature(
     throws.foreach(_.print(sb))
 
   }
+
 }
 
 // Included for completeness, currently not used by javacp.
 trait ThrowsSignature extends Printable
+
 object ThrowsSignature {
+
   case class ClassType(classTypeSignature: ClassTypeSignature) extends ThrowsSignature {
+
     override def print(sb: StringBuilder): Unit = {
       sb.append('^')
       classTypeSignature.print(sb)
     }
+
   }
+
   case class TypeVariable(typeVariableSignature: TypeVariableSignature) extends ThrowsSignature {
+
     override def print(sb: StringBuilder): Unit = {
       sb.append('^')
       typeVariableSignature.print(sb)
     }
+
   }
+
 }

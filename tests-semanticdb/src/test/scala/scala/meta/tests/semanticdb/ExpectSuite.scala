@@ -28,10 +28,12 @@ class ExpectSuite extends FunSuite {
     import ScalalibExpect._
     this.assertNoDiff(loadObtained, loadExpected)
   }
+
   test("metacp.expect") {
     import MetacpExpect._
     this.assertNoDiff(loadObtained, loadExpected)
   }
+
   test("metac.expect") {
     import MetacExpect._
     this.assertNoDiff(loadObtained, loadExpected)
@@ -41,6 +43,7 @@ class ExpectSuite extends FunSuite {
     import MetacMetacpDiffExpect._
     this.assertNoDiff(loadObtained, loadExpected)
   }
+
   test("manifest.metap") {
     import ManifestMetap._
     this.assertNoDiff(loadObtained, loadExpected)
@@ -50,10 +53,12 @@ class ExpectSuite extends FunSuite {
     import ManifestMetacp._
     this.assertNoDiff(loadObtained, loadExpected)
   }
+
   test("metacp.undefined") {
     import MetacpUndefined._
     this.assertNoDiff(loadObtained, loadExpected)
   }
+
 }
 
 trait ExpectHelpers extends munit.Assertions {
@@ -71,6 +76,7 @@ trait ExpectHelpers extends munit.Assertions {
       case _ => filenameToPath(filenameWithVersion).get
     }
   }
+
   def manifestJar: Path = path.resolveSibling("manifest.jar")
   def classDirectory: Path = Paths.get(BuildInfo.databaseClasspath)
 
@@ -151,6 +157,7 @@ trait ExpectHelpers extends munit.Assertions {
 
 object ScalalibExpect extends ExpectHelpers {
   def filename: String = "scalalib.expect"
+
   def loadObtained: String = {
     val tmp = Files.createTempDirectory("scala-library-synthetics")
     tmp.toFile.deleteOnExit()
@@ -162,6 +169,7 @@ object ScalalibExpect extends ExpectHelpers {
       case other => sys.error(s"unexpected metacp result: $other")
     }
   }
+
 }
 
 object MetacpExpect extends ExpectHelpers {
@@ -176,6 +184,7 @@ object MetacExpect extends ExpectHelpers {
 
 object MetacMetacpDiffExpect extends ExpectHelpers {
   def filename: String = "metac-metacp.diff"
+
   def loadObtained: String = {
     val metacp = metacpSymbols
     val metac = metacSymbols.valuesIterator.toSeq.sortBy(_.symbol)
@@ -201,6 +210,7 @@ object MetacMetacpDiffExpect extends ExpectHelpers {
     }
     symbols.mkString
   }
+
   def metacpSymbols = loadMiniSymtab(metacp(classDirectory))
   def metacSymbols = loadMiniSymtab(classDirectory)
 
@@ -210,6 +220,7 @@ object MetacMetacpDiffExpect extends ExpectHelpers {
     "(?<=\")local\\d+(?=\")".r
       .replaceAllIn(proto, m => "local" + ids.getOrElseUpdate(m.matched, ids.size))
   }
+
 }
 
 object ManifestMetap extends ExpectHelpers {
@@ -224,6 +235,7 @@ object ManifestMetacp extends ExpectHelpers {
 
 object MetacpUndefined extends ExpectHelpers {
   def filename: String = "metacp.undefined"
+
   def loadObtained: String = {
     val root = metacp(classDirectory)
     val classpath = Classpath(AbsolutePath(root))
@@ -241,10 +253,12 @@ object MetacpUndefined extends ExpectHelpers {
     }
     sb.toString()
   }
+
 }
 
 // To save the current behavior, run `sbt save-expect`.
 object SaveExpectTest {
+
   def main(args: Array[String]): Unit = {
     ScalalibExpect.saveExpected()
     MetacpExpect.saveExpected()
@@ -255,9 +269,11 @@ object SaveExpectTest {
     MetacpUndefined.saveExpected()
     OccurrenceSuite.saveExpected()
   }
+
 }
 
 object SaveManifestTest {
+
   def main(args: Array[String]): Unit = {
     val classes = ManifestMetacp.classDirectory
 
@@ -309,4 +325,5 @@ object SaveManifestTest {
       os.close()
     }
   }
+
 }

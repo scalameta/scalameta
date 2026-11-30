@@ -25,6 +25,7 @@ class LocalSymbolsSuite extends FunSuite {
   // the helpers compile with a new run of one of these
   private lazy val semanticdb = new Compiler("-P:semanticdb:failures:error -P:semanticdb:text:on")
   private lazy val reporting = new Compiler("")
+
   private lazy val typer = {
     val settings = new Settings(msg => fail(msg))
     settings.classpath.value = sys.props("sbt.paths.tests.test.classes")
@@ -193,6 +194,7 @@ class LocalSymbolsSuite extends FunSuite {
   private def section(doc: s.TextDocument, name: String): String = s.Print
     .document(Format.Detailed, doc).linesIterator.dropWhile(_ != name + ":").drop(1)
     .takeWhile(_.nonEmpty).mkString("\n")
+
   private def symbols(doc: s.TextDocument): String = section(doc, "Symbols")
   private def symbols(doc: s.TextDocument, f: String => Boolean): String = symbols(doc)
     .linesIterator.filter(f).mkString("\n")
@@ -4776,23 +4778,28 @@ class LocalSymbolsSuite extends FunSuite {
     private val run = newRun(pc)
     run.compile(List(file.toString))
     private val unit = run.units.next()
+
     val ops = new SemanticdbOps {
       val global: pc.type = pc
     }
+
     ops.config = ops.config.copy(sourceroot = AbsolutePath(dir))
     import ops._
     def locals(name: String): List[String] = unit.body
       .collect { case t: pc.ValDef if t.name.toString == name => t.symbol.toSemantic }
     def document: s.TextDocument = unit.toTextDocument
+
     // the document of the body that `rewrite` returns; the index reads that body
     def document(rewrite: pc.Tree => pc.Tree): s.TextDocument = {
       unit.body = rewrite(unit.body)
       unit.toTextDocument
     }
+
     def assertSymbols(
         rewrite: pc.Tree => pc.Tree,
     )(expected: String)(implicit loc: munit.Location, diffOptions: munit.diff.DiffOptions): Unit =
       LocalSymbolsSuite.this.assertSymbols(document(rewrite))(expected)
+
     // the existential types in the types of the trees
     def existentials: List[String] = {
       val syms = mutable.LinkedHashSet.empty[pc.Symbol]
@@ -5088,6 +5095,7 @@ class LocalSymbolsSuite extends FunSuite {
          |""".stripMargin
     }
   }
+
   // scalac before 2.13.17 puts the value of `val (a: Int) = 1` at the colon, apart from its binder
   test("a typed pattern value in a default of a local method") {
     val code = "object O { def f = { def l(x: Int = { val (a: Int) = 1; a }) = x; l() } }"
@@ -6054,6 +6062,7 @@ class LocalSymbolsSuite extends FunSuite {
        |  def pf: PartialFunction[Int, Int] = { case x if x > 0 => x }
        |}
        |""".stripMargin
+
   private lazy val localDefinitionsDoc =
     document(compile(Map("D.scala" -> localDefinitions)), "D.scala")
 
@@ -6098,6 +6107,7 @@ class LocalSymbolsSuite extends FunSuite {
        |  def fc = for { x <- List(1) if x > 0; (y, z) <- List((x, x)); w = y } yield x + w
        |}
        |""".stripMargin
+
   private lazy val localCopiesDoc = document(compile(Map("C.scala" -> localCopies)), "C.scala")
 
   test("a val parameter of a local class")(assertNoDiff(
@@ -8077,6 +8087,7 @@ class LocalSymbolsSuite extends FunSuite {
           |}
           |""".stripMargin,
   )
+
   private def patternValueB(name: String, pattern: String) = Map(
     "B.scala" ->
       s"""|package b
@@ -8085,6 +8096,7 @@ class LocalSymbolsSuite extends FunSuite {
           |}
           |""".stripMargin,
   )
+
   private val samePoint = "  val Some(q) = Option(1)\n"
 
   test("a pattern value of a local class, in another file of the run") {

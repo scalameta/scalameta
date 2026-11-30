@@ -32,6 +32,7 @@ private[collections] trait Conversions {
   implicit class XtensionJavaEnumeration[T](obj: ju.Enumeration[T]) {
     def toScala: Iterator[T] = obj.asScala
   }
+
 }
 
 object Conversions extends Conversions

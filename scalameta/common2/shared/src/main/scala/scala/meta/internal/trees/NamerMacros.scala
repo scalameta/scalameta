@@ -67,6 +67,7 @@ trait CommonNamerMacros extends MacroHelpers {
   private val quasiTypeName = TypeName(CommonNamerMacros.quasiName)
   @inline
   private[trees] final def isQuasiClass(cdef: ClassDef) = isQuasiName(cdef.name)
+
   @inline
   private[trees] final def isQuasiName(name: TypeName) = name.toString ==
     CommonNamerMacros.quasiName
@@ -136,6 +137,7 @@ trait CommonNamerMacros extends MacroHelpers {
   }
 
   protected case class PrivateField(field: ValOrDefDef, version: Version)
+
   protected case class PrivateFields(
       prototype: PrivateField,
       parent: PrivateField,

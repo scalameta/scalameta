@@ -20,6 +20,7 @@ trait SymbolInformationOps {
       else if (gsym0.isModuleClass) gsym0.asClass.module
       else if (gsym0.isTypeSkolem) gsym0.deSkolemize
       else gsym0
+
     // scalac copies the method of a Java SAM into a SAM class, with its JAVA flag
     private val isJava = gsym.hasFlag(gf.JAVA) && !gsym.owner.isSamClass
 
@@ -242,8 +243,10 @@ trait SymbolInformationOps {
       annotations = annotations,
       access = access,
     )
+
     def toSymbolInformation(linkMode: LinkMode): s.SymbolInformation =
       toSymbolInfo(linkMode, gsym.ssym)
 
   }
+
 }

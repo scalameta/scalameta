@@ -851,6 +851,7 @@ class TermSuite extends ParseSuite {
   test("anonymous-function-#1843-1")(assertTerm("_ fun (_.bar)")(AnonymousFunction(
     ApplyInfix(Placeholder(), tname("fun"), Nil, List(AnonymousFunction(tselect(Placeholder(), "bar")))),
   )))
+
   test("anonymous-function-#1843-2")(assertTerm("_ fun _.bar")(AnonymousFunction(
     ApplyInfix(Placeholder(), tname("fun"), Nil, List(tselect(Placeholder(), "bar"))),
   )))
@@ -859,12 +860,15 @@ class TermSuite extends ParseSuite {
   test("anonymous-function-spec-1")(
     assertTerm("_ + 1")(AnonymousFunction(ApplyInfix(Placeholder(), tname("+"), Nil, List(int(1))))),
   )
+
   test("anonymous-function-spec-2")(assertTerm("_ * _")(AnonymousFunction(
     ApplyInfix(Placeholder(), tname("*"), Nil, List(Placeholder())),
   )))
+
   test("anonymous-function-spec-3")(assertTerm("(_: Int) * 2")(AnonymousFunction(
     ApplyInfix(Ascribe(Placeholder(), pname("Int")), tname("*"), Nil, List(int(2))),
   )))
+
   test("anonymous-function-spec-3.1")(
     assertTerm("1 + (_: Int) * 2 + 1")(AnonymousFunction(ApplyInfix(
       ApplyInfix(
@@ -878,13 +882,17 @@ class TermSuite extends ParseSuite {
       List(int(1)),
     ))),
   )
+
   test("anonymous-function-spec-3.2")(assertTerm("(_: Int)")(Ascribe(Placeholder(), pname("Int"))))
+
   test("anonymous-function-spec-4")(
     assertTerm("if (_) x else y")(AnonymousFunction(If(Placeholder(), tname("x"), tname("y")))),
   )
+
   test("anonymous-function-spec-5")(
     assertTerm("_.map(f)")(AnonymousFunction(tapply(tselect(Placeholder(), "map"), "f"))),
   )
+
   test("anonymous-function-spec-6")(assertTerm("_.map(_ + 1)")(AnonymousFunction(tapply(
     tselect(Placeholder(), "map"),
     AnonymousFunction(ApplyInfix(Placeholder(), tname("+"), Nil, List(int(1)))),
@@ -1217,6 +1225,7 @@ class TermSuite extends ParseSuite {
       ))),
     )),
   )
+
   test("anonymous-function-scalafmt-2")(
     assertTerm("""scalacOptions ~= (_ filterNot (_ startsWith "-Xlint"))""")(ApplyInfix(
       tname("scalacOptions"),
@@ -1230,6 +1239,7 @@ class TermSuite extends ParseSuite {
       ))),
     )),
   )
+
   test("anonymous-function-scalafmt-3")(assertTerm("`field-names` ~> (`private`(_: _*))")(ApplyInfix(
     tname("field-names"),
     tname("~>"),
@@ -1264,6 +1274,7 @@ class TermSuite extends ParseSuite {
   test("#2720 infix with repeated arg last")(
     assertTerm("a foo (b, c: _*)")(tinfix(tname("a"), "foo", tname("b"), Term.Repeated(tname("c")))),
   )
+
   test("#2720-for-comp")(assertTerm("for { `j`: Int <- Seq(4, 5, 6, 7)} yield `j`")(Term.ForYield(
     List(Enumerator.Generator(
       Pat.Typed(patvar("j"), pname("Int")),

@@ -120,6 +120,7 @@ object Origin {
         }
       loop(Iterator(args))
     }
+
   }
 
   final class PartialProxy(origin: Partial) extends Origin {
@@ -131,11 +132,14 @@ object Origin {
     private[meta] def begTokenIdx: Int = -1
     private[meta] def endTokenIdx: Int = -1
   }
+
   object PartialProxy {
+
     def apply(origin: Origin): Origin = origin match {
       case origin: Partial => new PartialProxy(origin)
       case origin => origin // includes None, DialectOnly, PartialProxy
     }
+
   }
 
   private[meta] def first(one: Origin, two: => Origin): Origin = if (one ne None) one else two

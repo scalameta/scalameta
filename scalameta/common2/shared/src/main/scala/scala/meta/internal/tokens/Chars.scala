@@ -73,6 +73,7 @@ object Chars {
         '|' | '/' | '\\' => true
     case c => isSpecial(c)
   }
+
   @inline
   def isOperatorPart(c: Char): Boolean = isOperatorPart(c.toInt)
 

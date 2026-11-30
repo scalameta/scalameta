@@ -77,6 +77,7 @@ trait SymbolOps {
   private lazy val declarationCache = new mutable.HashMap[g.Symbol, g.Symbol]
 
   implicit class XtensionGSymbolMSymbol(sym: g.Symbol) {
+
     private[semanticdb] def toSemanticUncached: String = {
       if (sym == null || sym == g.NoSymbol) return Symbols.None
       if (sym.isOverloaded) return Symbols.Multi(sym.alternatives.map(_.toSemantic))
@@ -112,10 +113,12 @@ trait SymbolOps {
       }
       symbolCache.getOrElse(sym, localCache.getOrElse(sym, defaultValue))
     }
+
   }
 
   implicit class XtensionGSymbolMSpec(sym: g.Symbol) {
     def isSemanticdbGlobal: Boolean = !isSemanticdbLocal
+
     def isSemanticdbLocal: Boolean = {
       def definitelyGlobal = sym.hasPackageFlag
       def definitelyLocal = sym == g.NoSymbol || sym.owner.isTerm && !sym.isParameter ||
@@ -125,12 +128,15 @@ trait SymbolOps {
       def ownerLocal = sym.owner.isSemanticdbLocal
       !definitelyGlobal && (definitelyLocal || ownerLocal)
     }
+
     def isSemanticdbMulti: Boolean = sym.isOverloaded
+
     def symbolName: String =
       if (sym.name == g.nme.ROOTPKG) n.RootPackage.value
       else if (sym.name == g.nme.EMPTY_PACKAGE_NAME) n.EmptyPackage.value
       else if (sym.isConstructor) n.Constructor.value
       else NameTransformer.decode(sym.name.toString.stripSuffix(g.nme.LOCAL_SUFFIX_STRING))
+
     def disambiguator: String = {
       val peers = sym.owner.semanticdbDecls.gsyms
       val overloads = peers
@@ -143,6 +149,7 @@ trait SymbolOps {
         }
       "(" + suffix + ")"
     }
+
     def semanticdbDecls: SemanticdbDecls =
       if (sym.hasPackageFlag) SemanticdbDecls(Nil)
       else if (sym.isModule)
@@ -182,6 +189,7 @@ trait SymbolOps {
           }
         case _ => SemanticdbDecls(Nil)
       }
+
   }
 
   implicit class XtensionGScopeMSpec(scope: g.Scope) {
@@ -189,13 +197,16 @@ trait SymbolOps {
   }
 
   implicit class XtensionGSymbolsMSpec(syms: List[g.Symbol]) {
+
     def sscope(linkMode: LinkMode): s.Scope = linkMode match {
       case SymlinkChildren => s.Scope(symlinks = syms.map(_.ssym))
       case HardlinkChildren => s.Scope(hardlinks = syms.map(_.toSymbolInformation(HardlinkChildren)))
     }
+
   }
 
   case class SemanticdbDecls(gsyms: List[g.Symbol]) {
+
     def sscope(linkMode: LinkMode): s.Scope = linkMode match {
       case SymlinkChildren =>
         val sbuf = List.newBuilder[String]
@@ -223,6 +234,7 @@ trait SymbolOps {
         }
         s.Scope(hardlinks = sbuf.result())
     }
+
   }
 
   /** whether `sym` is the class of a Java annotation */
@@ -235,33 +247,42 @@ trait SymbolOps {
       .getFlag(flagsInclude | flagsExclude) == flagsInclude
 
     def ssym: String = sym.toSemantic
+
     def self: g.Type = sym.thisSym.info match {
       case g.RefinedType(List(_, self), _) if sym.thisSym != sym => self
       case _ => g.NoType
     }
+
     def isSelfParameter: Boolean = sym != g.NoSymbol && sym.owner.thisSym == sym
     private def isJavaNonPackage: Boolean = hasAllFlags(gf.JAVA, gf.PACKAGE)
     def isJavaClass: Boolean = isJavaNonPackage && (sym.isClass || sym.isModule)
+
     def isSyntheticConstructor: Boolean = {
       val owner = sym.owner
       sym.isConstructor &&
       (owner.isModuleClass || owner.hasAllFlags(gf.JAVA | gf.INTERFACE) || owner.hasJavaEnumFlag ||
         owner.isClassfileAnnotation) || sym.name == g.TermName(GenBCode.CLASS_CONSTRUCTOR_NAME)
     }
+
     def isLocalChild: Boolean = sym.name == g.tpnme.LOCAL_CHILD
+
     def isSyntheticValueClassCompanion: Boolean =
       if (sym.isModule) sym.moduleClass.isSyntheticValueClassCompanion
       else sym.isModuleClass && sym.isSynthetic && sym.semanticdbDecls.gsyms.isEmpty
+
     def isDefMethod: Boolean = sym.isMethod && !sym.isAccessor
+
     def isValMethod: Boolean = sym.kind.isMethod && {
       sym.isAccessor && sym.isStable || isUsefulField && !sym.isMutable
     }
+
     def isScalacField: Boolean = {
       val isFieldForPrivateThis = sym.isPrivateThis && sym.isTerm && !sym.isMethod && !sym.isModule
       val isFieldForOther = sym.name.endsWith(g.nme.LOCAL_SUFFIX_STRING)
       val isJavaDefined = sym.isJavaDefined || sym.hasJavaEnumFlag
       (isFieldForPrivateThis || isFieldForOther) && !isJavaDefined
     }
+
     def isUselessField: Boolean = isScalacField && sym.getterIn(sym.owner) != g.NoSymbol
     def isUsefulField: Boolean = isScalacField && !isUselessField
     def isSyntheticCaseAccessor: Boolean = sym.isCaseAccessor && sym.decodedName.contains("$")
@@ -269,6 +290,7 @@ trait SymbolOps {
     def isAnonymousClassConstructor: Boolean = sym.isConstructor && sym.owner.isAnonymousClass
     def isSamClass: Boolean = sym.hasAllFlags(gf.SYNTHETIC | gf.ARTIFACT) && sym.isAnonymousClass
     def isSyntheticAbstractType: Boolean = sym.isSynthetic && sym.isAbstractType // these are hardlinked to TypeOps
+
     // scalac names a parameter `_` like `x$1`, and a user can write such a name too
     def hasFreshName: Boolean = {
       val name = sym.decodedName
@@ -278,22 +300,27 @@ trait SymbolOps {
 
       !isWrittenAt(pos, name)
     }
+
     def isEtaExpandedParameter: Boolean =
       // the parameter of `m _` or of `_ + 1`; we save the latter's information with its occurrence
       sym.isParameter && hasFreshName && sym.owner.isAnonymousFunction
+
     def isAnonymousSelfParameter: Boolean = isSelfParameter && {
       sym.name == g.nme.this_ || // hardlinked in ClassSignature.self
       hasFreshName // wildcards can't be referenced: class A { _: B => }
     }
+
     def isUseless: Boolean = sym == g.NoSymbol || isSyntheticConstructor ||
       sym.isStaticConstructor || isLocalChild || isSyntheticValueClassCompanion || isUselessField ||
       isSyntheticCaseAccessor || sym.isRefinementClass || isSyntheticJavaModule
+
     def isUseful: Boolean = !isUseless
     def isUselessOccurrence: Boolean = sym.isAnonymousClass || isUseless && !isSyntheticJavaModule // references to static Java inner classes should have occurrences
     def isSyntheticLocalParam: Boolean = sym.hasAllFlags(gf.SYNTHETIC | gf.PARAM) &&
       sym.isSemanticdbLocal
     // a parameter that scalac made up, or that the user wrote as `_`, has no occurrence
     def isHiddenParameter: Boolean = isEtaExpandedParameter || isSyntheticLocalParam
+
     /* a parameter that scalac adds, such as `evidence$1` or a parameter of `copy`. A default
      * getter's parameter is a copy of its method's, not an added one */
     def isAddedParameter: Boolean = sym.isValueParameter && {
@@ -316,6 +343,7 @@ trait SymbolOps {
         gpos.isDefined && mpos.isDefined && gpos.point != mpos.point
       } && cls.isSubClass(g.definitions.AbstractPartialFunctionClass)
     }
+
     def partialFunctionParamFromClass: g.Symbol = sym.info.decl(g.nme.isDefinedAt).firstParam
     def isIsDefinedAt: Boolean = sym.name == g.nme.isDefinedAt
     def partialFunctionParamFromAnyMethod: g.Symbol = sym.owner.partialFunctionParamFromClass
@@ -324,6 +352,7 @@ trait SymbolOps {
       isPartialFunctionLambdaAnyParam
     def isPartialFunctionLambdaClass: Boolean = sym.isSynthetic && sym.isAnonymousClass &&
       partialFunctionParamFromClass.isPartialFunctionLambdaAnyParam
+
     // `A1` of `applyOrElse[A1 <: T, B1]` in a `PartialFunction` class that scalac generates
     def isPartialFunctionArgType: Boolean = sym.isTypeParameter && {
       val method = sym.owner
@@ -332,6 +361,7 @@ trait SymbolOps {
       cls.isSynthetic && cls.isAnonymousClass &&
       cls.isSubClass(g.definitions.AbstractPartialFunctionClass)
     }
+
     def isPartialFunctionLambdaParamPlaceholder: Boolean = { // is it `_` in `_ + 1`?
       val gpos = sym.pos
       gpos.isDefined && {
@@ -345,16 +375,19 @@ trait SymbolOps {
     // scalac binds the pattern of a for value definition to a value like `x$1`
     def isFreshValue: Boolean = !sym.isParameter && !sym.isSynthetic && !sym.isArtifact &&
       hasFreshName
+
     // a definition that scalac adds to a block
     def isLocalTemporary: Boolean = sym.owner.isTerm &&
       (sym.isArtifact || sym.isDefaultGetter ||
         sym.isSynthetic && sym.isTerm &&
         !sym.isParameter && !sym.isAnonymousFunction && (!sym.isMethod || sym.isImplicit))
+
     // a member of a companion that scalac adds to a block, or a parameter of one
     def isInLocalCompanion: Boolean = {
       val owner = if (sym.isParameter) sym.owner.owner else sym.owner
       owner.isModuleClass && owner.sourceModule.isLocalTemporary
     }
+
     // the binder of the default case that scalac adds to the methods of a partial function
     def isDefaultCaseBinder: Boolean = sym.name == g.nme.DEFAULT_CASE && !sym.pos.isOpaqueRange &&
       sym.owner.owner.isSynthetic
@@ -366,11 +399,13 @@ trait SymbolOps {
     def standsForValue: Boolean = standsForValue(sourceIndex(sym))
     def standsForValue(idx: => SourceIndex): Boolean = standsFor(idx) ne g.NoSymbol
     def standsFor(idx: => SourceIndex): g.Symbol = patternValue(idx).orElse(earlyMember)
+
     /* scalac copies an early definition, like `val a` of `extends { val a = 1 } with T`, into
      * the constructor: the member of such a copy */
     def earlyMember: g.Symbol =
       if (!sym.hasFlag(gf.PRESUPER | gf.LAZY) || !sym.owner.isConstructor) g.NoSymbol
       else sym.owner.owner.info.decl(sym.name).filter(_.pos.samePointAs(sym.pos))
+
     /* scalac desugars `val p = e` into a match of `e` against `p`, and puts the binders of
      * that match at transparent positions: the value that such a binder defines */
     def patternValue(sourceIndex: => SourceIndex): g.Symbol = {
@@ -423,6 +458,7 @@ trait SymbolOps {
     private val locals = new mutable.HashMap[g.Symbol, Int]
     // the declaration of each local, by its number
     private val declarations = new mutable.ArrayBuffer[g.Symbol]
+
     def foreach(f: (String, g.Symbol) => Unit): Unit = {
       var i = 0
       while (i < declarations.length) {
@@ -431,6 +467,7 @@ trait SymbolOps {
         i += 1
       }
     }
+
     def addDeclaration(decl: g.Symbol, sym: g.Symbol): String = {
       val number = declarations.length
       val stored = locals.getOrElseUpdate(decl, number)
@@ -439,6 +476,7 @@ trait SymbolOps {
       else if (declToStore ne decl) declarations(stored) = declToStore
       Symbols.Local(stored)
     }
+
     def getDeclaration(local: String): g.Symbol = getDeclaration(localNumber(local))
     def getDeclaration(idx: Int): g.Symbol =
       if (idx < 0 || idx >= declarations.length) null else declarations(idx)
@@ -451,6 +489,7 @@ trait SymbolOps {
     documentNamespace = new Namespace
     sourceEntry(unit.source).namespace = documentNamespace
   }
+
   private[meta] def endDocument(): Unit = {
     documentUnit = null
     documentNamespace = null
@@ -523,6 +562,7 @@ trait SymbolOps {
       decl
     },
   )
+
   private def ownerDeclaration(sym: g.Symbol): g.Symbol = {
     val owner = sym.owner
     if (owner.isSemanticdbLocal) declarationOf(owner) else owner
@@ -609,11 +649,13 @@ trait SymbolOps {
       case Some(copy) => copy.original
       case _ => g.NoSymbol
     }
+
   private[scalac] def hasRebuildCopyOf(sym: g.Symbol): Boolean = sym.hasAttachment[RebuildCopyOf]
   private[scalac] def setRebuildCopyOf(sym: g.Symbol, orig: g.Symbol): Unit =
     if (sym ne orig) sym.updateAttachment(new RebuildCopyOf(orig))
 
   private case class DeclarationKey(point: Int, name: g.Name)
+
   private object DeclarationKey {
     def apply(sym: g.Symbol): DeclarationKey = DeclarationKey(sym.pos.point, sym.name)
   }
@@ -647,6 +689,7 @@ trait SymbolOps {
       representative = sym
       representativeRank = symRank
     }
+
   }
 
   // the local declarations in the trees of a unit that a document visits
@@ -663,6 +706,7 @@ trait SymbolOps {
         !sym.standsForValue(this)
       if (isDeclaration) declarationsOfImpl(sym) else null
     }
+
     private def declarationsOfImpl(sym: g.Symbol): Declarations = declarations
       .getOrElseUpdate(DeclarationKey(sym), new Declarations)
 
@@ -729,6 +773,7 @@ trait SymbolOps {
         case _ =>
       }
     }.traverse(body)
+
   }
 
   private def isNameWritten(sym: g.Symbol): Boolean = {
@@ -762,6 +807,7 @@ trait SymbolOps {
     entry.index = newIndex
     newIndex
   }
+
   private def sourceIndex(sym: g.Symbol): SourceIndex = sourceIndex(sym.pos.source)
 
   /** the unit that the compiler keeps for `source`, or `NoCompilationUnit` */

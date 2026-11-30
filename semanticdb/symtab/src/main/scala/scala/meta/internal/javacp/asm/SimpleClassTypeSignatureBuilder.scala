@@ -7,6 +7,7 @@ import scala.tools.asm.signature.SignatureVisitor
 class SimpleClassTypeSignatureBuilder(identifier: String) {
   require(identifier != null)
   private val typeArguments = List.newBuilder[TypeArgumentVisitor]
+
   def result(): SimpleClassTypeSignature = typeArguments.result() match {
     case Nil => SimpleClassTypeSignature(identifier, None)
     case head :: tail =>
@@ -24,4 +25,5 @@ class SimpleClassTypeSignatureBuilder(identifier: String) {
     typeArguments += typeArgumentVisitor
     typeArgumentVisitor.visitTypeArgument(wildcard)
   }
+
 }

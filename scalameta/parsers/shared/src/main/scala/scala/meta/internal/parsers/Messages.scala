@@ -5,6 +5,7 @@ package parsers
 import org.scalameta.internal.ScalaCompat.EOL
 
 object Messages {
+
   def QuasiquoteRankMismatch(found: Int, required: Int, hint: String = ""): String = {
     val s_found = "." * (found + 1) + "$"
     val s_required = 0.to(required + 1).filter(_ != 1).map(i => "." * i + "$").mkString(" or ")

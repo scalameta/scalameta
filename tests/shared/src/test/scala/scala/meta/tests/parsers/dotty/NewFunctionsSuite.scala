@@ -127,6 +127,7 @@ class NewFunctionsSuite extends BaseDottySuite {
     Nil,
     ppolyfunc(pparam("T"))(pfunc(papply("List", "T"))(papply("Option", "T"))),
   )))
+
   test("poly-function-type")(
     runTestAssert[Stat](
       """|def foo = {

@@ -8,6 +8,7 @@ import scala.meta.tests.parsers.ParseSuite
 import scala.reflect.ClassTag
 
 class ChildrenSuite extends ParseSuite {
+
   test("Template.children") {
     val tree = stat(
       """|
@@ -109,4 +110,5 @@ class ChildrenSuite extends ParseSuite {
     )
     assertEquals(obtained, expected)
   }
+
 }

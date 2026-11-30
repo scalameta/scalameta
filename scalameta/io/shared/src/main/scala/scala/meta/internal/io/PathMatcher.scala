@@ -15,6 +15,7 @@ object PathMatcher {
   }
 
   object Regex {
+
     def apply(regex: String): Regex =
       try new Regex(Pattern.compile(regex))
       catch {
@@ -23,6 +24,7 @@ object PathMatcher {
           val msg = s"Invalid path patcher regex: /$regex/; ${e.getMessage}"
           throw new InvalidPathPatternException(msg)
       }
+
   }
 
   /**

@@ -171,6 +171,7 @@ class SymbolSuite extends FunSuite {
   checkGlobalSym("scala/Int#foo().", Descriptor.TypeParameter("A"), "scala/Int#foo().[A]")
   // EmptyPackage is NOT elided (only RootPackage is).
   checkGlobalSym(Symbols.EmptyPackage, Descriptor.Type("Foo"), "_empty_/Foo#")
+
   // The constructor name <init> is not a valid identifier, so Global backtick-encodes it.
   checkGlobalSym(
     "scala/Foo#",
@@ -187,11 +188,13 @@ class SymbolSuite extends FunSuite {
     assertEquals(Symbols.EmptyPackage, "_empty_/")
     assertEquals(Symbols.None, "")
   }
+
   checkGlobalSym(
     Symbols.RootPackage,
     Descriptor.Package(Names.RootPackage.value),
     Symbols.RootPackage,
   )
+
   checkGlobalSym(
     Symbols.RootPackage,
     Descriptor.Package(Names.EmptyPackage.value),
@@ -223,10 +226,12 @@ class SymbolSuite extends FunSuite {
   // ownerChain is root-to-self and, for globals, always begins with _root_/ even though _root_/ is
   // never written into the symbol string.
   checkOwnerChain("scala/Int#", List(Symbols.RootPackage, "scala/", "scala/Int#"))
+
   checkOwnerChain(
     "scala/Predef.x.",
     List(Symbols.RootPackage, "scala/", "scala/Predef.", "scala/Predef.x."),
   )
+
   checkOwnerChain(Symbols.RootPackage, List(Symbols.RootPackage))
   checkOwnerChain(Symbols.EmptyPackage, List(Symbols.RootPackage, Symbols.EmptyPackage))
   checkOwnerChain(Symbols.None, Nil)

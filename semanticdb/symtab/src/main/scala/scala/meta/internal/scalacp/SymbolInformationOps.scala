@@ -15,6 +15,7 @@ trait SymbolInformationOps {
   self: Scalacp =>
   import SymbolOps._
   private val primaryCtors = mutable.Map[String, Int]()
+
   implicit class XtensionGSymbolSSymbolInformation(sym: SymbolInfoSymbol) {
 
     private def language: s.Language =
@@ -230,4 +231,5 @@ trait SymbolInformationOps {
     )
 
   }
+
 }

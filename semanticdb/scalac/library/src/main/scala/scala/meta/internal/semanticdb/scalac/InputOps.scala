@@ -21,6 +21,7 @@ trait InputOps {
   import InputOps._
 
   implicit class XtensionGSourceFileInput(gsource: GSourceFile) {
+
     def isInSourceroot(): Boolean = gsource.file match {
       case gfile: GPlainFile =>
         val gpath = gfile.file.toPath
@@ -34,11 +35,13 @@ trait InputOps {
       case input: m.Input.VirtualFile => input.path
       case _ => ""
     }
+
     def toText: String = toInput match {
       case _: m.Input.File => "" // slim mode, don't embed contents
       case input: m.Input.VirtualFile if config.text.isOn => input.value
       case _ => ""
     }
+
     def toMD5: String =
       if (config.md5.isOff) ""
       else {
@@ -72,9 +75,11 @@ trait InputOps {
       }
       entry.input
     }
+
   }
 
   implicit class XtensionGPositionMPosition(pos: GPosition) {
+
     def toMeta: m.Position = {
       // NOTE: Even with -Yrangepos enabled we cannot be guaranteed that all positions are
       // range positions. In the case we encounter a non-range position we assume start == end.
@@ -84,8 +89,10 @@ trait InputOps {
       else if (pos.isRange) m.Position.Range(input, pos.start, pos.end)
       else m.Position.Range(input, pos.point, pos.point)
     }
+
     def toSRange: Range = toMeta.toRange
   }
+
 }
 
 private object InputOps {

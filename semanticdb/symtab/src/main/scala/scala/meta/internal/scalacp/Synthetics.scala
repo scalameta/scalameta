@@ -7,6 +7,7 @@ import scala.meta.internal.semanticdb.{KnownSymbols => ks, Language => l}
 import scala.meta.internal.{semanticdb => s}
 
 object Synthetics {
+
   def setterInfos(
       getterInfo: s.SymbolInformation,
       linkMode: LinkMode,
@@ -57,4 +58,5 @@ object Synthetics {
       case HardlinkChildren => List(setterInfo)
     }
   }
+
 }

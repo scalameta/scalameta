@@ -19,7 +19,9 @@ trait SemanticdbPipeline extends SemanticdbOps {
   implicit class XtensionURI(uri: URI) {
     def toFile: File = new File(uri)
   }
+
   implicit class XtensionUnit(unit: g.CompilationUnit) {
+
     def isIgnored: Boolean = {
       val matchesExtension = {
         val fileName = unit.source.file.name
@@ -33,6 +35,7 @@ trait SemanticdbPipeline extends SemanticdbOps {
         .forall(f => Option(f.file).forall(f => config.fileFilter.matches(f.getAbsolutePath)))
       !matchesExtension || !matchesFilter
     }
+
   }
 
   def handleCrash(unit: Option[g.CompilationUnit]): PartialFunction[Throwable, Unit] = {
@@ -65,6 +68,7 @@ trait SemanticdbPipeline extends SemanticdbOps {
     val phaseName = "semanticdb-typer"
     override val description = "compute and persist SemanticDB after typer"
     def newPhase(_prev: Phase) = new ComputeSemanticdbPhase(_prev)
+
     class ComputeSemanticdbPhase(prev: Phase) extends StdPhase(prev) {
 
       def saveSemanticdbForCompilationUnit(unit: g.CompilationUnit): Unit =
@@ -89,7 +93,9 @@ trait SemanticdbPipeline extends SemanticdbOps {
           timestampComputeFinished = System.nanoTime()
           clearSymbolCaches()
         } catch handleCrash(None)
+
     }
+
   }
 
   object SemanticdbJvmComponent extends PluginComponent {
@@ -100,7 +106,9 @@ trait SemanticdbPipeline extends SemanticdbOps {
     override val description =
       "compute and persist additional SemanticDB messages created after typer"
     def newPhase(_prev: Phase) = new PersistSemanticdbPhase(_prev)
+
     class PersistSemanticdbPhase(prev: Phase) extends StdPhase(prev) {
+
       override def apply(unit: g.CompilationUnit): Unit = {
         if (unit.isIgnored) return
         try if (config.diagnostics.isOn) {
@@ -129,7 +137,9 @@ trait SemanticdbPipeline extends SemanticdbOps {
           timestampPersistFinished = System.nanoTime()
           reportSemanticdbSummary()
         } catch handleCrash(None)
+
     }
+
   }
 
   private val timestampPluginCreated = System.nanoTime()

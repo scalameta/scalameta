@@ -7,6 +7,7 @@ import scala.meta.contrib._
 import munit.FunSuite
 
 class ModExtractionTest extends FunSuite {
+
   test("Test extract class mods with no mods") {
     val mods = q"class Foo".extract[Mod]
     assertEquals(mods, Nil)
@@ -47,4 +48,5 @@ class ModExtractionTest extends FunSuite {
     assert(mods.exists(_.isEqual(mod"private")))
     assertEquals(mods.size, 1)
   }
+
 }

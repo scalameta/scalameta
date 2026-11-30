@@ -34,12 +34,15 @@ object ConversionMacros {
 
   def unliftApplyImpl[O: Type](using Quotes)(inside: Expr[Any]) = new ConversionMacros(using quotes)
     .unliftApply[O](inside)
+
   def unliftUnapplyImpl[O: Type](using Quotes)(inside: Expr[Any]) = new ConversionMacros(using
     quotes,
   ).unliftUnapply[O](inside)
+
 }
 
 class ConversionMacros(using val internalQuotes: Quotes) extends HasInternalQuotes {
+
   import scala.meta.quasiquotes.{Lift, Unlift}
 
   import internalQuotes.reflect._
@@ -85,4 +88,5 @@ class ConversionMacros(using val internalQuotes: Quotes) extends HasInternalQuot
           case Some(unliftable) => '{ $unliftable.apply($insideExpr) }
           case None => report.errorAndAbort(typeMismatchMessage(insideTpe, outsideTpe))
       }
+
 }

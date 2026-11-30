@@ -264,6 +264,7 @@ class ConfigSuite extends FunSuite {
   )
 
   private val customTargetroot = generateTargetroot()
+
   check(
     "targetroot:<custom>",
     List(s"-P:semanticdb:targetroot:$customTargetroot"),

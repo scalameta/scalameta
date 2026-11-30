@@ -21,4 +21,5 @@ class PublicScala2Suite extends TreeSuiteBase {
     val tree = q"foo + bar // baz"
     assertWithOriginalSyntax(tree, "foo + bar // baz", "foo + bar // baz")
   }
+
 }

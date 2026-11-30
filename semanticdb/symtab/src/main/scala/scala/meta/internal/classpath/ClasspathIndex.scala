@@ -34,6 +34,7 @@ final class ClasspathIndex private (classpath: Classpath, val dirs: collection.M
 }
 
 object ClasspathIndex {
+
   def apply(
       classpath: Classpath,
       includeJdk: Boolean = false,
@@ -175,4 +176,5 @@ object ClasspathIndex {
     )
 
   }
+
 }

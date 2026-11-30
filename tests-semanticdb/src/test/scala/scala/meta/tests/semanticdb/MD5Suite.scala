@@ -33,6 +33,7 @@ class MD5Suite extends FunSuite {
   val md5Fingerprints = mutable.Set.empty[String]
 
   private val databaseClasspath: Path = Paths.get(BuildInfo.databaseClasspath)
+
   Locator(databaseClasspath) { (_, docs) =>
     val doc = docs().documents.head
     test(doc.uri) {

@@ -2,16 +2,20 @@ package scala.meta
 package transversers
 
 private[meta] trait Api extends VersionSpecificApis {
+
   implicit class XtensionCollectionLikeUI(tree: Tree) {
+
     // legacy calls
     def transform(fn: PartialFunction[Tree, Tree]): Tree = new Transformer {
       override protected def transformNode(tree: Tree): Tree = fn.applyOrElse(tree, identity[Tree])
     }.transform(tree)
+
     def traverse(f: PartialFunction[Tree, Unit]): Unit = tree.dfs(f.applyOrElse(_, (_: Tree) => ()))
     def collect[A](f: PartialFunction[Tree, A]): List[A] = tree.dfsCollect(f)
   }
 
   implicit class XtensionTreeLike[T <: Tree](tree: T) {
+
     private[meta] def withOriginRecursive(origin: trees.Origin): T = {
       tree.bfs(_.privateSetOrigin(origin))
       tree
@@ -21,6 +25,7 @@ private[meta] trait Api extends VersionSpecificApis {
       if (tree.parent.nonEmpty) tree // must set on root
       else if (tree.origin ne trees.Origin.None) tree // only if not set
       else withOriginRecursive(trees.Origin.DialectOnly(dialect))
+
   }
 
   implicit class XtensionTreeTraversalOps(tree: Tree) {
@@ -128,6 +133,7 @@ private[meta] trait Api extends VersionSpecificApis {
       bfsFind(f.runWith(x => res = Some(x)))
       res
     }
+
     def dfsCollectFirst[A](f: PartialFunction[Tree, A]): Option[A] = {
       var res = Option.empty[A]
       dfsFind(f.runWith(x => res = Some(x)))
@@ -139,6 +145,7 @@ private[meta] trait Api extends VersionSpecificApis {
       bfs(f(_).foreach(buf.+=))
       buf.result()
     }
+
     def dfsCollect[A](f: Tree => Option[A]): List[A] = {
       val buf = List.newBuilder[A]
       dfs(f(_).foreach(buf.+=))
@@ -153,6 +160,7 @@ private[meta] trait Api extends VersionSpecificApis {
       bfs(buf ++= f(_))
       buf.result()
     }
+
     def dfsCollectEach[A](f: Tree => Iterable[A]): List[A] = {
       val buf = List.newBuilder[A]
       dfs(buf ++= f(_))

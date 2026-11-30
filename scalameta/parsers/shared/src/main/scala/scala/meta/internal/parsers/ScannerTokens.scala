@@ -49,6 +49,7 @@ private[meta] final class ScannerTokens(
   val soft = new SoftKeywords(dialect)
 
   object TypeIntro extends Function[Token, Boolean] {
+
     def apply(token: Token): Boolean = token match {
       case _: Ident | _: KwSuper | _: KwThis | _: LeftParen | _: At | _: Underscore | _: Unquote =>
         true
@@ -61,6 +62,7 @@ private[meta] final class ScannerTokens(
 
   @inline // Also true after a multiline comment
   private def isPrecededByNL(index: Int): Boolean = countIndent(index) >= 0
+
   @tailrec
   private def isFollowedByNL(index: Int): Boolean = tokens.getOrNull(index + 1) match {
     case _: AtEOLorF => true
@@ -169,10 +171,12 @@ private[meta] final class ScannerTokens(
 
   object ParamsModifier {
     def unapply(token: Token): Boolean = matches(token.text)
+
     def matches(text: String): Boolean = text match {
       case soft.KwInline() | soft.KwErased() | soft.KwTracked() => true
       case _ => false
     }
+
   }
 
   def isNonlocalModifier(token: Token): Boolean = token match {
@@ -181,10 +185,12 @@ private[meta] final class ScannerTokens(
   }
 
   object StatSeqEnd extends Function[Token, Boolean] {
+
     def apply(token: Token): Boolean = token match {
       case _: RightBrace | _: EOF | _: Indentation.Outdent => true
       case _ => false
     }
+
     def unapply(token: Token) = apply(token)
   }
 
@@ -272,6 +278,7 @@ private[meta] final class ScannerTokens(
     val last = tokens.length - 1
     if (idx < last) tokens.skipIf(f, idx + 1, last) else last
   }
+
   def nextNonHTrivia(idx: Int): Token = tokens.getOrNull(nextNonHTriviaAt(idx))
   def nextNonTrivia(idx: Int): Token = tokens.getOrNull(nextNonTriviaAt(idx))
   def nextNonWhitespace(idx: Int): Token = tokens.getOrNull(nextNonWhitespaceAt(idx))
@@ -1555,6 +1562,7 @@ private[meta] final class ScannerTokens(
 private[meta] object ScannerTokens {
 
   private sealed trait LeadingInfix
+
   private object LeadingInfix {
     object No extends LeadingInfix
     object Yes extends LeadingInfix

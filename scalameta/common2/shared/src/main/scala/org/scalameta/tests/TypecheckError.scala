@@ -51,10 +51,13 @@ object typecheckError {
   }
 
   trait Options
+
   trait LowPriorityOptions {
     implicit object WithPositions extends Options
   }
+
   object Options extends LowPriorityOptions {
     implicit object WithoutPositions extends Options
   }
+
 }

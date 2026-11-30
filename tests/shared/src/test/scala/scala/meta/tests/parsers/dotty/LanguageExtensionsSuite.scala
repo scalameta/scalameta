@@ -37,4 +37,5 @@ class LanguageExtensionsSuite extends BaseDottySuite {
     val code = """|tracked def foo(x: Int) = x""".stripMargin
     runTestError[Stat](code, "tracked")
   }
+
 }

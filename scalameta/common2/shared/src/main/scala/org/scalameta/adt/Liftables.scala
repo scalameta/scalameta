@@ -24,9 +24,11 @@ class LiftableMacros(val c: Context) extends AdtReflection {
   def customAdts(root: Root): Option[List[Adt]] = None
   @nowarn("cat=unused-params") // a hook for subclasses
   def customMatcher(adt: Adt, defName: TermName, localName: TermName): Option[DefDef] = None
+
   @nowarn("cat=unused-params") // a hook for subclasses
   def customWrapper(adt: Adt, defName: TermName, localName: TermName, body: Tree): Option[Tree] =
     None
+
   def impl[T: WeakTypeTag](isPrivateOKExpr: c.Expr[Boolean]): c.Tree = {
     val isPrivateOK = c.eval(isPrivateOKExpr)
     val root = weakTypeOf[T].typeSymbol.asAdt.root
@@ -137,4 +139,5 @@ class LiftableMacros(val c: Context) extends AdtReflection {
       })
     """
   }
+
 }

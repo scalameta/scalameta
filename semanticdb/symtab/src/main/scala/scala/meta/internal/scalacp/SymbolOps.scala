@@ -23,16 +23,20 @@ trait SymbolOps {
 
   lazy val symbolCache = new mutable.HashMap[Symbol, String]
   private lazy val classfileOrderCache = new mutable.HashMap[Symbol, List[Symbol]]
+
   implicit class XtensionSymbolSSymbol(sym: Symbol) {
+
     def toSemantic: String = {
       def uncached(sym: Symbol): String =
         if (sym.isSemanticdbGlobal) Symbols.Global(sym.owner, sym.descriptor) else freshSymbol()
       symbolCache.getOrElseUpdate(sym, uncached(sym))
     }
+
   }
 
   implicit class XtensionSymbolSSpec(sym: Symbol) {
     def isSemanticdbGlobal: Boolean = !isSemanticdbLocal
+
     def isSemanticdbLocal: Boolean = {
       val owner = sym.parent.getOrElse(NoSymbol)
       def definitelyGlobal = sym.isPackage
@@ -46,6 +50,7 @@ trait SymbolOps {
       def ownerLocal = sym.parent.exists(_.isSemanticdbLocal)
       !definitelyGlobal && (definitelyLocal || ownerLocal)
     }
+
     def owner: String =
       if (sym.isRootPackage) Symbols.None
       else if (sym.isEmptyPackage) Symbols.RootPackage
@@ -55,6 +60,7 @@ trait SymbolOps {
         case Some(parent) => parent.ssym
         case None => sys.error(s"unsupported symbol $sym")
       }
+
     def symbolName: String =
       if (sym.isRootPackage) n.RootPackage.value
       else if (sym.isEmptyPackage) n.EmptyPackage.value
@@ -68,6 +74,7 @@ trait SymbolOps {
           case _ => name
         })
       }
+
     def descriptor: Descriptor = sym match {
       case sym: SymbolInfoSymbol => sym.kind match {
           case k.LOCAL | k.OBJECT | k.PACKAGE_OBJECT => d.Term(symbolName)
@@ -115,6 +122,7 @@ trait SymbolOps {
         }
       case NoSymbol => d.None
     }
+
     def semanticdbDecls: SemanticdbDecls = {
       // ScalaSig has no source positions, so declarations keep symbol-table order: a companion
       // eagerly created after its class stays there even if declared later (#1544); metac reorders.
@@ -129,6 +137,7 @@ trait SymbolOps {
         case _ => SemanticdbDecls(decls)
       }
     }
+
     // the condition under which scalac's superaccessors phase expands the name of a member
     def isMovedPrivate: Boolean = sym match {
       case sym: SymbolInfoSymbol if !sym.isProtected && !sym.isConstructor =>
@@ -138,6 +147,7 @@ trait SymbolOps {
         }
       case _ => false
     }
+
     def isMethodDecl: Boolean = sym.isInstanceOf[MethodSymbol] && sym.isMethod && !sym.isConstructor
   }
 
@@ -223,9 +233,11 @@ trait SymbolOps {
         }
         s.Scope(hardlinks = hardlinks)
     }
+
   }
 
   case class SemanticdbDecls(syms: Seq[Symbol]) {
+
     def sscope(linkMode: LinkMode): s.Scope = linkMode match {
       case SymlinkChildren =>
         val sbuf = List.newBuilder[String]
@@ -253,11 +265,13 @@ trait SymbolOps {
         }
         s.Scope(hardlinks = sbuf.result())
     }
+
   }
 
   implicit class XtensionSymbol(sym: Symbol) {
 
     def ssym: String = sym.toSemantic
+
     def self: Type = sym match {
       case sym: ClassSymbol => sym.selfType.map {
           case RefinedType(_, List(_, self)) => self
@@ -265,10 +279,12 @@ trait SymbolOps {
         }.getOrElse(NoType)
       case _ => NoType
     }
+
     def isRootPackage: Boolean = sym.path == "<root>"
     def isEmptyPackage: Boolean = sym.path == "<empty>"
     def isToplevelPackage: Boolean = sym.parent.isEmpty
     def isModuleClass: Boolean = sym.isInstanceOf[ClassSymbol] && sym.isModule
+
     def moduleClass: Symbol = sym match {
       case sym: SymbolInfoSymbol if sym.isModule =>
         sym.infoType match {
@@ -277,6 +293,7 @@ trait SymbolOps {
         }
       case _ => NoSymbol
     }
+
     def isClass: Boolean = sym.isInstanceOf[ClassSymbol] && !sym.isModule
     def isObject: Boolean = sym.isInstanceOf[ObjectSymbol]
     def isType: Boolean = sym.isInstanceOf[TypeSymbol]
@@ -286,21 +303,26 @@ trait SymbolOps {
       (sym.name == GenBCode.INSTANCE_CONSTRUCTOR_NAME || sym.name == "$init$")
     def isPackageObject: Boolean = sym.name == "package"
     def isTypeParam = sym.isType && sym.isParam
+
     def isExistentialType: Boolean = sym match {
       case sym: TypeSymbol => sym.hasLongFlag(gf.EXISTENTIAL)
       case _ => false
     }
+
     def isAnonymousClass = decodedName.contains("$anon")
     def isAnonymousFunction = decodedName.contains("$anonfun")
+
     def isSyntheticConstructor = sym match {
       case sym: SymbolInfoSymbol =>
         val owner = sym.symbolInfo.owner
         sym.isConstructor && owner.isModuleClass
       case _ => false
     }
+
     def isLocalChild: Boolean = sym.name == "<local child>"
     def isLocalDummy: Boolean = sym.parent.exists(owner => sym.name == s"<local ${owner.name}>")
     def isExtensionMethod: Boolean = decodedName.contains("$extension")
+
     def isSyntheticValueClassCompanion: Boolean = sym match {
       case sym: SymbolInfoSymbol =>
         if (sym.isModuleClass) sym.infoType match {
@@ -312,17 +334,20 @@ trait SymbolOps {
         else false
       case _ => false
     }
+
     def isValMethod: Boolean = sym match {
       case sym: SymbolInfoSymbol => sym.kind.isMethod && {
           sym.isAccessor && sym.isStable || isUsefulField && !sym.isMutable
         }
       case _ => false
     }
+
     def isScalacField: Boolean = {
       val isField = sym.isInstanceOf[MethodSymbol] && !sym.isMethod && !sym.isParam
       val isJavaDefined = sym.isJava
       isField && !isJavaDefined
     }
+
     def isUselessField: Boolean = {
       val peers = sym.parent.map(_.children.toList).getOrElse(Nil)
       val getter = peers.find(m =>
@@ -330,13 +355,16 @@ trait SymbolOps {
       )
       sym.isScalacField && getter.nonEmpty
     }
+
     def isUsefulField: Boolean = sym.isScalacField && !sym.isUselessField
     def isSyntheticCaseAccessor: Boolean = sym.isCaseAccessor && decodedName.contains("$")
     def isRefinementClass: Boolean = sym.name == "<refinement>"
+
     def isUseless: Boolean = sym == NoSymbol || sym.isAnonymousClass ||
       sym.isSyntheticConstructor || sym.isModuleClass || sym.isLocalChild || sym.isLocalDummy ||
       sym.isExtensionMethod || sym.isSyntheticValueClassCompanion || sym.isUselessField ||
       sym.isSyntheticCaseAccessor || sym.isRefinementClass
+
     def isUseful: Boolean = !sym.isUseless
     def isDefaultParameter: Boolean = sym.hasFlag(gf.DEFAULTPARAM) && sym.isParam
 
@@ -372,6 +400,7 @@ trait SymbolOps {
   }
 
   private var nextId = 0
+
   private def freshSymbol(): String =
     try Symbols.Local(nextId)
     finally nextId += 1
@@ -386,10 +415,12 @@ object SymbolOps {
   import TypeOps._
 
   implicit class XtensionResultClass(private val sym: SymbolInfoSymbol) extends AnyVal {
+
     def resultClass: Symbol = sym.infoType.ret match {
       case t: TypeRefType => t.symbol
       case _ => NoSymbol
     }
+
   }
 
   /* scalap reads the flags as an Int and drops the bits from 32 up, such as EXISTENTIAL (bit 35),
@@ -420,6 +451,7 @@ object SymbolOps {
   private def isExpandedName(sym: SymbolInfoSymbol): Boolean = sym.hasLongFlag(gf.EXPANDEDNAME)
 
   implicit class XtensionSymbolOwner(private val sym: Symbol) extends AnyVal {
+
     // a reference to another pickle's symbol has no flags, only its entry's type
     private[scalacp] def isModuleSymbol: Boolean = sym match {
       case sym: SymbolInfoSymbol => sym.isModule
@@ -431,6 +463,7 @@ object SymbolOps {
       case Some(parent) => owner.path == parent.path && parent.isModuleSymbol == module
       case None => true
     }
+
   }
 
 }

@@ -10,17 +10,21 @@ trait Reflection extends AdtReflection {
 
   implicit class XtensionTokenMetadataSymbol(sym: Symbol) {
     def isToken: Boolean = sym.hasAnnotation[TokenMetadata.tokenClass]
+
     def isFreeform: Boolean = {
       Predef.require(sym.isToken)
       val Some(q"new $_($_, ${freeform: Boolean})") = sym.getAnnotation[TokenMetadata.tokenClass]
       freeform
     }
+
     def isFixed: Boolean = !sym.isFreeform
+
     def tokenName: String = {
       Predef.require(sym.isToken)
       val Some(q"new $_(${tokenName: String}, $_)") = sym.getAnnotation[TokenMetadata.tokenClass]
       tokenName
     }
+
   }
 
   implicit class XtensionTokenMetadataLeaf(leaf: Leaf) {
@@ -29,4 +33,5 @@ trait Reflection extends AdtReflection {
     def isFixed: Boolean = leaf.sym.isFixed
     def tokenName: String = leaf.sym.tokenName
   }
+
 }

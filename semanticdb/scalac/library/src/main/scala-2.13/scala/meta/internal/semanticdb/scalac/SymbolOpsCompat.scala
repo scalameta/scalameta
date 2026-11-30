@@ -4,7 +4,9 @@ import scala.{meta => m}
 
 trait SymbolOpsCompat {
   self: SemanticdbOps =>
+
   implicit class XtensionGSymbolCompat(sym: g.Symbol) {
+
     private lazy val implicitPrimitiveConversionNames = Set(
       g.termNames.toByte,
       g.termNames.toShort,
@@ -24,5 +26,7 @@ trait SymbolOpsCompat {
       g.definitions.ScalaValueClassesSet.contains(sym.owner) &&
       implicitPrimitiveConversionNames.contains(sym.name.toTermName) &&
       sym.name.toString() != mtree.value
+
   }
+
 }

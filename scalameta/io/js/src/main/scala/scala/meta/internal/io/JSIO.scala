@@ -111,11 +111,13 @@ object JSFsPromises extends js.Object {
 @js.native
 @JSImport("child_process", JSImport.Namespace)
 object JSChildProcess extends js.Any {
+
   def spawnSync(
       command: String,
       args: js.Array[String],
       options: js.Dictionary[js.Any],
   ): js.Dynamic = js.native
+
 }
 
 @js.native

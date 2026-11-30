@@ -78,9 +78,11 @@ class DocumentBuildSuite extends SemanticdbSuite {
   private class Presentation(code: String) {
 
     val pc = InteractiveSemanticdb.newCompiler(List(warnUnusedImports))
+
     val ops = new SemanticdbOps {
       val global: pc.type = pc
     }
+
     import ops._
     private var unit = InteractiveSemanticdb.addCompilationUnit(pc, code, "B.scala")
 
@@ -93,6 +95,7 @@ class DocumentBuildSuite extends SemanticdbSuite {
       pc.unitOfFile.remove(unit.source.file)
       unit = InteractiveSemanticdb.addCompilationUnit(pc, otherFile, "G.scala")
     }
+
     def source: AnyRef = unit.source
     def input: AnyRef = unit.source.toInput
 
@@ -120,6 +123,7 @@ class DocumentBuildSuite extends SemanticdbSuite {
       pc.typeCheck(unit)
       pc.reporter.asInstanceOf[StoreReporter].infos.toList.map(_.msg)
     }
+
     def diagnostics: List[String] = unit.toTextDocument.diagnostics.map(_.message).toList
     def document: s.TextDocument = unit.toTextDocument
 
@@ -140,6 +144,7 @@ class DocumentBuildSuite extends SemanticdbSuite {
       case t @ (_: pc.Bind | _: pc.ValDef) if t.symbol.isLocalToBlock =>
         s"${t.symbol.name}=${t.symbol.toSemantic}"
     }.mkString(" ")
+
     def local: pc.Symbol = unit.body
       .collect { case t: pc.ValDef if t.symbol.isLocalToBlock => t.symbol }.head
     def method: pc.Symbol = unit.body

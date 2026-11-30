@@ -7,6 +7,7 @@ import scala.meta.dialects.Scala211
 // Deconstructon ascription is a Scala 2 only feature for now,
 // so part of the shared SuccessSuite was moved to this Scala 2 only suite
 class DeconstructionAscriptionsSuite extends TreeSuiteBase {
+
   test("deconstruction ascriptions") {
     val q"foo(..${xs: List[Term]})" = q"foo(x, y)"
     assertEquals(xs.toString, "List(x, y)")
@@ -48,4 +49,5 @@ class DeconstructionAscriptionsSuite extends TreeSuiteBase {
       assertEquals(y.map(_.structure), List("Lit.Int(2)"))
       assertTree(z)(int(3))
   })
+
 }

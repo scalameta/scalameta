@@ -19,4 +19,5 @@ object Metac {
     val main = new Main(settings, reporter)
     main.process()
   }
+
 }

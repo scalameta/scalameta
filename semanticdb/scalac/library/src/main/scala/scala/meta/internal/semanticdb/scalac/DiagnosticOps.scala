@@ -11,6 +11,7 @@ trait DiagnosticOps {
   import s.Implicits._
 
   implicit class XtensionHijackedDiagnostics(gdiagnostics: Iterator[(gPosition, Int, String)]) {
+
     def toDiagnostics(mtreeAt: Int => m.Tree): Iterator[s.Diagnostic] = gdiagnostics
       .map { case (gpos, gseverity, text) =>
         /* NOTE: gpos could cover an enclosing tree, so look up the innermost one at the caret.
@@ -25,5 +26,7 @@ trait DiagnosticOps {
         }
         s.Diagnostic(Some(mpos.toRange), sseverity, text)
       }
+
   }
+
 }

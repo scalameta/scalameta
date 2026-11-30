@@ -18,4 +18,5 @@ object TreeToString {
     val isCtor = !isQuasi && tree.isInstanceOf[Ctor.Primary]
     (if (isCtor) Show.sequence("def this", code) else code).toString
   }
+
 }

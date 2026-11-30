@@ -49,6 +49,7 @@ object NullableOps {
       case head :: tail => if (pred(head)) head else tail.findOrNull(pred)
       case _ => null
     }
+
   }
 
 }

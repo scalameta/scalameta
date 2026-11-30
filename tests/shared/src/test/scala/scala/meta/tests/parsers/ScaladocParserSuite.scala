@@ -16,6 +16,7 @@ class ScaladocParserSuite extends FunSuite {
   import ScaladocParserSuite._
 
   private def parseString(comment: String) = ScaladocParser.parse(comment.trim)
+
   private def assertScaladoc(comment: String, expected: Scaladoc)(implicit
       loc: munit.Location,
   ): Unit = {

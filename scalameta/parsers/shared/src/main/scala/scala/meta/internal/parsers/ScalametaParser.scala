@@ -171,6 +171,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       case _ =>
     }
   }
+
   def nextTwice() = {
     next()
     next()
@@ -243,42 +244,50 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     accept[LeftParen]
     inParensAfterOpen(body)
   }
+
   @inline
   final def inParensOr[T](body: => T)(ifEmpty: => T): T = {
     accept[LeftParen]
     inParensAfterOpenOr(body)(ifEmpty)
   }
+
   @inline
   private def inParensOnOpen[T](body: => T): T = {
     next()
     inParensAfterOpen(body)
   }
+
   @inline
   private def inParensOnOpenOr[T](body: => T)(ifEmpty: => T): T = {
     next()
     inParensAfterOpenOr(body)(ifEmpty)
   }
+
   @inline
   private def inParensAfterOpen[T](body: T): T = {
     acceptAfterOptNL[RightParen]
     body
   }
+
   @inline
   private def inParensAfterOpenOr[T](body: => T)(ifEmpty: => T): T =
     if (acceptOpt[RightParen]) ifEmpty else inParensAfterOpen(body)
 
   @inline
   final def inBraces[T](body: => T): T = inBracesOr(body)(syntaxErrorExpected[LeftBrace])
+
   @inline
   final def inBracesOr[T](body: => T)(ifEmpty: => T): T = {
     newLineOpt()
     if (acceptOpt[LeftBrace]) inBracesAfterOpen(body) else ifEmpty
   }
+
   @inline
   private def inBracesOnOpen[T](body: => T): T = {
     next()
     inBracesAfterOpen(body)
   }
+
   @inline
   private def inBracesAfterOpen[T](body: T): T = {
     acceptAfterOptNL[RightBrace]
@@ -290,16 +299,19 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     accept[Indentation.Indent]
     indentedAfterOpen(body)
   }
+
   @inline
   private def indentedOnOpen[T](body: => T): T = {
     next()
     indentedAfterOpen(body)
   }
+
   @inline
   private def indentedAfterOpen[T](body: T): T = {
     acceptAfterOptNL[Indentation.Outdent]
     body
   }
+
   private def indentedOr[T](body: => T)(orElse: => T): T =
     if (acceptOpt[Indentation.Indent]) indentedAfterOpen(body) else orElse
   @inline
@@ -315,11 +327,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     accept[LeftBracket]
     inBracketsAfterOpen(body)
   }
+
   @inline
   private def inBracketsOnOpen[T](body: => T): T = {
     next()
     inBracketsAfterOpen(body)
   }
+
   @inline
   private def inBracketsAfterOpen[T](body: T): T = {
     accept[RightBracket]
@@ -337,10 +351,12 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     def begIndex = currEmptyIndex
     def endIndex = prevIndex
   }
+
   // a body without a delimiter starts right after the token before it
   case object AfterPrevPos extends StartPos {
     def begIndex = prevIndex + 1
   }
+
   implicit def optionTreeToPos(tree: Option[Tree]): Pos = tree.fold[Pos](AutoPos)(treeToTreePos)
   implicit def modsToPos(mods: List[Mod]): Pos =
     if (mods.isEmpty) AutoPos else treeToTreePos(mods.head)
@@ -355,12 +371,15 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   @inline
   def atPos[T <: Tree](start: Int, end: EndPos)(body: T): T =
     atPosWithBody(start, body, end.endIndex)
+
   def atPosIf[T >: Null <: Tree](start: Int, end: EndPos)(body: T): T =
     if (body eq null) null else atPos(start, end)(body)
+
   def atPosOpt[T <: Tree](start: Int, end: EndPos)(body: T): T = body.origin match {
     case o: Origin.Parsed if o.source eq originSource => body
     case _ => atPos(start, end)(body)
   }
+
   def atPos[T <: Tree](pos: Int)(body: => T): T = atPosWithBody(pos, body, pos)
   def atCurPos[T <: Tree](body: => T): T = atPos(currIndex)(body)
   def atCurPosNext[T <: Tree](body: => T): T = nextAfter(atCurPos(body))
@@ -848,6 +867,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     case _: ModifierKeyword => !nextNonTrivia(idx).is[LeftBracket]
     case t => if (canEndStat(t)) !noTreeEnd.contains(idx) else treeEnd.contains(idx)
   }
+
   private def endsTree(idx: Int, body: Tree): Boolean = endsTree(idx, arrowEnds = body.is[Case])
 
   // reused by each trailing scan: `asComments` copies what it holds
@@ -978,6 +998,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     val startTokenPos = start.begIndex
     body.map(atPos(startTokenPos, end))
   }
+
   def atPosTryOpt[T <: Tree](start: StartPos, end: EndPos)(body: => Try[T]): Try[T] = {
     val startTokenPos = start.begIndex
     body.map(atPosOpt(startTokenPos, end))
@@ -988,9 +1009,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   def autoPosOpt[T <: Tree](body: => T): T = atPosOpt(start = AutoPos, end = AutoPos)(body)
   @inline
   def autoEndPos[T <: Tree](start: Int)(body: => T): T = atPos(start = start, end = AutoPos)(body)
+
   @inline
   def autoEndPosOpt[T <: Tree](start: Int)(body: => T): T =
     atPosOpt(start = start, end = AutoPos)(body)
+
   @inline
   def autoEndPos[T <: Tree](start: StartPos)(body: => T): T = autoEndPos(start.begIndex)(body)
   @inline
@@ -1021,6 +1044,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   private def syntaxErrorExpected[T <: Token: ClassTag]: Nothing = syntaxErrorExpected[T](currToken)
   private def syntaxErrorExpected[T <: Token: ClassTag](tok: Token): Nothing =
     syntaxError(syntaxExpectedMessage[T](tok), at = tok)
+
   private def expectAt[T <: Token: ClassTag](
       tok: Token,
       exists: Boolean,
@@ -1030,8 +1054,10 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   @inline
   private def expectAt[T <: Token: ClassTag](tok: Token, prefix: => String = ""): Unit =
     expectAt[T](tok, exists = true)(msg = syntaxExpectedMessage[T](tok), prefix = prefix)
+
   @inline
   private def expect[T <: Token: ClassTag]: Unit = expectAt[T](currToken)
+
   @inline
   private def expect[T <: Token: ClassTag](prefix: => String): Unit =
     expectAt[T](currToken, prefix = prefix)
@@ -1039,8 +1065,10 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   @inline
   private def expectNotAt[T <: Token: ClassTag](tok: Token, prefix: => String = ""): Unit =
     expectAt[T](tok, exists = false)(msg = syntaxNotExpectedMessage[T], prefix = prefix)
+
   @inline
   private def expectNot[T <: Token: ClassTag]: Unit = expectNotAt[T](currToken)
+
   @inline
   private def expectNot[T <: Token: ClassTag](prefix: => String): Unit =
     expectNotAt[T](currToken, prefix = prefix)
@@ -1098,6 +1126,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     isImplicitStatSep() && !at[Indentation.Outdent]
 
   def acceptExtendedStatSep(): Unit = if (!acceptIfExtendedStatSep()) syntaxErrorExpected[Semicolon]
+
   def acceptExtendedStatSepOpt(): Boolean = {
     val ok = !StatSeqEnd(currToken)
     if (ok) acceptExtendedStatSep()
@@ -1117,6 +1146,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   def isStar(tok: Token): Boolean = Keywords.Star(tok)
 
   private object MacroSplicedIdent {
+
     final def unapply(tok: Ident): Option[Term] =
       if (dialect.allowSpliceAndQuote) {
         val value = tok.text
@@ -1140,9 +1170,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
           case _ => None
         }
       } else None
+
   }
 
   private object MacroQuoted {
+
     private def get: Term.QuotedMacroLike = QuotedSpliceContext.within {
       next()
       currToken match {
@@ -1153,11 +1185,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         case t => syntaxError("Macro quote must be followed by id, brace or bracket", at = t)
       }
     }
+
     @nowarn("msg=never used|unused") // an extractor takes its scrutinee
     final def unapply(tok: MacroQuote): Some[Term] = Some(autoPos(get))
   }
 
   private object InfixTypeIdent {
+
     def unapply(tok: Ident): Boolean = tok.text match {
       case soft.KwPureFunctionLikeArrow() => false
       case "*" => // we assume that this is a type specification for a vararg parameter
@@ -1167,6 +1201,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         }
       case _ => true
     }
+
   }
 
   /* ---------- TREE CONSTRUCTION ------------------------------------------- */
@@ -1841,12 +1876,14 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   }
 
   private trait AllowedName[T]
+
   private object AllowedName {
     implicit object AllowedTermName extends AllowedName[Term.Name]
     implicit object AllowedTypeName extends AllowedName[Type.Name]
   }
 
   private def identName[T <: Tree](ident: String, ctor: String => T): T = atCurPosNext(ctor(ident))
+
   private def name[T <: Tree: AllowedName: AstInfo](ctor: String => T): T = currToken match {
     case t: Ident => identName(t.value, ctor)
     case t: Unquote => unquote[T](t)
@@ -1918,11 +1955,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   }
 
   def selector(t: Term, startPos: Int): Term.Select = autoEndPos(startPos)(Term.Select(t, termName()))
+
   @tailrec
   private final def selectors(t: Term, startPos: Int): Term.Ref = {
     val t1 = selector(t, startPos)
     if (at[Dot] && tryAhead[Ident]) selectors(t1, startPos) else t1
   }
+
   private final def selectors(t: Term): Term.Ref = selectors(t, t.begIndex)
 
   def mixinQualifier(): Name =
@@ -1965,6 +2004,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
 
   private def literal(unary: Unary = Unary.Noop): Lit =
     nextAfter(literal(unary, prevIndex, currToken, currIndex))
+
   private def literal(unary: Unary, unaryPos: Int, token: Token, tokenPos: Int): Lit =
     (token match {
       case t: Constant.FloatXL => Left(Lit.FloatXL(t.value))
@@ -2125,6 +2165,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     val idx = prevNonTriviaAt(currIndex)
     if (tokens(idx).is[RightParen]) markNoTreeEnd(idx)
   }
+
   private def exprAfterCond(): Term = {
     markCondClose()
     expr()
@@ -2676,6 +2717,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       }
       atPos(unf.lhs, rhsEnd)(Term.ApplyInfix(lhs, unf.op, unf.targs, toArgClause(rhs)))
     }
+
   }
 
   // In comparison with terms, patterns are trivial.
@@ -2707,6 +2749,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       )
       atPos(unf.lhs, rhsEnd)(Pat.ExtractInfix(lhs, unf.op, args))
     }
+
   }
 
   private object TypeInfixContext extends InfixContext {
@@ -3230,6 +3273,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   private def blockOnBrace(fstats: => List[Stat]): Term = autoPos(toBlockRaw(inBracesOnOpen(fstats)))
   private def blockOnBrace(allowRepeated: Boolean = false): Term =
     blockOnBrace(blockStatSeq(allowRepeated = allowRepeated))
+
   private def blockExprOnBrace(allowRepeated: Boolean = false, isOptional: Boolean = false): Term =
     blockExprPartial[RightBrace](
       if (isOptional) blockOnOther(allowRepeated) else blockOnBrace(allowRepeated),
@@ -3292,6 +3336,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
 
   def toCasesBlock(cases: List[Case]): Term.CasesBlock = cases.reduceWith(Term.CasesBlock.apply)
   def casesBlock(): Term.CasesBlock = toCasesBlock(caseClauses())
+
   def casesBlockIfAny(catchSameLine: Boolean = false): Term.CasesBlock =
     caseClausesIfAny(catchSameLine) match {
       case null => null
@@ -3302,6 +3347,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     case null => syntaxErrorExpected[KwCase]
     case x => x
   }
+
   def caseClausesIfAny(catchSameLine: Boolean = false): List[Case] = {
     val cases = new ListBuffer[Case]
     @tailrec
@@ -4818,27 +4864,33 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     def isPrimaryCtorAllowed(implicit dialect: Dialect): Boolean
     def isSecondaryCtorAllowed: Boolean
   }
+
   object OwnedByTrait extends TemplateOwner {
     override final def isPrimaryCtorAllowed(implicit dialect: Dialect): Boolean =
       dialect.allowTraitParameters
     override final def isSecondaryCtorAllowed: Boolean = false
   }
+
   object OwnedByCaseClass extends TemplateOwner {
     override final def isPrimaryCtorAllowed(implicit dialect: Dialect): Boolean = true
     override final def isSecondaryCtorAllowed: Boolean = true
   }
+
   object OwnedByClass extends TemplateOwner {
     override final def isPrimaryCtorAllowed(implicit dialect: Dialect): Boolean = true
     override final def isSecondaryCtorAllowed: Boolean = true
   }
+
   object OwnedByEnum extends TemplateOwner {
     override final def isPrimaryCtorAllowed(implicit dialect: Dialect): Boolean = true
     override final def isSecondaryCtorAllowed: Boolean = true
   }
+
   object OwnedByObject extends TemplateOwner {
     override final def isPrimaryCtorAllowed(implicit dialect: Dialect): Boolean = false
     override final def isSecondaryCtorAllowed: Boolean = false
   }
+
   object OwnedByGiven extends TemplateOwner {
     override final def isPrimaryCtorAllowed(implicit dialect: Dialect): Boolean = false
     override final def isSecondaryCtorAllowed: Boolean = false
@@ -5233,6 +5285,7 @@ object ScalametaParser {
     var minChildBeg = Int.MaxValue
     var maxChild: Tree = null
     var maxChildEnd = -1
+
     def reset(from: Int): Unit = {
       this.from = from
       minChild = null
@@ -5240,6 +5293,7 @@ object ScalametaParser {
       maxChild = null
       maxChildEnd = -1
     }
+
     def apply(x: Tree): Unit = if (x.begTokenIdx >= from) {
       /* use start/end offsets directly instead of forcing x.pos, which would
        * allocate a Position.Range per child just to read these two ints */
@@ -5256,6 +5310,7 @@ object ScalametaParser {
         }
       }
     }
+
   }
 
   // reused as its own visitor, so `endOfComments` allocates nothing per step
@@ -5388,17 +5443,20 @@ object ScalametaParser {
         if (kw eq other) kw else kw.toLowerCase
     }
   }
+
   private def syntaxExpectedMessage[T <: Token: ClassTag](tok: Token): String =
     s"`${getTokenName[T]}` expected but `${tok.name}` found"
   private def syntaxNotExpectedMessage[T <: Token: ClassTag]: String =
     s"not expected `${getTokenName[T]}`"
 
   private object TParamVariantStr {
+
     def unapply(ident: String): Option[Mod.Variant] = ident match {
       case "+" => Some(Mod.Covariant())
       case "-" => Some(Mod.Contravariant())
       case _ => None
     }
+
   }
 
   private object TParamVariant {
@@ -5520,6 +5578,7 @@ class Location private (
     val funcParamOK: Boolean = false,
     val fullTypeOK: Boolean = false,
 )
+
 object Location {
   val NoStat = new Location(0, funcParamOK = true, fullTypeOK = true)
   val BlockStat = new Location(1, funcParamOK = true)

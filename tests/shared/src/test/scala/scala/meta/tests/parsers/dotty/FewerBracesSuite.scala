@@ -31,6 +31,7 @@ class FewerBracesSuite extends BaseDottySuite {
       ),
     ))
   }
+
   test("simple-comment") {
     runTestAssert[Stat](
       """|val firstLine = map: /*
@@ -428,6 +429,7 @@ class FewerBracesSuite extends BaseDottySuite {
       Nil,
     ))
   }
+
   // Cannot chain any braceless lambdas without `.`
   test("chain-infix") {
     runTestAssert[Stat](

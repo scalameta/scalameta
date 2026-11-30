@@ -12,6 +12,7 @@ class SignatureSuite extends SemanticdbSuite {
   private lazy val ops: SemanticdbOps { val global: SignatureSuite.this.g.type } = new SemanticdbOps {
     val global: SignatureSuite.this.g.type = SignatureSuite.this.g
   }
+
   import ops._
 
   /** the information of `gsym` as metap prints it, also for a Java symbol */

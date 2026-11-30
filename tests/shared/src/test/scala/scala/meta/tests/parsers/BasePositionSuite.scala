@@ -63,4 +63,5 @@ abstract class BasePositionSuite extends ParseSuite {
       .fold(x => fail("parse failure", x.details), MoreHelpers.requireNonEmptyOrigin(_))
     assertPositions(tree, expected, showPosition = showPosition, showFieldName = showFieldName)
   }
+
 }

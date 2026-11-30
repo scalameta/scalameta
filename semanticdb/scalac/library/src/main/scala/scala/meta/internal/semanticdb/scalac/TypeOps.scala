@@ -20,6 +20,7 @@ trait TypeOps {
 
   implicit class XtensionGTypeSType(gtpe: g.Type) {
     def toSemanticTpe: s.Type = toSemanticTpe(null)
+
     // `signatureOf` is the symbol whose signature this type is in, or null
     def toSemanticTpe(signatureOf: g.Symbol): s.Type = {
       // A repeated type (`T*`) is only valid in parameter position; scalac widens a Scala repeated
@@ -120,6 +121,7 @@ trait TypeOps {
       }
       loop(gtpe)
     }
+
     def toSemanticSig(linkMode: LinkMode, signatureOf: g.Symbol = null): s.Signature = {
       def loop(gtpe: g.Type): s.Signature = gtpe match {
         case gtpe: g.ClassInfoType =>
@@ -173,14 +175,17 @@ trait TypeOps {
       }
       loop(gtpe)
     }
+
   }
 
   implicit class XtensionGType(gtpe: g.Type) {
+
     def hasTrivialPrefix: Boolean = gtpe match {
       case gtpe: g.TypeRef => checkTrivialPrefix(gtpe.pre, gtpe.sym)
       case gtpe: g.SingleType => checkTrivialPrefix(gtpe.pre, gtpe.sym)
       case _ => false
     }
+
     private def checkTrivialPrefix(gpre: g.Type, gsym: g.Symbol): Boolean = gpre =:=
       gsym.owner.thisType
 
@@ -191,4 +196,5 @@ trait TypeOps {
     }
 
   }
+
 }

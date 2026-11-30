@@ -45,4 +45,5 @@ class ClassifierMacros(val c: Context) extends MacroHelpers {
       }
     }
   }
+
 }

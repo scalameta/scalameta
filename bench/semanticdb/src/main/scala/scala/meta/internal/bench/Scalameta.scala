@@ -12,14 +12,17 @@ import org.openjdk.jmh.annotations.Mode._
 import org.openjdk.jmh.annotations._
 
 object Scalameta {
+
   @State(Scope.Benchmark)
   class BenchmarkState extends FileFixtures {
     @Param(value = Array(""))
     var semanticdbScalacJar: String = _
   }
+
 }
 
 trait Scalameta {
+
   def runImpl(bs: BenchmarkState): Unit = {
     val settings = mkSettings(bs)
     val reporter = new StoreReporter(settings)
@@ -34,6 +37,7 @@ trait Scalameta {
     if (!Files.exists(outdir.resolve("META-INF/semanticdb"))) sys
       .error(s"no .semanticdb files found in $outdir")
   }
+
   def mkSettings(bs: BenchmarkState): Settings = {
     val settings = new Settings
     settings.outdir.value = Files.createTempDirectory("scalac_").toString
@@ -45,6 +49,7 @@ trait Scalameta {
     settings.pluginOptions.value ::= s"semanticdb:sourceroot:${bs.scalapDir}"
     settings
   }
+
 }
 
 @BenchmarkMode(Array(SampleTime)) @OutputTimeUnit(TimeUnit.MILLISECONDS)
@@ -54,6 +59,7 @@ trait Scalameta {
 class ScalametaBaseline extends Scalameta {
   @Benchmark
   def run(bs: BenchmarkState): Unit = runImpl(bs)
+
   override def mkSettings(bs: BenchmarkState): Settings = {
     val settings = super.mkSettings(bs)
     settings.pluginOptions.value ::= s"semanticdb:text:off"
@@ -62,4 +68,5 @@ class ScalametaBaseline extends Scalameta {
     settings.pluginOptions.value ::= s"semanticdb:synthetics:off"
     settings
   }
+
 }

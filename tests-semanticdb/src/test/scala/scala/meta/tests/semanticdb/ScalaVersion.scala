@@ -15,9 +15,11 @@ object ScalaVersion {
 
   sealed trait Version
   class Between(val minVer: SV, val maxVer: SV) extends Version
+
   object Between {
     def apply(min: String, max: String): Between = new Between(parse(min), parse(max))
   }
+
   case object Scala211 extends Between(SV(2, 11, 0), SV(2, 11, Int.MaxValue))
   case object Scala212 extends Between(SV(2, 12, 0), SV(2, 12, Int.MaxValue))
   case object Scala213 extends Between(SV(2, 13, 0), SV(2, 13, Int.MaxValue))
@@ -51,6 +53,7 @@ object ScalaVersion {
   def atLeast213(patch: Int) = parsedVersion.major > 2 ||
     parsedVersion.major == 2 &&
     (parsedVersion.minor > 13 || parsedVersion.minor == 13 && parsedVersion.patch >= patch)
+
   def atLeast213_15 = atLeast213(15)
   def atLeast213_16 = atLeast213(16)
   def atLeast213_17 = atLeast213(17)

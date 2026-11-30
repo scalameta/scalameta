@@ -50,10 +50,12 @@ object WhitespaceTokenizer {
     }
 
     override def pushHS(token: Token.HSpace): Unit = bufHS += token
+
     override def pushVS(token: Token.EOL): Unit = {
       bufVS += token
       bufHS.clear() // simply ignore trailing space
     }
+
   }
 
 }

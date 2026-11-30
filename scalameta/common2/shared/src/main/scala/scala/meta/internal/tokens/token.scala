@@ -127,4 +127,5 @@ class TokenNamerMacros(val c: Context) extends TokenNamerMacroHelpers {
       }
     }
   }
+
 }

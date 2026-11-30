@@ -8,6 +8,7 @@ trait AnnotationOps {
   import s.Implicits._
 
   implicit class XtensionAnnotationInfo(gann: g.AnnotationInfo) {
+
     def toSemantic: s.AnnotationTree = {
       val args =
         if (gann.args.nonEmpty) {
@@ -50,6 +51,7 @@ trait AnnotationOps {
         })) documentAnnotationOriginal(gpos)
       else gorig
     }
+
   }
 
   private def toTree(garg: g.ClassfileAnnotArg): s.Tree = garg match {

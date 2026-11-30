@@ -10,6 +10,7 @@ package scala.meta.internal.metap
  *     - Bad: `Function1`, `Function10`, `Function2`
  */
 class IdentifierOrdering[T <: CharSequence] extends Ordering[T] {
+
   override def compare(o1: T, o2: T): Int = {
     val len = math.min(o1.length(), o2.length())
     var i = 0
@@ -27,13 +28,16 @@ class IdentifierOrdering[T <: CharSequence] extends Ordering[T] {
     }
     Integer.compare(o1.length(), o2.length())
   }
+
   private def seekNonDigit(cs: T, i: Int): Int = {
     var curr = i
     while (curr < cs.length() && cs.charAt(curr).isDigit) curr += 1
     curr
   }
+
   private def toDigit(cs: T, i: Int): Int = {
     val digit = cs.subSequence(i, seekNonDigit(cs, i))
     Integer.parseUnsignedInt(digit.toString)
   }
+
 }

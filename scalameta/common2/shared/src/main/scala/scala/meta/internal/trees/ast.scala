@@ -973,6 +973,7 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
 
   private def loadField(vr: ValOrDefDef): Tree = loadField(vr.name)
   private def loadField(name: TermName): Tree = loadField(internalize(name), name)
+
   private def loadField(internalName: TermName, name: TermName): Tree =
     q"""
       $CommonTyperMacrosModule.loadField(this.$internalName, ${name.decodedName.toString})
@@ -980,6 +981,7 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
 
   private def storeField(vr: ValOrDefDef): Tree = storeField(vr.name)
   private def storeField(name: TermName): Tree = storeField(internalize(name), name)
+
   private def storeField(internalName: TermName, name: TermName): Tree =
     q"""
       $CommonTyperMacrosModule.storeField(node.$internalName, $name, ${name.decodedName.toString})
@@ -1018,6 +1020,7 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
       val appended: Option[Version],
       val replaced: Seq[ReplacedField],
   ) {
+
     appended.foreach(aver =>
       replaced.headOption.foreach(rfield =>
         if (rfield.version <= aver) {
@@ -1039,6 +1042,7 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
         (decls, Some(rfield.newValDefn))
       }.getOrElse((asValDefn(param) -> -1 :: Nil, None))
     }
+
     def getDefaultCopyDef(): List[(ValOrDefDef, Int)] = replaced.headOption.map(_.oldDefs)
       .getOrElse((param, -1) :: Nil)
   }
@@ -1111,6 +1115,7 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
       ctor: Tree,
       val oldDefs: List[(ValOrDefDef, Int)],
   ) {
+
     def newValDefn: ValDef = {
       def bodyForSingleOldDef(oldDef: ValOrDefDef) =
         if (ctor eq null)
@@ -1141,9 +1146,11 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
         }
       """
     }
+
   }
 
   private object ReplacedField {
+
     def getMap(params: List[ValDef], stats: List[Tree]): Map[String, Seq[ReplacedField]] = {
       val fields: Map[String, (ValDef, Map[Version, Tree])] = params.map { p =>
         val ctorsByVersion = p.mods.annotations
@@ -1194,6 +1201,7 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
         c.abort(oldDef.pos, s"@replacedField: can't find new field name (${showRaw(oldDef.rhs)})"),
       )
     }
+
   }
 
   /** Returns the definitions of `body` that `call` reads, with every other statement. */

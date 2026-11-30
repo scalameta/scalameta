@@ -110,6 +110,7 @@ class BasicPositionSuite extends BasePositionSuite {
        |Type.ArgClause (1 + @@2).foo
        |""".stripMargin,
   )
+
   checkPositions[Term](
     "foo == (a + b).c(d)",
     """|Type.ArgClause foo == @@(a + b).c(d)
@@ -120,12 +121,14 @@ class BasicPositionSuite extends BasePositionSuite {
        |Term.ArgClause (d)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     // Issue #333
     """def shortInfo: String = s"created=$x"""",
     """|Term.Interpolate s"created=$x"
        |""".stripMargin,
   )
+
   checkPositions[Case](
     // Issue #331
     "case foo if bar || baz =>",
@@ -134,6 +137,7 @@ class BasicPositionSuite extends BasePositionSuite {
        |Term.Block case foo if bar || baz =>@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """a + b + c""",
     """|Term.ApplyInfix a + b

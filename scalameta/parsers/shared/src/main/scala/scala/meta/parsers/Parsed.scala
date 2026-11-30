@@ -20,10 +20,13 @@ trait Parsed[+T] extends Product with Serializable with Metadata.Adt with Equals
 }
 
 object Parsed {
+
   case class Success[+T](tree: T) extends Parsed[T] {
     override def toString = tree.toString
   }
+
   case class Error(pos: Position, message: String, details: Exception) extends Parsed[Nothing] {
     override def toString = details.toString
   }
+
 }

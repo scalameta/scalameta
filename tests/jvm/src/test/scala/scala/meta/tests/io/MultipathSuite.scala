@@ -20,4 +20,5 @@ class MultipathSuite extends FunSuite {
     assertEquals(fromPath, fromSyntax)
     assertEquals(fromPath.syntax, fromSyntax.syntax)
   }
+
 }

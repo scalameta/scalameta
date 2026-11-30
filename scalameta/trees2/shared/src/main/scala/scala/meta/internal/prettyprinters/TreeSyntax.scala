@@ -76,11 +76,13 @@ object TreeSyntax {
     }
 
     def p(og: TreeSyntacticGroup, t: Tree, force: Boolean = false) = parens(og, s(t), force)
+
     // the expression goes on after the tree, so a comment that ends its line needs the parens
     private def pContinued(og: TreeSyntacticGroup, t: Tree) = {
       val commentHasNewlines = ownEndComments(t).nnHas(c => c.hasNewlinesAfter || c.hasNewlines)
       p(og, t, force = commentHasNewlines && sameInParens(t))
     }
+
     // in scala 3, the type must start on the same line as the colon
     private def pAfterColon(og: TreeSyntacticGroup, t: Tree) =
       p(og, t, force = ownBegComments(t).nnHas(_.hasNewlines))
@@ -218,14 +220,17 @@ object TreeSyntax {
       }
       cantBeWrittenWithoutBackquotes(t) || t.parent.exists(isAmbiguousInParent(t))
     }
+
     def guessHasExpr(t: Term.Return): Boolean = t.expr match {
       case Lit.Unit() => false
       case _ => true
     }
+
     def guessHasElsep(t: Term.If): Boolean = t.elsep match {
       case Lit.Unit() => false
       case _ => true
     }
+
     def guessHasBraces(t: Pkg): Boolean = {
       @tailrec
       def isOnlyChildOfOnlyChild(t: Tree): Boolean = t.parent match {
@@ -237,6 +242,7 @@ object TreeSyntax {
       hasComments(t.body) && (t.body.stats.nonEmpty || endCommentsInside(t.body)) ||
       !isOnlyChildOfOnlyChild(t)
     }
+
     def guessNeedsLineSep(t: Tree): Boolean = t match {
       // a brace after a type, on the next line, refines it even in a dialect with indentation
       case _: Decl.Val | _: Decl.Var | _: Decl.Def | _: Defn.Type => true
@@ -1029,11 +1035,13 @@ object TreeSyntax {
     private def printMods(mods: Seq[Mod]): Show.Result = r(mods.map(s(_, spn())))
     private def printMods(t: Stat.WithMods): Show.Result = printMods(t.mods)
     private def isUsingOrImplicit(m: Mod): Boolean = m.is[Mod.ParamsType]
+
     private def printParam(t: Term.Param, keepImplicit: Boolean = false): Show.Result = {
       val mods = if (keepImplicit) t.mods else t.mods.filterNot(isUsingOrImplicit)
       val nameType = if (t.isNameAnonymous) o(t.decltpe) else s(t.name, nosp(t.decltpe))
       s(w(mods, " "), nameType, o(kw(" = "), t.default))
     }
+
     // a typed pattern keeps its parens: the type after them is the declared one
     private def printPats(pats: List[Pat]): Show.Result =
       rsepWith(pats)(x => parens(Pattern2, showTree(x)))
@@ -1041,6 +1049,7 @@ object TreeSyntax {
     private def printBlock(t: Tree, stats: List[Stat]): Show.Result =
       if (stats.isEmpty) emptyBlock(t, comments) else s("{", stats, n("}"))
     implicit def syntaxAnnots: Syntax[Seq[Mod.Annot]] = Syntax(r(_, " "))
+
     // a term clause after a name does not split from it
     implicit def syntaxMemberParamss: Syntax[Seq[Member.ParamClause]] = Syntax(xs =>
       s(xs.map {
@@ -1048,6 +1057,7 @@ object TreeSyntax {
         case x => s(x)
       }: _*),
     )
+
     implicit def syntaxTypeOpt: Syntax[Option[Type]] = Syntax(o(kw(": "), _))
 
     implicit def syntaxCases: Syntax[Seq[CaseTree]] = Syntax(cases => r(cases.map(i(_))))
@@ -1205,6 +1215,7 @@ object TreeSyntax {
     private def printBracedExpr(t: Show.Result, useBraces: Boolean = true): Show.Result =
       w("{", t, "}", useBraces)
     private def printBracedExpr(t: Term): Show.Result = printBracedExpr(p(Expr, t), !t.is[Term.Block])
+
     // a block of one expression keeps its braces on one line
     private def printInterpolateArg(t: Term): Show.Result = t match {
       case b @ Term.Block((stat: Term) :: Nil) if !hasComments(b) => printBracedExpr(p(Expr, stat))
@@ -1261,10 +1272,12 @@ object TreeSyntax {
 
     // the trees whose leading comments `beforeKeyword` prints around its keyword
     private var keywordOwners: java.util.Set[Tree] = _
+
     private def addKeywordOwner(tree: Tree): Unit = {
       if (keywordOwners eq null) keywordOwners = newIdentitySet()
       keywordOwners.add(tree)
     }
+
     private def hasKeywordOwner(tree: Tree): Boolean =
       (keywordOwners ne null) && keywordOwners.contains(tree)
 
@@ -1343,6 +1356,7 @@ object TreeSyntax {
 
     def hasComments(tree: Tree): Boolean = comments && tree.hasComments
     def hasComments(trees: Iterable[Tree]): Boolean = comments && trees.exists(_.hasComments)
+
     def withComments(tree: Tree, after: Show.Result = Show.None, indents: Int = 1)(
         res: Show.Result,
     ): Show.Result =
@@ -1428,6 +1442,7 @@ object TreeSyntax {
     printEndComments(x, tc => sf(" ", tc.text, n())),
     comments && o.begTokenIdx > 0 && !x.is[Source],
   )
+
   def reprint(x: Tree, comments: Boolean = true)(implicit dialect: Dialect): Show.Result =
     new SyntaxInstances(comments = comments).reprint(x)
 
@@ -1467,22 +1482,27 @@ object TreeSyntax {
 
   private implicit class XtensionOptionComments(private val self: Option[Tree.Comments])
       extends AnyVal {
+
     final def hasNewlinesBeforeLast: Boolean = self match {
       case None => false
       case Some(xs) => xs.hasNewlinesBeforeLast
     }
+
     final def hasNewlinesAfter: Boolean = self match {
       case None => false
       case Some(xs) => xs.hasNewlinesAfter
     }
+
     final def hasNewlinesBeforeOrAfter: Boolean = self match {
       case None => false
       case Some(xs) => xs.hasNewlinesBeforeOrAfter
     }
+
     final def hasNewlines: Boolean = self match {
       case None => false
       case Some(xs) => xs.hasNewlines
     }
+
   }
 
   private def hasBlankLine(c: Tree.Comments): Boolean = c.values
@@ -1538,6 +1558,7 @@ object TreeSyntax {
     case o: Origin.Parsed => Tokens.countOf(o.allInputTokens().newlinesBefore(o.begTokenIdx))
     case _ => 0
   }
+
   private def ownEndComments(tree: Tree): Tree.Comments = ownComments(tree)(_.endComment)
 
   private def printBegComments(tree: Tree, out: Tree.Comments => Show.Result): Show.Result = {
@@ -1587,6 +1608,7 @@ object TreeSyntax {
       pre: Show.Result = spn(),
       post: Show.Result = spc,
   ): Show.Result = s(pre, Show.Comment(r(t.parts.map(_.value))), post)
+
   private def printComments(t: Tree.Comments): Show.Result = printComments(t.values)
   private def printComments(xs: List[Tree.Comment]): Show.Result =
     collect(xs)(x => printComment(x, post = printNewlines(x.getNewlinesAfter, spn())))
@@ -1594,6 +1616,7 @@ object TreeSyntax {
     s(newlinesBefore(t, force = true), printComments(t))
   private def printEndComments(t: Tree.Comments): Show.Result =
     s(newlinesBefore(t, force = false), printComments(t))
+
   /* code follows: the comments on the tree's last line stay there, and the rest go under it, so
    * that they stay the tree's when parsed again; a blank line after them keeps them anyway */
   private def printEndCommentsUnder(t: Tree.Comments, indents: Int): Show.Result = {
@@ -1616,6 +1639,7 @@ object TreeSyntax {
       s(s(line.map(printComment(_)): _*), indented)
     }
   }
+
   private def newlinesBefore(t: Tree.Comments, force: Boolean): Show.Result =
     printNewlines(t.newlinesBefore.max(if (force) 1 else 0), s())
   private def printNewlines(count: Int, none: Show.Result): Show.Result =
@@ -1623,6 +1647,7 @@ object TreeSyntax {
   // the structure printer keeps one comment per line
   private def printBegCommentsPlain(t: Tree.Comments): Show.Result =
     s(s(t.values.map(x => printComment(x, pre = n(), post = s())): _*), n())
+
   private def printEndCommentsPlain(t: Tree.Comments): Show.Result = {
     val rest = t.values.tail.map(x => printComment(x, pre = n(), post = s()))
     s(printComment(t.values.head), s(rest: _*), n())

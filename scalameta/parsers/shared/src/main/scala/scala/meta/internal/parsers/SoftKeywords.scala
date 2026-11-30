@@ -23,6 +23,7 @@ class SoftKeywords(dialect: Dialect) {
   object KwPureFunctionArrow extends IsWithName(dialect.allowPureFunctions, Token.pureFunctionArrow)
   object KwPureContextFunctionArrow
       extends IsWithName(dialect.allowPureFunctions, Token.pureContextFunctionArrow)
+
   object KwPureFunctionLikeArrow
       extends IsWithPred(
         dialect.allowPureFunctions,
@@ -30,6 +31,7 @@ class SoftKeywords(dialect: Dialect) {
       )
 
   object StarSplice extends IsWithName(dialect.allowPostfixStarVarargSplices, "*")
+
   object StarAsTypePlaceholder
       extends AsWithFunc(
         dialect.allowStarAsTypePlaceholder,
@@ -40,6 +42,7 @@ class SoftKeywords(dialect: Dialect) {
           case _ => None
         },
       )
+
   object QuestionMarkAsTypeWildcard extends IsWithName(dialect.allowQuestionMarkAsTypeWildcard, "?")
 
 }

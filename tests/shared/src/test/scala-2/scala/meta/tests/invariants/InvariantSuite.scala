@@ -5,6 +5,7 @@ import org.scalameta._
 import org.scalameta.invariants._
 
 class InvariantSuite extends TreeSuiteBase {
+
   test("more informative error messages")(
     interceptMessage[InvariantFailedException](
       """|invariant failed:

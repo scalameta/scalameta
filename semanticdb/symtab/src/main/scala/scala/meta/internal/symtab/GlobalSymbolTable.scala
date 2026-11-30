@@ -63,6 +63,7 @@ final class GlobalSymbolTable private (classpath: Classpath, includeJdk: Boolean
         loadSymbol(symbol)
         symbolCache.get(symbol)
     }
+
 }
 
 object GlobalSymbolTable {

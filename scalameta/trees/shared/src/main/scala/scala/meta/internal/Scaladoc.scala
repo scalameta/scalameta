@@ -43,6 +43,7 @@ object Scaladoc {
   /** A reference to a symbol */
   final case class Link(ref: String, anchor: Seq[String]) extends TextPart {
     def this(parts: Seq[String]) = this(parts.head, parts.tail)
+
     override def syntax: String = {
       val sb = new StringBuilder
       sb.append("[[").append(ref)
@@ -50,6 +51,7 @@ object Scaladoc {
       sb.append("]]")
       sb.result()
     }
+
   }
 
   /** A single embedded code expression */
@@ -109,11 +111,13 @@ object Scaladoc {
       override def leftPad(pad: Int): Int = pad / 2
       override def syntax(len: Int): String = ":" + hyphens(len) + ":"
     }
+
   }
 
   /* List blocks */
 
   sealed abstract class ListType
+
   object ListType {
     type Base = ListType
     case object Bullet extends Base

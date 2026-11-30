@@ -1,19 +1,23 @@
 package org.scalameta
 
 class FileLine(val file: sourcecode.File, val line: sourcecode.Line) extends Ordered[FileLine] {
+
   override def toString: String = {
     val shortFilename = file.value.replaceAll("(.*/|\\.scala)", "")
     Console.GREEN + s"$shortFilename:${line.value}" + Console.RESET
   }
+
   override def compare(that: FileLine): Int = {
     val cmp = this.file.value.compareTo(that.file.value)
     if (cmp != 0) cmp else this.line.value.compare(that.line.value)
   }
+
   override def equals(obj: Any): Boolean = obj match {
     case that: FileLine => (that eq this) ||
       line.value == that.line.value && file.value == that.file.value
     case _ => false
   }
+
   override def hashCode(): Int = file.value.## ^ line.value.##
 }
 
@@ -47,4 +51,5 @@ object logger {
     }
     println(s"$fileLine [${t.source}]: $value")
   }
+
 }

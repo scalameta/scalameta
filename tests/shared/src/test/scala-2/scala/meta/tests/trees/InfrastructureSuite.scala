@@ -43,4 +43,5 @@ class InfrastructureSuite extends TreeSuiteBase {
     assertEquals(x1.tokens.nonEmpty, true)
     assertEquals(x2.tokenizeFor(implicitly[Dialect]).nonEmpty, true)
   }
+
 }

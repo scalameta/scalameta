@@ -61,12 +61,15 @@ abstract class ParseSuite extends TreeSuiteBase with CommonTrees {
     test(logger.revealWhitespace(stat).take(50))(interceptParseError(stat))
   final def checkErrors(stats: String*)(implicit dialect: Dialect, loc: munit.Location): Unit =
     stats.foreach(checkError)
+
   def checkOK(stat: String, syntax: String = "")(implicit
       dialect: Dialect,
       loc: munit.Location,
   ): Unit = test(logger.revealWhitespace(stat).take(50))(assertSyntax(syntax)(templStat(stat)))
+
   final def checkOKs(stats: String*)(implicit dialect: Dialect, loc: munit.Location): Unit = stats
     .foreach(checkOK(_))
+
   final def checkOKsWithSyntax(
       pairs: (String, String)*,
   )(implicit dialect: Dialect, loc: munit.Location): Unit = pairs.foreach { case (stat, syntax) =>

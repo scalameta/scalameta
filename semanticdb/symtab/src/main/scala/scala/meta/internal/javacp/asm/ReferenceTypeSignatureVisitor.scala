@@ -11,6 +11,7 @@ class ReferenceTypeSignatureVisitor extends TypedSignatureVisitor[Option[Referen
   private val simpleClassTypeSignatures = List.newBuilder[SimpleClassTypeSignatureBuilder]
   private var lastSimpleClassTypeSignatures: SimpleClassTypeSignatureBuilder = _
   def classTypeSignature(): ClassTypeSignature = result().get.asInstanceOf[ClassTypeSignature]
+
   override def result(): Option[ReferenceTypeSignature] =
     if (arrayTypeSignatureVisitor != null) arrayTypeSignatureVisitor.result() match {
       case r: ReferenceTypeSignature => Some(r)

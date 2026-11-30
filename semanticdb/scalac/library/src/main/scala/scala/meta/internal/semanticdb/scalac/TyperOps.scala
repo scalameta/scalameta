@@ -37,8 +37,10 @@ trait TyperOps {
   private[meta] final class RenameBindings(val names: Set[Name]) {
     val byStart = new mutable.LongMap[Symbol]
   }
+
   private[scalac] val RenameBindingsTag = classTag[RenameBindings]
   private[scalac] val NoRenames = new RenameBindings(Set.empty)
+
   private def scanRenames(body: Tree): RenameBindings = {
     val names = Set.newBuilder[Name]
     body.foreach {
@@ -54,6 +56,7 @@ trait TyperOps {
 
   /** the argument trees of the Java annotation `ann` by range, the outermost at each range */
   private final class AnnotArgs private (private val byRange: mutable.LongMap[Tree]) {
+
     def record(typed: Tree): Unit = {
       val pos = typed.pos
       val sym = typed.symbol
@@ -65,8 +68,11 @@ trait TyperOps {
           .updateAttachment(new TypedAnnotArg(typed))(TypedAnnotArgTag)
       }
     }
+
   }
+
   private object AnnotArgs {
+
     def apply(ann: Apply): AnnotArgs = {
       val byRange = new mutable.LongMap[Tree]
       val traverser = new Traverser {
@@ -82,7 +88,9 @@ trait TyperOps {
       traverser.traverseTrees(ann.args)
       new AnnotArgs(byRange)
     }
+
   }
+
   private val AnnotArgsTag = classTag[AnnotArgs]
   private def key(pos: Position): Long = pos.start.toLong << 32 | pos.end
 

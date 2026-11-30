@@ -5,6 +5,7 @@ class QualifierSuite extends SemanticdbSuite {
   private def occurrences(name: String, code: String, expected: String)(implicit
       loc: munit.Location,
   ): Unit = checkSection(s"$name: occurrences", code, expected, "Occurrences")
+
   private def occurrences(name: String, before: Seq[String], code: String, expected: String)(
       implicit loc: munit.Location,
   ): Unit = test(s"$name: occurrences")(

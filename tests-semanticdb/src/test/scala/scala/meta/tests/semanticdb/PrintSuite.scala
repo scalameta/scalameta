@@ -29,7 +29,9 @@ class PrintSuite extends PrintSuiteBase {
       """scala/Predef.assert(+1). => @elidable @inline final method assert(assertion: Boolean, message: => Any): Unit""",
     ),
   )
+
   checkInfo("scala/Any#", """scala/Any# => abstract class Any { +10 decls }""")
+
   checkInfo(
     "java/util/Collections#singletonList().",
     """java/util/Collections#singletonList(). => static method singletonList[T](param0: T): List[T]""",

@@ -5,6 +5,7 @@ import scala.meta.contrib.TreeOps
 import scala.meta.contrib.equality.{Equal, TreeEquality}
 
 trait TreeExtensions {
+
   implicit final class XtensionTreeOps[A <: Tree](a: A) {
     @inline
     def ancestors: List[Tree] = TreeOps.ancestors(a)
@@ -31,7 +32,9 @@ trait TreeExtensions {
     def contains[F[x <: Tree] <: TreeEquality[x]](
         toFind: Tree,
     )(implicit conv: Tree => F[Tree], eqEv: Equal[F[Tree]]): Boolean = TreeOps.contains(a)(toFind)
+
   }
+
 }
 
 object TreeExtensions extends TreeExtensions

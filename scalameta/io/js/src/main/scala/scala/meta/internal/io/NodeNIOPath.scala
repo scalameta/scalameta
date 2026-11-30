@@ -21,10 +21,12 @@ case class NodeNIOPath(filename: String) extends Path {
   private lazy val (parsed, parts): (ParsedPath, Array[String]) = parse(filename)
 
   override def getNameCount: Int = parts.length
+
   override def getName(idx: Int): Path = NodeNIOPath(
     if (idx < parts.length) parts(idx)
     else throw new IllegalArgumentException(s"Path doesn't contain part #$idx: $filename"),
   )
+
   override def subpath(beg: Int, end: Int): Path = {
     require(
       0 <= beg && beg < end && end <= parts.length,
@@ -37,6 +39,7 @@ case class NodeNIOPath(filename: String) extends Path {
     }
     NodeNIOPath(sb.toString())
   }
+
   override def iterator(): JIterator[Path] = new JIterator[Path] {
     private val iter = parts.iterator
     override def hasNext: Boolean = iter.hasNext
@@ -44,6 +47,7 @@ case class NodeNIOPath(filename: String) extends Path {
   }
 
   override def getRoot: Path = if (parsed.root.isEmpty) null else NodeNIOPath(parsed.root)
+
   // Follow the java.nio.file.Path contract: null when there is no parent, i.e. no name elements
   // (a filesystem root) or a single relative name element (e.g. "foo"). Node's path.parse instead
   // yields the root or the empty path for those, which would break Option(getParent)-based checks.
@@ -52,6 +56,7 @@ case class NodeNIOPath(filename: String) extends Path {
     case 1 if parsed.root.isEmpty => null
     case _ => NodeNIOPath(parsed.dir)
   }
+
   override def getFileName: Path = NodeNIOPath(parsed.base)
 
   override def isAbsolute: Boolean = parsed.root.nonEmpty
@@ -70,10 +75,12 @@ case class NodeNIOPath(filename: String) extends Path {
     normalized.startsWith(other.normalized, 0) &&
     (end == normalized.length || normalized.charAt(end) == File.separatorChar)
   }
+
   override def startsWith(other: Path): Boolean = other match {
     case other: NodeNIOPath => startsWith(other)
     case _ => startsWith(other.toString)
   }
+
   override def startsWith(other: String): Boolean = startsWith(NodeNIOPath(other))
 
   private def endsWith(other: NodeNIOPath): Boolean = {
@@ -81,10 +88,12 @@ case class NodeNIOPath(filename: String) extends Path {
     off >= 0 && normalized.startsWith(other.normalized, off) &&
     (off == 0 || normalized.charAt(off - 1) == File.separatorChar)
   }
+
   override def endsWith(other: Path): Boolean = other match {
     case other: NodeNIOPath => endsWith(other)
     case _ => endsWith(other.toString)
   }
+
   override def endsWith(other: String): Boolean = endsWith(NodeNIOPath(other))
 
   // JSPath.resolve(relpath, relpath) produces an absolute path from cwd.

@@ -26,77 +26,101 @@ object TreeSyntacticGroup {
 
   // types
   private val typeCategory = 0x1
+
   trait TypeGroup extends TreeSyntacticGroup {
     def categories: Int = typeCategory
   }
+
   object ParamTyp extends TypeGroup {
     def precedence = 0
   }
+
   object Typ extends TypeGroup {
     def precedence = 10
   }
+
   object AnyInfixTyp extends TypeGroup {
     def precedence = 15
   }
+
   class InfixTyp(val ai: Type.ApplyInfix) extends TypeGroup with InfixGroup {
     def precedence = 20
   }
+
   object RefineTyp extends TypeGroup {
     def precedence = 30
   }
+
   object WithTyp extends TypeGroup {
     def precedence = 35
   }
+
   object AnnotTyp extends TypeGroup {
     def precedence = 40
   }
+
   object SimpleTyp extends TypeGroup with SimpleGroup
 
   // terms / expressions
   private val exprCategory = 0x2
+
   trait ExprGroup extends TreeSyntacticGroup {
     def categories: Int = exprCategory
   }
+
   object Expr extends ExprGroup {
     def precedence = 0
   }
+
   object Expr1 extends ExprGroup {
     def precedence = 10
   }
+
   object PostfixExpr extends ExprGroup {
     def precedence = 20
   }
+
   class InfixExpr(val ai: Term.ApplyInfix) extends ExprGroup with InfixGroup {
     def precedence = 30
   }
+
   object PrefixExpr extends ExprGroup {
     def precedence = 40
   }
+
   object SimpleExpr extends ExprGroup {
     def precedence = 50
   }
+
   object SimpleExpr1 extends ExprGroup with SimpleGroup
 
   // patterns
   private val patCategory = 0x4
+
   trait PatGroup extends TreeSyntacticGroup {
     def categories: Int = patCategory
   }
+
   object Pattern extends PatGroup {
     def precedence = 0
   }
+
   object Pattern1 extends PatGroup {
     def precedence = 10
   }
+
   object Pattern2 extends PatGroup {
     def precedence = 20
   }
+
   object AnyPattern3 extends PatGroup {
     def precedence = 25
   }
+
   class InfixPat(val ai: Pat.ExtractInfix) extends PatGroup with InfixGroup {
     def precedence = 30
   }
+
   object SimplePattern extends PatGroup with SimpleGroup
 
   trait AllSimpleGroup extends ExprGroup with PatGroup with TypeGroup with SimpleGroup {

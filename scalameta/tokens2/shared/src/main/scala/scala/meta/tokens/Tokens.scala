@@ -30,6 +30,7 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
   def end: Int = start + length
   @inline
   private def get(idx: Int): Token = tokens(start + idx)
+
   def apply(idx: Int): Token =
     if (idx >= 0 && idx < length) get(idx)
     else throw new NoSuchElementException(s"token $idx out of $length")
@@ -141,6 +142,7 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
 
   @inline
   def findNot(p: Token => Boolean, rangeBeg: Int): Option[Token] = findNot(p, rangeBeg, Int.MaxValue)
+
   @inline
   def rfindNot(p: Token => Boolean, rangeBeg: Int): Option[Token] =
     rfindNot(p, rangeBeg, Int.MinValue)
@@ -148,6 +150,7 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
   @inline
   def findWideNot(p: Token => Boolean, rangeBeg: Int): Option[Token] =
     findWideNot(p, rangeBeg, Int.MaxValue)
+
   @inline
   def rfindWideNot(p: Token => Boolean, rangeBeg: Int): Option[Token] =
     rfindWideNot(p, rangeBeg, Int.MinValue)
@@ -155,6 +158,7 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
   @inline
   def findNotOrNull(p: Token => Boolean, rangeBeg: Int): Token =
     findNotOrNull(p, rangeBeg, Int.MaxValue)
+
   @inline
   def rfindNotOrNull(p: Token => Boolean, rangeBeg: Int): Token =
     rfindNotOrNull(p, rangeBeg, Int.MinValue)
@@ -162,6 +166,7 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
   @inline
   def findWideNotOrNull(p: Token => Boolean, rangeBeg: Int): Token =
     findWideNotOrNull(p, rangeBeg, Int.MaxValue)
+
   @inline
   def rfindWideNotOrNull(p: Token => Boolean, rangeBeg: Int): Token =
     rfindWideNotOrNull(p, rangeBeg, Int.MinValue)
@@ -208,9 +213,11 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
    */
   def skipIf(p: Token => Boolean, rangeBeg: Int, rangeEnd: Int): Int =
     if (rangeBeg < 0) rangeBeg else skipIfImpl(p, rangeBeg, rangeEnd.min(length))
+
   @inline
   def skipIf(p: Token => Boolean, rangeBeg: Int): Int =
     if (rangeBeg < 0) rangeBeg else skipIfImpl(p, rangeBeg, length)
+
   @inline
   def skipIf(p: Token => Boolean): Int = skipIfImpl(p, 0, length)
   private def skipIfImpl(p: Token => Boolean, rangeBeg: Int, rangeEnd: Int): Int = Tokens
@@ -222,6 +229,7 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
     if (beg < 0) rangeBeg
     else Tokens.skipFullIf(tokens, p, beg, start + rangeEnd.min(tokens.length - start)) - start
   }
+
   @inline
   def skipWideIf(p: Token => Boolean, rangeBeg: Int): Int = skipWideIf(p, rangeBeg, Int.MaxValue)
 
@@ -234,9 +242,11 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
    */
   def rskipIf(p: Token => Boolean, rangeBeg: Int, rangeEnd: Int): Int =
     if (rangeBeg >= length) rangeBeg else rskipIfImpl(p, rangeBeg, rangeEnd.max(-1))
+
   @inline
   def rskipIf(p: Token => Boolean, rangeBeg: Int): Int =
     if (rangeBeg >= length) rangeBeg else rskipIfImpl(p, rangeBeg, -1)
+
   @inline
   def rskipIf(p: Token => Boolean): Int = rskipIfImpl(p, length - 1, -1)
   private def rskipIfImpl(p: Token => Boolean, rangeBeg: Int, rangeEnd: Int): Int = Tokens
@@ -248,6 +258,7 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
     if (beg >= tokens.length) rangeBeg
     else Tokens.rskipFullIf(tokens, p, beg, start + rangeEnd.max(~start)) - start
   }
+
   @inline
   def rskipWideIf(p: Token => Boolean, rangeBeg: Int): Int = rskipWideIf(p, rangeBeg, Int.MinValue)
 

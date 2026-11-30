@@ -47,6 +47,7 @@ case class SemanticdbConfig(
   }
 
 }
+
 object SemanticdbConfig {
 
   val pluginName = "semanticdb"
@@ -174,6 +175,7 @@ object SemanticdbConfig {
 sealed abstract class FailureMode {
   def name: String = toString.toLowerCase
 }
+
 object FailureMode {
   def unapply(arg: String): Option[FailureMode] = all.find(_.toString.equalsIgnoreCase(arg))
   def all = List(Error, Warning, Info, Ignore)
@@ -189,12 +191,14 @@ sealed abstract class BinaryMode {
   def isOn: Boolean = this == On
   def isOff: Boolean = this == Off
 }
+
 object BinaryMode {
   def unapply(arg: String): Option[BinaryMode] = all.find(_.toString.equalsIgnoreCase(arg))
   def all = List(On, Off)
   case object On extends BinaryMode
   case object Off extends BinaryMode
 }
+
 // Same as BinaryMode except additionally supports "Locals"
 sealed abstract class SymbolMode {
   def name: String = toString.toLowerCase
@@ -203,11 +207,14 @@ sealed abstract class SymbolMode {
   def isLocalOnly: Boolean = this == LocalOnly
   def isNone: Boolean = this == None
 }
+
 object SymbolMode {
+
   def unapply(arg: String): Option[SymbolMode] = {
     val query = arg.replace("-", "")
     all.find(_.toString.equalsIgnoreCase(query))
   }
+
   def all = List(All, LocalOnly, None)
   case object All extends SymbolMode
   case object LocalOnly extends SymbolMode
@@ -218,6 +225,7 @@ case class FileFilter(include: Regex, exclude: Regex) {
   def matches(path: String): Boolean = include.findFirstIn(path).isDefined &&
     exclude.findFirstIn(path).isEmpty
 }
+
 object FileFilter {
   def apply(include: String, exclude: String): FileFilter = FileFilter(include.r, exclude.r)
   val matchEverything = FileFilter(".*", "$^")

@@ -39,6 +39,7 @@ abstract class JavacpSuiteBase extends FunSuite {
   checkSynthetic("enum valueOf() is synthetic", "com/javacp/Coin#valueOf().", expected = true)
   checkSynthetic("user enum method not synthetic", "com/javacp/Coin#value().", expected = false)
   checkSynthetic("user enum field not synthetic", "com/javacp/Coin#value.", expected = false)
+
   checkSynthetic(
     "valueOf name param not synthetic",
     "com/javacp/Coin#valueOf().(name)",
@@ -50,11 +51,13 @@ abstract class JavacpSuiteBase extends FunSuite {
   // `valueOf(int)` and `values(String)` overloads alongside the generated `valueOf(String)`/`values()`.)
   checkSynthetic("enum valueOf(String) is synthetic", "com/javacp/EnumOverloads#valueOf().", true)
   checkSynthetic("enum values() is synthetic", "com/javacp/EnumOverloads#values().", true)
+
   checkSynthetic(
     "valueOf(int) overload not synthetic",
     "com/javacp/EnumOverloads#valueOf(+1).",
     false,
   )
+
   checkSynthetic(
     "values(String) overload not synthetic",
     "com/javacp/EnumOverloads#values(+1).",

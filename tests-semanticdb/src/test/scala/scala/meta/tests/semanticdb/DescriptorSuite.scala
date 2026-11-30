@@ -54,31 +54,37 @@ class DescriptorSuite extends FunSuite {
     assert(!Descriptor.Term("x").isType)
     assert(!Descriptor.Term("x").isNone)
   }
+
   test("pred: Method") {
     assert(Descriptor.Method("f", "()").isMethod)
     assert(!Descriptor.Method("f", "()").isTerm)
     assert(!Descriptor.Method("f", "()").isType)
   }
+
   test("pred: Type") {
     assert(Descriptor.Type("T").isType)
     assert(!Descriptor.Type("T").isTerm)
     assert(!Descriptor.Type("T").isTypeParameter)
   }
+
   test("pred: Package") {
     assert(Descriptor.Package("p").isPackage)
     assert(!Descriptor.Package("p").isTerm)
     assert(!Descriptor.Package("p").isType)
   }
+
   test("pred: Parameter") {
     assert(Descriptor.Parameter("x").isParameter)
     assert(!Descriptor.Parameter("x").isTypeParameter)
     assert(!Descriptor.Parameter("x").isTerm)
   }
+
   test("pred: TypeParameter") {
     assert(Descriptor.TypeParameter("A").isTypeParameter)
     assert(!Descriptor.TypeParameter("A").isParameter)
     assert(!Descriptor.TypeParameter("A").isType)
   }
+
   test("pred: None") {
     assert(Descriptor.None.isNone)
     assert(!Descriptor.None.isTerm)

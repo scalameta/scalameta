@@ -17,8 +17,10 @@ final class Result private (
 }
 
 object Result {
+
   def apply(
       status: ListMap[AbsolutePath, Option[AbsolutePath]],
       scalaLibrarySynthetics: Option[AbsolutePath],
   ): Result = new Result(status, scalaLibrarySynthetics)
+
 }

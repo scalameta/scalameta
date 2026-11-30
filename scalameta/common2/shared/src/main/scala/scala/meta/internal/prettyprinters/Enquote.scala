@@ -5,6 +5,7 @@ package prettyprinters
 import scala.annotation.tailrec
 
 sealed abstract class QuoteStyle(styleStr: String) {
+
   private final val styleEscaped: String = {
     val sb = new java.lang.StringBuilder(2 * styleStr.length)
     styleStr.foreach(ch => sb.append("\\").append(ch))
@@ -47,12 +48,15 @@ sealed abstract class QuoteStyle(styleStr: String) {
     sb.append(styleStr)
     sb.toString
   }
+
 }
 
 case object SingleQuotes extends QuoteStyle("'") {
   def apply(ch: Char): String = super.apply(ch.toString)
 }
+
 case object DoubleQuotes extends QuoteStyle("\"") {
   def orTriple(str: String): String = if (str.contains('\n')) TripleQuotes(str) else apply(str)
 }
+
 case object TripleQuotes extends QuoteStyle("\"\"\"")

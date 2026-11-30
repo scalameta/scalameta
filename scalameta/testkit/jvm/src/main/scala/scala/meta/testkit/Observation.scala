@@ -39,4 +39,5 @@ object Observation {
     grouped.foreach { case (cat, rs) => sb.append(s"$cat: ${rs.length}\n") }
     sb.toString()
   }
+
 }

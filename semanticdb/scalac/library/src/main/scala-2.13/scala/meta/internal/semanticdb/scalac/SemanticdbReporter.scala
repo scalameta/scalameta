@@ -16,6 +16,7 @@ class SemanticdbReporter(underlying: FilteringReporter)
     super.doReport(pos, msg, severity, actions)
     underlying.doReport(pos, msg, severity, actions)
   }
+
   // overriding increment is enough so make sure that error/warning
   // counts are the same as in underlying reporter
   override def increment(severity: Severity): Unit = {
@@ -42,10 +43,14 @@ class SemanticdbReporter(underlying: FilteringReporter)
     super.finish()
     underlying.finish()
   }
+
 }
+
 object SemanticdbReporter {
+
   def defaultSettings(s: Settings): Settings = {
     s.processArguments(List("-Xmaxwarns", "-1", "-Xmaxerrs", "-1"), true)
     s
   }
+
 }

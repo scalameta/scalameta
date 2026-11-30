@@ -23,6 +23,7 @@ object ScaladocParser {
   private def hspacesMin[$: P](min: Int) = P(CharsWhileIn("\t ", min))
   private def hspaces0[$: P] = hspacesMin(0)
   private def hspaces1[$: P] = hspacesMin(1)
+
   private def hspacesMinWithLen[$: P](min: Int): P[Int] = (Index ~ hspacesMin(min) ~ Index).map {
     case (b, e) => e - b
   }
@@ -37,6 +38,7 @@ object ScaladocParser {
       case ' ' | '\t' | '\r' | '\n' => false
       case _ => true
     }
+
   private def space[$: P] = CharIn("\t\r \n")
   private def spacesMin[$: P](min: Int) = CharsWhileIn("\t\r \n", min)
   private def spaces1[$: P] = spacesMin(1)
@@ -49,10 +51,12 @@ object ScaladocParser {
     CharIn("1-9") ~ CharIn("0-9").? ~ "."
   private def listPrefixAlpha[$: P] = // works 'a-z', standard really only covers 'a'
     CharIn("a-z") ~ "."
+
   private def listPrefixRoman[$: P] = { // works 1-10, standard really only covers 1
     def pat1to10(one: String, fiveTen: => P[Unit]) = one ~ (one ~ one.? | fiveTen).? | fiveTen
     pat1to10(one = "i", fiveTen = CharIn("vx")) | pat1to10(one = "I", fiveTen = CharIn("VX"))
   } ~ "."
+
   private def listPrefix[$: P] =
     P(listPrefixDash | listPrefixDecimal | listPrefixRoman | listPrefixAlpha)
 

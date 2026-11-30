@@ -13,6 +13,7 @@ class AppendForwarder extends StaticAnnotation {
 }
 
 object AppendForwarder {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     val Seq(d: DefDef) = annottees
@@ -21,4 +22,5 @@ object AppendForwarder {
     val fwd = q"def $name(...${d.vparamss.map(_.map(_.duplicate))}) = ${d.name}(...$args)"
     q"..${List(d, fwd)}"
   }
+
 }

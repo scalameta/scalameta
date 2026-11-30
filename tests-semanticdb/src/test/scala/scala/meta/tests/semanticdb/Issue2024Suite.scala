@@ -22,4 +22,5 @@ class Issue2024Suite extends SemanticdbSuite {
       assertEquals(impl3, "a/root.impl.")
     },
   )
+
 }

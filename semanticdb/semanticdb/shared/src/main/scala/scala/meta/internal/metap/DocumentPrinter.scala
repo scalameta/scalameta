@@ -65,4 +65,5 @@ class DocumentPrinter(
       doc.synthetics.sorted.foreach(pprint)
     }
   }
+
 }

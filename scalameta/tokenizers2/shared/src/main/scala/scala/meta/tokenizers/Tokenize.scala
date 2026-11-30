@@ -11,6 +11,7 @@ trait Tokenize {
 object Tokenize {
 
   val global = new SingletonReference[Tokenize](UndefinedTokenize)
+
   implicit def scalametaTokenize: Tokenize = {
     val obj = global.value
     if (obj ne UndefinedTokenize) obj else PlatformCompat.loadTokenize.getOrElse(obj)

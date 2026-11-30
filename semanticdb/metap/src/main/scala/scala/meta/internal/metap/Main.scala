@@ -5,6 +5,7 @@ import scala.meta.internal.semanticdb._
 import scala.meta.metap._
 
 class Main(settings: Settings, reporter: Reporter) {
+
   def process(): Boolean = {
 
     var success = true
@@ -27,4 +28,5 @@ class Main(settings: Settings, reporter: Reporter) {
     }
     success
   }
+
 }

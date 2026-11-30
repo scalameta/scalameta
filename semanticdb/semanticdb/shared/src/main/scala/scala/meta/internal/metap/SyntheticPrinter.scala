@@ -86,7 +86,9 @@ trait SyntheticPrinter extends BasePrinter with RangePrinter with SymbolInformat
 }
 
 object SyntheticPrinter {
+
   implicit class ImplicitProperty(private val obj: SymbolInformation.Property) extends AnyVal {
     def in(properties: Int): Boolean = (properties & obj.value) != 0
   }
+
 }

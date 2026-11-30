@@ -34,4 +34,5 @@ class SetExtensionsTest extends FunSuite {
     assert(syntacticSet.contains(termFoo))
     assert(syntacticSet.contains(q"Foo"))
   }
+
 }

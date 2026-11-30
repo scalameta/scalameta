@@ -10,6 +10,7 @@ class KeepClass extends StaticAnnotation {
 }
 
 object KeepClass {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     annottees match {
@@ -21,4 +22,5 @@ object KeepClass {
         q"$cdef; $mmods object $mname extends { ..$mearly } with ..$mparents { $mself => ..$mstats1 }"
     }
   }
+
 }

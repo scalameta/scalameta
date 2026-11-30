@@ -18,25 +18,32 @@ class SurfaceSuite extends FunSuite {
       }
       with scala.meta.internal.trees.Reflection
       with scala.meta.internal.tokens.Reflection
+
   import CoreReflection._
 
   private val EOL = System.lineSeparator
+
   protected implicit class ImplicitString(value: String) {
     def lf2nl: String = if (EOL == "\n") value else value.replace("\n", EOL)
   }
+
   private lazy val reflectedTrees = {
     val root = symbolOf[scala.meta.Tree].asRoot
     val all = List(root) ++ root.allBranches ++ root.allLeafs
     all.map(_.sym.fullName).toSet
   }
+
   private def isPublic(x: Symbol) = x.isPublic
   private def isPrivateWithin(x: Symbol) = x.privateWithin != NoSymbol
+
   @inline
   private def filterFullNames(a: List[Adt], f: Symbol => Boolean) = a.flatMap { x =>
     val sym = x.sym
     if (f(sym)) Some(sym.fullName) else None
   }
+
   private lazy val wildcardImportStatics = explore.wildcardImportStatics("scala.meta")
+
   private def lsp4s(symbol: String): Boolean = {
     val fullName = symbol.stripPrefix("* ")
     // We ignore the symbols from scalameta/lsp4s that are transitively brought
@@ -47,10 +54,12 @@ class SurfaceSuite extends FunSuite {
       name == AstNamerMacros.initialName || name.startsWith(AstNamerMacros.afterNamePrefix)
     }
   }
+
   private lazy val trees = wildcardImportStatics
     .filter(s => s != "scala.meta.Tree" && reflectedTrees.contains(s.stripSuffix(".Api")))
   private lazy val tokenRoot = symbolOf[scala.meta.tokens.Token].asRoot
   private lazy val tokens = filterFullNames(tokenRoot.allLeafs, isPublic).sorted
+
   private lazy val core = explore.allStatics("scala.meta").filterNot(lsp4s).diff(trees).diff(tokens)
     .diff(filterFullNames(tokenRoot.allLeafs, isPrivateWithin))
     .diff(filterFullNames(tokenRoot.allBranches, x => isPrivateWithin(x) || isPublic(x)))

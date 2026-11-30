@@ -59,6 +59,7 @@ private[meta] final class LegacyTokenData {
     } catch { case _: Exception => Left(s"malformed integer $what number") }
 
   private def decimalVal = AnyDecimal(strVal, decimalExponent)
+
   private def toBigDec(max: BigDecimal, what: String): Either[String, BigDecimal] =
     try decimalVal.toBigDecimalOpt match {
         case None => Left(s"malformed floating-point $what number: overflow")
@@ -70,13 +71,16 @@ private[meta] final class LegacyTokenData {
   // these values are always non-negative, since we don't include any unary operators
   def intVal(prevToken: Token): Either[String, Either[BigInt, BigInt]] =
     toBigInt(prevToken, java.lang.Integer.SIZE, "Int")
+
   def longVal(prevToken: Token): Either[String, BigInt] =
     toBigInt(prevToken, java.lang.Long.SIZE, "Long").flatMap {
       case Right(v) => Right(v)
       case _ => Left("integer number out of range for Long")
     }
+
   def floatVal: Either[String, BigDecimal] = toBigDec(LegacyTokenData.bigDecimalMaxFloat, "Float")
   def doubleVal: Either[String, BigDecimal] = toBigDec(LegacyTokenData.bigDecimalMaxDouble, "Double")
+
   def doubleOrDecimalVal: Either[AnyDecimal, BigDecimal] = {
     val anyDec = decimalVal
     val bigDec =

@@ -20,10 +20,12 @@ trait RangePrinter extends BasePrinter {
   }
 
   private val input = Input.String(doc.text)
+
   def substring(range: Option[s.Range]): Option[String] = range match {
     case Some(range) if doc.text.nonEmpty =>
       val pos = range.toPosition(input)
       Some(if (pos.isEmpty) "" else doc.text.substring(pos.start, pos.end))
     case _ => None
   }
+
 }

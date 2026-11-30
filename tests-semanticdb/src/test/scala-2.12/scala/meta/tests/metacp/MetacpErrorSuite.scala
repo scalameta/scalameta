@@ -132,4 +132,5 @@ class MetacpErrorSuite extends FunSuite {
           |""".stripMargin,
     )
   }
+
 }

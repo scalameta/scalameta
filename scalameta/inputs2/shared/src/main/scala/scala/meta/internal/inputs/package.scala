@@ -7,6 +7,7 @@ import scala.meta.tokens.Tokens
 package object inputs {
 
   implicit class XtensionInputRange(private val obj: InputRange) extends AnyVal {
+
     def desc: String = obj match {
       case Position.None => "<none>"
       case x =>
@@ -24,9 +25,11 @@ package object inputs {
           if (text.isEmpty || text.head != ':' && text.last != ':') (':', ':') else ('<', '>')
         s"[${x.start}$lsep$excerpt$rsep${x.end})"
     }
+
   }
 
   implicit class XtensionPosition(private val pos: Position) extends AnyVal {
+
     def lineContent: String = {
       val input = pos.input
       val packed = input.lineToOffsetAndLength(pos.startLine)
@@ -40,6 +43,7 @@ package object inputs {
       }) end -= 1
       new String(chars, start, end - start + 1)
     }
+
     def formatMessage(severity: String, message: String): String = {
       // WONTFIX: https://github.com/scalameta/scalameta/issues/383
       implicit val sb = new StringBuilder
@@ -62,14 +66,17 @@ package object inputs {
       case Position.None => s"<none>"
       case Position.Range(input, start, end) => s"${input.syntax}@$start..$end"
     }
+
     def structure: String = pos match {
       case Position.None => s"Position.None"
       case Position.Range(input, start, end) => s"Position.Range(${input.structure}, $start, $end)"
     }
+
     def trunc(len: Int): Position = pos.input.posWithLen(pos.start, len)
   }
 
   implicit class XtensionInput(private val input: Input) extends AnyVal {
+
     def syntax: String = input match {
       case Input.None => "<none>"
       case proxy: Input.Proxy => proxy.input.syntax
@@ -78,6 +85,7 @@ package object inputs {
       case Input.VirtualFile(path, _) => path
       case _ => "<input>"
     }
+
     def structure: String = input.toString
 
     def pos(beg: Int, end: Int): Position = Position.Range(input, beg, end)

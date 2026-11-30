@@ -6,6 +6,7 @@ import scala.meta.internal.semanticdb.Scala.{Descriptor => d, Names => n}
 import scala.annotation.tailrec
 
 object Scala {
+
   object Symbols {
 
     val None: String = ""
@@ -17,6 +18,7 @@ object Scala {
     def Global(owner: String, desc: Descriptor): String =
       if (owner != RootPackage) owner + desc.toString else desc.toString
     def Local(id: Int): String = LocalPrefix + id.toString
+
     private def multi(symbols: Seq[String]): String = {
       val unique = symbols.distinct
       if (unique.lengthCompare(1) == 0) unique.head
@@ -29,6 +31,7 @@ object Scala {
         sb.toString()
       }
     }
+
     def Multi(symbols: List[String]): String = multi(symbols)
     def Multi(symbols: String*): String = multi(symbols)
 
@@ -41,13 +44,16 @@ object Scala {
     def isNone: Boolean = symbol == Symbols.None
     def isRootPackage: Boolean = symbol == Symbols.RootPackage
     def isEmptyPackage: Boolean = symbol == Symbols.EmptyPackage
+
     def isGlobal: Boolean = !isNone && !isMulti &&
       (symbol.last match {
         case '.' | '#' | '/' | ')' | ']' => true
         case _ => false
       })
+
     def isLocal: Boolean = symbol.startsWith(Symbols.LocalPrefix)
     def isMulti: Boolean = symbol.startsWith(";")
+
     def containsSymbol(other: String): Boolean =
       if (isMulti) {
         val len = symbol.length
@@ -68,7 +74,9 @@ object Scala {
         }
         iter(0)
       } else symbol == other
+
     def asMulti: List[String] = asMulti(Nil)
+
     def asMulti(suffix: List[String]): List[String] =
       if (!isMulti) symbol :: suffix
       else {
@@ -89,23 +97,27 @@ object Scala {
         }
         res
       }
+
     def isTerm: Boolean = !isNone && !isMulti && symbol.last == '.'
     def isType: Boolean = !isNone && !isMulti && symbol.last == '#'
     def isPackage: Boolean = !isNone && !isMulti && symbol.last == '/'
     def isParameter: Boolean = !isNone && !isMulti && symbol.last == ')'
     def isTypeParameter: Boolean = !isNone && !isMulti && symbol.last == ']'
+
     def ownerChain: List[String] = {
       @tailrec
       def loop(symbol: String, res: List[String]): List[String] =
         if (symbol.isNone) res else loop(symbol.owner, symbol :: res)
       loop(symbol, Nil)
     }
+
     def owner: String =
       if (!isGlobal || isRootPackage) Symbols.None
       else {
         val rest = DescriptorParser(symbol)._2
         if (rest.nonEmpty) rest else Symbols.RootPackage
       }
+
     def desc: Descriptor = if (isGlobal) DescriptorParser.desc(symbol) else d.None
 
   }
@@ -120,6 +132,7 @@ object Scala {
     def isParameter: Boolean = this.isInstanceOf[d.Parameter]
     def isTypeParameter: Boolean = this.isInstanceOf[d.TypeParameter]
     def value: String
+
     def name: n.Name = this match {
       case d.None => n.TermName(value)
       case d.Term(value) => n.TermName(value)
@@ -129,6 +142,7 @@ object Scala {
       case d.Parameter(value) => n.TermName(value)
       case d.TypeParameter(value) => n.TypeName(value)
     }
+
     override def toString: String = this match {
       case d.None => sys.error("unsupported descriptor")
       case d.Term(value) => s"${n.encode(value)}."
@@ -140,10 +154,13 @@ object Scala {
     }
 
   }
+
   object Descriptor {
+
     case object None extends Descriptor {
       def value: String = ""
     }
+
     final case class Term(value: String) extends Descriptor
     final case class Method(value: String, disambiguator: String) extends Descriptor
     final case class Type(value: String) extends Descriptor
@@ -153,12 +170,14 @@ object Scala {
   }
 
   object Names {
+
     // NOTE: This trait is defined inside Names to support the idiom of importing
     // scala.meta.internal.semanticdb.Scala._ and not being afraid of name conflicts.
     sealed trait Name {
       def value: String
       override def toString: String = value
     }
+
     final case class TermName(value: String) extends Name
     final case class TypeName(value: String) extends Name
 
@@ -175,6 +194,7 @@ object Scala {
         val isPartsOk = parts.forall(Character.isJavaIdentifierPart)
         if (isStartOk && isPartsOk) value else "`" + value + "`"
       }
+
   }
 
   object DisplayNames {
@@ -188,6 +208,7 @@ object Scala {
   private class DescriptorParser(s: String) {
 
     var i = s.length
+
     def fail() = {
       val message = "invalid symbol format"
       val caret = " " * i + "^"
@@ -197,6 +218,7 @@ object Scala {
     val BOF = '\u0000'
     val EOF = '\u001A'
     var currChar = EOF
+
     def readChar(): Char =
       if (i <= 0)
         if (i == 0) {
@@ -275,4 +297,5 @@ object Scala {
 
     def desc(symbol: String): Descriptor = new DescriptorParser(symbol).descriptorOnly()
   }
+
 }

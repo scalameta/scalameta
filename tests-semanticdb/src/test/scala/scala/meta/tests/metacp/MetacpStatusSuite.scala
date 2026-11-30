@@ -28,6 +28,7 @@ class MetacpStatusSuite extends FunSuite {
   // inside the checkout, so that a relative path to it exists on Windows too
   private val tmp = Files
     .createTempDirectory(Files.createDirectories(Paths.get(BuildInfo.targetDirectory)), "metacp_")
+
   private val note = "NOTE. To fix 'missing symbol' errors please provide a complete " +
     "--classpath or --dependency-classpath. The provided classpath or classpaths should " +
     "include the Scala library as well as JDK jars such as rt.jar."

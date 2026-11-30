@@ -7,6 +7,7 @@ import scala.tools.asm.signature.SignatureVisitor
 class TypeArgumentVisitor extends TypedSignatureVisitor[TypeArgument] {
   var wildcard = Option.empty[WildcardIndicator]
   val referenceTypeSignature = new ReferenceTypeSignatureVisitor
+
   override def result(): TypeArgument = wildcard match {
     case Some(WildcardIndicator.Star) => WildcardTypeArgument
     case _ => ReferenceTypeArgument(wildcard, referenceTypeSignature.result().get)
@@ -20,5 +21,6 @@ class TypeArgumentVisitor extends TypedSignatureVisitor[TypeArgument] {
     }
     referenceTypeSignature
   }
+
   override def visitTypeArgument(): Unit = this.wildcard = Some(WildcardIndicator.Star)
 }

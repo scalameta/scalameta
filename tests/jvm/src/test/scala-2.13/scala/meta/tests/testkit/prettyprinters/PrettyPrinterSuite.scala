@@ -9,6 +9,7 @@ import scala.meta.trees.Origin
 import munit.FunSuite
 
 class PrettyPrinterSuite extends FunSuite {
+
   implicit class XtensionResetOrigin[T <: Tree](tree: T) {
     def resetAllOrigins: T = tree.withOriginRecursive(Origin.None)
   }

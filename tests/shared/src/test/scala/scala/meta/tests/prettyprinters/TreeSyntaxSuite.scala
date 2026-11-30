@@ -93,6 +93,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
   testBlockAfterClass(k => testBlockAddNL(s"$k Foo"))
   testBlockAfterClass(k => testBlockNoNL(s"$k Foo { val foo = 1 }"))
   testBlockAfterClass(k => testBlockAddNL(s"$k Foo extends Bar"))
+
   testBlockAfterClass(k =>
     testBlockAddNL(
       s"$k Foo extends { val foo = 1 } with Bar",
@@ -101,6 +102,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
           |} with Bar""".stripMargin,
     ),
   )
+
   testBlockAfterClass(k =>
     testBlockNoNL(
       s"$k Foo extends { val foo = 1 } with Bar { val bar = 2 }",
@@ -109,6 +111,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
           |} with Bar { val bar = 2 }""".stripMargin,
     ),
   )
+
   testBlockAddNL("this")
   testBlockAddNL("Foo")
   testBlockAddNL("Foo.bar")
@@ -1245,6 +1248,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val block = term(s"{ a; $stat }")(quasiDialect).asInstanceOf[Term.Block]
     TreeSyntax.reprint(Term.Block(block.stats))(quasiDialect).toString
   }
+
   private def reprintQuasiOpAfterA(lhs: Term.Name, d: Dialect): String = {
     val quasiDialect = d.unquoteTerm(multiline = true)
     val infix = term("x $op b")(quasiDialect).asInstanceOf[Term.ApplyInfix]
@@ -2450,6 +2454,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
   private def withNewline(name: String) = tname(name).toBuilder.endComment(Seq(newlineComment))
     .result()
   private def withLineComment(name: String) = tname(name).toBuilder.endComment(Seq("// foo")).result()
+
   private def printAndParse(tree: Tree)(implicit d: Dialect): (String, Either[String, Stat]) = {
     val printed = TreeSyntax.reprint(tree)(d).toString
     val parsed = d(s"{\n$printed\n}").parse[Term] match {
@@ -2736,6 +2741,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val arg = Term.AnonymousFunction(Term.Apply(fun, Term.ArgClause(List(tname("x")))))
     Term.Apply(Term.Select(tname("xs"), tname("map")), Term.ArgClause(List(arg)))
   }
+
   private def extractorCase = {
     val fun = Term.ApplyType(withNewline("B"), Type.ArgClause(List(pname("T"))))
     val pat = Pat.Extract(fun, Pat.ArgClause(List(Pat.Var(tname("y")))))
@@ -2798,6 +2804,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val arg = Term.AnonymousFunction(Term.Apply(fun, Term.ArgClause(List(tname("x")))))
     Term.Apply(Term.Select(tname("xs"), tname("map")), Term.ArgClause(List(arg)))
   }
+
   private def placeholderOperandArg = {
     val lhs = Term.Apply(tname("f"), Term.ArgClause(List(Term.Placeholder()))).toBuilder
       .endComment(Seq(newlineComment)).result()

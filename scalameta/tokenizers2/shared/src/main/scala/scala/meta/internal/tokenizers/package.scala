@@ -74,4 +74,5 @@ package object tokenizers {
 
     baseKeywords ++ dialectKeywords.result()
   }
+
 }

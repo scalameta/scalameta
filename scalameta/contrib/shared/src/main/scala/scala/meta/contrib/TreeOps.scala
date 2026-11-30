@@ -31,4 +31,5 @@ object TreeOps {
     case Some(parent) => ancestors(parent, parent +: accum)
     case _ => accum
   }
+
 }

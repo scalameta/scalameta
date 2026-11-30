@@ -13,14 +13,17 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Name `a`
        |""".stripMargin,
   )
+
   checkPositions[Enumerator]("a = 1")
   checkPositions[Enumerator]("if x")
+
   checkPositions[Case](
     "case `a` =>",
     """|Term.Name `a`
        |Term.Block case `a` =>@@
        |""".stripMargin,
   )
+
   checkPositions[Case](
     "case `a` :: `b` :: _ =>",
     """|Pat.ExtractInfix `a` :: `b` :: _
@@ -30,6 +33,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Block case `a` :: `b` :: _ =>@@
        |""".stripMargin,
   )
+
   checkPositions[Case](
     "case a b `c` =>",
     """|Pat.ExtractInfix a b `c`
@@ -37,6 +41,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Block case a b `c` =>@@
        |""".stripMargin,
   )
+
   checkPositions[Case](
     "case _ op (a | b) =>",
     """|Pat.ExtractInfix _ op (a | b)
@@ -45,6 +50,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Block case _ op (a | b) =>@@
        |""".stripMargin,
   )
+
   checkPositions[Case](
     "case x `.y` () =>",
     """|Pat.ExtractInfix x `.y` ()
@@ -52,12 +58,15 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Block case x `.y` () =>@@
        |""".stripMargin,
   )
+
   checkPositions[Case](
     "case a if p =>",
     """|Term.Block case a if p =>@@
        |""".stripMargin,
   )
+
   checkPositions[Case]("case _ => ()")
+
   checkPositions[Case](
     "case _ => {}",
     """|Term.Block {}
@@ -69,47 +78,57 @@ class TokensPositionSuite extends BasePositionSuite {
   checkPositions[Type]("a#B")
   checkPositions[Type]("this.type", "Term.This this")
   checkPositions[Type]("t.type")
+
   checkPositions[Type](
     "F[T]",
     """|Type.ArgClause [T]
        |""".stripMargin,
   )
+
   checkPositions[Type]("K Map V")
+
   checkPositions[Type](
     "() => B",
     """|Type.FuncParamClause ()
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "A => B",
     """|Type.FuncParamClause A
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "(A, B) => C",
     """|Type.FuncParamClause (A, B)
        |""".stripMargin,
   )
+
   checkPositions[Type]("(A, B)")
   checkPositions[Type]("A with B")
   checkPositions[Type]("A & B")
+
   checkPositions[Type](
     "A { def f: B }",
     """|Stat.Block { def f: B }
        |Decl.Def def f: B
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "A{}",
     """|Stat.Block {}
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "{ def f: B }",
     """|Stat.Block { def f: B }
        |Decl.Def def f: B
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "A forSome { type T }",
     """|Stat.Block { type T }
@@ -118,33 +137,40 @@ class TokensPositionSuite extends BasePositionSuite {
        |Type.Bounds A forSome { type T @@}
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "T @A",
     """|Mod.Annot @A
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "_",
     """|Type.Bounds _@@
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "_ >: A <: B",
     """|Type.Bounds >: A <: B
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "_ <: B",
     """|Type.Bounds <: B
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "_ >: A",
     """|Type.Bounds >: A
        |""".stripMargin,
   )
+
   checkPositions[Type]("=> T")
   checkPositions[Type]("Any*")
+
   checkPositions[Stat](
     "def f[A <% B[A]]: C",
     """|Member.ParamClauseGroup [A <% B[A]]
@@ -156,6 +182,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Type.ArgClause [A]
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "def f[A: B]: C",
     """|Member.ParamClauseGroup [A: B]
@@ -165,6 +192,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Type.Bounds : B
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "def f[A : B : C]: D",
     """|Member.ParamClauseGroup [A : B : C]
@@ -180,16 +208,19 @@ class TokensPositionSuite extends BasePositionSuite {
     """|Mod.Annot @A
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(f)((((a))))",
     """|Term.ArgClause ((((a))))
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(f)((a))",
     """|Term.ArgClause ((a))
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(f)({ case a => a })",
     """|Term.ArgClause ({ case a => a })
@@ -197,6 +228,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Case case a => a
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "foo { implicit a => { b }: C }",
     """|Term.Block { implicit a => { b }: C }
@@ -207,18 +239,21 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Block { b }
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(f)({ x })",
     """|Term.ArgClause ({ x })
        |Term.Block { x }
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(a) op (b)",
     """|Type.ArgClause (a) op @@(b)
        |Term.ArgClause (b)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(a, b) op (c, d)",
     """|Term.Tuple (a, b)
@@ -226,6 +261,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.ArgClause (c, d)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(a, b) op ((c, d))",
     """|Term.Tuple (a, b)
@@ -234,54 +270,65 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Tuple (c, d)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "1 + 1",
     """|Type.ArgClause 1 + @@1
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "a f ()",
     """|Type.ArgClause a f @@()
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "a f (b)",
     """|Type.ArgClause a f @@(b)
        |Term.ArgClause (b)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(f) [A,B]",
     """|Type.ArgClause [A,B]
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(f) [A]",
     """|Type.ArgClause [A]
        |""".stripMargin,
   )
+
   checkPositions[Stat]("- (a)")
   checkPositions[Stat]("(a): (A)")
   checkPositions[Stat]("(a) = (b)")
   checkPositions[Stat]("{ (a); (b) }")
+
   checkPositions[Stat](
     "do {d} while (p)",
     """|Term.Block {d}
        |""".stripMargin,
   )
+
   checkPositions[Stat]("(f) _")
+
   checkPositions[Stat](
     "for { x <- xs } (f)",
     """|Term.EnumeratorsBlock { x <- xs }
        |Enumerator.Generator x <- xs
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "for { x <- xs } yield (f)",
     """|Term.EnumeratorsBlock { x <- xs }
        |Enumerator.Generator x <- xs
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "((a), (b)) => (a)",
     """|Term.ParamClause ((a), (b))
@@ -289,12 +336,15 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Param b
        |""".stripMargin,
   )
+
   checkPositions[Stat]("if (p) (t) else (f)")
+
   checkPositions[Stat](
     "if (p) (t)",
     """|Lit.Unit if (p) (t)@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "if (p) if (p2) t",
     """|Term.If if (p2) t
@@ -302,28 +352,33 @@ class TokensPositionSuite extends BasePositionSuite {
        |Lit.Unit if (p) if (p2) t@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "if (p) {}",
     """|Term.Block {}
        |Lit.Unit if (p) {}@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """ s"start ${(a)} end"""",
     """|Term.Block {(a)}
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "(a) match { case x => x }",
     """|Term.CasesBlock { case x => x }
        |Case case x => x
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "new (A)",
     """|Init (A)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "new (A){}",
     """|Template (A){}
@@ -331,6 +386,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Template.Body {}
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "def f(a: A = (da)): A",
     """|Member.ParamClauseGroup (a: A = (da))
@@ -339,27 +395,33 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Param a: A = (da)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "{ case x => x; case y => y }",
     """|Case case x => x;
        |Case case y => y
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "f((x): _*)",
     """|Term.ArgClause ((x): _*)
        |Term.Repeated (x): _*
        |""".stripMargin,
   )
+
   checkPositions[Stat]("return (a)")
   checkPositions[Stat]("(a).b")
+
   checkPositions[Stat](
     "a.super[B].c",
     """|Term.Super a.super[B]
        |""".stripMargin,
   )
+
   checkPositions[Stat]("a.this")
   checkPositions[Stat]("throw (e)")
+
   checkPositions[Stat](
     "try (f) catch { case x => x; case y => y } finally { }",
     """|Term.CasesBlock { case x => x; case y => y }
@@ -368,6 +430,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Block { }
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "try (f) catch { case x => (x); case y => y } finally { }",
     """|Term.CasesBlock { case x => (x); case y => y }
@@ -376,12 +439,15 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Block { }
        |""".stripMargin,
   )
+
   checkPositions[Stat]("try ()")
+
   checkPositions[Stat](
     "try (true, false)",
     """|Term.Tuple (true, false)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "try {1 + 2}.toString",
     """|Term.Select {1 + 2}.toString
@@ -390,23 +456,27 @@ class TokensPositionSuite extends BasePositionSuite {
        |Type.ArgClause try {1 + @@2}.toString
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "try (a.b).c",
     """|Term.Select (a.b).c
        |Term.Select a.b
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "try (f) catch (h) finally { }",
     """|Term.Block { }
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "try (true, false) catch (h) finally (1, 2)",
     """|Term.Tuple (true, false)
        |Term.Tuple (1, 2)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "try (a.b).c catch (h) finally (1, 2)",
     """|Term.Select (a.b).c
@@ -414,17 +484,21 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Tuple (1, 2)
        |""".stripMargin,
   )
+
   checkPositions[Stat]("((a), (b))")
+
   checkPositions[Stat](
     "while (p) {d}",
     """|Term.Block {d}
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "<a>b{c}d</a>",
     """|Term.Block {c}
        |""".stripMargin,
   )
+
   checkPositions[Stat]("(x)")
   checkPositions[Stat]("(_)")
 
@@ -434,6 +508,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Pkg.Body package a@@
        |""".stripMargin,
   )
+
   checkPositions[Source](
     "package a.b",
     """|Pkg package a.b
@@ -447,23 +522,27 @@ class TokensPositionSuite extends BasePositionSuite {
     """|Importer a.b
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "import a.b, c.d",
     """|Importer a.b
        |Importer c.d
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "import a._",
     """|Importer a._
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "import a.{ b, c }",
     """|Importer a.{ b, c }
        |Importee.Clause { b, c }
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "import a.{ b => c }",
     """|Importer a.{ b => c }
@@ -471,6 +550,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Importee.Rename b => c
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "import a.{ b => _ }",
     """|Importer a.{ b => _ }
@@ -483,6 +563,7 @@ class TokensPositionSuite extends BasePositionSuite {
   checkPositions[Stat]("val a: Int")
   checkPositions[Stat]("var b: Long")
   checkPositions[Stat]("def f: String")
+
   checkPositions[Stat](
     "type T",
     """|Type.ParamClause type T@@
@@ -505,7 +586,9 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.ArgClause ()
        |""".stripMargin,
   )
+
   checkPositions[Stat]("def f = macro m")
+
   checkPositions[Stat](
     "class A private (b: B)",
     """|Type.ParamClause class A @@private (b: B)
@@ -521,16 +604,19 @@ class TokensPositionSuite extends BasePositionSuite {
     """|Mod.Annot @tailrec
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "@tailrec def f = 1",
     """|Mod.Annot @tailrec
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "@a def b = 1",
     """|Mod.Annot @a
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "@a(1) def b = 1",
     """|Mod.Annot @a(1)
@@ -538,6 +624,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.ArgClause (1)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "@(a @b) def x = 1",
     """|Mod.Annot @(a @b)
@@ -546,6 +633,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Mod.Annot @b
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "@(a @b(1, 2)(3)) def x = 1",
     """|Mod.Annot @(a @b(1, 2)(3))
@@ -557,18 +645,22 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.ArgClause (3)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "private[foo] val a = 1",
     """|Mod.Private private[foo]
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "protected[foo] val a = 1",
     """|Mod.Protected protected[foo]
        |""".stripMargin,
   )
+
   checkPositions[Stat]("implicit val a = 1")
   checkPositions[Stat]("final val a = 1")
+
   checkPositions[Stat](
     "sealed trait a",
     """|Type.ParamClause sealed trait a@@
@@ -577,13 +669,16 @@ class TokensPositionSuite extends BasePositionSuite {
        |Template.Body sealed trait a@@
        |""".stripMargin,
   )
+
   checkPositions[Stat]("override def f = 1")
+
   checkPositions[Stat](
     "case object B",
     """|Template case object B@@
        |Template.Body case object B@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "abstract class A",
     """|Type.ParamClause abstract class A@@
@@ -592,6 +687,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Template.Body abstract class A@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "class A[+ T]",
     """|Type.ParamClause [+ T]
@@ -604,6 +700,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Template.Body class A[+ T]@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "class A[- T]",
     """|Type.ParamClause [- T]
@@ -616,7 +713,9 @@ class TokensPositionSuite extends BasePositionSuite {
        |Template.Body class A[- T]@@
        |""".stripMargin,
   )
+
   checkPositions[Stat]("lazy val a = 1")
+
   checkPositions[Stat](
     "class A(val b: B)",
     """|Type.ParamClause class A@@(val b: B)
@@ -628,6 +727,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Template.Body class A(val b: B)@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "class A(var b: B)",
     """|Type.ParamClause class A@@(var b: B)
@@ -649,6 +749,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Self self: B =>
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "trait A { _: B => }",
     """|Type.ParamClause trait A @@{ _: B => }
@@ -658,6 +759,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Self _: B =>
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "trait A { self => }",
     """|Type.ParamClause trait A @@{ self => }
@@ -667,6 +769,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Self self =>
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "trait A { this: B => }",
     """|Type.ParamClause trait A @@{ this: B => }
@@ -683,6 +786,7 @@ class TokensPositionSuite extends BasePositionSuite {
        |Template.Body {}
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "new { val a = 1 } with A {}",
     """|Template { val a = 1 } with A {}
@@ -698,16 +802,19 @@ class TokensPositionSuite extends BasePositionSuite {
        |Term.Block case `1` =>@@
        |""".stripMargin,
   )
+
   checkPositions[Pat]("a @ A")
   checkPositions[Pat]("_")
   checkPositions[Pat]("_*")
   checkPositions[Pat]("a | b")
   checkPositions[Pat]("(a, b)")
+
   checkPositions[Pat](
     "E(a, b)",
     """|Pat.ArgClause (a, b)
        |""".stripMargin,
   )
+
   checkPositions[Pat]("a E b")
   checkPositions[Pat]("""s"start ${(a)} end"""", "")
   checkPositions[Pat]("<h1>a{b}c{d}e{f}g</h1>")

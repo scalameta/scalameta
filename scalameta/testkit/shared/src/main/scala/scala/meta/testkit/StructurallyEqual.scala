@@ -32,4 +32,5 @@ object StructurallyEqual {
       Right(())
     } catch { case t: AnyDiff => Left(t) }
   }
+
 }

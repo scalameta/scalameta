@@ -5,6 +5,7 @@ import scala.meta._
 import scala.meta.internal.inputs._
 
 class FormatMessageSuite extends TreeSuiteBase {
+
   private def test(s: String)(expected: String)(implicit loc: munit.Location): Unit = {
     val testName = if (s != "") s.replace("\n", "\\n").replace("\r", "\\r") else "empty string"
     super.test(testName) {
@@ -135,4 +136,5 @@ class FormatMessageSuite extends TreeSuiteBase {
     assertEquals(desc("a\r\nb"), "[0:a...:4)")
     assertEquals(desc("a\rb"), "[0:a...:3)")
   }
+
 }

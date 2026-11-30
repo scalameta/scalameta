@@ -77,4 +77,5 @@ object Mima {
     // FunctionType: the extractor no longer returns the private `params`
     exclude[IncompatibleSignatureProblem]("Type#FunctionType.unapply"),
   )
+
 }

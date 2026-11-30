@@ -11,4 +11,5 @@ object SelfTypeWithoutPosition {
     import c.universe._
     c.typecheck(q"new Serializable { self: Serializable => }")
   }
+
 }

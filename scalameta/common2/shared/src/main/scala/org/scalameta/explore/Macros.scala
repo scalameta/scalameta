@@ -11,6 +11,7 @@ class ExploreMacros(val c: Context) extends MacroHelpers {
   lazy val m = c.mirror
 
   private implicit class XtensionExploreSymbol(sym: Symbol) {
+
     def isIrrelevant: Boolean = {
       def artefact = sym.name.decodedName.toString.contains("$")
       def trivial = sym.owner == symbolOf[Any] || sym.owner == symbolOf[Object]
@@ -37,9 +38,11 @@ class ExploreMacros(val c: Context) extends MacroHelpers {
       artefact || trivial || arbitrary || aliases || contrib || interactive || testkit || tests ||
       internal || invisible || inexistent
     }
+
     def isRelevant: Boolean = !isIrrelevant
     def isPkgObject: Boolean = sym.owner.isPackage && sym.isModule && sym.name == termNames.PACKAGE
     def isImplicitClass: Boolean = sym.isClass && sym.isImplicit
+
     def signatureIn(owner: Symbol): String = {
       def paramss(m: Symbol, wrapFirst: Boolean): String = {
         val pss = m.asMethod.paramLists
@@ -65,6 +68,7 @@ class ExploreMacros(val c: Context) extends MacroHelpers {
         else ""
       prefix + "." + main + suffix
     }
+
   }
 
   private def staticClassesObjectsAndVals(
@@ -173,4 +177,5 @@ class ExploreMacros(val c: Context) extends MacroHelpers {
     val s_surface = extensionSurface.collect { case (owner, sym) => sym.signatureIn(owner) }
     q"${s_surface.distinct.sorted}"
   }
+
 }

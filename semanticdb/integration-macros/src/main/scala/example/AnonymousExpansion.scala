@@ -11,4 +11,5 @@ object AnonymousExpansion {
     import c.universe._
     q"new AnyRef { override def toString: String = super.toString }"
   }
+
 }

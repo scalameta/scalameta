@@ -59,12 +59,14 @@ abstract class SemanticdbSuite extends FunSuite {
     g.globalPhase = run.parserPhase
     g
   }
+
   private lazy val databaseOps: SemanticdbOps { val global: self.g.type } = new SemanticdbOps {
     val global: self.g.type = self.g
     config = config
       .copy(failures = FailureMode.Error, text = BinaryMode.On, synthetics = BinaryMode.On)
     config = customizeConfig(config)
   }
+
   def customizeConfig(config: SemanticdbConfig): SemanticdbConfig = config
   import databaseOps._
 
@@ -154,6 +156,7 @@ abstract class SemanticdbSuite extends FunSuite {
   def checkSection(code: String, expected: String, section: String)(implicit
       loc: munit.Location,
   ): Unit = checkSection(code, code, expected, section)
+
   def checkSection(
       name: TestOptions,
       code: String,
@@ -182,12 +185,14 @@ abstract class SemanticdbSuite extends FunSuite {
   def interactiveOccurrences(name: String, code: String, expected: String)(implicit
       loc: munit.Location,
   ): Unit = checkInteractiveSection(s"$name: interactive occurrences", code, expected, "Occurrences")
+
   def interactiveSynthetics(name: String, code: String, expected: String)(implicit
       loc: munit.Location,
   ): Unit = checkInteractiveSection(s"$name: interactive synthetics", code, expected, "Synthetics")
 
   def occurrences(code: String, expected: String)(implicit loc: munit.Location): Unit =
     checkSection(code, expected, "Occurrences")
+
   def occurrences(name: TestOptions, code: String, expected: String)(implicit
       loc: munit.Location,
   ): Unit = checkSection(name, code, expected, "Occurrences")

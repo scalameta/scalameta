@@ -48,4 +48,5 @@ class UnreadableClassfileSuite extends FunSuite {
     val obtained = load(jar)
     assertNoDiff(obtained.getMessage, s"Unsupported class file major version 32767 in $jar!/A.class")
   }
+
 }

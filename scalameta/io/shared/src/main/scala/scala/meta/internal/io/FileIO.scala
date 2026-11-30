@@ -88,6 +88,7 @@ object FileIO {
   ): T = PlatformFileIO.withJarFileSystem[T](path, create, close)(f)
 
   sealed trait WalkVisit
+
   object WalkVisit {
     case object Good extends WalkVisit
     case object Stop extends WalkVisit
@@ -99,6 +100,7 @@ object FileIO {
     def onFile(file: Path, fileStat: FileStat): WalkVisit = WalkVisit.Good
     def onFailStop(file: Path, exc: Throwable): Boolean = throw exc
   }
+
   object WalkVisitor {
     val empty: WalkVisitor = new WalkVisitor {}
   }

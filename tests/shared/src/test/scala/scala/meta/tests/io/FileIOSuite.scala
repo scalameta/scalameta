@@ -98,18 +98,22 @@ class FileIOSuite extends FunSuite {
     def calls: String = sb.toString
     private def record(call: String, path: Path): Unit = sb.append(call).append(' ')
       .append(path.toString.replace(root.toString, "<root>")).append('\n')
+
     override def onTree(dir: Path, fileStat: FileStat): FileIO.WalkVisit = {
       record("onTree", dir)
       FileIO.WalkVisit.Good
     }
+
     override def onFile(file: Path, fileStat: FileStat): FileIO.WalkVisit = {
       record("onFile", file)
       FileIO.WalkVisit.Good
     }
+
     override def onFailStop(file: Path, exc: Throwable): Boolean = {
       record("onFailStop", file)
       failStop
     }
+
   }
 
   tmp.test("AbsolutePath checks on a tree") { root =>

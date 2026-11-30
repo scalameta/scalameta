@@ -8,7 +8,9 @@ import scala.annotation.tailrec
 // It looks like we can't completely get away from this unsatisfying pattern even in scala.meta.
 // See #277 and #405 for details.
 object Syntactic {
+
   object TermApply {
+
     object ArgList {
       def apply(fun: Term, argss: List[Term.ArgClause])(implicit dialect: Dialect): Term = argss
         .foldLeft(fun)((curr, args) => Term.Apply(curr, args))
@@ -26,6 +28,7 @@ object Syntactic {
         case t: Term.Apply => unapplyImpl(t.fun, t.argClause :: prev)
         case _ => (tree, prev)
       }
+
     }
 
     object ArgListList {
@@ -43,7 +46,9 @@ object Syntactic {
           case t: Term.Apply => unapplyImpl(t.fun, t.argClause.values :: prev)
           case _ => (tree, prev)
         }
+
     }
+
   }
 
   // an importer pattern with `{..$xs}` matches the importees with or without braces
@@ -55,5 +60,7 @@ object Syntactic {
       case t: Importer => Some((t.ref, t.importees))
       case _ => None
     }
+
   }
+
 }

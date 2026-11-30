@@ -4,6 +4,7 @@ import java.io._
 import java.util.concurrent.atomic._
 
 object Job {
+
   def foreach[T](xs: collection.Seq[T], stream: PrintStream)(fn: T => Unit): Unit = {
     val track = new Track(xs.length, stream)
     xs.foreach { x =>
@@ -36,6 +37,7 @@ object Job {
       val elapsed = "%.2f".format(elapsedSeconds) + "s"
       stream.println(s"Job finished in $elapsed")
     }
+
   }
 
 }

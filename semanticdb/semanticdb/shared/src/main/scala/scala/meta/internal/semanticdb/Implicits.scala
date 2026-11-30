@@ -12,15 +12,18 @@ object Implicits {
   import SymbolInformation.{Kind => k, Property => p}
 
   implicit class XtensionPositionToRange(private val pos: Position) extends AnyVal {
+
     def toRange: Range = Range(
       startLine = pos.startLine,
       startCharacter = pos.startColumn,
       endLine = pos.endLine,
       endCharacter = pos.endColumn,
     )
+
   }
 
   implicit class XtensionRangeToPosition(private val range: Range) extends AnyVal {
+
     def toPosition(input: Input): Position = Position.Range(
       input = input,
       startLine = range.startLine,
@@ -28,6 +31,7 @@ object Implicits {
       endLine = range.endLine,
       endColumn = range.endCharacter,
     )
+
     def toSemanticOriginal: OriginalTree = OriginalTree(range = Some(range))
   }
 
@@ -95,6 +99,7 @@ object Implicits {
     def isPackageObject: Boolean = isKind(k.PACKAGE_OBJECT)
     def isClass: Boolean = isKind(k.CLASS)
     def isInterface: Boolean = isKind(k.INTERFACE)
+
     def isAnnotationInterface: Boolean = info.signature match {
       case sig: ClassSignature if isInterface =>
         sig.parents.exists {
@@ -103,6 +108,7 @@ object Implicits {
         }
       case _ => false
     }
+
     def isTrait: Boolean = isKind(k.TRAIT)
 
     def isAbstract: Boolean = hasProperty(p.ABSTRACT)
@@ -142,6 +148,7 @@ object Implicits {
     def isProtectedThis: Boolean = info.access.isInstanceOf[ProtectedThisAccess]
     def isProtectedWithin: Boolean = info.access.isInstanceOf[ProtectedWithinAccess]
     def isPublic: Boolean = info.access.isInstanceOf[PublicAccess]
+
     def within: Option[String] = info.access match {
       case PrivateWithinAccess(symbol) => Some(symbol)
       case ProtectedWithinAccess(symbol) => Some(symbol)
@@ -166,11 +173,13 @@ object Implicits {
   implicit class XtensionSemanticdbScope(private val scope: Scope) extends AnyVal {
     def symbols: List[String] =
       if (scope.symlinks.nonEmpty) scope.symlinks.toList else scope.hardlinks.map(_.symbol).toList
+
     def infosOrStubs: List[SymbolInformation] =
       if (scope.symlinks.nonEmpty) scope.symlinks
         .map(symbol => SymbolInformation(symbol = symbol, annotations = Nil, overriddenSymbols = Nil))
         .toList
       else scope.hardlinks.toList
+
   }
 
   implicit class XtensionSemanticdbScopeOpt(private val scopeOpt: Option[Scope]) extends AnyVal {
@@ -208,10 +217,12 @@ object Implicits {
       case StringConstant(value) => Some(value)
       case NullConstant() => Some(null)
     }
+
   }
 
   implicit class XtensionSemanticdbConstantCompanion(private val const: Constant.type)
       extends AnyVal {
+
     def opt(value: Any): Option[Constant] = value match {
       case () => Some(UnitConstant())
       case value: Boolean => Some(BooleanConstant(value))
@@ -226,6 +237,7 @@ object Implicits {
       case null => Some(NullConstant())
       case _ => None
     }
+
     def apply(value: Any): Constant = opt(value)
       .getOrElse(sys.error(s"unsupported value ${value.getClass} $value"))
   }

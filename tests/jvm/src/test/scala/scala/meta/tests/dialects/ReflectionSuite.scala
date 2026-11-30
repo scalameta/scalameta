@@ -8,6 +8,7 @@ import scala.{meta => m}
 import munit._
 
 class ReflectionSuite extends FunSuite {
+
   test("Dialect.standards") {
     val dialects = scala.meta.dialects.`package`
     def isDialectGetter(m: java.lang.reflect.Method) = m.getParameterTypes.isEmpty &&
@@ -19,4 +20,5 @@ class ReflectionSuite extends FunSuite {
     val mismatch = reflectiveStandards.toSet -- Dialect.standards.toSet -- aliases
     assertEquals(mismatch, Set.empty[(String, Dialect)])
   }
+
 }

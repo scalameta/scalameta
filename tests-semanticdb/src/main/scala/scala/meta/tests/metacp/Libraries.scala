@@ -4,6 +4,7 @@ import scala.meta.io.Classpath
 import scala.meta.tests._
 
 object Libraries {
+
   lazy val suite: List[Library] = {
     val buf = List.newBuilder[Library]
     buf += Library.scalaLibrary
@@ -41,10 +42,13 @@ object Libraries {
     // )
     buf.result()
   }
+
 }
 
 case class Library(name: String, classpath: () => Classpath)
+
 object Library {
+
   def apply(
       organization: String,
       artifact: String,
@@ -57,6 +61,7 @@ object Library {
       Classpath(jars)
     },
   )
+
   lazy val scalaLibrary: Library = Library(
     "scala-library",
     () => {
@@ -64,4 +69,5 @@ object Library {
       Classpath(Jars.fetch("org.scala-lang", "scala-library", version))
     },
   )
+
 }

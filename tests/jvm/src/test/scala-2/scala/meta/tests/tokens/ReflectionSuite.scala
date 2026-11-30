@@ -5,12 +5,14 @@ import scala.reflect.runtime.universe._
 import scala.reflect.runtime.{universe => ru}
 
 class ReflectionSuite extends TreeSuiteBase {
+
   object TokenReflection
       extends {
         val u: ru.type = ru
         val mirror: u.Mirror = u.runtimeMirror(classOf[scala.meta.tokens.Token].getClassLoader)
       }
       with scala.meta.internal.tokens.Reflection
+
   import TokenReflection._
   val tokens = symbolOf[scala.meta.tokens.Token].asRoot.allLeafs
 
@@ -62,4 +64,5 @@ class ReflectionSuite extends TreeSuiteBase {
          |""".stripMargin.lf2nl,
     )
   }
+
 }

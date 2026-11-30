@@ -81,4 +81,5 @@ class BranchNamerMacros(val c: Context) extends AstReflection with CommonNamerMa
       }
     }
   }
+
 }

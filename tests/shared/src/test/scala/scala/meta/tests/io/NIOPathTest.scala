@@ -34,55 +34,68 @@ class NIOPathTest extends FunSuite {
     assert(abs.isAbsolute)
     assert(cwd.isAbsolute)
   }
+
   test(".getRoot") {
     assertEquals(file.getRoot, null)
     assertNotEquals(Paths.get("").toAbsolutePath.getRoot, null)
   }
+
   test(".getFileName") {
     assertEquals(file.getFileName.toString, "build.sbt")
     assertEquals(abs.getFileName.toString, "foo")
     assertEquals(nonNormalizedFile.getFileName.toString, "scalafmt")
   }
+
   test(".getParent") {
     assertEquals(abs.getParent.getFileName.toString, "bar")
     assertEquals(Paths.get(rootString).getParent, null) // a filesystem root has no parent
     assertEquals(file.getParent, null) // a single relative segment has no parent
   }
+
   test(".getNameCount") {
     assertEquals(Paths.get(rootString).getNameCount, 0, rootString)
     assertEquals(Paths.get("").getNameCount, 1)
     assertEquals(abs.getNameCount, 2, abs)
     assertEquals(nonNormalizedFile.getNameCount, 4, nonNormalizedFile)
   }
+
   test(".getName(index)") {
     assertEquals(file.getName(0).toString, "build.sbt", file)
     assertEquals(abs.getName(0).toString, "bar", abs)
     assertEquals(abs.getName(1).toString, "foo", abs)
   }
+
   test(".subpath")(assertEquals(abs.subpath(0, 1).toString, "bar", abs))
+
   test(".startsWith(Path)") {
     assert(!abs.startsWith("bar"))
     assert(!file.startsWith("build"))
     assert(file.startsWith("build.sbt"))
   }
+
   test(".endsWith(Path)") {
     assert(abs.endsWith("foo"))
     assert(!file.endsWith("build"))
     assert(file.endsWith("build.sbt"))
   }
+
   test(".normalize") {
     assertEquals(file.resolve("foo").resolve("..").normalize().toString, "build.sbt")
     assertEquals(nonNormalizedFile.normalize().toString, PathIO.fromUnix("bin/scalafmt"))
   }
+
   test(".resolve") {
     assert(!file.resolve("bar").isAbsolute)
     assert(abs.resolve("bar").isAbsolute)
   }
+
   test(".resolveSibling(Path)") {
     assertEquals(file.resolveSibling("build.scala").toString, "build.scala")
     assertEquals(abs.resolveSibling("foobar"), abs.getParent.resolve("foobar"))
   }
+
   test(".relativize(Path)")(assertEquals(abs.relativize(abs.resolve("qux")), Paths.get("qux")))
+
   test("file.toUri")(
     assert(file.toUri.getPath.endsWith("build.sbt")),
     // NOTE: Paths API seems to work inconsistently under Scala Native.
@@ -113,6 +126,7 @@ class NIOPathTest extends FunSuite {
     // [info]   /Users/eburmako/Projects/scalameta/. did not equal /Users/eburmako/Projects/scalameta (NIOPathTest.scala:92)
     // assertEquals(cwd, Paths.get("").toAbsolutePath)
   )
+
   test(".toFile") {
     assert(file.toFile.isFile)
     assert(project.toFile.isDirectory)
@@ -138,6 +152,7 @@ class NIOPathTest extends FunSuite {
       ("/foo/bar/baz", "/", 3, Seq("foo", "bar", "baz")),
       ("foo/bar////baz", null, 3, Seq("foo", "bar", "baz")),
     )
+
   pathsWithNames.foreach { case (file, root, cnt, names) =>
     test(s".getName: $file -> [${names.mkString(",")}]") {
       try {

@@ -39,6 +39,7 @@ trait AnnotationOps {
   }
 
   implicit class XtensionAnnotation(ann: Int) {
+
     def toSemanticOpt: Option[s.AnnotationTree] = entryType(ann) match {
       case SYMANNOT => toAnnotation(entryRefs(ann).drop(1))
       case ANNOTINFO => toAnnotation(entryRefs(ann))
@@ -182,6 +183,7 @@ trait AnnotationOps {
     case x: SymbolInfoSymbol if x.isSemanticdbGlobal => s.IdTree(x.ssym)
     case _ => null
   }
+
   private def idTree(sym: Int): s.Tree = {
     val res = idTreeOrNull(sym)
     if (res eq null) s.NoTree else res

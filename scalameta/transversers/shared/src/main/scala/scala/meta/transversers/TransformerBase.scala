@@ -67,22 +67,27 @@ private[meta] abstract class TransformerBase {
   // A frame that does not descend keeps no children and skips the rebuild.
   private class Frame(val node: Tree, val descend: Boolean) extends (Tree => Unit) {
     private var cursor = 0
+
     val children: Array[Tree] =
       if (!descend) TransformerBase.NoChildren
       else {
         val n = node.childrenCount
         if (n == 0) TransformerBase.NoChildren else new Array[Tree](n)
       }
+
     def apply(child: Tree): Unit = {
       children(cursor) = child
       cursor += 1
     }
+
     if (descend) {
       node.foreachChild(this)
       cursor = 0
     }
+
     def nextChildFrame(): Frame = if (cursor < children.length) frameOf(children(cursor)) else null
   }
+
   private def frameOf(node: Tree): Frame = {
     val subtree = replaceSubtree(node)
     if (subtree eq null) new Frame(transformNode(node), true) else new Frame(subtree, false)

@@ -32,4 +32,5 @@ class BranchNamerMacros(val c: Context) extends TokenNamerMacroHelpers {
       }
     }
   }
+
 }

@@ -5,6 +5,7 @@ import scala.meta.internal.semanticdb.Diagnostic._
 import scala.meta.internal.semanticdb._
 
 trait DiagnosticPrinter extends BasePrinter with RangePrinter {
+
   def pprint(diag: Diagnostic): Unit = {
     opt(diag.range, " ")(pprint)
     diag.severity match {
@@ -16,4 +17,5 @@ trait DiagnosticPrinter extends BasePrinter with RangePrinter {
     }
     out.println(diag.message)
   }
+
 }

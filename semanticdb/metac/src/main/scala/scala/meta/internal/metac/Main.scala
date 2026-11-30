@@ -12,6 +12,7 @@ import java.nio.file._
 import scala.tools.nsc.{Main => ScalacMain}
 
 class Main(settings: Settings, reporter: Reporter) {
+
   def process(): Boolean = {
     val pluginClass = classOf[SemanticdbPlugin]
     val pluginClasspath = Option(pluginClass.getClassLoader).fold {
@@ -32,4 +33,5 @@ class Main(settings: Settings, reporter: Reporter) {
       .withOut(reporter.out)(scala.Console.withErr(reporter.err)(ScalacMain.process(args.toArray)))
     !ScalacMain.reporter.hasErrors
   }
+
 }

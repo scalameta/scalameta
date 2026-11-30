@@ -26,4 +26,5 @@ class StructureSuite extends ParseSuite {
     "case _ => _ => false; a",
     Case(patwildcard, None, tfunc(tparam("_"))(blk(bool(false), tname("a")))),
   )
+
 }

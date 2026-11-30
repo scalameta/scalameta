@@ -13,6 +13,7 @@ class RenameDef extends StaticAnnotation {
 }
 
 object RenameDef {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     val Seq(d: DefDef) = annottees
@@ -22,4 +23,5 @@ object RenameDef {
     val wrapper = q"def ${d.name}(...$params) = $name(...$args)"
     q"..${List(wrapper, treeCopy.DefDef(d, d.mods, name, d.tparams, d.vparamss, d.tpt, d.rhs))}"
   }
+
 }

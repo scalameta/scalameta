@@ -5,6 +5,7 @@ import scala.meta._
 class SignificantIndentationSuite extends BaseDottySuite {
 
   val defx = Decl.Def(Nil, tname("f"), Nil, Nil, pname("Int"))
+
   val defy = Defn.Def(
     Nil,
     tname("y"),
@@ -1001,6 +1002,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
     ))
 
   }
+
   test("match-empty") {
     runTestAssert[Stat](
       """|def mapSymbols =

@@ -13,6 +13,7 @@ class CompanionApply extends StaticAnnotation {
 }
 
 object CompanionApply {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     val Seq(cdef: ClassDef) = annottees
@@ -26,4 +27,5 @@ object CompanionApply {
     val apply = q"def apply[..$tparams](...$params) = new ${cdef.name}[..$targs](...$args)"
     q"$cdef; object ${cdef.name.toTermName} { $apply }"
   }
+
 }
