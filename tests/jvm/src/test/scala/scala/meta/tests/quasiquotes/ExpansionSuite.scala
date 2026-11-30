@@ -30,6 +30,7 @@ object ExpansionSuite {
 }
 
 class ExpansionSuite extends FunSuite {
+
   import ExpansionSuite._
 
   // the classes a class file refers to, and the methods it calls as `owner.name`
@@ -109,6 +110,10 @@ class ExpansionSuite extends FunSuite {
 
   test("never the alias that moves")(
     assertEquals((term ++ pattern).filter(_.contains("Latest")), Set.empty[String]),
+  )
+
+  test("the deprecation of a quasiquote")(
+    assertEquals((term ++ pattern).filter(_.contains("Deprecation")), Set.empty[String]),
   )
 
 }
