@@ -13,7 +13,14 @@ f8e0a2b3ee89c4dd7da94aefe2732bfc8a19f80c
 1e19da22feefba107e2bd1434489f4729cb40e19
 
 # Scala Steward: Reformat with scalafmt 3.10.7
-e87e56075da52034557212b07f91145ca8cffadd
+a46f763be71adbd31c8b1e6b1ff9303b04aef1fb
 
 # scalafmt: enabled trailing commas
-0bcf128e753cdd6ae0d99d11eecd69511a6724b4
+b18e2594d5d79cf5c92575daa9bec66aa8552641
+
+# scalafmt: increase infixes
+40abc923fc8bbfac33b89063753bb8e25ebd579f
+
+# scalafmt: enable top-level-statement blanks
+684d02fb8f571e20c2f9970666d6fd9a7bab72de
+f4c392347dfb01419b2c9135f04c35eae0dd7484
