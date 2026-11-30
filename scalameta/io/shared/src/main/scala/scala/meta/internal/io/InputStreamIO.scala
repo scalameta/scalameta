@@ -9,6 +9,7 @@ trait InputStreamIO[A] {
 }
 
 object InputStreamIO {
+
   def readBytes(is: InputStream): Array[Byte] = {
     val baos = new ByteArrayOutputStream()
     val buffer = new Array[Byte](4096)

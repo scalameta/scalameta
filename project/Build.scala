@@ -9,7 +9,9 @@ object Build extends AutoPlugin {
   override def trigger: PluginTrigger = allRequirements
 
   import autoImport._
+
   object autoImport {
+
     trait BenchSemanticdbSuite {
       def initCommands: List[String] = List("benchSemanticdb2_13/clean")
 
@@ -29,6 +31,7 @@ object Build extends AutoPlugin {
         val benchCommands = metacpCommands ++ scalacCommands ++ scalametaCommands
         (initCommands ++ benchCommands).mkString("; ", "; ", "")
       }
+
     }
 
     object benchLSP extends BenchSemanticdbSuite {
@@ -48,5 +51,7 @@ object Build extends AutoPlugin {
       def scalacBenches = Nil
       def scalametaBenches = List("ScalametaBaseline")
     }
+
   }
+
 }

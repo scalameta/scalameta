@@ -5,7 +5,9 @@ import scala.tools.scalap.Main
 import scala.tools.scalap.scalax.rules.scalasig.{ByteCode, ScalaSig, ScalaSigAttributeParsers}
 
 final case class ScalaSigAttribute(scalaSig: ScalaSig) extends Attribute(Main.SCALA_SIG)
+
 object ScalaSigAttribute extends Attribute(Main.SCALA_SIG) {
+
   override def read(
       cr: ClassReader,
       off: Int,
@@ -23,4 +25,5 @@ object ScalaSigAttribute extends Attribute(Main.SCALA_SIG) {
     val scalaSig = ScalaSigAttributeParsers.parse(ByteCode(bytes))
     ScalaSigAttribute(scalaSig)
   }
+
 }

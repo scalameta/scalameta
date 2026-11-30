@@ -10,9 +10,11 @@ class RebuildVal extends StaticAnnotation {
 }
 
 object RebuildVal {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     val Seq(q"$mods val $name: $tpt = $rhs") = annottees
     q"$mods val $name: $tpt = $rhs"
   }
+
 }

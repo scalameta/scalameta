@@ -13,6 +13,7 @@ class InteractiveSuite extends FunSuite {
 
   val option = "-Ywarn-unused:imports"
   val compiler: Global = newCompiler(scalacOptions = option :: Nil)
+
   def check(original: String, expected: String, compat: (ScalaVersion.Version, String)*)(implicit
       loc: munit.Location,
   ): Unit = test(logger.revealWhitespace(original)) {

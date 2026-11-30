@@ -9,6 +9,7 @@ import scala.annotation.implicitNotFound
 
 @implicitNotFound(msg = "don't know how to show[Summary] for ${T}")
 trait Summary[T] extends Show[T]
+
 object Summary {
 //  import Show.{sequence => _, _}
 
@@ -21,4 +22,5 @@ object Summary {
     if (result.length > 60) result = result.take(60) + "..."
     Show.Str(result)
   }
+
 }

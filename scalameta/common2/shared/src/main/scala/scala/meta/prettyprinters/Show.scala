@@ -38,6 +38,7 @@ private[meta] object Show {
     private final class Pending(val space: Boolean, val outer: Pending, val indented: Boolean) {
       var prev: Int = -1
     }
+
     private var pending: Pending = _
 
     private def addIndent(space: Boolean): Pending = {
@@ -45,23 +46,28 @@ private[meta] object Show {
       pending = p
       p
     }
+
     private def addSpace(): Unit = if ((pending eq null) || pending.indented)
       pending = new Pending(space = true, pending, indented = false)
+
     private def closePending(p: Pending): Unit = {
       if (pending eq p) pending = p.outer
       if (p.prev >= 0) indentation.setLength(p.prev)
     }
+
     private def takePending(): Pending = {
       val p = pending
       pending = null
       p
     }
+
     // nothing precedes the start of the output, so no space separates it
     private def emitPending(p: Pending): Unit = if (sb.length != 0 && hasSpace(p)) sb.append(' ')
     @tailrec
     private def hasSpace(p: Pending): Boolean = (p ne null) && (p.space || hasSpace(p.outer))
     @tailrec
     private def hasIndent(p: Pending): Boolean = (p ne null) && (p.indented || hasIndent(p.outer))
+
     @tailrec
     private def indentPending(p: Pending): Unit = if (p ne null)
       if (p.indented) {
@@ -88,6 +94,7 @@ private[meta] object Show {
       if (beg > 0) addLeadingSpace()
       beg
     }
+
     // the delayed separator precedes the space, and a space that ends it is enough
     private def addLeadingSpace(): Unit =
       if (!hasDelay) addSpace()
@@ -206,6 +213,7 @@ private[meta] object Show {
       appendEOL()
       afterEOL = newAfterEOL
     }
+
     def nl(): Unit = if (afterEOL <= 0) nl(1)
 
     private def taskRun(task: => Unit): Result = new Run(() => task)
@@ -321,6 +329,7 @@ private[meta] object Show {
       stack = stack.tail
       res
     }
+
     private def push(res: Result): Unit = stack = res :: stack
     private def maybePush(res: Result): Unit = if (res ne None) push(res)
 
@@ -328,11 +337,13 @@ private[meta] object Show {
 
   sealed abstract class Result {
     def desc: String
+
     override def toString: String = {
       val builder = new Serializer
       builder.serialize(this)
       builder.result
     }
+
     final def isEmpty: Boolean = this eq None
   }
 
@@ -343,60 +354,77 @@ private[meta] object Show {
   final case object None extends Result {
     override def desc: String = "None"
   }
+
   final case class AsIs(value: String) extends StringLike {
     override def desc: String = s"AsIs($value)"
   }
+
   // text with its own spaces, such as a part of an interpolation
   final case class Literal(value: String) extends StringLike {
     override def desc: String = s"Literal($value)"
   }
+
   final case class Str(value: String) extends StringLike {
     override def desc: String = s"Str($value)"
   }
+
   final case class Sequence(xs: Result*) extends Result {
     override def desc: String = s"Sequence(#${xs.length})"
   }
+
   final case class Repeat(xs: Seq[Result], sep: String) extends Result {
     override def desc: String = s"Repeat(#${xs.length}, s=$sep)"
   }
+
   final case class Indent(res: Result) extends Result {
     override def desc: String = s"Indent(r=${res.desc})"
   }
+
   final case class SpaceOrIndent(res: Result, space: Boolean) extends Result {
     override def desc: String = s"SpaceOrIndent(space=$space, r=${res.desc})"
   }
+
   final case class SpaceOrNewline(res: Result, space: Boolean) extends Result {
     override def desc: String = s"SpaceOrNewline(space=$space, r=${res.desc})"
   }
+
   final case object Blank extends Result {
     override def desc: String = s"Blank()"
   }
+
   final case class Newline(res: Result) extends Result {
     override def desc: String = s"Newline(r=${res.desc})"
   }
+
   // a result that a blank line before would detach: one newline replaces the blank line
   final case class NoBlankBefore(res: Result) extends Result {
     override def desc: String = s"NoBlankBefore(r=${res.desc})"
   }
+
   // a newline at the indentation outside the separator before it, which would indent it otherwise
   final case class OuterNewline(res: Result) extends Result {
     override def desc: String = s"OuterNewline(r=${res.desc})"
   }
+
   sealed class Deferred(res: () => Result) extends Result {
     lazy val value: Result = res()
     override def desc: String = s"Deferred(...)"
   }
+
   // `data` can be consulted without materializing `res`
   final class Meta(val data: Any, res: () => Result) extends Deferred(res) {
     override def desc: String = s"Meta(d=$data, ...)"
   }
+
   // a keyword, after a space if it would otherwise join the operator before it
   final case class Keyword(value: String) extends StringLike {
     override def desc: String = s"Keyword($value)"
   }
+
   final case class Comment(res: Result) extends Result {
     override def desc: String = s"Comment(r=${res.desc})"
   }
+
   /* comments before a tree, then a newline if they start a line and the last ends it, else a
    * space; `under` holds the comments after the first line break, which indent as the tree does */
   final case class LeadingComments(res: Result, breakAtLineStart: Boolean, under: Result = None)
@@ -418,6 +446,7 @@ private[meta] object Show {
     case Seq(head) => head
     case res => Sequence(res: _*)
   }
+
   def sequence(xs: Result*): Result = sequenceFiltered(xs.filter(_ ne None): _*)
 
   def indent(res: Result): Result = if (res eq None) None else Indent(res)
@@ -428,6 +457,7 @@ private[meta] object Show {
     case Seq(head) => head
     case res => Repeat(res, sep)
   }
+
   def repeat(sep: String)(xs: Result*): Result = repeatFiltered(sep)(xs.filter(_ ne None))
   def repeat(xs: Seq[Result], sep: String = ""): Result = repeat(sep)(xs: _*)
   def repeat(prefix: => Result, sep: String, suffix: => Result)(xs: Result*): Result =

@@ -15,6 +15,7 @@ sealed abstract case class AbsolutePath(toNIO: nio.Path) {
   require(toNIO.isAbsolute, s"$toNIO is not absolute!")
   def toFile: File = toNIO.toFile
   def toURI: URI = toURI(FileIO.isDirectory(this))
+
   def toURI(isDirectory: Boolean): URI = {
     val uri = toNIO.toUri
     if (isDirectory && uri.getPath != null && !uri.getPath.endsWith("/"))
@@ -70,10 +71,12 @@ object AbsolutePath {
   def apply(path: String)(implicit cwd: AbsolutePath): AbsolutePath = apply(Paths.get(path))(cwd)
   def apply(path: Path)(implicit cwd: AbsolutePath): AbsolutePath =
     if (path.isAbsolute) new AbsolutePath(path) {} else cwd.resolve(path.toString)
+
   @nowarn("cat=unused-params") // binary compatibility
   def fromAbsoluteUri(uri: URI)(implicit cwd: AbsolutePath): AbsolutePath = {
     require(uri.isAbsolute, "This method only works on absolute URIs at present.") // Limitation of Paths.get(URI)
     fromUri(uri)
   }
+
   def fromUri(uri: URI): AbsolutePath = new AbsolutePath(Paths.get(uri)) {}
 }

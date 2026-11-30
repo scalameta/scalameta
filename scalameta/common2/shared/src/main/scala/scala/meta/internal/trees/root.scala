@@ -49,4 +49,5 @@ class RootNamerMacros(val c: Context) extends AstReflection with CommonNamerMacr
       }
     }
   }
+
 }

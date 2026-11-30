@@ -13,6 +13,7 @@ class RenameDefs extends StaticAnnotation {
 }
 
 object RenameDefs {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     val (t: ClassDef) +: companion = annottees
@@ -28,4 +29,5 @@ object RenameDefs {
     val impl = treeCopy.Template(t.impl, t.impl.parents, t.impl.self, body)
     q"..${treeCopy.ClassDef(t, t.mods, t.name, t.tparams, impl) +: companion}"
   }
+
 }

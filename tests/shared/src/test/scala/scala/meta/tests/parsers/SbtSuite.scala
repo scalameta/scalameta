@@ -5,6 +5,7 @@ import scala.meta._
 import scala.meta.dialects.Sbt0137
 
 class SbtSuite extends TreeSuiteBase {
+
   test("\"...\".parse[Source]") {
     val tree = simpleBuildSyntax.parse[Source].get
     assertStruct(tree)(simpleBuildStructure)
@@ -46,6 +47,7 @@ class SbtSuite extends TreeSuiteBase {
        |    name := "hello"
        |  )
        |""".stripMargin.lf2nl
+
   // native fails with a positive lookahead
   private def expectedSyntax: String = simpleBuildSyntax.replaceAll(s"[,]$EOL[ ]+", ", ")
     .replaceAll(s"$EOL[ ]+", "").replaceAll(s"$EOL[)]", ")").replaceAll(s"$EOL$EOL", EOL)
@@ -137,4 +139,5 @@ class SbtSuite extends TreeSuiteBase {
        |  )
        |))
        |""".stripMargin
+
 }

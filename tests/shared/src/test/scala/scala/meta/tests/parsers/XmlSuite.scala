@@ -39,6 +39,7 @@ class XmlSuite extends ParseSuite {
        |EOF [14..14)
        |""".stripMargin,
   )
+
   checkToken(
     "<foo>{bar}</foo> ",
     """|BOF [0..0)
@@ -55,6 +56,7 @@ class XmlSuite extends ParseSuite {
        |EOF [17..17)
        |""".stripMargin,
   )
+
   checkToken(
     "<b>{1}{2}</b>",
     """|BOF [0..0)
@@ -76,6 +78,7 @@ class XmlSuite extends ParseSuite {
        |EOF [13..13)
        |""".stripMargin,
   )
+
   checkToken(
     """<foo>{"{" + `{`}</foo>""",
     """|BOF [0..0)
@@ -95,6 +98,7 @@ class XmlSuite extends ParseSuite {
        |EOF [22..22)
        |""".stripMargin,
   )
+
   checkToken(
     "<foo/>{1}",
     """|BOF [0..0)

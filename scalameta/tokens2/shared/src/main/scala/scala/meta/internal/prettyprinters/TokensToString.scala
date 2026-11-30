@@ -6,6 +6,7 @@ import scala.meta.inputs.Input
 import scala.meta.tokens._
 
 object TokensToString {
+
   def apply(tokens: Iterable[Token]) = {
     val sb = new StringBuilder
     tokens.foreach(t => sb.append(t.text))
@@ -46,4 +47,5 @@ object TokensToString {
     }
     sb.toString
   }
+
 }

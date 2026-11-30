@@ -43,50 +43,62 @@ private[meta] trait Api {
       ".q should not be called directly. Use q\"...\" string interpolation.",
     )
     def q: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".param should not be called directly. Use param\"...\" string interpolation.",
     )
     def param: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".t should not be called directly. Use t\"...\" string interpolation.",
     )
     def t: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".tparam should not be called directly. Use tparam\"...\" string interpolation.",
     )
     def tparam: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".p should not be called directly. Use p\"...\" string interpolation.",
     )
     def p: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".init should not be called directly. Use init\"...\" string interpolation.",
     )
     def init: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".self should not be called directly. Use self\"...\" string interpolation.",
     )
     def self: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".template should not be called directly. Use template\"...\" string interpolation.",
     )
     def template: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".mod should not be called directly. Use mod\"...\" string interpolation.",
     )
     def mod: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".enumerator should not be called directly. Use enumerator\"...\" string interpolation.",
     )
     def enumerator: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".importer should not be called directly. Use importer\"...\" string interpolation.",
     )
     def importer: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".importee should not be called directly. Use importee\"...\" string interpolation.",
     )
     def importee: QuasiquoteUnapply = ???
+
     @annotation.compileTimeOnly(
       ".source should not be called directly. Use source\"...\" string interpolation.",
     )
@@ -101,42 +113,54 @@ private[meta] trait Api {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api
       .parseAny[Ctor, Stat]
   }
+
   object XTensionQuasiquoteTermParam {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api
       .parseAny[Term.Param]
   }
+
   object XTensionQuasiquoteType {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Type]
   }
+
   object XTensionQuasiquoteTypeParam {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api
       .parseAny[Type.Param]
   }
+
   object XTensionQuasiquoteCaseOrPattern {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Case, Pat]
   }
+
   object XTensionQuasiquoteInit {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Init]
   }
+
   object XTensionQuasiquoteSelf {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Self]
   }
+
   object XTensionQuasiquoteTemplate {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Template]
   }
+
   object XTensionQuasiquoteMod {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Mod]
   }
+
   object XTensionQuasiquoteEnumerator {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api
       .parseAny[Enumerator]
   }
+
   object XTensionQuasiquoteImporter {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Importer]
   }
+
   object XTensionQuasiquoteImportee {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Importee]
   }
+
   object XTensionQuasiquoteSource {
     private[meta] def parse(implicit input: inputs.Input, dialect: Dialect) = Api.parseAny[Source]
   }

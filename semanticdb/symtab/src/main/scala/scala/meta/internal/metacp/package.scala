@@ -18,7 +18,9 @@ import scala.tools.scalap.Main
 import scala.tools.scalap.scalax.rules.scalasig.{ByteCode, ScalaSig, ScalaSigAttributeParsers}
 
 package object metacp {
+
   implicit class XtensionClassNode(private val node: ClassNode) extends AnyVal {
+
     def scalaSig: Option[ScalaSigNode] =
       if (node.attrs == null) None
       else for {
@@ -29,6 +31,7 @@ package object metacp {
           if (scalaSigAttribute.table.nonEmpty) Some(scalaSigAttribute) else fromScalaSigAnnotation
         }
       } yield ScalaSigNode(node.name + Classfile.Suffix, scalaSig)
+
     private def fromScalaSigAnnotation: Option[ScalaSig] = Option(node.visibleAnnotations).flatMap {
       _.toScala.iterator.filter(annot =>
         annot.desc == Main.SCALA_SIG_ANNOTATION || annot.desc == Main.SCALA_LONG_SIG_ANNOTATION,
@@ -50,6 +53,7 @@ package object metacp {
     }
 
   }
+
   implicit class XtensionAsmPathOps(private val path: AbsolutePath) extends AnyVal {
     def toClassNode: ClassNode =
       readInputStreamToClassNode(Files.newInputStream(path.toNIO), path.toString)
@@ -57,6 +61,7 @@ package object metacp {
 
   implicit class XtensionAsmClassfileOps(private val classfile: Classfile) extends AnyVal {
     def toClassNode: ClassNode = readInputStreamToClassNode(classfile.openInputStream(), location)
+
     def hasScalaSig: Boolean = {
       val classNode = readInputStreamToClassNode(classfile.openInputStream(), location)
       classNode.attrs != null && classNode.attrs.toScala.exists(_.`type` match {
@@ -64,10 +69,12 @@ package object metacp {
         case _ => false
       })
     }
+
     private def location: String = classfile match {
       case UncompressedClassfile(_, path) => path.toString
       case CompressedClassfile(entry, zip) => s"$zip!/${entry.getName}"
     }
+
   }
 
   private def readInputStreamToClassNode(in: InputStream, location: String): ClassNode = {
@@ -89,4 +96,5 @@ package object metacp {
       node
     } finally in.close()
   }
+
 }

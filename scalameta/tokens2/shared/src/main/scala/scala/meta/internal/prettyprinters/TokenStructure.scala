@@ -9,6 +9,7 @@ import scala.meta.tokens.Token
 import scala.meta.tokens.Token._
 
 object TokenStructure {
+
   def apply[T <: Token]: Structure[T] = Structure[Token] { x =>
     val text = x match {
       case t: Ident => t.value
@@ -37,4 +38,5 @@ object TokenStructure {
     val syntax = if (text eq null) s() else s("(", lit(text), ")")
     s(label, syntax, " [", x.start.toString, "..", x.end.toString, ")")
   }
+
 }

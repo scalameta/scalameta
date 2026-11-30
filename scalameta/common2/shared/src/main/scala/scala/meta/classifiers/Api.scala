@@ -2,6 +2,7 @@ package scala.meta
 package classifiers
 
 private[meta] trait Api {
+
   implicit class XtensionClassifiable[T: Classifiable](x: T) {
     type C[U] = Classifier[T, U]
 
@@ -39,4 +40,5 @@ private[meta] trait Api {
     def isAnyOpt[U1: C, U2: C, U3: C, U4: C]: Boolean = x.forall(_.isAny[U1, U2, U3, U4])
 
   }
+
 }

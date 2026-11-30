@@ -22,4 +22,5 @@ class ConverterSuite extends FunSuite {
     val termName = Term.Name("Foo")
     assert(termName.asPat.isEqual(Pat.Var(Term.Name("Foo"))))
   }
+
 }

@@ -53,4 +53,5 @@ class IntegritySuite extends FunSuite {
 
     if (!success) fail("Detected overlapping classfiles")
   }
+
 }

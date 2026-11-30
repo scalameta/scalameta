@@ -29,6 +29,7 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
     includeJdk = settings.includeJdk,
     reporter,
   )
+
   private val missingSymbols = ConcurrentHashMap.newKeySet[String]()
 
   def process(): Future[Try[Result]] = {
@@ -247,6 +248,7 @@ object Main {
   }
 
   implicit class ImplicitStringBuilder(val sb: java.lang.StringBuilder) extends AnyVal {
+
     // escape non-ASCII too, so that stdout in any charset keeps the string
     def json(value: String): java.lang.StringBuilder = {
       sb.append('"')
@@ -268,6 +270,7 @@ object Main {
       }
       sb.append('"')
     }
+
   }
 
   private val JarExtension = ".jar"

@@ -12,9 +12,11 @@ import scala.collection.JavaConverters._
 import munit.FunSuite
 
 class CliSuite extends FunSuite {
+
   object HelloWorld {
     val sourceroot = Files.createTempDirectory("sourceroot_")
     val scalaFile = sourceroot.resolve("HelloWorld.scala")
+
     Files.write(
       scalaFile,
       """|object HelloWorld {
@@ -23,6 +25,7 @@ class CliSuite extends FunSuite {
          |  }
          |}""".stripMargin.getBytes(UTF_8),
     )
+
     val target = Files.createTempDirectory("target_")
     val semanticdb = target.resolve("META-INF/semanticdb/HelloWorld.scala.semanticdb")
   }
@@ -137,4 +140,5 @@ class CliSuite extends FunSuite {
       searchForRightScalaSemanticdbIn(target)
     assert(rightResults.isEmpty)
   }
+
 }

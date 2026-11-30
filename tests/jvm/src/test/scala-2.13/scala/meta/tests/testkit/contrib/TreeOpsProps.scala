@@ -8,6 +8,7 @@ import scala.meta.testkit.SyntaxAnalysis
 import munit.FunSuite
 
 class TreeOpsProps extends FunSuite {
+
   test("find uses Structural equality") {
     val errors = SyntaxAnalysis.onParsed[Tree](ContribSuite.corpus) { ast =>
       val names = ast.collect { case t: Defn.Val => t.copy(pats = t.pats) }
@@ -15,4 +16,5 @@ class TreeOpsProps extends FunSuite {
     }
     assert(errors.isEmpty)
   }
+
 }

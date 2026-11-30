@@ -10,6 +10,7 @@ class RebuildDefs extends StaticAnnotation {
 }
 
 object RebuildDefs {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     def rebuild(impl: Template) = treeCopy.Template(
@@ -29,4 +30,5 @@ object RebuildDefs {
     }
     q"..${annottee +: annottees.tail}"
   }
+
 }

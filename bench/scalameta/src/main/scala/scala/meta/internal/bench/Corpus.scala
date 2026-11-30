@@ -99,4 +99,5 @@ class CorpusBenchmark {
       i += 1
     }
   }
+
 }

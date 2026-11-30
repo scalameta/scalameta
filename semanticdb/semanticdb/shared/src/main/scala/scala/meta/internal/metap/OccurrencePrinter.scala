@@ -5,6 +5,7 @@ import scala.meta.internal.semanticdb.SymbolOccurrence._
 import scala.meta.internal.semanticdb._
 
 trait OccurrencePrinter extends BasePrinter with RangePrinter {
+
   def pprint(occ: SymbolOccurrence): Unit = {
     opt(occ.range)(pprint)
     opt(": ", substring(occ.range))(out.print)
@@ -17,4 +18,5 @@ trait OccurrencePrinter extends BasePrinter with RangePrinter {
     case DEFINITION => out.print(" <= ")
     case UNKNOWN_ROLE | Role.Unrecognized(_) => out.print(" <?> ")
   }
+
 }

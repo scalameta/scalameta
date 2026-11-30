@@ -154,10 +154,12 @@ object PlatformFileIO extends NioFileIO {
   private abstract class Context[A] {
     val promise: Promise[A]
     val channel: AsynchronousFileChannel
+
     def failed(exc: Throwable): Unit = {
       promise.tryFailure(exc)
       channel.close()
     }
+
   }
 
   private class ReadContext(val promise: Promise[String], val channel: AsynchronousFileChannel)(
@@ -179,6 +181,7 @@ object PlatformFileIO extends NioFileIO {
         try channel.read(buf, os.size(), this, ReadHandler)
         catch { case exc: Throwable => failed(exc) }
       }
+
   }
 
   private class WriteContext(
@@ -186,6 +189,7 @@ object PlatformFileIO extends NioFileIO {
       val channel: AsynchronousFileChannel,
       buf: ByteBuffer,
   ) extends Context[Unit] {
+
     def write(): Unit =
       if (buf.hasRemaining)
         try channel.write(buf, buf.position(), this, WriteHandler)
@@ -194,6 +198,7 @@ object PlatformFileIO extends NioFileIO {
         promise.trySuccess(())
         channel.close()
       }
+
   }
 
 }

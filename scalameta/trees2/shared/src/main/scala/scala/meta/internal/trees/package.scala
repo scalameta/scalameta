@@ -66,9 +66,11 @@ package object trees {
           else assignIfPredOr(10, Chars.isOperatorPart(ch))
       }
     }
+
   }
 
   implicit class XtensionTreesTermRef(private val tree: Term.Ref) extends AnyVal {
+
     @tailrec
     def isQualId: Boolean = tree match {
       case _: Term.Ref.Quasi => true
@@ -76,6 +78,7 @@ package object trees {
       case Term.Select(qual: Term.Ref, _) => qual.isQualId
       case _ => false
     }
+
     @tailrec
     def isPath: Boolean = tree match {
       case _: Term.Ref.Quasi | _: Term.This | _: Term.Name | _: Term.Anonymous => true
@@ -83,17 +86,21 @@ package object trees {
       case Term.Select(qual: Term.Ref, _) => qual.isPath
       case _ => false
     }
+
   }
 
   implicit class XtensionTreesMods(private val mods: collection.Iterable[Mod]) extends AnyVal {
+
     def has[T <: Mod](implicit tag: ClassTag[T]): Boolean = mods.exists { case m =>
       tag.runtimeClass.isAssignableFrom(m.getClass)
     }
+
     def first[T <: Mod](implicit tag: ClassTag[T]): Option[T] = mods
       .collectFirst { case m if tag.runtimeClass.isAssignableFrom(m.getClass) => m.asInstanceOf[T] }
   }
 
   implicit class XtensionTreesStat(private val stat: Stat) extends AnyVal {
+
     def isTopLevelStat: Boolean = stat match {
       case _: Stat.Quasi => true
       case _: Import => true
@@ -115,6 +122,7 @@ package object trees {
       case _: Pkg.Object => true
       case _ => false
     }
+
     def isBlockStat: Boolean = stat match {
       case _: Stat.Quasi => true
       case _: Import => true
@@ -123,13 +131,16 @@ package object trees {
       case _: Decl.Type => true
       case _ => false
     }
+
   }
 
   implicit class XtensionTreesCase(private val tree: Case) extends AnyVal {
+
     def stats: List[Stat] = tree.body match {
       case Term.Block(stats) => stats
       case body => List(body)
     }
+
   }
 
   @tailrec

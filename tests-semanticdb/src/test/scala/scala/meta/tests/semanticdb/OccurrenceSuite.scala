@@ -25,19 +25,23 @@ class OccurrenceSuite extends FunSuite {
   ScalaVersion.doIf("OccurrenceSuite", ScalaVersion.is212 || ScalaVersion.is213)(
     OccurrenceSuite.testCases.foreach(t => test(t.name)(t.body.fold(fail(_), testBody))),
   )
+
 }
 
 object OccurrenceSuite {
   def isExcluded(path: AbsolutePath): Boolean = path.toNIO.endsWith("Exclude.scala")
+
   case class TestBody(
       obtained: String,
       expected: String,
       expectpath: AbsolutePath,
       ranges: Seq[(Int, Int, Int, Int)],
   )
+
   class TestCase(val name: String)(f: => Either[String, TestBody]) {
     lazy val body: Either[String, TestBody] = f
   }
+
   lazy val testCases: collection.Seq[TestCase] = {
     val sourceroot = AbsolutePath(BuildInfo.databaseSourcepath)
     val targetroot = AbsolutePath(BuildInfo.databaseClasspath)
@@ -72,15 +76,19 @@ object OccurrenceSuite {
       )
     }
   }
+
   def saveExpected(): Unit = testCases.foreach(_.body.foreach { body =>
     Files.createDirectories(body.expectpath.toNIO.getParent)
     Files.write(body.expectpath.toNIO, body.obtained.getBytes(StandardCharsets.UTF_8))
   })
+
   private implicit object RangeOrdering extends Ordering[Position.Range] {
+
     def compare(x: Position.Range, y: Position.Range): Int = {
       val end = x.end - y.end
       if (end != 0) end else x.start - y.start
     }
+
   }
 
   def printTextDocument(doc: TextDocument): String = {

@@ -5,6 +5,7 @@ import scala.annotation.implicitNotFound
 
 @implicitNotFound(msg = "don't know how to show[Structure] for ${T}")
 trait Structure[-T] extends Show[T]
+
 object Structure {
   import Show.{repeat => r, sequence => _, _}
 
@@ -20,4 +21,5 @@ object Structure {
     case scala.Some(x) => Sequence(Str("Some("), implicitly[Structure[T]].apply(x), Str(")"))
     case scala.None => Str("None")
   }
+
 }

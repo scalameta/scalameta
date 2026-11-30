@@ -16,6 +16,7 @@ sealed trait CanProduceLF
 sealed trait SepRegionIndented extends SepRegion with CanProduceLF {
   override final def isIndented = true
 }
+
 sealed trait SepRegionNonIndented extends SepRegion {
   override final def isIndented = false
 }
@@ -47,6 +48,7 @@ case class RegionLine(override val indent: Int)
 
 case class RegionParen(override val indent: Int) extends RegionDelimNonIndented
 case class RegionBracket(override val indent: Int) extends RegionDelimNonIndented
+
 case class RegionBrace(override val indent: Int) extends RegionDelimNonIndented with CanProduceLF {
   private[parsers] var widthValue: Int = indent
   override def width: Int = widthValue
@@ -179,12 +181,17 @@ sealed trait RegionWhile extends RegionControl {
   def isControlKeyword(token: Token): Boolean = token.is[Token.KwWhile]
   def isTerminatingToken(token: Token): Boolean = token.is[Token.KwDo]
 }
+
 object RegionWhile {
+
   def apply(next: Token, lineIndent: Int): RegionWhile =
     if (next.is[Token.LeftParen]) new RegionWhileMaybeCond(lineIndent)
     else new RegionWhileCond(lineIndent)
+
 }
+
 final class RegionWhileCond(val lineIndent: Int) extends RegionControlCond with RegionWhile
+
 final class RegionWhileMaybeCond(lineIndent: Int) extends RegionControlMaybeCond with RegionWhile {
   def asCond(): RegionControlCond = new RegionWhileCond(lineIndent)
   def asBody(): RegionControl = null
@@ -195,13 +202,16 @@ sealed trait RegionIf extends RegionControl {
   def isControlKeyword(token: Token): Boolean = token.is[Token.KwIf]
   def isTerminatingToken(token: Token): Boolean = token.isAny[Token.KwThen, Token.KwElse]
 }
+
 object RegionIf {
   def apply(next: Token, lineIndent: Int): RegionIf =
     if (next.is[Token.LeftParen]) new RegionIfMaybeCond(lineIndent) else new RegionIfCond(lineIndent)
 }
+
 final class RegionIfCond(val lineIndent: Int) extends RegionControlCond with RegionIf {
   override def isTerminatingToken(token: Token): Boolean = token.is[Token.KwThen]
 }
+
 final class RegionIfMaybeCond(lineIndent: Int) extends RegionControlMaybeCond with RegionIf {
   def asCond(): RegionControlCond = new RegionIfCond(lineIndent)
   def asBody(): RegionControl = RegionThen
@@ -218,29 +228,36 @@ case object RegionThen extends RegionControl with RegionDeferring {
 }
 
 object RegionFor {
+
   def apply(next: Token): RegionFor = next match {
     case _: Token.LeftParen => RegionForMaybeParens
     case _: Token.LeftBrace => RegionForBraces
     case _ => RegionForOther
   }
+
 }
+
 sealed trait RegionFor extends RegionControl {
   def isControlKeyword(token: Token): Boolean = token.is[Token.KwFor]
   def isTerminatingToken(token: Token): Boolean = token.isAny[Token.KwDo, Token.KwYield]
   def isClosingConditionToken(token: Token): Boolean
 }
+
 case object RegionForMaybeParens extends RegionFor {
   def isTerminatingTokenRequired(): Boolean = false
   def isClosingConditionToken(token: Token): Boolean = false
 }
+
 case object RegionForParens extends RegionFor {
   def isTerminatingTokenRequired(): Boolean = false
   def isClosingConditionToken(token: Token): Boolean = token.is[Token.RightParen]
 }
+
 case object RegionForBraces extends RegionFor {
   def isTerminatingTokenRequired(): Boolean = false
   def isClosingConditionToken(token: Token): Boolean = token.is[Token.RightBrace]
 }
+
 case object RegionForOther extends RegionFor {
   def isTerminatingTokenRequired(): Boolean = true
   def isClosingConditionToken(token: Token): Boolean = false

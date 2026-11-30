@@ -17,6 +17,7 @@ object Scalac {
 }
 
 trait Scalac {
+
   def runImpl(bs: BenchmarkState): Unit = {
     val settings = mkSettings()
     val reporter = new StoreReporter(settings)
@@ -28,12 +29,14 @@ trait Scalac {
       sys.error("compile failed")
     }
   }
+
   def mkSettings(): Settings = {
     val settings = new Settings
     settings.outdir.value = Files.createTempDirectory("scalac_").toString
     settings.usejavacp.value = true
     settings
   }
+
 }
 
 @BenchmarkMode(Array(SampleTime)) @OutputTimeUnit(TimeUnit.MILLISECONDS)
@@ -52,9 +55,11 @@ class ScalacBaseline extends Scalac {
 class ScalacRangepos extends Scalac {
   @Benchmark
   def run(bs: BenchmarkState): Unit = runImpl(bs)
+
   override def mkSettings(): Settings = {
     val settings = super.mkSettings()
     settings.Yrangepos.value = true
     settings
   }
+
 }

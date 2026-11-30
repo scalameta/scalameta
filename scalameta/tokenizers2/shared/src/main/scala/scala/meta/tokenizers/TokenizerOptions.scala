@@ -16,6 +16,7 @@ final class TokenizerOptions private[meta] (
       tokenize: Option[Tokenize] = this.tokenize,
       groupWhitespace: Boolean = this.groupWhitespace,
   ): TokenizerOptions = new TokenizerOptions(tokenize = tokenize, groupWhitespace = groupWhitespace)
+
 }
 
 object TokenizerOptions {

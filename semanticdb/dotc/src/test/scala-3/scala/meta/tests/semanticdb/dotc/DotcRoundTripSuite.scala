@@ -72,6 +72,7 @@ class DotcRoundTripSuite extends munit.FunSuite {
   )
 
   check("repeated: none")(d.Scope(symlinks = Nil), s.Scope(symlinks = Nil))
+
   check("repeated: many")(
     d.Scope(symlinks = List("a", "b", "c")),
     s.Scope(symlinks = List("a", "b", "c")),

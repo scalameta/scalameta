@@ -33,4 +33,5 @@ class TraverserMacros(val c: Context) extends TransverserMacros {
         trees.foreach(apply(_))
       }
     """
+
 }

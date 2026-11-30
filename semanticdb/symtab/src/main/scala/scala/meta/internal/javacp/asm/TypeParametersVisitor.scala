@@ -13,6 +13,7 @@ trait TypeParametersVisitor {
     case Nil => None
     case head :: tail => Some(TypeParameters(head.result(), tail.map(_.result())))
   }
+
   override def visitFormalTypeParameter(name: String): Unit = {
     val visitor = new TypeParameterVisitor(name)
     typeParameters += visitor

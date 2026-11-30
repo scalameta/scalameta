@@ -36,11 +36,13 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
   // NOTE: only Mode.Pattern really needs holes, and that's only because of Scala's limitations
   // read a comment in liftUnquote for more information on that
   case class Hole(arg: ReflectTree, idx: Int, var reifier: ReflectTree = EmptyTree)
+
   sealed trait Mode {
     def isTerm: Boolean = this.isInstanceOf[Mode.Term]
     def multiline: Boolean
     def holes: List[Hole]
   }
+
   object Mode {
     case class Term(multiline: Boolean, holes: List[Hole]) extends Mode
     case class Pattern(multiline: Boolean, holes: List[Hole], unapplySelector: ReflectTree)
@@ -57,6 +59,7 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
   def apply(args: ReflectTree*)(dialect: ReflectTree): ReflectTree = expand(dialect)
   @nowarn("cat=unused-params") // the macro definition fixes the signature
   def unapply(scrutinee: ReflectTree)(dialect: ReflectTree): ReflectTree = expand(dialect)
+
   def expand(dialectTree: ReflectTree): ReflectTree = {
     val (input, mode) = extractQuasiquotee()
     val underlyingDialect = instantiateDialect(dialectTree)
@@ -184,6 +187,7 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
     def unwrap: Class[_] = if (clazz.isArray) clazz.getComponentType.unwrap else clazz
     def wrap(rank: Int): Class[_] =
       if (rank == 0) clazz else ScalaRunTime.arrayClass(clazz).wrap(rank - 1)
+
     def toTpe: u.Type =
       if (clazz.isArray) appliedType(definitions.ListClass, clazz.getComponentType.toTpe)
       else {
@@ -199,6 +203,7 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
         val result = loop(mirror.RootPackage, name.stripSuffix("$").split(Array('.', '$')).toList)
         if (result.isModule) result.asModule.info else result.asClass.toType
       }
+
   }
 
   private def reifySkeleton(meta: MetaTree, mode: Mode, input: Input): ReflectTree = {

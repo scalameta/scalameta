@@ -73,6 +73,7 @@ class InlineSuite extends BaseDottySuite {
       ),
     ),
   )
+
   test("inline-mods-combination") {
     runTestAssert[Stat]("object X { inline override protected def f(): Unit = ??? }")(Defn.Object(
       Nil,

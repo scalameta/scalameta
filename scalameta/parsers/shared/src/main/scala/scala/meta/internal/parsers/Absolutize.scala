@@ -7,7 +7,9 @@ import scala.meta.parsers._
 import scala.meta.tokenizers._
 
 object Absolutize {
+
   implicit class XtensionPositionAbsolutize(private val pos: Position) extends AnyVal {
+
     def absolutize: Position = pos match {
       case Position.Range(Input.Slice(input, absoluteStart, _), start, end) =>
         val start1 = absoluteStart + start
@@ -15,9 +17,11 @@ object Absolutize {
         Position.Range(input, start1, end1).absolutize
       case other => other
     }
+
   }
 
   implicit class XtensionExceptionAbsolutize(private val ex: Throwable) extends AnyVal {
+
     def absolutize: Throwable = {
       val ex1 = ex match {
         case TokenizeException(pos, message) => TokenizeException(pos.absolutize, message)
@@ -27,5 +31,7 @@ object Absolutize {
       ex1.setStackTrace(ex.getStackTrace)
       ex1
     }
+
   }
+
 }

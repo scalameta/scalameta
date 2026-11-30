@@ -11,6 +11,7 @@ import scala.util.control.NonFatal
 package object scalac {
 
   implicit class XtensionSchemaTextDocument(private val sdocument: s.TextDocument) extends AnyVal {
+
     private def write(targetroot: AbsolutePath, append: Boolean): Unit = {
       val out = SemanticdbPaths.toSemanticdb(sdocument, targetroot).toNIO
       val existing =
@@ -22,6 +23,7 @@ package object scalac {
       if (!Files.exists(out.getParent)) Files.createDirectories(out.getParent)
       replace(out, bytes)
     }
+
     def save(targetroot: AbsolutePath): Unit = write(targetroot, append = false)
     def append(targetroot: AbsolutePath): Unit = write(targetroot, append = true)
   }

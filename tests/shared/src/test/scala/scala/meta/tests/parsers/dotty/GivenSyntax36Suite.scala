@@ -38,6 +38,7 @@ class GivenSyntax36Suite extends BaseDottySuite {
     )
     runTestAssert[Stat](code)(tree)
   }
+
   test("agregate-bounds-named") {
     val code =
       "trait A { def showMax[X: {Ordering as ordering, Show as show}](x: X, y: X): String }"
@@ -186,6 +187,7 @@ class GivenSyntax36Suite extends BaseDottySuite {
       bodyBounds,
     ))
   }
+
   test("given-simple-alias")(runTestAssert[Stat]("given Ord[Int] = IntOrd()")(
     Defn.GivenAlias(Nil, anon, None, papply("Ord", "Int"), tapply("IntOrd")),
   ))
@@ -299,6 +301,7 @@ class GivenSyntax36Suite extends BaseDottySuite {
       Defn.GivenAlias(Nil, "context", List(pparam("DummySoItsByName")), Nil, "Context", "curCtx"),
     ),
   )
+
   test("given-abstract-named")(
     runTestAssert[Stat]("given context: Context")(Decl.Given(Nil, "context", None, "Context")),
   )

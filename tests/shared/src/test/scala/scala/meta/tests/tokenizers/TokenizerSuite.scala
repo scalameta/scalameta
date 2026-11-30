@@ -3056,6 +3056,7 @@ class TokenizerSuite extends BaseTokenizerSuite {
 }
 
 object TokenizerSuite {
+
   case class TestTokenizedWithDialects(
       title: String,
       code: String,
@@ -3065,6 +3066,7 @@ object TokenizerSuite {
   )
 
   import scala.language.implicitConversions
+
   object TestTokenizedWithDialects {
     implicit def conv(tuple: (String, String, String, String, String)): TestTokenizedWithDialects =
       new TestTokenizedWithDialects(tuple._1, tuple._2, tuple._3, tuple._4, tuple._5)
@@ -3080,4 +3082,5 @@ object TokenizerSuite {
     case t: CommentWithUnquotes => t :: t.tokens
     case t => t :: Nil
   }
+
 }

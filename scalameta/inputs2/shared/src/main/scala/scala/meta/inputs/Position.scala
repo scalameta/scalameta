@@ -23,6 +23,7 @@ trait InputRange {
     Input.getInputSlice(input, start, end)
     sb.toString
   }
+
 }
 
 sealed trait Position extends InputRange {
@@ -42,6 +43,7 @@ sealed trait Position extends InputRange {
 }
 
 object Position {
+
   case object None extends Position {
 
     def input = Input.None
@@ -67,13 +69,16 @@ object Position {
     def endColumn: Int = Tokens.countOf(endPacked)
     lazy val text = if (isEmpty) "" else new String(input.chars, start, len)
     def lastLine: Int = if (endColumn > 0) endLine else endLine - 1
+
     def lastColumn: Int =
       if (endColumn > 0) endColumn - 1
       else if (endLine > 0) Tokens.countOf(input.lineToOffsetAndLength(endLine - 1)) - 1
       else 0
+
   }
 
   object Range {
+
     @inline
     private def getPositionOffset(packedLine: Long, lineColumn: Int): Int = Tokens
       .indexOf(packedLine) + math.min(lineColumn, Tokens.countOf(packedLine))
@@ -88,5 +93,7 @@ object Position {
       val end = getPositionOffset(endPacked, endColumn)
       exclusive(input, beg, end)
     }
+
   }
+
 }

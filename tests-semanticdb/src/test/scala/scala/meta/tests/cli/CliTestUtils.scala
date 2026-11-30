@@ -9,6 +9,7 @@ object CliTestUtils {
 
   def withReporter[T](op: Reporter => T): (T, String, String) =
     communicate((out, err) => op(Reporter().withOut(out).withErr(err)))
+
   def communicate[T](op: (PrintStream, PrintStream) => T): (T, String, String) = {
     val outbaos = new ByteArrayOutputStream
     val outps = new PrintStream(outbaos, true, UTF_8.name)
@@ -19,4 +20,5 @@ object CliTestUtils {
     val errs = new String(errbaos.toByteArray, UTF_8)
     (result, outs, errs)
   }
+
 }

@@ -66,6 +66,7 @@ trait Reflection extends AdtReflection {
     }
 
   implicit class XtensionAstTree(tree: Tree) {
+
     def detectAst: List[String] = {
       object astClassDetector extends Traverser {
         val result = scala.collection.mutable.ListBuffer[String]()
@@ -108,6 +109,7 @@ trait Reflection extends AdtReflection {
       astClassDetector.traverse(tree)
       astClassDetector.result.toList
     }
+
   }
 
 }

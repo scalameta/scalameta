@@ -65,4 +65,5 @@ class TraverserSuite extends TreeSuiteBase {
          |""".stripMargin,
     )
   }
+
 }

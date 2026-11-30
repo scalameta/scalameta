@@ -7,6 +7,7 @@ import scala.meta.contrib._
 import munit.FunSuite
 
 class ModReplacementTest extends FunSuite {
+
   test("Test replace class mods with no existing mods") {
     val newClass = q"class Foo".withMods(mod"final" :: Nil)
 
@@ -48,4 +49,5 @@ class ModReplacementTest extends FunSuite {
 
     assert(newVal.hasMod(mod"final"))
   }
+
 }

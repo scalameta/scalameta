@@ -14,4 +14,5 @@ object TokensStructure {
     val contents = r(xs.toList.map(_.structure), ", ")
     s(prefix, "(", contents, ")")
   }
+
 }

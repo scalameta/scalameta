@@ -28,12 +28,15 @@ class MetacScalaLibrary extends FunSuite {
     val exit = MetacScalaLibrary.process()
     require(exit == 0, "failed to compile scala-library")
   }
+
 }
+
 object MetacScalaLibrary {
 
   private[MetacScalaLibrary] val library = Paths.get("target").resolve("scala-library")
     .resolve(s"scala-${BuildInfo.scalaVersion}").resolve("src").resolve("library").toAbsolutePath
   def main(args: Array[String]): Unit = sys.exit(process())
+
   // Compile all of scala-library with metac and report any semanticdb errors.
   def process(): Int = {
     assert(
@@ -54,4 +57,5 @@ object MetacScalaLibrary {
     println(out)
     if (success) 0 else 1
   }
+
 }

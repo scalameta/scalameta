@@ -13,6 +13,7 @@ trait TypeOps {
   import s.{KnownSymbols => ks}
 
   implicit class XtensionTypeSType(tpe: Type) {
+
     def toSemanticTpe: s.Type = {
       // A repeated type (`T*`) is only valid in parameter position; scalac widens it to
       // `scala.Seq[T]` everywhere else (e.g. the synthetic `unapplySeq` return), but leaves it
@@ -97,6 +98,7 @@ trait TypeOps {
       }
       loop(tpe)
     }
+
     def toSemanticSig(linkMode: LinkMode): s.Signature = {
       def loop(tpe: Type): s.Signature = tpe match {
         case tpe: ClassInfoType =>
@@ -129,21 +131,27 @@ trait TypeOps {
       }
       loop(tpe)
     }
+
   }
 
   private object ByNameType {
+
     def unapply(tpe: Type): Option[Type] = tpe match {
       case TypeRefType(_, sym, List(tpe: Type)) if sym.name == "<byname>" => Some(tpe)
       case _ => None
     }
+
   }
 
   private object RepeatedType {
+
     def unapply(tpe: Type): Option[Type] = tpe match {
       case TypeRefType(_, sym, List(tpe: Type)) if sym.name == "<repeated>" => Some(tpe)
       case _ => None
     }
+
   }
+
 }
 
 object TypeOps {
@@ -164,6 +172,7 @@ object TypeOps {
   }
 
   implicit class XtensionPrefixType(private val tpe: Type) extends AnyVal {
+
     def isTrivialPrefixOf(sym: Symbol): Boolean = tpe match {
       case tpe: TypeRefType => tpe.isTrivialPrefixOf(sym)
       case tpe: SingleType => tpe.isTrivialPrefixOf(sym)
@@ -171,9 +180,11 @@ object TypeOps {
       case NoPrefixType => true
       case _ => false
     }
+
   }
 
   implicit class XtensionResultType(private val tpe: Type) extends AnyVal {
+
     def ret: Type = tpe match {
       case tpe: NullaryMethodType => tpe.resultType.ret
       case tpe: MethodType => tpe.resultType.ret
@@ -186,6 +197,7 @@ object TypeOps {
       case tpe: MethodType => tpe.paramSymbols.toList :: tpe.resultType.paramss
       case _ => Nil
     }
+
   }
 
 }

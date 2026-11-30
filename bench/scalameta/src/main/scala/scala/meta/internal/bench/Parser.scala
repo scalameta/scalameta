@@ -64,6 +64,7 @@ abstract class ParserBenchmark(path: String) {
   def transform(): Tree = code.parse[Source].get.transform { case Term.Name(name) =>
     Term.Name(name.toLowerCase)
   }
+
 }
 
 object Micro {

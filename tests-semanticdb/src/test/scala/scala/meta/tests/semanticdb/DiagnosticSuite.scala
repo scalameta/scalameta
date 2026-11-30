@@ -20,6 +20,7 @@ class DiagnosticSuite extends SemanticdbSuite {
     new SemanticdbOps {
       val global: DiagnosticSuite.this.g.type = DiagnosticSuite.this.g
     }
+
   import ops._
 
   // `ops` caches the input of a file by its path, so each test uses its own path

@@ -32,4 +32,5 @@ class RootNamerMacros(val c: Context) extends TokenNamerMacroHelpers {
       }
     }
   }
+
 }

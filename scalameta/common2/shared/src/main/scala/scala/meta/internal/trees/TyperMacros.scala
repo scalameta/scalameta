@@ -104,6 +104,7 @@ class CommonTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHe
     case AnyTpe() | PrimitiveTpe() => q"()"
     case _ => q"if ($f != null) ${storeField(f, f, s)}"
   }
+
   def initField(f: c.Tree): c.Tree = f.tpe.finalResultType match {
     case AnyTpe() => q"$f"
     case PrimitiveTpe() => q"$f"

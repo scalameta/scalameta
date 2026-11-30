@@ -9,10 +9,12 @@ trait VersionSpecificOps {
   }
 
   object AssignOrNamedArg {
+
     def unapply(gtree: g.Tree): Option[(g.Tree, g.Tree)] = gtree match {
       case gtree: g.AssignOrNamedArg => Some((gtree.lhs, gtree.rhs))
       case _ => None
     }
+
   }
 
 }

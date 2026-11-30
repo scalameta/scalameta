@@ -14,6 +14,7 @@ final class Scalacp private (
     val settings: Settings,
     val reporter: Reporter,
 ) extends AnnotationOps with SymbolInformationOps with SymbolOps with TypeOps {
+
   def parse: ClassfileInfos = {
     val sinfos = node.scalaSig.symbols.toList.flatMap {
       case sym: SymbolInfoSymbol => this.sinfos(sym)
@@ -33,13 +34,16 @@ final class Scalacp private (
       Synthetics.setterInfos(sinfo, SymlinkChildren)
     else List(sinfo)
   }
+
 }
 
 object Scalacp {
+
   def parse(
       node: ScalaSigNode,
       classpathIndex: ClasspathIndex,
       settings: Settings,
       reporter: Reporter,
   ): ClassfileInfos = new Scalacp(node, SymbolIndex(classpathIndex), settings, reporter).parse
+
 }

@@ -7,6 +7,7 @@ import scala.tools.asm.signature.SignatureVisitor
 class TypeParameterVisitor(identifier: String) extends TypedSignatureVisitor[TypeParameter] {
   val classBound = new ReferenceTypeSignatureVisitor
   val interfaceBounds = List.newBuilder[ReferenceTypeSignatureVisitor]
+
   override def result(): TypeParameter = TypeParameter(
     identifier,
     ClassBound(classBound.result()),
@@ -20,4 +21,5 @@ class TypeParameterVisitor(identifier: String) extends TypedSignatureVisitor[Typ
     interfaceBounds += visitor
     visitor
   }
+
 }

@@ -21,10 +21,13 @@ sealed trait Tokenized {
 }
 
 object Tokenized {
+
   case class Success(tokens: Tokens) extends Tokenized {
     override def toString = tokens.toString
   }
+
   case class Error(pos: Position, message: String, details: Exception) extends Tokenized {
     override def toString = details.toString
   }
+
 }

@@ -19,9 +19,11 @@ object Keywords {
     final def unapply(value: String): Option[A] = get(value)
     @inline
     final def unapply(token: Token.Ident): Option[A] = get(token.text)
+
     @inline
     final def unapply(token: Token): Option[A] =
       if (identClass.isInstance(token)) get(token.text) else None
+
     @inline
     final def apply(token: Token.Ident): Option[A] = unapply(token)
     @inline
@@ -44,9 +46,11 @@ object Keywords {
     final def apply(token: Token): Boolean = matches(token)
     @inline
     final def matches(token: Token.Ident): Boolean = isEnabled && pred(token.text)
+
     @inline
     final def matches(token: Token): Boolean = isEnabled && identClass.isInstance(token) &&
       pred(token.text)
+
   }
 
   abstract class IsWithName(isEnabled: Boolean, val name: String)

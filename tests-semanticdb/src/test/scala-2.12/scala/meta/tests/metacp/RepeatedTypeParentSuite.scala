@@ -96,4 +96,5 @@ class RepeatedTypeParentSuite extends FunSuite {
     }
     assert(tpe.isInstanceOf[s.RepeatedType], s"the apply parameter should stay repeated, got $tpe")
   }
+
 }

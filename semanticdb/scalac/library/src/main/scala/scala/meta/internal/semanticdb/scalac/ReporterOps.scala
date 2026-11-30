@@ -22,4 +22,5 @@ trait ReporterOps {
     }
 
   }
+
 }

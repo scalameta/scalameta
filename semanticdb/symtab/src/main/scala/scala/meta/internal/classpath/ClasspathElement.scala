@@ -31,11 +31,13 @@ object Classfile {
 
 /** A classpath entry that is a directory. */
 final case class Classdir(relativeUri: String) extends ClasspathElement {
+
   def resolve(filename: String): Option[ClasspathElement] = members.get(filename).orElse {
     val uri = relativeUri + filename
     modules.iterator.map(_.resolve(uri)).find(Files.exists(_))
       .map(x => UncompressedClassfile(uri, AbsolutePath(x)))
   }
+
   val members = mutable.Map.empty[String, ClasspathElement]
 
   /**
@@ -57,6 +59,7 @@ final case class UncompressedClassfile(relativeUri: String, path: AbsolutePath) 
 /** A classpath entry that is a classfile inside a jar file. */
 final case class CompressedClassfile(entry: ZipEntry, zip: File) extends Classfile {
   override def relativeUri: String = entry.getName
+
   def openInputStream(): InputStream = {
     val openFile = new ZipFile(zip)
     val delegate = openFile.getInputStream(entry)
@@ -64,4 +67,5 @@ final case class CompressedClassfile(entry: ZipEntry, zip: File) extends Classfi
       override def close(): Unit = openFile.close()
     }
   }
+
 }

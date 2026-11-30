@@ -11,6 +11,7 @@ import java.nio.file.{FileSystems, Files}
 import munit.FunSuite
 
 class PlatformFileIOSuite extends FunSuite {
+
   // #1168: an unreadable subdirectory must be skipped, not abort the whole traversal
   test("listAllFilesRecursively skips unreadable directories") {
     assume(
@@ -66,4 +67,5 @@ class PlatformFileIOSuite extends FunSuite {
       assertEquals(fs.isOpen, true)
     } finally if (fs.isOpen) fs.close()
   }
+
 }

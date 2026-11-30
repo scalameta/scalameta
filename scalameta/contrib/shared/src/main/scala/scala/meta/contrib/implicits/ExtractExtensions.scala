@@ -13,6 +13,7 @@ trait ExtractExtensions {
 
     def hasMod(mod: Mod)(implicit ev: Extract[A, Mod]): Boolean = ev.extract(a).exists(_.isEqual(mod))
   }
+
 }
 
 object ExtractExtensions extends ExtractExtensions

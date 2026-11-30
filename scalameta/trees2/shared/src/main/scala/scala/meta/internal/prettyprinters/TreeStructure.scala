@@ -78,4 +78,5 @@ object TreeStructure {
     sb.append(suffix)
     sb.toString
   }
+
 }

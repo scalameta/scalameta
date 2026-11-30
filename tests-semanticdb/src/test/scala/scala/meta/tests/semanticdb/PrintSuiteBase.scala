@@ -15,6 +15,7 @@ abstract class PrintSuiteBase extends FunSuite {
   val symtab = GlobalSymbolTable(Library.scalaLibrary.classpath(), includeJdk = true)
 
   val compiler = InteractiveSemanticdb.newCompiler()
+
   val printerSymtab: PrinterSymtab = new PrinterSymtab {
     override def info(symbol: String): Option[SymbolInformation] = symtab.info(symbol)
   }

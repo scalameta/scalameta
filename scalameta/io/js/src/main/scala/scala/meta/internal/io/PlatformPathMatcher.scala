@@ -3,6 +3,7 @@ package scala.meta.internal.io
 object PlatformPathMatcher {
   private def fail(pattern: String, msg: String): Nothing =
     throw new InvalidPathPatternException(s"Invalid path matcher pattern: $pattern; $msg")
+
   def apply(pattern: String): PathMatcher = {
     val colon = pattern.indexOf(':')
     if (colon <= 0) fail(pattern, s"no path matcher prefix")

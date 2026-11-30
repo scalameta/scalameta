@@ -56,6 +56,7 @@ object SymbolInformationPrinter {
     Modifier(Property.TRANSIENT, "transient "),
     Modifier(Property.VOLATILE, "volatile "),
   )
+
 }
 
 trait SymbolInformationPrinter extends BasePrinter {
@@ -360,12 +361,14 @@ trait SymbolInformationPrinter extends BasePrinter {
     }
 
     private implicit class InfoOps(info: SymbolInformation) {
+
       def prefixBeforeTpe: String = info.kind match {
         case FIELD | PARAMETER | SELF_PARAMETER | UNKNOWN_KIND | _: Kind.Unrecognized => ": "
         case LOCAL | METHOD | CONSTRUCTOR | MACRO | TYPE | TYPE_PARAMETER | OBJECT | PACKAGE |
             PACKAGE_OBJECT | CLASS | TRAIT | INTERFACE => ""
         case _ => ""
       }
+
     }
 
   }
@@ -397,4 +400,5 @@ trait SymbolInformationPrinter extends BasePrinter {
 
     def visited: List[SymbolInformation] = buf.toList
   }
+
 }

@@ -40,4 +40,5 @@ class DataTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHelp
       """
     } else q"()"
   }
+
 }

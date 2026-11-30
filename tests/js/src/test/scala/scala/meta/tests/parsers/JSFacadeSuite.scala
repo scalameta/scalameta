@@ -14,6 +14,7 @@ class JSFacadeSuite extends FunSuite {
     pairs.foreach { case (k, v) => obj(k) = v }
     obj
   }
+
   private[this] def a[A](xs: A*): js.Array[A] = js.Array(xs: _*)
   private[this] def pos(s: Int, e: Int) = d("start" -> s, "end" -> e)
 

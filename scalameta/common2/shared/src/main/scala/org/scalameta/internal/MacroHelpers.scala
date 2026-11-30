@@ -16,6 +16,7 @@ trait MacroHelpers extends DebugFinder with MacroCompat with FreeLocalFinder wit
       val flags1 = fn(mods.flags.asInstanceOf[Long]).asInstanceOf[FlagSet]
       Modifiers(flags1, mods.privateWithin, mods.annotations)
     }
+
     def mkPrivate = mods.transformFlags(_ | LOCAL | PRIVATE)
     def unPrivate = mods.transformFlags(_ & ~LOCAL & ~PRIVATE)
     def mkFinal = mods.transformFlags(_ | FINAL)
@@ -29,6 +30,7 @@ trait MacroHelpers extends DebugFinder with MacroCompat with FreeLocalFinder wit
   }
 
   implicit class XtensionSymbol(sym: Symbol) {
+
     def nonEmpty = {
       val tptAnns = sym.info match {
         case AnnotatedType(anns, _) => anns
@@ -38,6 +40,7 @@ trait MacroHelpers extends DebugFinder with MacroCompat with FreeLocalFinder wit
         .exists(_.tree.tpe =:= typeOf[org.scalameta.invariants.nonEmpty])
       hasNonEmpty(sym.annotations) || hasNonEmpty(tptAnns)
     }
+
   }
 
   lazy val InvariantFailedRaiseMethod =
@@ -117,11 +120,13 @@ trait MacroHelpers extends DebugFinder with MacroCompat with FreeLocalFinder wit
   }
 
   object PrimitiveTpe {
+
     @tailrec
     def unapply(tpe: Type): Boolean = tpe =:= typeOf[String] || tpe =:= typeOf[scala.Symbol] ||
       ScalaPrimitiveValueClasses.contains(tpe.typeSymbol) ||
       tpe.typeSymbol == definitions.ClassClass ||
       tpe.typeSymbol == definitions.OptionClass && PrimitiveTpe.unapply(tpe.typeArgs.head)
+
   }
 
   object TreeTpe {
@@ -132,6 +137,7 @@ trait MacroHelpers extends DebugFinder with MacroCompat with FreeLocalFinder wit
       case tpe :: Nil if unapply(tpe) => Some(tpe)
       case _ => None
     }
+
   }
 
   object OptionTreeTpe {
@@ -149,6 +155,7 @@ trait MacroHelpers extends DebugFinder with MacroCompat with FreeLocalFinder wit
       val typeSeq = typeOf[Seq[_]]
       sym == typeSeq.typeSymbol || typeSeq.baseClasses.contains(sym)
     }
+
   }
 
 }

@@ -153,6 +153,7 @@ trait TextDocumentOps {
   }
 
   implicit class XtensionCompilationUnitDocument(unit: g.CompilationUnit) {
+
     // the tree index of the source, or an empty one if the source does not parse
     def toMtrees: TreeIndex =
       try {
@@ -2657,6 +2658,7 @@ trait TextDocumentOps {
         synthetics = synthetics.toIndexedSeq.sorted,
       )
     }
+
   }
 
   private def isForName(gt: g.Name): Boolean = gt match {
@@ -2769,6 +2771,7 @@ object TextDocumentOps {
 
   // index the trees of a source in `mtrees`
   private[scalac] class MTreeIndexer(mtrees: TreeIndex) extends m.Traverser {
+
     // an empty tree may not nest with the trees at its offsets
     private def index(mtree: m.Tree): Unit = {
       val mpos = mtree.pos
@@ -2777,7 +2780,9 @@ object TextDocumentOps {
         mtrees(mpos.end - 1) = mtree
       }
     }
+
     protected def visit(mtree: m.Tree): Unit = {}
+
     override def apply(mtree: m.Tree): Unit = {
       index(mtree)
       mtree match {
@@ -2790,6 +2795,7 @@ object TextDocumentOps {
           super.apply(mtree)
       }
     }
+
   }
 
   object TreeIndex {
@@ -2823,6 +2829,7 @@ object TextDocumentOps {
       val i = self.lastIndexWhere(_ ne null, offset)
       if (i < 0) null else self(i)
     }
+
   }
 
   /* the outermost `Tree.WithPats` that contains `mtree` with only patterns between them, or
@@ -2915,10 +2922,12 @@ object TextDocumentOps {
   private implicit class ImplicitMetaTreeOps(val self: m.Tree) extends AnyVal {
 
     def contains(offset: Int): Boolean = containsIncl(offset, offset)
+
     def containsIncl(beg: Int, endIncl: Int): Boolean = {
       val mpos = self.pos
       mpos.start <= beg && endIncl < mpos.end
     }
+
   }
 
 }

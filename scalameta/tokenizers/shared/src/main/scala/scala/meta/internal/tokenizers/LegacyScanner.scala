@@ -36,6 +36,7 @@ private[meta] final class LegacyScanner(input: Input, dialect: Dialect) {
       nextCommentChar()
       skipLineComment()
   }
+
   @tailrec
   private final def skipNestedComments(): Unit = ch match {
     case '/' =>
@@ -608,6 +609,7 @@ private[meta] final class LegacyScanner(input: Input, dialect: Dialect) {
     if (skip) setNextRawChar(nch)
     !skip
   }
+
   @inline
   private def isUnquoteDollar(): Boolean = ch == '$' && isUnquoteNextNoDollar()
 

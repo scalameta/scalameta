@@ -34,10 +34,12 @@ object Token {
   // Literals (include some keywords from above, constants, interpolations and xml)
   @branch
   trait Literal extends Token with ExprBegToken with StatEndToken
+
   @branch
   abstract class Constant[A] extends Literal {
     val value: A
   }
+
   @branch
   abstract class NumericConstant[A <: ScalaNumber] extends Constant[A]
   @branch
@@ -72,20 +74,24 @@ object Token {
   trait HTrivia extends Trivia
   @branch
   trait CommentLike extends HTrivia
+
   @branch
   trait CommentValue extends CommentLike {
     def value: String
   }
+
   @branch
   trait Whitespace extends Trivia
   @branch
   trait HSpace extends Whitespace with HTrivia
   @branch
   trait AtEOLorF extends Token
+
   @branch
   trait AtEOL extends Whitespace with AtEOLorF with StatDelim {
     def newlines: Int = 1
   }
+
   @branch
   trait EOL extends AtEOL
   @branch
@@ -268,6 +274,7 @@ object Token {
     @freeform("string constant")
     class String(value: Predef.String) extends Constant[Predef.String]
   }
+
   // NOTE: Here's example tokenization of q"${foo}bar".
   // BOF, Id(q)<"q">, Start<"\"">, Part("")<"">, SpliceStart<"$">, {, foo, }, SpliceEnd<"">, Part("bar")<"bar">, End("\""), EOF.
   // As you can see, SpliceEnd is always empty, but I still decided to expose it for consistency reasons.
@@ -285,31 +292,39 @@ object Token {
     @freeform("interpolation end")
     class End extends Token with StatEndToken
   }
+
   object Xml {
+
     @freeform("xml start")
     class Start extends Token with ExprBegToken {
       require(dialect.allowXmlLiterals, s"$dialect doesn't support xml literals")
     }
+
     @freeform("xml part")
     class Part(value: String) extends Token {
       require(dialect.allowXmlLiterals, s"$dialect doesn't support xml literals")
     }
+
     @freeform("xml splice start")
     class SpliceStart extends Token {
       require(dialect.allowXmlLiterals, s"$dialect doesn't support xml literals")
     }
+
     @freeform("xml splice end")
     class SpliceEnd extends Token {
       require(dialect.allowXmlLiterals, s"$dialect doesn't support xml literals")
     }
+
     @freeform("xml end")
     class End extends Token with StatEndToken {
       require(dialect.allowXmlLiterals, s"$dialect doesn't support xml literals")
     }
+
   }
 
   @branch
   trait Indentation extends Whitespace
+
   object Indentation {
     @freeform("indent")
     class Indent extends Indentation with ExprBegToken
@@ -332,10 +347,12 @@ object Token {
   class CRLF extends EOL
   @freeform("multiple horizontal spaces")
   class MultiHS(tokens: List[HSpace]) extends HSpace
+
   @freeform("multiple newlines")
   class MultiNL(tokens: List[EOL]) extends MultiEOL with MultiToken {
     override def newlines: Int = tokens.length
   }
+
   @freeform("comment")
   class Comment(value: String) extends CommentValue
   @freeform("comment_start")
@@ -357,13 +374,16 @@ object Token {
     def this(input: Input, dialect: Dialect) = this(input, dialect, 0)
     def end = start
   }
+
   @freeform("`#!` line at the beginning of file`")
   class Shebang(value: String) extends Token
+
   @freeform("end of file")
   class EOF extends AtEOLorF {
     def this(input: Input, dialect: Dialect) = this(input, dialect, input.chars.length)
     def end = start
   }
+
   @freeform("\n\n")
   private[meta] class LFLF extends MultiEOL
   @freeform("\n")
@@ -375,6 +395,7 @@ object Token {
   private[meta] class Ellipsis(rank: Int) extends Token {
     require(dialect.allowUnquotes, s"$dialect doesn't support unquoting")
   }
+
   @freeform("unquote")
   private[meta] class Unquote extends Token {
     require(dialect.allowUnquotes, s"$dialect doesn't support unquoting")
@@ -385,6 +406,7 @@ object Token {
 
   implicit def classifiable[T <: Token]: Classifiable[T] = null
   implicit def showStructure[T <: Token]: Structure[T] = TokenStructure.apply[T]
+
   // binary compatibility; on the method, `@nowarn` does not take effect
   implicit def showSyntax[T <: Token](implicit
       @nowarn("cat=unused-params")

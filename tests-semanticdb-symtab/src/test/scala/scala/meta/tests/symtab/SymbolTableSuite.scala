@@ -195,6 +195,7 @@ class SymbolTableSuite extends FunSuite {
       )),
     ),
   )
+
   private def synthMethod(sym: String, paramType: String): s.SymbolInformation =
     synthMethod(sym, s.TypeRef(symbol = paramType))
 
@@ -297,6 +298,7 @@ class SymbolTableSuite extends FunSuite {
       )
     }
   }
+
   private def genericHierarchy(subParam: String): SymbolTable =
     genericHierarchy(s.TypeRef(symbol = subParam), s.TypeRef(symbol = "scala/Predef.String#"))
 

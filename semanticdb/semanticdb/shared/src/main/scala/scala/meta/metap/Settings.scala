@@ -19,6 +19,7 @@ final class Settings private (val format: Format, val paths: List[Path]) {
 }
 
 object Settings {
+
   def parse(args: List[String], reporter: Reporter): Option[Settings] = {
     @tailrec
     def loop(settings: Settings, allowOptions: Boolean, args: List[String]): Option[Settings] =

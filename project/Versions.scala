@@ -19,6 +19,7 @@ object Versions {
     // lines below will only be tested for JVM in post-merge CI
     "3.9.0" -> "3_9",
   )
+
   val Scala3PostMerge = Scala3Rows.drop(2)
   val Scala3Published = Scala3Rows.head._1
 
@@ -56,6 +57,7 @@ object Versions {
   val PublishedScala213ForNative = releases(Scala213Versions).head
 
   val AllScala2Versions = Scala213Versions ++ Scala212Versions
+
   require(
     Scala2ReleaseCandidate.isEmpty || AllScala2Versions.contains(Scala2ReleaseCandidate),
     s"$Scala2ReleaseCandidate is not used, perhaps its minor is not yet listed",

@@ -64,6 +64,7 @@ class ExportImportSuite extends BaseDottySuite {
       List(Importee.Rename(Name("min"), Name("minimum")), Importee.Rename(Name("*"), Name("multiply"))),
     )))),
   )
+
   test("rename-multi-unimport")(
     runTestAssert[Stat]("import Predef.{ augmentString as _, * }")(Import(List(
       Importer(tname("Predef"), List(Importee.Unimport(Name("augmentString")), Importee.Wildcard())),

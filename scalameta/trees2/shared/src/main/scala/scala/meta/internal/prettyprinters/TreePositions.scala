@@ -9,6 +9,7 @@ import scala.Console._
 import scala.annotation.{implicitNotFound, nowarn}
 
 trait PositionStyle
+
 object PositionStyle {
   object BlackAndWhite extends PositionStyle
   object Colorful extends PositionStyle
@@ -16,6 +17,7 @@ object PositionStyle {
 }
 
 trait SliceStyle
+
 object SliceStyle {
   object Hide extends SliceStyle
   object Show extends SliceStyle
@@ -24,6 +26,7 @@ object SliceStyle {
 
 @implicitNotFound(msg = "don't know how to show[Positions] for ${T}")
 trait Positions[T] extends Show[T]
+
 object Positions {
   import Show.{repeat => r, sequence => s}
 
@@ -68,4 +71,5 @@ object Positions {
     }
     loopTree(x)
   }
+
 }

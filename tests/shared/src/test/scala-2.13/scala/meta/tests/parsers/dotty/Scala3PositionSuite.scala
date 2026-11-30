@@ -9,6 +9,7 @@ class Scala3PositionSuite extends BasePositionSuite {
 
   checkPositions[Type]("A & B")
   checkPositions[Type]("A | B")
+
   checkPositions[Type](
     "[X] =>> (X, X)",
     """|Type.ParamClause [X]
@@ -17,6 +18,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.Tuple (X, X)
        |""".stripMargin,
   )
+
   checkPositions[Type](
     "[_] =>> Unit",
     """|Type.ParamClause [_]
@@ -24,7 +26,9 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.Bounds [_@@] =>> Unit
        |""".stripMargin,
   )
+
   checkPositions[Stat]("inline def f = 1")
+
   checkPositions[Stat](
     "open trait a",
     """|Type.ParamClause open trait a@@
@@ -101,6 +105,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Defn.RepeatedEnumCase case Monday, Tuesday
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "class Day[T](e: T) extends A with B { val Monday = 42 }",
     """|Type.ParamClause [T]
@@ -113,6 +118,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Defn.Val val Monday = 42
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "inline given intOrd: Ord[Int] with Eq[Int] with { def f(): Int = 1 }",
     """|Template Ord[Int] with Eq[Int] with { def f(): Int = 1 }
@@ -129,6 +135,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Term.ParamClause ()
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|given intOrd: Ord[Int] with Eq[Int] with
        |  // c1
@@ -154,6 +161,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |""".stripMargin,
     showFieldName = true,
   )
+
   checkPositions[Stat](
     """|object A{
        |  inline given intOrd: Ord[Int]
@@ -169,6 +177,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.ArgClause [Int]
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|object A{
        |  given intOrd: Ord[Int] = intOrd
@@ -184,6 +193,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.ArgClause [Int]
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|object A {
        |  export a.b
@@ -198,12 +208,14 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Importer a.b
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "export A.{ b, c, d, _ }",
     """|Importer A.{ b, c, d, _ }
        |Importee.Clause { b, c, d, _ }
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "export a.{given Int}",
     """|Importer a.{given Int}
@@ -211,6 +223,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Importee.Given given Int
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "import Instances.{ im, given Ordering[?] }",
     """|Importer Instances.{ im, given Ordering[?] }
@@ -222,14 +235,17 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.Bounds import Instances.{ im, given Ordering[?@@] }
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "import File.given",
     """|Importer File.given
        |Importee.GivenAll given
        |""".stripMargin,
   )
+
   checkPositions[Type]("A & B")
   checkPositions[Type]("A | B")
+
   checkPositions[Stat](
     """|type T = A match {
        |  case Char => String
@@ -251,6 +267,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.Bounds type T @@= A match {
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|for case a: TP <- iter if cnd do
        |  echo""".stripMargin,
@@ -260,6 +277,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Enumerator.Guard if cnd
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "infix def a(param: Int) = param",
     """|Member.ParamClauseGroup (param: Int)
@@ -267,6 +285,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Term.ParamClause (param: Int)
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "infix type or[X, Y]",
     """|Type.ParamClause [X, Y]
@@ -277,12 +296,14 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.Bounds infix type or[X, Y]@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "def fn: Unit = inline if cond then truep",
     """|Term.If inline if cond then truep
        |Lit.Unit def fn: Unit = inline if cond then truep@@
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|x match {
        |  case '{ a } => 1
@@ -296,6 +317,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Term.Block { a }
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|x match {
        |  case List(xs*) => 1
@@ -309,6 +331,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Pat.Repeated xs*
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "val extractor: (e: Entry, f: Other) => e.Key = extractKey",
     """|Type.Function (e: Entry, f: Other) => e.Key
@@ -318,6 +341,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.Select e.Key
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "type F0 = [T] => List[T] ?=> Option[T]",
     """|Type.ParamClause type F0 @@= [T] => List[T] ?=> Option[T]
@@ -334,6 +358,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.Bounds type F0 @@= [T] => List[T] ?=> Option[T]
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|inline def g: Any = inline x match {
        |  case x: String => (x, x)
@@ -354,6 +379,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Pat.Typed x: Double
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     "class Alpha[T] derives Gamma[T], Beta[T]",
     """|Type.ParamClause [T]
@@ -368,6 +394,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.ArgClause [T]
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|object O {
        |  import scala as s
@@ -1271,6 +1298,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.ArgClause (10) + @@1 toInt
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|if (10) + 1 == 11 then
        |  fx
@@ -1296,6 +1324,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |    baz
        |""".stripMargin,
   )
+
   checkPositions[Stat](
     """|val foo =
        |  bar foreach: baz =>

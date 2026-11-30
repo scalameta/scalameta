@@ -11,4 +11,5 @@ object AnonymousWithoutPosition {
     import c.universe._
     c.typecheck(q"new AnyRef { override def toString: String = super.toString }")
   }
+
 }

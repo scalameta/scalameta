@@ -210,16 +210,20 @@ class QuasiSyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
     checkStat("list map (add(_, 1))")(q"list map (add(_, 1))")
     checkStat("list map (bar: _*)")(q"list map (bar:_*)")
   }
+
   test("#1826 ApplyInfix parentheses on Select") {
     checkStat("list map (_.bar)")(q"list map (_.bar)")
     checkStat("list map Foo.bar")(q"list map (Foo.bar)")
   }
+
   test("1826 ApplyInfix parentheses on multiple Select")(
     checkStat("list map (_.foo.bar)")(q"list map (_.foo.bar)"),
   )
+
   test("#1826 ApplyInfix parentheses on tuple")(
     checkStat("list map ((_, foo))")(q"list map ((_, foo))"),
   )
+
   test("#1826 ApplyInfix parentheses on Apply") {
     checkStat("list map (_.->(foo))")(q"list map (_.->(foo))")
     checkStat("list map a.->(foo)")(q"list map a.->(foo)")
@@ -228,19 +232,23 @@ class QuasiSyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
     checkStat("list map a.diff(foo)")(q"list map a.diff(foo)")
     checkStat("list map a.diff.bar(foo)")(q"list map a.diff.bar(foo)")
   }
+
   test("#1826 ApplyInfix parentheses on Function")(
     checkStat("list map (_ => foo)")(q"list map (_ => foo)"),
   )
+
   test("#1826 ApplyInfix parentheses on ApplyInfix function") {
     checkStat("list map (_ diff foo)")(q"list map (_ diff foo)")
     // 'diff' has same precedence as 'map', so parentheses should be added
     checkStat("list map (a diff foo)")(q"list map (a diff foo)")
   }
+
   test("#1826 ApplyInfix parentheses on ApplyInfix operator") {
     checkStat("list map (_ -> foo)")(q"list map (_ -> foo)")
     // '->' has greater precendence than 'map', so parentheses are not needed
     checkStat("list map a -> foo")(q"list map (a -> foo)")
   }
+
   test("1826 ApplyInfix parentheses on Term.Match")(
     checkStat(s"list map (_ match {$EOL  case 1 => 2$EOL})")(q"list map (_ match { case 1 => 2})"),
   )
@@ -253,6 +261,7 @@ class QuasiSyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
     checkStat("list reduce (_.a.b.c + _.d.e.f)")(q"list reduce (_.a.b.c + _.d.e.f)")
     checkStat("list reduce (_.a(foo) + _.b(bar))")(q"list reduce (_.a(foo) + _.b(bar))")
   }
+
   test("parentheses on function param clauses") {
     List(
       "def f: (B => B) => A" -> q"def f: (B => B) => A",

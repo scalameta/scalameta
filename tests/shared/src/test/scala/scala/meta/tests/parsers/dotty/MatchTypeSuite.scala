@@ -132,6 +132,7 @@ class MatchTypeSuite extends BaseDottySuite {
       ),
     ))
   }
+
   test("double-newline") {
     runTestAssert[Stat](
       """|object match_types:

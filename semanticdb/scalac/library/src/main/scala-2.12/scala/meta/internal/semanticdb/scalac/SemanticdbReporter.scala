@@ -6,6 +6,7 @@ import scala.tools.nsc.reporters.{FilteringReporter, StoreReporter}
 
 class SemanticdbReporter(underlying: FilteringReporter)
     extends StoreReporter(SemanticdbReporter.defaultSettings(underlying.settings)) {
+
   override def doReport(pos: Position, msg: String, severity: Severity): Unit = {
     super.doReport(pos, msg, severity)
     underlying.doReport(pos, msg, severity)
@@ -38,10 +39,14 @@ class SemanticdbReporter(underlying: FilteringReporter)
     super.finish()
     underlying.finish()
   }
+
 }
+
 object SemanticdbReporter {
+
   def defaultSettings(s: Settings): Settings = {
     s.processArguments(List("-Xmaxwarns", "-1", "-Xmaxerrs", "-1"), true)
     s
   }
+
 }

@@ -22,20 +22,27 @@ object MoreHelpers {
     )
     tree
   }
+
   implicit class XtensionCode(private val code: String) extends AnyVal {
     def asInput(implicit tokenizerOptions: TokenizerOptions): Input = Input.String(code)
       .withTokenizerOptions(tokenizerOptions)
     def asAmmoniteInput(implicit tokenizerOptions: TokenizerOptions): Input = Input.Ammonite(asInput)
+
     def parseRule[T <: Tree](entryPoint: Parse[T])(implicit
         dialect: Dialect,
         tokenizerOptions: TokenizerOptions,
         parserOptions: ParserOptions,
     ): T = asInput.parseRule(entryPoint)
+
   }
+
   implicit class XtensionInput(private val input: Input) extends AnyVal {
+
     def parseRule[T <: Tree](
         entryPoint: Parse[T],
     )(implicit dialect: Dialect, options: ParserOptions): T =
       requireNonEmptyOrigin(entryPoint(input).get)
+
   }
+
 }

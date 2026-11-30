@@ -72,4 +72,5 @@ class TreeOpsSuite extends TreeSuiteBase {
     assert(a.collectFirst { case t: Defn.Trait => t }.isEmpty)
     assert(a.collectFirst { case t: Defn.Def => t }.isEmpty)
   }
+
 }

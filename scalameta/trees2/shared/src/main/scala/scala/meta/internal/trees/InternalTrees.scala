@@ -26,6 +26,7 @@ trait InternalTree extends Product {
 
   private[meta] def privatePrototype: Tree
   def prototype: Option[Tree] = Option(privatePrototype)
+
   @tailrec
   final def originalPrototype(): Tree = privatePrototype match {
     case null => this
@@ -41,6 +42,7 @@ trait InternalTree extends Product {
    * (allocation-free); `children`/`childrenCount` derive from it.
    */
   def foreachChild(f: Tree => Unit): Unit
+
   def children: List[Tree] = {
     val buf = List.newBuilder[Tree]
     foreachChild(buf += _)
@@ -174,7 +176,9 @@ object InternalTree {
 }
 
 trait InternalTreeXtensions {
+
   private[meta] implicit class XtensionOriginTree[T <: Tree](tree: T) {
+
     def withOrigin(origin: Origin): T =
       if (tree.origin eq Origin.None) {
         tree.privateSetOrigin(origin)
@@ -187,4 +191,5 @@ trait InternalTreeXtensions {
     }
 
   }
+
 }

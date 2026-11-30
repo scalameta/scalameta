@@ -188,6 +188,7 @@ class AdtNamerMacros(val c: Context) extends MacroHelpers {
       }
     }
   }
+
 }
 
 // Parts of @root, @branch and @leaf logic that need a typer context and can't be run in a macro annotation.

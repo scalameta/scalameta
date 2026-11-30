@@ -15,6 +15,7 @@ object Main {
       traversers: Option[String] = None,
       treelifts: Option[String] = None,
   ) {
+
     def generate(): Unit = {
       writeFile(treelifts, TreeLiftsGenerate.materializeAst[Tree](false))
       writeFile(transformers, TransversersGenerate.generateTransformerParts())
@@ -27,6 +28,7 @@ object Main {
         jfile.getParentFile.mkdirs()
         Files.write(jfile.toPath, content.mkString.getBytes())
       }
+
   }
 
   private val scoptParser: OptionParser[CliOptions] = new OptionParser[CliOptions]("scala3-codegen") {

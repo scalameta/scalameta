@@ -28,11 +28,15 @@ trait ReflectionToolkit {
   trait Attachable[-T] {
     def attachments(carrier: T): Attachments { type Pos = Position }
   }
+
   object Attachable {
+
     implicit object TreeAttachable extends Attachable[Tree] {
       def attachments(carrier: Tree): Attachments { type Pos = Position } = carrier.attachments
     }
+
   }
+
   implicit class XtensionAttachable[T: Attachable](carrier: T) {
     def attachments: Attachments { type Pos = Position } = implicitly[Attachable[T]]
       .attachments(carrier)
@@ -40,6 +44,7 @@ trait ReflectionToolkit {
 
   object CompoundTypeTreeOf {
     private val strictTreeCopier = newStrictTreeCopier
+
     def unapply[T](carrier: T) = carrier match {
       case CompoundTypeTree(templ) => templ.attachments.get[CompoundTypeTreeOriginalAttachment]
           .map { att =>
@@ -49,6 +54,7 @@ trait ReflectionToolkit {
           }
       case _ => None
     }
+
   }
 
 }

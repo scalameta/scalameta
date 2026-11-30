@@ -35,6 +35,7 @@ trait ReplaceStatInstances {
     case (head: Term) :: Nil => head
     case _ => Term.Block(bs)
   }
+
 }
 
 object ReplaceStatInstances extends ReplaceStatInstances

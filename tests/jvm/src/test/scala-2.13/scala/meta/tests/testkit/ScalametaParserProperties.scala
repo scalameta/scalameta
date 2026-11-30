@@ -66,6 +66,7 @@ object ScalametaParserProperties {
 
 class ScalametaParserPropertyTest extends FunSuite {
   import ScalametaParserProperties._
+
   def main(args: Array[String]): Unit = {
     val result = runAnalysis()
     val parserBroken = result.count(_._2.kind == ParserBroken)
@@ -77,4 +78,5 @@ class ScalametaParserPropertyTest extends FunSuite {
     assert(parserBroken <= 4)
     assert(prettyPrinterBroken <= 1888)
   }
+
 }

@@ -359,6 +359,7 @@ object ScalametaTokenizer {
 
   @EnableReflectiveInstantiation
   object AsTokenize extends Tokenize {
+
     def apply(input: Input, dialect: Dialect): Tokenized = {
       def tokenize = {
         implicit val options: TokenizerOptions = input.tokenizerOptions
@@ -369,6 +370,7 @@ object ScalametaTokenizer {
         case details @ TokenizeException(pos, message) => Tokenized.Error(pos, message, details)
       }
     }
+
   }
 
   def register(): Unit = Tokenize.global.value = AsTokenize

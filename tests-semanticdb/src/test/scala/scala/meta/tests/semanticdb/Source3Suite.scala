@@ -14,6 +14,7 @@ class Source3Suite extends FunSuite {
   override def munitIgnore: Boolean = !ScalaVersion.isSupported(minimal212 = 14, minimal213 = 6)
 
   val compiler: Global = newCompiler(scalacOptions = "-Xsource:3" :: Nil)
+
   def check(
       original: String,
       expected: String,

@@ -5,6 +5,7 @@ import scala.meta.tests.TreeSuiteBase
 
 class ToplevelTermSuite extends TreeSuiteBase {
   implicit val dialect: Dialect = dialects.Scala3.withAllowToplevelTerms(true)
+
   test("allowToplevelTerms simple") {
 
     val sourceString =

@@ -18,6 +18,7 @@ case class AnyDiff(a: Any, b: Any) extends Exception {
         }
       case _ => -2
     })
+
   def mismatchClass: String =
     if (clsName(a) != clsName(b)) s"(${clsName(a)} != ${clsName(b)})"
     else s"same class ${clsName(a)}"
@@ -37,4 +38,5 @@ case class AnyDiff(a: Any, b: Any) extends Exception {
     case (t1: List[_], t2: List[_]) => t1.zip(t2).map { case (a, b) => compare(a, b) }.mkString
     case _ => toString
   }
+
 }

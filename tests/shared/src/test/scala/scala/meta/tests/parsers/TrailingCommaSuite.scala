@@ -30,6 +30,7 @@ class TrailingCommaSuite extends ParseSuite {
     """trait Import { import foo.Ev0, foo.Ev1, }""",
     """trait SimpleExpr2 { (23, ) }""",
   )
+
   checkOKsWithSyntax(
     """trait SimpleType2 { def f: (Int, ) }""" -> "trait SimpleType2 { def f: Int }",
     """|trait Params1 {
@@ -49,6 +50,7 @@ class TrailingCommaSuite extends ParseSuite {
        |}""".stripMargin ->
       "trait ClassParams2 { final class C(foo: Int, bar: String)(implicit ev0: Ev0, ev1: Ev1) }",
   )
+
   // Positive tests
   checkOKs(
     """|trait ArgumentExprs1 {
@@ -206,4 +208,5 @@ class TrailingCommaSuite extends ParseSuite {
        |}
        |""".stripMargin,
   )
+
 }

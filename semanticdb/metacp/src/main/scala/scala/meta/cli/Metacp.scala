@@ -10,6 +10,7 @@ import scala.concurrent.{Await, Future}
 import scala.util.{Failure, Success, Try}
 
 object Metacp {
+
   def main(args: Array[String]): Unit = {
     val reporter = Reporter()
     implicit val settings: Settings = getSettings(args, reporter)
@@ -43,4 +44,5 @@ object Metacp {
   private def start(reporter: Reporter)(implicit settings: Settings): Future[Try[Result]] =
     try new Main(reporter).process()
     catch { case e: Throwable => Future.successful(Failure(e)) }
+
 }

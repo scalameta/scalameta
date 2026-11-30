@@ -21,4 +21,5 @@ object PlatformPathMatcher {
     private val pathMatcher = getNioPathMatcher(pattern)
     override def matches(path: Path): Boolean = pathMatcher.matches(path)
   }
+
 }

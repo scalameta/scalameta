@@ -94,4 +94,5 @@ class ClasspathIndexSuite extends FunSuite {
     assert(index.getClassfile("A.class").isDefined)
     assert(err.isEmpty, err)
   }
+
 }

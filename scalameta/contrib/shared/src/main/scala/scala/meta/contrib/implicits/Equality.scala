@@ -20,7 +20,9 @@ trait Equality {
         b: A,
     )(implicit conv: Tree => F[Tree], eqEv: Equal[F[Tree]]): Boolean =
       (a eq b) || eqEv.isEqual(conv(a), conv(b))
+
   }
+
 }
 
 object Equality extends Equality

@@ -564,6 +564,7 @@ class TypeSuite extends BaseDottySuite {
          |""".stripMargin
     runTestError[Stat](code, "error: `;` expected but `def` found")
   }
+
   test("into-val") {
     implicit val dialect: Dialect = dialects.Scala38
     val code =

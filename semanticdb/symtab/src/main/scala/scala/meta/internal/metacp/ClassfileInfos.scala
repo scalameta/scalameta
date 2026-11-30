@@ -30,6 +30,7 @@ final case class ClassfileInfos(
     )
     s.TextDocuments(List(semanticdbDocument))
   }
+
   def save(out: AbsolutePath): Unit = {
     assert(infos.nonEmpty)
     val semanticdbAbspath = out.resolve("META-INF").resolve("semanticdb")
@@ -37,9 +38,11 @@ final case class ClassfileInfos(
     Files.createDirectories(semanticdbAbspath.toNIO.getParent)
     FileIO.write(semanticdbAbspath, toTextDocuments)
   }
+
 }
 
 object ClassfileInfos {
+
   def fromClassNode(
       node: ClassNode,
       classpathIndex: ClasspathIndex,
@@ -57,4 +60,5 @@ object ClassfileInfos {
         else None
       }
   }
+
 }

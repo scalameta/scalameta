@@ -56,4 +56,5 @@ class TraverserOrder extends FunSuite {
     traverser(tree)
     buf.toList
   }
+
 }

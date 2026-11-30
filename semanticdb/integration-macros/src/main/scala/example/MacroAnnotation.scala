@@ -10,6 +10,7 @@ class MacroAnnotation extends StaticAnnotation {
 }
 
 object MacroAnnotation {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     val Seq(cdef, mdef) = annottees
@@ -25,4 +26,5 @@ object MacroAnnotation {
       q"$mmods object $mname extends { ..$mearlydefns } with ..$mparents { $mself => ..$mstats1 }"
     q"{$cdef1; $mdef1}"
   }
+
 }

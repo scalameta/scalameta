@@ -295,16 +295,20 @@ final class Dialect private[meta] (
     privateCopy(allowPolymorphicFunctions = newValue)
   def withAllowTypeMatch(newValue: Boolean): Dialect = privateCopy(allowTypeMatch = newValue)
   def withAllowInfixMods(newValue: Boolean): Dialect = privateCopy(allowInfixMods = newValue)
+
   def withAllowSpliceAndQuote(newValue: Boolean): Dialect = {
     require(!newValue || !this.allowSymbolLiterals)
     privateCopy(allowSpliceAndQuote = newValue)
   }
+
   def withAllowQuotedTypeVariables(newValue: Boolean): Dialect =
     privateCopy(allowQuotedTypeVariables = newValue)
+
   def withAllowSymbolLiterals(newValue: Boolean): Dialect = {
     require(!newValue || !this.allowSpliceAndQuote)
     privateCopy(allowSymbolLiterals = newValue)
   }
+
   def withAllowDependentFunctionTypes(newValue: Boolean): Dialect =
     privateCopy(allowDependentFunctionTypes = newValue)
   def withAllowPostfixStarVarargSplices(newValue: Boolean): Dialect =
@@ -694,6 +698,7 @@ object Dialect extends InternalDialect {
     "Typelevel211" -> Typelevel211,
     "Typelevel212" -> Typelevel212,
   )
+
   private[meta] lazy val inverseStandards: Map[Dialect, String] = standards.view.map(_.swap)
     .groupBy(_._1).map { case (k, v) =>
       k -> v.map(_._2).toSeq.sorted(Ordering.String.reverse).head
@@ -704,22 +709,29 @@ object Dialect extends InternalDialect {
     // Some quasiquotes only support single-line snippets.
     def isMultiline: Boolean
   }
+
   private[meta] object UnquoteType {
+
     case object None extends UnquoteType {
       val isMultiline = true
     }
+
     class Pat private (val isMultiline: Boolean) extends UnquoteType
+
     object Pat {
       def apply(isMultiline: Boolean) = if (isMultiline) multi else single
       val multi = new Pat(true)
       val single = new Pat(false)
     }
+
     class Term private (val isMultiline: Boolean) extends UnquoteType
+
     object Term {
       def apply(isMultiline: Boolean) = if (isMultiline) multi else single
       val multi = new Term(true)
       val single = new Term(false)
     }
+
   }
 
 }

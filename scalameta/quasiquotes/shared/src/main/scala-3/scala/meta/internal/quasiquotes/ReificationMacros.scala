@@ -24,55 +24,67 @@ object ReificationMacros {
   def statImpl(using Quotes)(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]) =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Stat)
       .asExprOf[scala.meta.Tree]
+
   def termParamImpl(using Quotes)(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]) =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.TermParam)
       .asExprOf[scala.meta.Term.Param]
+
   def typeImpl(using Quotes)(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]) =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Type)
       .asExprOf[scala.meta.Type]
+
   def typeParamImpl(using Quotes)(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]) =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.TypeParam)
       .asExprOf[scala.meta.Type.Param]
+
   def caseOrPatternImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Tree] =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.CaseOrPattern)
       .asExprOf[scala.meta.Tree]
+
   def initImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Init] =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Init)
       .asExprOf[scala.meta.Init]
+
   def selfImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Self] =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Self)
       .asExprOf[scala.meta.Self]
+
   def templateImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Template] =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Template)
       .asExprOf[scala.meta.Template]
+
   def modImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Mod] =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Mod)
       .asExprOf[scala.meta.Mod]
+
   def enumeratorImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Enumerator] =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Enumerator)
       .asExprOf[scala.meta.Enumerator]
+
   def importerImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Importer] =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Importer)
       .asExprOf[scala.meta.Importer]
+
   def importeeImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Importee] =
     new ReificationMacros().expandApply(scExpr, argsExpr, QuasiquoteType.Importee)
       .asExprOf[scala.meta.Importee]
+
   def sourceImpl(using
       Quotes,
   )(scExpr: Expr[StringContext], argsExpr: Expr[Seq[Any]]): Expr[scala.meta.Source] =
@@ -112,23 +124,28 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
 
   import ReificationMacros._
   import internalQuotes.reflect._
+
   type MetaParser = (Input, Dialect) => MetaTree
 
   private sealed trait Mode {
     def isTerm: Boolean = this.isInstanceOf[Mode.Term]
     def isPattern: Boolean = this.isInstanceOf[Mode.Pattern]
+
     def hasHoles: Boolean = this match
       case x: Mode.Term => x.holes.nonEmpty
       case x: Mode.Pattern => x.holes.nonEmpty
 
     def multiline: Boolean
   }
+
   private object Mode {
     case class Term(multiline: Boolean, holes: List[TermHole]) extends Mode
     case class Pattern(multiline: Boolean, holes: List[PatternHole], unapplySelector: Expr[Any])
         extends Mode
   }
+
   private case class TermHole(name: String, arg: Term, var reifier: Option[Term])
+
   private case class PatternHole(
       name: String,
       posStart: Int,
@@ -274,6 +291,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       dialectExpr.get,
     )
   }
+
   private def instantiateParser(qType: QuasiquoteType): MetaParser = {
     val parserModule = Symbol.classSymbol(qType.parserClass())
     val parsersModuleClass = Class
@@ -287,6 +305,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       try parserMethod.invoke(parserModuleInstance, input, dialect).asInstanceOf[MetaTree]
       catch { case ex: java.lang.reflect.InvocationTargetException => throw ex.getTargetException }
   }
+
   private def parseSkeleton(parser: MetaParser, input: Input, dialect: Dialect): MetaTree =
     def convertPosition(pos: scala.meta.inputs.Position): Position =
       Position(Position.ofMacroExpansion.sourceFile, pos.start, pos.end)
@@ -295,6 +314,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       case TokenizeException(pos, message) => report.errorAndAbort(message, convertPosition(pos))
       case ParseException(pos, message) => report.errorAndAbort(message, convertPosition(pos))
     }
+
   private def reifySkeleton(
       meta: MetaTree,
       mode: Mode,

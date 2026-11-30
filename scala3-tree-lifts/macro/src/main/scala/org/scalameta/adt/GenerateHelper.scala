@@ -21,4 +21,5 @@ abstract class GenerateHelper extends MacroHelpers {
     }
     c.Expr[List[String]](q"_root_.scala.List(..$literals)")
   }
+
 }

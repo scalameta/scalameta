@@ -18,4 +18,5 @@ class Scala211Suite extends ParseSuite {
     templStat("case class A @Inject() ()")
     templStat("case class A private ()")
   }
+
 }

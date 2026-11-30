@@ -125,6 +125,7 @@ private[meta] class XmlParser(dialect: Dialect) {
     }
 
   }
+
 }
 
 /**
@@ -161,4 +162,5 @@ private[meta] class ScalaExprPositionParser(dialect: Dialect) {
     }
     rec(0)
   }
+
 }

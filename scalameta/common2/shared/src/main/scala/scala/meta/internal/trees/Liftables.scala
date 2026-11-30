@@ -39,6 +39,7 @@ class LiftableMacros(override val c: Context) extends AdtLiftableMacros(c) with 
     val nonQuasis = root.allLeafs.filter(leaf => !(leaf.tpe <:< QuasiSymbol.toType))
     Some(QuasiSymbol.asBranch +: nonQuasis)
   }
+
   override def customWrapper(
       adt: Adt,
       defName: TermName,
@@ -145,6 +146,7 @@ class LiftableMacros(override val c: Context) extends AdtLiftableMacros(c) with 
     path.split('.')
       .foldLeft(init)((acc, part) => q"c.universe.Select($acc, c.universe.TermName($part))")
   }
+
   private def liftField(value: Tree, tpe: Tree): Tree =
     q"_root_.scala.Predef.implicitly[c.universe.Liftable[$tpe]].apply($value)"
 

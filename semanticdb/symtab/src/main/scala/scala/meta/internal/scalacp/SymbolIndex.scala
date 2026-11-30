@@ -11,6 +11,7 @@ import scala.util.control.NonFatal
 
 final class SymbolIndex private (classpathIndex: ClasspathIndex) {
   private lazy val lookupCache = mutable.Map.empty[Symbol, SymbolLookup]
+
   def lookup(sym: ExternalSymbol): SymbolLookup = lookupCache.getOrElseUpdate(
     sym,
     if (sym.isRootPackage || sym.isEmptyPackage || classpathIndex.isClassdir(sym.packageResourceName))
@@ -64,6 +65,7 @@ final class SymbolIndex private (classpathIndex: ClasspathIndex) {
     def isScalalibSynthetic: Boolean = SymbolIndex.scalalibSyntheticsPaths.contains(sym.path)
     def packageResourceName: String = ownerChain.filterNot(_.isEmptyPackage).map(_.name)
       .mkString("", "/", "/")
+
     private def ownerChain: List[Symbol] = {
       val buf = List.newBuilder[Symbol]
       def loop(s: Symbol): Unit = {
@@ -73,7 +75,9 @@ final class SymbolIndex private (classpathIndex: ClasspathIndex) {
       loop(sym)
       buf.result()
     }
+
   }
+
 }
 
 object SymbolIndex {
@@ -83,4 +87,5 @@ object SymbolIndex {
   private lazy val scalalibSyntheticsPaths: Set[String] = Scalalib
     .synthetics(isHashHashNullaryInBuild)
     .map(synthetic => synthetic.relativeUri.stripSuffix(Classfile.Suffix).replace('/', '.')).toSet
+
 }

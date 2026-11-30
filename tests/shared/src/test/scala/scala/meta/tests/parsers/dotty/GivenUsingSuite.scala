@@ -73,6 +73,7 @@ class GivenUsingSuite extends BaseDottySuite {
       tpl(List(init(papply("Ord", "Int"))), List(defone(List(Mod.Override())))),
     )),
   )
+
   test("given-override-def-colon-newline")(
     runTestAssert[Stat](
       """|given intOrd
@@ -393,6 +394,7 @@ class GivenUsingSuite extends BaseDottySuite {
   test("given-alias-inline")(runTestAssert[Stat]("inline given intOrd: Ord[Int] = ???")(
     Defn.GivenAlias(List(Mod.Inline()), tname("intOrd"), Nil, Nil, papply("Ord", "Int"), tname("???")),
   ))
+
   test("given-alias-type-apply") {
     runTestAssert[Stat](
       """|object AppliedName:
@@ -611,6 +613,7 @@ class GivenUsingSuite extends BaseDottySuite {
       ),
     )),
   )
+
   test("given-pat-new") {
     runTestAssert[Stat](
       """|pair match {

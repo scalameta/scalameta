@@ -4,6 +4,7 @@ package parsers
 import scala.meta._
 
 class QuasiquoteSuite extends ParseSuite {
+
   locally {
     implicit val dialect = dialects.Scala211.unquoteTerm(multiline = false)
 
@@ -397,4 +398,5 @@ class QuasiquoteSuite extends ParseSuite {
       ))
     }
   }
+
 }

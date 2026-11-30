@@ -49,4 +49,5 @@ class StatExtractionTest extends FunSuite {
     assert(stats.exists(_.isEqual(q"2")))
     assertEquals(stats.size, 1)
   }
+
 }

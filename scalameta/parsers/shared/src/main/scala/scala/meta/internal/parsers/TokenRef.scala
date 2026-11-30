@@ -17,6 +17,7 @@ private[parsers] class TokenRef private (
 private[parsers] object TokenRef {
   def apply(regions: List[SepRegion], token: Token, pos: Int, next: TokenRef): TokenRef =
     apply(regions, token, pos, pos + 1, pos, next)
+
   def apply(
       regions: List[SepRegion],
       token: Token,
@@ -25,4 +26,5 @@ private[parsers] object TokenRef {
       pointPos: Int,
       next: TokenRef = null,
   ): TokenRef = new TokenRef(regions, token, pos, nextPos, pointPos, next)
+
 }

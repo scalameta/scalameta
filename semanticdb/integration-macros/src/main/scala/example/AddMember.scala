@@ -13,6 +13,7 @@ class AddMember extends StaticAnnotation {
 }
 
 object AddMember {
+
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
     import c.universe._
     val q"$mods object $name extends { ..$early } with ..$parents { $self => ..$stats }" =
@@ -21,4 +22,5 @@ object AddMember {
       q"def call = _root_.example.AnonymousExpansion()"
     q"$mods object $name extends { ..$early } with ..$parents { $self => ..$stats1 }"
   }
+
 }

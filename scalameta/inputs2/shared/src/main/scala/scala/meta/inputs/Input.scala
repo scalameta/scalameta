@@ -45,10 +45,12 @@ object Input {
 
   final case class String(value: Predef.String) extends Text {
     override def toString = s"""str($value)"""
+
     private[meta] def toStringSlice(beg: Int, end: Int)(implicit sb: JSB): Unit = {
       sb.append("str")
       getStringSlice(value, beg, end)
     }
+
   }
 
   private def getStringSlice(value: Predef.String, beg: Int, end: Int)(implicit sb: JSB): Unit = {
@@ -68,31 +70,38 @@ object Input {
     override def toString = s"""stream[${charset.name}]"""
     private[meta] def toStringSlice(beg: Int, end: Int)(implicit sb: JSB): Unit = sb.append(toString)
   }
+
   object Stream {
+
     @SerialVersionUID(1L)
     private class SerializationProxy(
         @transient
         private var orig: Stream,
     ) extends Serializable {
+
       private def writeObject(out: java.io.ObjectOutputStream): Unit = {
         out.writeObject(orig.chars)
         out.writeObject(orig.charset.name)
       }
+
       private def readObject(in: java.io.ObjectInputStream): Unit = {
         val chars = in.readObject.asInstanceOf[Array[Char]]
         val charset = Charset.forName(in.readObject.asInstanceOf[Predef.String])
         val stream = new java.io.ByteArrayInputStream(new Predef.String(chars).getBytes(charset))
         orig = Stream(stream, charset)
       }
+
       private def readResolve(): AnyRef = orig
       override def toString = s"""Proxy($orig)"""
     }
+
   }
 
   final case class File(path: AbsolutePath, charset: Charset) extends UriLike {
     override private[meta] val uri = path.toURI
     override protected lazy val value: Predef.String = io.FileIO.slurp(path, charset)
   }
+
   object File {
     def apply(path: AbsolutePath): Input.File = apply(path, Charset.forName("UTF-8"))
     def apply(file: java.io.File, charset: Charset): Input.File = apply(AbsolutePath(file), charset)
@@ -115,15 +124,18 @@ object Input {
   }
 
   object UriLike {
+
     @SerialVersionUID(1L)
     private class SerializationProxy(
         @transient
         private var orig: UriLike,
     ) extends Serializable {
+
       private def writeObject(out: java.io.ObjectOutputStream): Unit = {
         out.writeObject(orig.uri)
         out.writeObject(orig.charset.name)
       }
+
       private def readObject(in: java.io.ObjectInputStream): Unit = {
         val path = in.readObject.asInstanceOf[URI]
         val charset = Charset.forName(in.readObject.asInstanceOf[Predef.String])
@@ -132,17 +144,21 @@ object Input {
           case _ => Uri(path, charset)
         }
       }
+
       private def readResolve(): AnyRef = orig
       override def toString = s"""Proxy($orig)"""
     }
+
   }
 
   final case class VirtualFile(path: Predef.String, value: Predef.String) extends Text {
     override def toString = s"""virtfile:$path($value)"""
+
     private[meta] def toStringSlice(beg: Int, end: Int)(implicit sb: JSB): Unit = {
       sb.append("virtfile:").append(path)
       getStringSlice(value, beg, end)
     }
+
   }
 
   // NOTE: `start` and `end` are String.substring-style,
@@ -150,11 +166,13 @@ object Input {
   // Therefore Slice.end can point to the last character of input plus one.
   final case class Slice(input: Input, start: Int, end: Int) extends Text {
     override protected lazy val value: Predef.String = input.text.substring(start, end)
+
     override def toString = {
       implicit val sb = new JSB
       getInputSlice(input, start, end)
       sb.toString
     }
+
     private[meta] def toStringSlice(beg: Int, end: Int)(implicit sb: JSB): Unit = input
       .toStringSlice(start + beg, start + end)
   }
@@ -166,10 +184,12 @@ object Input {
 
   final case class Ammonite(input: Input) extends Proxy {
     override def toString = "ammonite:" + input.toString
+
     private[meta] def toStringSlice(beg: Int, end: Int)(implicit sb: JSB): Unit = {
       sb.append("ammonite:")
       input.toStringSlice(beg, end)
     }
+
   }
 
   final case class WithTokenizerOptions private[meta] (input: Input, options: TokenizerOptions)

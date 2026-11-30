@@ -48,4 +48,5 @@ trait FreeLocalFinder {
     freeLocalFinder.traverse(tree)
     freeLocalFinder.freeLocals
   }
+
 }

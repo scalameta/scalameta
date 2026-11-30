@@ -857,6 +857,7 @@ class SuccessSuite extends TreeSuiteBase {
     val ref = q"X"
     assertTree(t"$ref.type")(Type.Singleton(tname("X")))
   }
+
   /*
    Issue #462
    */

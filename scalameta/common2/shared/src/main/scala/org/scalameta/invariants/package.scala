@@ -19,4 +19,5 @@ package object invariants {
     // Implemented as a macro, because there's no other way to delegate to another macro.
     def require[U: ClassTag]: U = macro Macros.requireCast[U]
   }
+
 }

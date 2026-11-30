@@ -81,6 +81,7 @@ object Tree extends InternalTreeXtensions {
       case Some(p) => p
       case _ => NoTree
     }
+
   }
 
   implicit class ImplicitOptionTree[A <: Tree](private val obj: Option[A]) extends AnyVal {
@@ -92,6 +93,7 @@ object Tree extends InternalTreeXtensions {
   implicit def showStructure[T <: Tree]: Structure[T] = TreeStructure.apply[T]
   implicit def showSyntax[T <: Tree](implicit dialect: Dialect): Syntax[T] =
     Syntax[T](TreeSyntax.syntax(_, comments = false))
+
   implicit def showReprint[T <: Tree](implicit dialect: Dialect): Reprint[T] = new Reprint[T] {
     override def apply(obj: T, withComments: Boolean, useOriginal: Boolean): String = TreeSyntax
       .syntax(obj, comments = withComments, useOriginal = useOriginal).toString
@@ -114,29 +116,35 @@ object Tree extends InternalTreeXtensions {
   trait WithBody extends Tree {
     def body: Tree
   }
+
   @branch
   trait WithPats extends Tree {
     def pats: List[Pat]
   }
+
   @branch
   trait WithExprs extends Tree {
     def exprs: List[Tree]
   }
+
   @branch
   trait WithStats extends WithExprs {
     def stats: List[Stat]
     final def exprs: List[Tree] = stats
   }
+
   @branch
   trait WithStatsBlock extends WithStats with WithBody {
     def body: Stat.Block
     def stats: List[Stat] = body.stats
   }
+
   @branch
   trait WithCases extends WithExprs {
     def cases: List[CaseTree]
     final def exprs: List[Tree] = cases
   }
+
   @branch
   trait WithCasesBlock extends WithCases {
     def casesBlock: CasesBlock
@@ -147,28 +155,34 @@ object Tree extends InternalTreeXtensions {
   trait WithDeclTpe extends Tree {
     def decltpe: Type
   }
+
   @branch
   trait WithDeclTpeOpt extends Tree {
     def decltpe: Option[Type]
   }
+
   @branch
   trait WithEnums extends Tree with WithExprs {
     def enums: List[Enumerator]
     final def exprs: List[Tree] = enums
   }
+
   @branch
   trait WithEnumeratorsBlock extends Tree with WithEnums {
     def enumsBlock: Term.EnumeratorsBlock
     def enums: List[Enumerator] = enumsBlock.enums
   }
+
   @branch
   trait WithParamClauses extends Tree {
     def paramClauses: Seq[Term.ParamClause]
   }
+
   @branch
   trait WithTParamClause extends Tree {
     def tparamClause: Type.ParamClause
   }
+
   @branch
   trait WithParamClauseGroup extends Tree with WithParamClauses {
     def paramClauseGroup: Option[Member.ParamClauseGroup]
@@ -176,14 +190,17 @@ object Tree extends InternalTreeXtensions {
     final def paramClauses: Seq[Term.ParamClause] = paramClauseGroup
       .fold(Seq.empty[Term.ParamClause])(_.paramClauses)
   }
+
   @branch
   trait WithParamClauseGroups extends Tree {
     def paramClauseGroups: List[Member.ParamClauseGroup]
   }
+
   @branch
   trait WithCond extends Tree {
     def cond: Term
   }
+
   @branch
   trait WithCondOpt extends Tree {
     def cond: Option[Term]
@@ -207,11 +224,13 @@ object Tree extends InternalTreeXtensions {
       if (newlinesAfter > 0) newlinesAfter else if (isSingleline) 1 else 0
     final def hasNewlinesAfter: Boolean = newlinesAfter > 0 || isSingleline
     final def hasBlankAfter: Boolean = newlinesAfter > 1
+
     final def isMultiline: Boolean = parts.headOrNull.nnHas { x =>
       val part = x.value
       val len = part.length
       (len == 4 || len > 4 && part.charAt(2) != '*') && part.startsWith("/*")
     }
+
     final def hasNewlines: Boolean = origin match {
       case _: Origin.Parsed => pos.hasNewlines // not ParsedPartial: can cover unexpanded quasiquotes
       case _ => parts.exists { x =>
@@ -219,17 +238,23 @@ object Tree extends InternalTreeXtensions {
           part.indexOf('\n') >= 0 || part.indexOf('\r') >= 0
         }
     }
+
   }
+
   object Comment {
+
     private[meta] implicit class ImplicitComments(private val self: List[Comment]) extends AnyVal {
       final def hasNewlinesAfter: Boolean = self.last.hasNewlinesAfter
+
       @tailrec
       final def hasNewlinesBeforeLast: Boolean = self match {
         case x :: xs if xs.nonEmpty => x.hasNewlinesAfter || xs.hasNewlinesBeforeLast
         case _ => false
       }
+
       final def hasNewlines: Boolean = self.exists(_.hasNewlines)
     }
+
   }
 
   @ast
@@ -255,14 +280,17 @@ trait Ref extends Tree
 trait Stat extends Tree
 
 object Stat {
+
   @branch
   trait WithCtor extends Stat {
     def ctor: Ctor.Primary
   }
+
   @branch
   trait WithMods extends Stat {
     def mods: List[Mod]
   }
+
   @branch
   trait WithTemplate extends Stat {
     def templ: Template
@@ -286,30 +314,38 @@ object Stat {
     def name: Name
     def paramClauseGroups: List[Member.ParamClauseGroup]
   }
+
 }
 
 @branch
 trait Name extends Ref {
   def value: String
 }
+
 object Name {
+
   def apply(value: String): Name = value match {
     case "this" => Name.This()
     case "" => Name.Anonymous()
     case "_" => Name.Placeholder()
     case _ => Name.Indeterminate(value)
   }
+
   def unapply(name: Name): Option[String] = Some(name.value)
+
   @ast
   class Anonymous() extends Name {
     def value = ""
   }
+
   @ast
   class This extends Name {
     def value = "this"
   }
+
   @ast
   class Indeterminate(value: JString @nonEmpty) extends Name
+
   @ast
   class Placeholder() extends Name {
     def value = "_"
@@ -318,21 +354,26 @@ object Name {
   implicit class ImplicitName(private val name: Name) extends AnyVal {
     final def isAnonymous: Boolean = name.is[Name.Anonymous]
   }
+
 }
 
 @branch
 trait Lit extends Term with Pat with Type {
   def value: Any
 }
+
 object Lit {
 
   def unapply(arg: Lit): Option[Any] = Some(arg.value)
+
   @ast
   class Null() extends Lit {
     def value: Any = null
   }
+
   @ast
   class Int(value: scala.Int) extends Lit
+
   // NOTE: Lit.Double/Float are strings to work the same across JS/JVM. Example:
   // 1.4f.toString == "1.399999976158142" // in JS
   // 1.4f.toString == "1.4"               // in JVM
@@ -341,28 +382,37 @@ object Lit {
   class Double(format: JString) extends Lit {
     val value = format.toDouble
   }
+
   object Double {
+
     def apply(value: scala.Double): Double = {
       require(java.lang.Double.isFinite(value))
       apply(value.toString)
     }
+
     private[meta] def apply(number: scala.BigDecimal): Double = apply(number.toString)
   }
+
   @ast
   class Float(format: JString) extends Lit {
     val value = format.toFloat
   }
+
   object Float {
+
     def apply(value: scala.Float): Float = {
       require(java.lang.Float.isFinite(value))
       apply(value.toString)
     }
+
     private[meta] def apply(number: scala.BigDecimal): Float = apply(number.toString)
   }
+
   @ast
   class IntXL(private val value36: JString) extends Lit {
     val value = IntXL.fromBase36(value36)
   }
+
   object IntXL {
     def apply(value: BigInt)(implicit dialect: Dialect): IntXL = apply(toBase36(value))
     def toBase36(obj: BigInt): JString =
@@ -370,18 +420,22 @@ object Lit {
     def fromBase36(str: JString): BigInt =
       if (str.isEmpty) BigInt(0) else BigInt(str, Character.MAX_RADIX)
   }
+
   @ast
   class FloatXL(digits: JString, exponent: JString) extends Lit {
     val value = AnyDecimal(digits, exponent)
   }
+
   object FloatXL {
     def apply(value: AnyDecimal)(implicit dialect: Dialect): FloatXL =
       apply(value.digits, value.exponent)
   }
+
   @ast
   class WithUnary(op: Term.Name, arg: Lit) extends Lit {
     def value = (op.value, arg.value)
   }
+
   @ast
   class Byte(value: scala.Byte) extends Lit
   @ast
@@ -392,10 +446,12 @@ object Lit {
   class Long(value: scala.Long) extends Lit
   @ast
   class Boolean(value: scala.Boolean) extends Lit
+
   @ast
   class Unit() extends Lit {
     def value: Any = ()
   }
+
   @ast
   class String(value: JString) extends Lit
   @ast
@@ -405,6 +461,7 @@ object Lit {
 
 @branch
 trait Term extends Stat
+
 object Term {
 
   @branch
@@ -413,6 +470,7 @@ object Term {
   class ArgClause(values: List[Term], mod: Option[Mod.ArgsType] = None) extends Member.ArgClause
   @ast
   class CasesBlock(cases: List[Case] @nonEmpty) extends Tree.CasesBlock
+
   @ast
   class EnumeratorsBlock(enums: List[Enumerator] @nonEmpty) extends Tree.Block {
     final def stats: List[Tree] = enums
@@ -426,15 +484,18 @@ object Term {
   class Name(value: JString @nonEmpty) extends sm.Name with Term.Ref with Pat
   @ast // https://scala-lang.org/api/3.x/docs/docs/reference/experimental/cc.html#capability-polymorphism-1
   class CapSetName(value: JString @nonEmpty) extends sm.Name with Term.Ref
+
   @ast
   class Anonymous() extends sm.Name with Term.Ref {
     def value = ""
   }
+
   @branch
   trait SelectLike extends Term.Ref with Pat {
     def qual: Term
     def name: Term.Name
   }
+
   @ast
   class Select(qual: Term, name: Term.Name) extends SelectLike
   @ast
@@ -443,22 +504,26 @@ object Term {
   class Interpolate(prefix: Name, parts: List[Lit] @nonEmpty, args: List[Term]) extends Term
   @ast
   class Xml(parts: List[Lit] @nonEmpty, args: List[Term]) extends Term
+
   @ast
   class Apply(fun: Term, argClause: ArgClause) extends Term with Member.Apply {
     @replacedField("4.6.0")
     final def args: List[Term] = argClause.values
   }
+
   @deprecated("Use Term.Apply, pass Mod.Using to Term.ArgClause", "4.6.0") @ast
   private[meta] class ApplyUsing(fun: Term, argClause: ArgClause) extends Term with Member.Apply {
     @replacedField("4.6.0")
     final def args: List[Term] = argClause.values
   }
+
   @ast
   class ApplyType(fun: Term, targClause: Type.ArgClause) extends Term with Member.Apply {
     @replacedField("4.6.0")
     final def targs: List[Type] = targClause.values
     override def argClause: Member.ArgClause = targClause
   }
+
   @ast
   class ApplyInfix(lhs: Term, op: Name, targClause: Type.ArgClause, argClause: ArgClause)
       extends Term with Member.Infix {
@@ -468,12 +533,15 @@ object Term {
     final def args: List[Term] = argClause.values
     override final def arg: Tree = argClause
   }
+
   @ast
   class ApplyUnary(op: Name, arg: Term) extends Term.Ref
+
   @ast
   class Assign(lhs: Term, rhs: Term) extends Term with Tree.WithBody {
     override def body: Tree = rhs
   }
+
   @ast
   class Return(expr: Term) extends Term
   @ast
@@ -488,6 +556,7 @@ object Term {
   class Block(stats: List[Stat]) extends Term with Tree.Block with Tree.WithStats
   @ast
   class EndMarker(name: Term.Name) extends Term
+
   @ast
   class If(
       cond: Term,
@@ -501,10 +570,12 @@ object Term {
   trait MacroLike extends Term {
     def body: Tree
   }
+
   @branch
   trait QuotedMacroLike extends MacroLike {
     def body: Tree
   }
+
   @branch
   trait SplicedMacroLike extends MacroLike {
     def body: Tree
@@ -512,12 +583,15 @@ object Term {
 
   @ast
   class QuotedMacroExpr(body: Term) extends QuotedMacroLike
+
   @ast
   class QuotedMacroType(tpe: Type) extends QuotedMacroLike {
     final def body = tpe
   }
+
   @ast
   class SplicedMacroExpr(body: Term) extends SplicedMacroLike
+
   @ast
   class SplicedMacroPat(pat: Pat) extends SplicedMacroLike {
     final def body = pat
@@ -540,6 +614,7 @@ object Term {
     @replacedField("4.9.9")
     override final def cases: List[Case] = casesBlock.cases
   }
+
   @ast
   class SelectMatch(expr: Term, casesBlock: CasesBlock, mods: List[Mod] = Nil) extends MatchLike
   // Scala 3 sub-cases: a `match` in a case guard, `case p if e match ...`,
@@ -547,22 +622,27 @@ object Term {
   // https://docs.scala-lang.org/scala3/reference/experimental/sub-cases.html
   @ast
   class SubMatch(expr: Term, casesBlock: CasesBlock, mods: List[Mod] = Nil) extends MatchLike
+
   @branch
   trait TryClause extends Term {
     def expr: Term
     def catchClause: Option[Tree]
     def finallyp: Option[Term]
   }
+
   @ast
   class Try(expr: Term, catchClause: Option[CasesBlock], finallyp: Option[Term])
       extends TryClause with Tree.WithCases {
+
     @replacedField("4.9.9")
     final def catchp: List[Case] = catchClause match {
       case None => Nil
       case Some(x) => x.cases
     }
+
     override final def cases: List[Case] = catchp
   }
+
   @ast
   class TryWithHandler(expr: Term, catchp: Term, finallyp: Option[Term]) extends TryClause {
     final def catchClause = Some(catchp)
@@ -580,18 +660,22 @@ object Term {
     def params: List[Param] = paramClause.values
     def body: Term
   }
+
   @ast
   class ContextFunction(paramClause: ParamClause, body: Term) extends FunctionTerm {
     @replacedField("4.6.0")
     override final def params: List[Param] = paramClause.values
   }
+
   @ast
   class Function(paramClause: ParamClause, body: Term) extends FunctionTerm {
     @replacedField("4.6.0")
     override final def params: List[Param] = paramClause.values
   }
+
   @ast
   class AnonymousFunction(body: Term) extends Term
+
   @ast
   class PolyFunction(tparamClause: Type.ParamClause, body: Term)
       extends Term with Tree.WithTParamClause with FunctionLike {
@@ -599,32 +683,39 @@ object Term {
     final def tparams: List[Type.Param] = tparamClause.values
     override final def paramClause: Type.ParamClause = tparamClause
   }
+
   @ast
   class PartialFunction(cases: List[Case] @nonEmpty)
       extends Term with Tree.WithCases with Tree.CasesBlock
+
   @ast
   class While(expr: Term, body: Term) extends Term with Tree.WithCond with Tree.WithBody {
     override final def cond: Term = expr
   }
+
   @ast
   class Do(body: Term, expr: Term) extends Term with Tree.WithBody with Tree.WithCond {
     override final def cond: Term = expr
   }
+
   @branch
   trait ForClause extends Term with Tree.WithEnumeratorsBlock with Tree.WithBody {
     def enumsBlock: Term.EnumeratorsBlock
     def body: Tree
   }
+
   @ast
   class For(enumsBlock: EnumeratorsBlock, body: Term) extends ForClause {
     @replacedField("4.9.9")
     override final def enums: List[Enumerator] = enumsBlock.enums
   }
+
   @ast
   class ForYield(enumsBlock: EnumeratorsBlock, body: Term) extends ForClause {
     @replacedField("4.9.9")
     override final def enums: List[Enumerator] = enumsBlock.enums
   }
+
   @ast
   class New(init: Init) extends Term
   @ast
@@ -633,17 +724,22 @@ object Term {
   class Placeholder() extends Term
   @ast
   class Eta(expr: Term) extends Term
+
   @ast
   class Repeated(expr: Term) extends Term with Tree.Repeated {
     final def body: Term = expr
   }
+
   @ast
   class Param(mods: List[Mod], name: meta.Name, decltpe: Option[Type], default: Option[Term])
       extends Member.Param with Tree.WithDeclTpeOpt
+
   @ast
   class ParamClause(values: List[Param], mod: Option[Mod.ParamsType] = None)
       extends Member.ParamClause
+
   object ParamClause {
+
     private[meta] def getMod(v: List[Param]): Option[Mod.ParamsType] = v match {
       case head :: tail if !isQuasi(head) =>
         head.mods match {
@@ -654,7 +750,9 @@ object Term {
         }
       case _ => None
     }
+
   }
+
   def fresh(): Term.Name = fresh("fresh")
   def fresh(prefix: String): Term.Name = Term.Name(prefix + Fresh.nextId())
 
@@ -662,6 +760,7 @@ object Term {
 
 @branch
 trait Type extends Tree
+
 object Type {
 
   @branch
@@ -683,12 +782,14 @@ object Type {
   class Project(qual: Type, name: Type.Name) extends Type.Ref
   @ast
   class Singleton(ref: Term.Ref) extends Type.Ref
+
   @ast
   class Apply(tpe: Type, argClause: ArgClause @nonEmpty) extends Type with Member.Apply {
     @replacedField("4.6.0")
     final def args: List[Type] = argClause.values
     override def fun: Tree = tpe
   }
+
   @ast
   class ApplyInfix(lhs: Type, op: Name, rhs: Type) extends Type with Member.Infix {
     override final def arg: Tree = rhs
@@ -714,6 +815,7 @@ object Type {
     def paramClause: FuncParamClause
     def res: Type
   }
+
   @ast
   class PureFunction(paramClause: FuncParamClause, res: Type) extends PureFunctionType
   @ast
@@ -766,18 +868,22 @@ object Type {
   private[meta] class And(lhs: Type, rhs: Type) extends Type
   @deprecated("Or unused, replaced by ApplyInfix", "4.5.1") @ast
   private[meta] class Or(lhs: Type, rhs: Type) extends Type
+
   @ast
   class Refine(tpe: Option[Type], body: Stat.Block) extends Type with Tree.WithStatsBlock {
     @replacedField("4.9.9")
     override final def stats: List[Stat] = body.stats
   }
+
   @ast
   class Existential(tpe: Type, body: Stat.Block) extends Type with Tree.WithStatsBlock {
     @replacedField("4.9.9")
     override final def stats: List[Stat] = body.stats
   }
+
   @ast
   class Annotate(tpe: Type, annots: List[Mod.Annot] @nonEmpty) extends Type
+
   @ast
   class Lambda(tparamClause: ParamClause, tpe: Type)
       extends Type with Tree.WithTParamClause with Member.Function {
@@ -786,41 +892,51 @@ object Type {
     override def paramClause: Member.SyntaxValuesClause = tparamClause
     override final def body: Tree = tpe
   }
+
   @ast
   class AnonymousLambda(tpe: Type) extends Type
   @ast
   class Macro(body: Term) extends Type with Tree.WithBody
+
   @deprecated("Method type syntax is no longer supported in any dialect", "4.4.3") @ast
   private[meta] class Method(paramClauses: Seq[Term.ParamClause], tpe: Type) extends Type {
     @replacedField("4.6.0")
     final def paramss: List[List[Term.Param]] = paramClauses.map(_.values).toList
   }
+
   @deprecated("Placeholder replaced with AnonymousParam and Wildcard", ">4.5.13") @branch
   trait Placeholder extends Type {
     private[meta] def bounds: Bounds
     private[meta] def copy(bounds: Bounds = this.bounds): Placeholder
   }
+
   @deprecated("Placeholder replaced with AnonymousParam and Wildcard", ">4.5.13")
   private[meta] object Placeholder {
+
     private[meta] object Impl {
       private[meta] object Initial
+
       private[meta] object Quasi {
         private[meta] object Initial
         private[meta] object TypePlaceholderImplQuasiImpl
         private[meta] object sharedClassifier
       }
+
       private[meta] object TypePlaceholderImplImpl
       private[meta] object sharedClassifier
     }
+
     @inline
     private[meta] def apply(bounds: Bounds): Placeholder = ???
     @inline
     private[meta] final def unapply(tree: Placeholder): Option[Bounds] = ???
   }
+
   @ast
   class PatWildcard extends Type
   @ast
   class Wildcard(bounds: Bounds) extends Placeholder
+
   @ast
   class AnonymousParam(variant: Option[Mod.Variant]) extends Placeholder {
     @deprecated("Placeholder replaced with AnonymousParam and Wildcard", ">4.5.13")
@@ -828,6 +944,7 @@ object Type {
     @deprecated("Placeholder replaced with AnonymousParam and Wildcard", ">4.5.13")
     override private[meta] def copy(bounds: Bounds): Placeholder = ???
   }
+
   @ast
   class Bounds(
       lo: Option[Type],
@@ -837,9 +954,11 @@ object Type {
       @newField("4.12.3")
       view: List[Type] = Nil,
   ) extends Tree
+
   object Bounds {
     val empty: Bounds = Bounds(None, None)
   }
+
   @ast
   class BoundsAlias(name: Type.Name, bounds: Type) extends Type.Ref
 
@@ -848,6 +967,7 @@ object Type {
     def tpe: Type
     override def res: Type = tpe
   }
+
   @ast
   class ByName(tpe: Type) extends ByNameType
   @ast
@@ -857,6 +977,7 @@ object Type {
   class Repeated(tpe: Type) extends Type with Tree.Repeated {
     final def body: Type = tpe
   }
+
   @ast
   class Var(name: Name) extends Type with Member.Type
 
@@ -949,12 +1070,14 @@ object Type {
 
 @branch
 trait Pat extends Tree
+
 object Pat {
 
   @ast
   class ArgClause(values: List[Pat]) extends Member.ArgClause with Tree.WithPats {
     override final def pats: List[Pat] = values
   }
+
   @ast
   class Var(name: Term.Name) extends Pat with Member.Term
   @ast
@@ -965,35 +1088,42 @@ object Pat {
   class Bind(lhs: Pat, rhs: Pat) extends Pat
   @ast
   class Alternative(lhs: Pat, rhs: Pat) extends Pat
+
   @ast
   class Tuple(args: List[Pat]) extends Pat with Member.Tuple with Tree.WithPats {
     override final def pats: List[Pat] = args
   }
+
   @ast
   class Repeated(name: Term.Name) extends Pat with Tree.Repeated {
     final def body: Term.Name = name
   }
+
   @ast
   class Extract(fun: Term, argClause: ArgClause) extends Pat with Member.Apply {
     @replacedField("4.6.0")
     final def args: List[Pat] = argClause.values
   }
+
   @ast
   class ExtractInfix(lhs: Pat, op: Term.Name, argClause: ArgClause) extends Pat with Member.Infix {
     @replacedField("4.6.0")
     final def rhs: List[Pat] = argClause.values
     override def arg: Tree = argClause
   }
+
   @ast
   class Interpolate(prefix: Term.Name, parts: List[Lit] @nonEmpty, args: List[Pat]) extends Pat
   @ast
   class Xml(parts: List[Lit] @nonEmpty, args: List[Pat]) extends Pat
   @ast
   class Typed(lhs: Pat, rhs: Type) extends Pat
+
   @ast
   class Assign(name: Term.Name, rhs: Pat) extends Pat with Tree.WithBody {
     override def body: Tree = rhs
   }
+
   @ast
   class Macro(body: Term) extends Pat with Tree.WithBody
   @ast
@@ -1008,12 +1138,14 @@ trait Member extends Tree {
   def name: Name
   final def isNameAnonymous: Boolean = name.isAnonymous
 }
+
 object Member {
 
   @branch
   trait Term extends Member {
     def name: sm.Term.Name
   }
+
   @branch
   trait Type extends Member {
     def name: sm.Type.Name
@@ -1036,6 +1168,7 @@ object Member {
   trait Param extends Member {
     def mods: List[Mod]
   }
+
   @branch
   trait ParamClause extends SyntaxValuesClause {
     def values: List[Param]
@@ -1055,28 +1188,35 @@ object Member {
         paramClauseGroup: Option[ParamClauseGroup],
     ): List[List[sm.Term.Param]] = paramClauseGroup
       .fold(List.empty[List[sm.Term.Param]])(_.paramClauses.map(_.values))
+
     private[meta] def toParamss(
         paramClauseGroups: List[ParamClauseGroup],
     ): List[List[sm.Term.Param]] = toParamss(paramClauseGroups.headOption)
+
   }
 
   private[meta] object ParamClauseGroupCtor {
+
     def apply(
         tparams: List[sm.Type.Param],
         paramss: List[List[sm.Term.Param]],
     ): Option[ParamClauseGroup] =
       if (tparams.isEmpty && paramss.isEmpty) None
       else Some(ParamClauseGroup(tparamClause = tparams, paramClauses = paramss))
+
   }
 
   private[meta] object ParamClauseGroupsCtorGiven {
+
     def apply(
         tparams: List[sm.Type.Param],
         sparams: List[List[sm.Term.Param]],
     ): List[Member.ParamClauseGroup] = ParamClauseGroupsCtor(tparams, sparams)
+
   }
 
   private[meta] object ParamClauseGroupsCtor {
+
     def apply(
         tparams: List[sm.Type.Param],
         paramss: List[List[sm.Term.Param]],
@@ -1118,10 +1258,13 @@ object Member {
 
 @branch
 trait Decl extends Stat
+
 object Decl {
+
   @ast
   class Val(mods: List[Mod], pats: List[Pat] @nonEmpty, decltpe: sm.Type)
       extends Decl with Stat.WithMods with Tree.WithPats with Tree.WithDeclTpe
+
   @ast
   class Var(mods: List[Mod], pats: List[Pat] @nonEmpty, decltpe: sm.Type)
       extends Decl with Stat.WithMods with Tree.WithPats with Tree.WithDeclTpe
@@ -1167,6 +1310,7 @@ object Decl {
     def paramClauseGroups: List[Member.ParamClauseGroup]
     def decltpe: sm.Type
   }
+
   @ast
   class GivenAnonymous(
       mods: List[Mod],
@@ -1174,6 +1318,7 @@ object Decl {
       paramClauseGroups: List[Member.ParamClauseGroup],
       decltpe: sm.Type,
   ) extends GivenLike
+
   @ast
   class Given(
       mods: List[Mod],
@@ -1195,6 +1340,7 @@ object Decl {
 
 @branch
 trait Defn extends Stat
+
 object Defn {
 
   @ast
@@ -1207,6 +1353,7 @@ object Defn {
     def apply(rhs: Option[Term]): Term = rhs.getOrElse(Term.Placeholder())
     def toOpt(body: Term): Option[Term] = if (body.is[Term.Placeholder]) None else Some(body)
   }
+
   @ast
   class Var(
       mods: List[Mod],
@@ -1218,6 +1365,7 @@ object Defn {
     @replacedField("4.7.2")
     final def rhs: Option[Term] = VarRhsCtor.toOpt(body)
   }
+
   @ast
   class Given(
       mods: List[Mod],
@@ -1234,6 +1382,7 @@ object Defn {
     @replacedField("4.12.0")
     final def paramClauseGroup: Option[Member.ParamClauseGroup] = paramClauseGroups.headOption
   }
+
   @ast
   class Enum(
       mods: List[Mod],
@@ -1250,6 +1399,7 @@ object Defn {
     @replacedField("4.6.0")
     final def tparams: List[sm.Type.Param] = tparamClause.values
   }
+
   @ast
   class EnumCase(
       mods: List[Mod],
@@ -1261,8 +1411,10 @@ object Defn {
     @replacedField("4.6.0")
     final def tparams: List[sm.Type.Param] = tparamClause.values
   }
+
   @ast
   class RepeatedEnumCase(mods: List[Mod], cases: List[Term.Name]) extends Defn with Stat.WithMods
+
   @ast
   class GivenAlias(
       mods: List[Mod],
@@ -1284,6 +1436,7 @@ object Defn {
     @replacedField("4.12.0")
     final def paramClauseGroup: Option[Member.ParamClauseGroup] = paramClauseGroups.headOption
   }
+
   @ast
   class ExtensionGroup(
       @replacesFields("4.6.0", Member.ParamClauseGroupCtor)
@@ -1358,6 +1511,7 @@ object Defn {
     @replacedField("4.6.0")
     final def tparams: List[sm.Type.Param] = tparamClause.values
   }
+
   @ast
   class Class(
       mods: List[Mod],
@@ -1374,6 +1528,7 @@ object Defn {
     @replacedField("4.6.0")
     final def tparams: List[sm.Type.Param] = tparamClause.values
   }
+
   @ast
   class Trait(
       mods: List[Mod],
@@ -1390,6 +1545,7 @@ object Defn {
     @replacedField("4.6.0")
     final def tparams: List[sm.Type.Param] = tparamClause.values
   }
+
   @ast
   class Object(mods: List[Mod], name: Term.Name, templ: Template)
       extends Defn with Member.Term with Stat.WithMods with Stat.WithTemplate
@@ -1398,18 +1554,23 @@ object Defn {
 
 @ast
 class Pkg(ref: Term.Ref, body: Pkg.Body) extends Member.Term with Stat with Tree.WithStats {
+
   def name: Term.Name = ref match {
     case ref: Term.Name => ref
     case ref: Term.Select => ref.name
     case ref => throw new InvariantFailedException(s"Invalid package name: $ref")
   }
+
   @replacedField("4.9.9")
   override final def stats: List[Stat] = body.stats
 }
+
 object Pkg {
+
   @ast
   class Object(mods: List[Mod], name: Term.Name, templ: Template)
       extends Member.Term with Stat with Stat.WithMods with Stat.WithTemplate
+
   @ast
   class Body(stats: List[Stat]) extends Tree.Block
 }
@@ -1419,7 +1580,9 @@ object Pkg {
 // "every definition and every reference should carry a name".
 @branch
 trait Ctor extends Tree with Member
+
 object Ctor {
+
   @ast
   class Primary(mods: List[Mod], name: Name, paramClauses: Seq[Term.ParamClause])
       extends Ctor with Tree.WithParamClauses {
@@ -1431,6 +1594,7 @@ object Ctor {
   class Block(init: Init, stats: List[Stat]) extends Tree.Block {
     override private[meta] final def allElems: List[Tree] = init :: stats
   }
+
   private[meta] object BlockCtor {
     def apply(init: Init, stats: List[Stat]): Block = Block(init = init, stats = stats)
   }
@@ -1450,6 +1614,7 @@ object Ctor {
     @replacedField("4.9.9", pos = 4)
     final def stats: List[Stat] = body.stats
   }
+
 }
 
 // NOTE: The name here is always Name.Anonymous.
@@ -1466,18 +1631,23 @@ class Self(name: Name, decltpe: Option[Type]) extends Member with Tree.WithDeclT
 }
 
 object Template {
+
   @ast
   class Body(selfOpt: Option[Self], stats: List[Stat]) extends Tree.Block {
     final def isEmpty: Boolean = stats.isEmpty && selfOpt.isEmpty
+
     override private[meta] final def allElems: List[Tree] = selfOpt match {
       case None => stats
       case Some(self) => self :: stats
     }
+
   }
+
   private[meta] object BodyCtor {
     def apply(self: Self, stats: List[Stat]): Body =
       Body(selfOpt = if (self.isEmpty) None else Some(self), stats = stats)
   }
+
   private[meta] def self(body: Body): Self = body.selfOpt.getOrElse(Self(Name.Anonymous(), None))
 }
 
@@ -1490,11 +1660,13 @@ class Template(
     @newField("4.4.0")
     derives: List[Type] = Nil,
 ) extends Tree with Tree.WithStats {
+
   @replacedField("4.9.9")
   final def early: List[Stat] = earlyClause match {
     case None => Nil
     case Some(x) => x.stats
   }
+
   @replacedField("4.9.9", pos = 2)
   final def self: Self = Template.self(body)
   @replacedField("4.9.9", pos = 3)
@@ -1503,6 +1675,7 @@ class Template(
 
 @branch
 trait Mod extends Tree
+
 object Mod {
 
   @branch
@@ -1511,15 +1684,18 @@ object Mod {
   trait ArgsType extends Mod
   @branch
   trait ParamsType extends Mod
+
   @ast
   class Annot(init: Init) extends Mod {
     @deprecated("Use init instead", "1.9.0")
     private[meta] def body = init
   }
+
   @branch
   trait WithWithin extends Mod {
     def within: Ref
   }
+
   @ast
   class Private(within: Ref) extends Mod with WithWithin
   @ast
@@ -1571,13 +1747,16 @@ object Mod {
 
 @branch
 trait Enumerator extends Tree
+
 object Enumerator {
+
   @branch
   trait Assign extends Enumerator with Tree.WithBody {
     def pat: Pat
     def rhs: Term
     override def body: Tree = rhs
   }
+
   @ast
   class Generator(pat: Pat, rhs: Term) extends Assign
   @ast
@@ -1592,6 +1771,7 @@ object Enumerator {
 trait ImportExportStat extends Stat {
   def importers: List[Importer]
 }
+
 @ast
 class Import(importers: List[Importer] @nonEmpty) extends ImportExportStat
 @ast
@@ -1607,6 +1787,7 @@ class Importer(ref: Term.Ref, clause: Importee.ClauseLike) extends Tree {
 trait Importee extends Tree with Ref with Importee.ClauseLike {
   override def importees: List[Importee] = this :: Nil
 }
+
 object Importee {
   @ast
   class Wildcard() extends Importee
@@ -1625,10 +1806,12 @@ object Importee {
   trait ClauseLike extends Tree {
     def importees: List[Importee]
   }
+
   @ast
   class Clause(values: List[Importee] @nonEmpty) extends ClauseLike with Member.SyntaxValuesClause {
     override final def importees: List[Importee] = values
   }
+
 }
 
 @branch
@@ -1636,9 +1819,11 @@ trait CaseTree extends Tree with Tree.WithBody {
   def pat: Tree
   def body: Tree
 }
+
 @ast
 class Case(pat: Pat, cond: Option[Term], body: Term)
     extends CaseTree with Tree.WithCondOpt with Tree.WithBody
+
 @ast
 class TypeCase(pat: Type, body: Type) extends CaseTree
 
@@ -1649,6 +1834,7 @@ class Source(stats: List[Stat]) extends Tree with Tree.WithStats with Tree.Block
 class MultiSource(sources: List[Source]) extends Tree
 
 package internal.trees {
+
   // NOTE: Quasi is a base trait for a whole bunch of classes.
   // Every root, branch and ast trait/class among scala.meta trees (except for quasis themselves)
   // has a corresponding quasi, e.g. Term.Quasi or Type.Quasi.

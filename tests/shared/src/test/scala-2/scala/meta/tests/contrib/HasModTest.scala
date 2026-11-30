@@ -14,4 +14,5 @@ class HasModTest extends FunSuite {
     assert(q"lazy val x = 2".hasMod(mod"lazy"))
     assert(!q"val x = 2".hasMod(mod"lazy"))
   }
+
 }

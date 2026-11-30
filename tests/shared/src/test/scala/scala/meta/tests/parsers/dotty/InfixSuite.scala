@@ -17,6 +17,7 @@ class InfixSuite extends BaseDottySuite {
       tname("param"),
     )),
   )
+
   test("infix-type-complex") {
     runTestAssert[Stat](
       """|class A:
