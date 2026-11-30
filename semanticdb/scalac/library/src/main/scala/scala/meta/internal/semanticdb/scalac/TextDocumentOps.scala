@@ -2248,7 +2248,7 @@ trait TextDocumentOps {
               // the qualifier of a default argument may have its offset at another name
               if (!t.qualifier.pos.isRange) isVisited += t.qualifier
               tryFindMtree(t)
-            } else if (isSyntheticName(t)) tryFindSynthetic(t)
+            } else if (isSyntheticForName(t) || isSyntheticOtherName(t)) tryFindSynthetic(t)
             else tryFindMtree(t)
           case _ => tryFindMtree(t)
         }
@@ -2411,10 +2411,8 @@ trait TextDocumentOps {
             syn(pos, s.SelectTree(qual, Some(gt.toSemanticId)), usePos)
           def resPos(pos: s.Range) = res(pos.toSemanticOriginal, pos)
           val qual = gt.qualifier
-          if (gt.pos == qual.pos)
-            if (isForName(gt.name)) res(cachedForOrOrig(qual), qual.toRange)
-            else if (isOtherName(gt.name)) resPos(qual.toRange)
-            else null
+          if (isSyntheticForName(gt)) res(cachedForOrOrig(qual), qual.toRange)
+          else if (isSyntheticOtherName(gt)) resPos(qual.toRange)
           else if (gt.pos.isTransparent && !qual.pos.isRange && isOpAssignCall(gt))
             resPos(gt.toRange) // a(i) += v: `a`'s range is moved to `a.update` instead
           else null
@@ -2671,8 +2669,11 @@ trait TextDocumentOps {
     case _ => false
   }
 
-  private def isSyntheticName(gt: g.Select, ifOther: Boolean = true): Boolean =
-    gt.pos == gt.qualifier.pos && (isForName(gt.name) || ifOther && isOtherName(gt.name))
+  private def isSyntheticForName(gt: g.Select): Boolean = isForName(gt.name) &&
+    gt.pos == gt.qualifier.pos
+
+  private def isSyntheticOtherName(gt: g.Select): Boolean = isOtherName(gt.name) &&
+    gt.pos == gt.qualifier.pos
 
   /** the source range of `gt` with the lifted operand that it refers to, or `NoPosition` */
   @tailrec
@@ -2714,7 +2715,7 @@ trait TextDocumentOps {
 
   private def isForFun(gt: g.Tree): Boolean = {
     val t = funSelect(gt)
-    (null ne t) && isSyntheticName(t, ifOther = false)
+    (null ne t) && isSyntheticForName(t)
   }
 
   /** the `map`, `flatMap`, `foreach` or `withFilter` that scalac calls for a `for`, or null */
