@@ -838,28 +838,32 @@ trait TextDocumentOps {
           }
 
           // in a macro expansion, bind a definition only to the written one that it stands for
-          if (!gpos.isRange) mexpansions.getOrNull(gpoint) match {
-            case null =>
-            case mannottee =>
-              if (gtree.isInstanceOf[g.MemberDef]) {
-                val mdef = mwrittenDefCached(gsym, mannottee, gpoint)
-                if (null ne mdef) {
-                  success(mdefName(mdef), gsym)
-                  mdef match { // 2.12 puts the primary constructor past the class
-                    case t: m.Defn.Class => success(t.ctor.name, gsym.primaryConstructor)
-                    case _ =>
-                  }
-                }
-              }
-              return
-          }
+          val mannottee = if (gpos.isRange) null else mexpansions.getOrNull(gpoint)
+          val checkEvidence = isAddedEvidence
 
-          gtree match {
-            case _: g.ClassDef => defineEvidence(gsym.primaryConstructor, gpoint)
+          def defineEvidences(mpoint: Int): Unit = gtree match {
+            case _: g.ClassDef => defineEvidence(gsym.primaryConstructor, mpoint, checkEvidence)
             case _: g.DefDef if !gsym.isSynthetic && !gsym.isConstructor =>
-              defineEvidence(gsym, gpoint)
+              defineEvidence(gsym, mpoint, checkEvidence)
             case _ =>
           }
+
+          if (null ne mannottee) {
+            if (gtree.isInstanceOf[g.MemberDef]) {
+              val mdef = mwrittenDefCached(gsym, mannottee, gpoint)
+              if (null ne mdef) {
+                val mname = mdefName(mdef)
+                success(mname, gsym)
+                mdef match { // 2.12 puts the primary constructor past the class
+                  case t: m.Defn.Class => success(t.ctor.name, gsym.primaryConstructor)
+                  case _ =>
+                }
+              }
+            }
+            return
+          }
+
+          defineEvidences(gpoint)
 
           (gtree match {
             case gtree: g.Template => gtree.body.iterator.map(_.symbol)
@@ -1457,7 +1461,7 @@ trait TextDocumentOps {
                   case (mp, gp) => mp.decltpe.foreach(tryFindTermDecl(mp.name, _, gp))
                 }
                 while (gparams.hasNext) gparams.next() // drain
-                defineEvidence(mtparams, gevidence, findTypes = true)
+                defineEvidence(mtparams, gevidence, findTypes = true)(isAddedEvidence)
               }
             }
           case _ =>
@@ -1467,8 +1471,10 @@ trait TextDocumentOps {
             case x: m.Pat.Var => findByName(gsyms, x.name).foreach(tryFindTermDecl(x.name, mtpe, _))
             case _ =>
           }
+        private final val isAddedEvidence: g.Symbol => Boolean =
+          x => x.isImplicit && (x.isSynthetic || x.owner.isConstructor)
         // the evidence comes first in the last parameter list of `gmethod`, defined at `mpoint`
-        private def defineEvidence(gmethod: g.Symbol, mpoint: Int): Unit = {
+        private def defineEvidence(gmethod: g.Symbol, mpoint: Int, f: g.Symbol => Boolean): Unit = {
           val mtparams = mnameAt(mpoint).parentOrNull match {
             case t: m.Tree.WithParamClauseGroups => t.paramClauseGroups
                 .flatMap(_.tparamClause.values)
@@ -1477,19 +1483,18 @@ trait TextDocumentOps {
             case t: m.Tree.WithTParamClause => t.tparamClause.values
             case _ => Nil
           }
-          if (mtparams.nonEmpty) gmethod.paramss.lastOption
-            .foreach(defineEvidence(mtparams, _, findTypes = false))
+          val gparams = if (mtparams.isEmpty) null else gmethod.paramss.lastOrNull
+          if (null ne gparams) defineEvidence(mtparams, gparams, findTypes = false)(f)
         }
         // scalac types `A <% B` as `A => B` and `A: B` as `B[A]`, in the order of the bounds
         private def defineEvidence(
             mtparams: Iterable[m.Type.Param],
             gparams: Iterable[g.Symbol],
             findTypes: Boolean,
-        ): Unit = {
+        )(f: g.Symbol => Boolean): Unit = {
           /* stop at a parameter that scalac did not add for a bound
            * (NB: the parameters of a constructor lose their `SYNTHETIC`) */
-          val gps = gparams.iterator
-            .takeWhile(x => x.isImplicit && (x.isSynthetic || x.owner.isConstructor))
+          val gps = gparams.iterator.takeWhile(f)
           val mtps = mtparams.iterator
           while (mtps.hasNext && gps.hasNext) {
             val mbounds = mtps.next().bounds
@@ -1520,8 +1525,9 @@ trait TextDocumentOps {
               res.result()
             case _ => Nil
           }
+          val mpos = mtpe.pos.trunc(0)
           val sdef = if (fields.isEmpty) ssym else Symbols.Multi(ssym :: fields)
-          addOccurrenceFromSemantic(mtpe.pos.trunc(0), sdef, Role.DEFINITION)
+          addOccurrenceFromSemantic(mpos, sdef, Role.DEFINITION)
         }
         private def tryFindTermDecl(mname: m.Name, mtpe: m.Type, gsym: g.Symbol): Unit = {
           success(mname, gsym)
