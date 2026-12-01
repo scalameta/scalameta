@@ -1,6 +1,10 @@
 package scala.meta.tests.semanticdb
 
-class ExistentialTypesSuite extends SemanticdbSuite {
+import scala.meta.internal.metap.PrinterSymtab
+import scala.meta.internal.semanticdb as s
+import scala.meta.metap.Format
+
+class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
 
   private def symbols(name: String, code: String, expected: String)(implicit
       loc: munit.Location,
@@ -9,6 +13,22 @@ class ExistentialTypesSuite extends SemanticdbSuite {
   private def occurrences(name: String, code: String, expected: String)(implicit
       loc: munit.Location,
   ): Unit = checkSection(s"$name: occurrences", code, expected, "Occurrences")
+
+  private val serializable =
+    if (ScalaVersion.is212) "scala/Serializable#" else "java/io/Serializable#"
+
+  /** `symbol` and its notes, from metac and from metacp */
+  private def metacp(name: String, code: String, symbol: String, metac: String, metacp: String)(
+      implicit loc: munit.Location,
+  ): Unit = test(s"$name: metacp") {
+    val classes = compile(code)
+    def show(infos: Map[String, s.SymbolInformation]) = {
+      val printerSymtab: PrinterSymtab = infos.get(_)
+      s.Print.info(Format.Detailed, infos(symbol), printerSymtab)
+    }
+    assertNoDiff(show(symtab(classes)), metac, "metac")
+    assertNoDiff(show(symtab(convert(classes))), metacp, "metacp")
+  }
 
   symbols(
     "existential value in a local type alias",
@@ -7268,6 +7288,936 @@ class ExistentialTypesSuite extends SemanticdbSuite {
        |[4:18..4:21): Int => scala/Int#
        |[4:22..4:22):  => _empty_/e96#`<init>`().
        |[4:23..4:24): c => _empty_/e96#c.
+       |""".stripMargin,
+  )
+
+  symbols(
+    "a `?` wildcard in classOf, seen from two instantiations of the class",
+    """|class e97[A] {
+       |  val c = classOf[List[? <: A]]
+       |}
+       |object e97o {
+       |  val d = new e97[Int].c
+       |}
+       |""".stripMargin,
+    """|_empty_/e97# => class e97[A] extends AnyRef { +2 decls }
+       |  A => _empty_/e97#[A]
+       |  AnyRef => scala/AnyRef#
+       |_empty_/e97#[A] => typeparam A
+       |_empty_/e97#`<init>`(). => primary ctor <init>()
+       |_empty_/e97#c. => val method c: Class[List[?$1] forSome { type ?$1 <: A }]
+       |  Class => java/lang/Class#
+       |  List => scala/package.List#
+       |  ?$1 => local0
+       |  A => _empty_/e97#[A]
+       |_empty_/e97o. => final object e97o extends AnyRef { +1 decls }
+       |  AnyRef => scala/AnyRef#
+       |_empty_/e97o.d. => val method d: Class[List[?$1] forSome { type ?$1 <: A }]
+       |  Class => java/lang/Class#
+       |  List => scala/package.List#
+       |  ?$1 => local0
+       |  A => _empty_/e97#[A]
+       |local0 => abstract type ?$1 <: A
+       |  A => _empty_/e97#[A]
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a `?` wildcard in classOf, seen from two instantiations of the class",
+    """|class e97[A] {
+       |  val c = classOf[List[? <: A]]
+       |}
+       |object e97o {
+       |  val d = new e97[Int].c
+       |}
+       |""".stripMargin,
+    """|[0:6..0:9): e97 <= _empty_/e97#
+       |[0:10..0:11): A <= _empty_/e97#[A]
+       |[0:13..0:13):  <= _empty_/e97#`<init>`().
+       |[1:6..1:7): c <= _empty_/e97#c.
+       |[1:10..1:17): classOf => scala/Predef.classOf().
+       |[1:18..1:22): List => scala/package.List#
+       |[1:23..1:24): ? <= local0
+       |[1:28..1:29): A => _empty_/e97#[A]
+       |[3:7..3:11): e97o <= _empty_/e97o.
+       |[4:6..4:7): d <= _empty_/e97o.d.
+       |[4:14..4:17): e97 => _empty_/e97#
+       |[4:18..4:21): Int => scala/Int#
+       |[4:22..4:22):  => _empty_/e97#`<init>`().
+       |[4:23..4:24): c => _empty_/e97#c.
+       |""".stripMargin,
+  )
+
+  symbols(
+    "`?` and `_` wildcards in a pattern",
+    """|class e98 {
+       |  def f(x: Any): Unit = x match { case y: List[?] => ; case z: Set[_] => }
+       |}
+       |""".stripMargin,
+    """|_empty_/e98# => class e98 extends AnyRef { +2 decls }
+       |  AnyRef => scala/AnyRef#
+       |_empty_/e98#`<init>`(). => primary ctor <init>()
+       |_empty_/e98#f(). => method f(x: Any): Unit
+       |  x => _empty_/e98#f().(x)
+       |  Any => scala/Any#
+       |  Unit => scala/Unit#
+       |_empty_/e98#f().(x) => param x: Any
+       |  Any => scala/Any#
+       |local0 => val local y: List[_]
+       |  List => scala/package.List#
+       |  _ => local1
+       |local1 => abstract type _
+       |local2 => val local z: Set[_]
+       |  Set => scala/Predef.Set#
+       |  _ => local3
+       |local3 => abstract type _
+       |""".stripMargin,
+  )
+
+  metacp(
+    "`?` and `_` wildcards of a method",
+    """|trait e99 { def f(x: List[?], y: List[_]): Any }
+       |""".stripMargin,
+    "_empty_/e99#f().",
+    metac =
+      """|_empty_/e99#f(). => abstract method f(x: List[?$1] forSome { type ?$1 }, y: List[_] forSome { type _ }): Any
+         |  x => _empty_/e99#f().(x)
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |  y => _empty_/e99#f().(y)
+         |  _ => local1
+         |  Any => scala/Any#
+         |""".stripMargin,
+    metacp =
+      """|_empty_/e99#f(). => abstract method f(x: List[?$1] forSome { type ?$1 }, y: List[_] forSome { type _ }): Any
+         |  x => _empty_/e99#f().(x)
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |  y => _empty_/e99#f().(y)
+         |  _ => local1
+         |  Any => scala/Any#
+         |""".stripMargin,
+  )
+
+  metacp(
+    "a default argument of a method named `?`",
+    """|trait e100 { def ?(x: Int = 1): Int }
+       |""".stripMargin,
+    "_empty_/e100#`?$default$1`().",
+    metac =
+      """|_empty_/e100#`?$default$1`(). => synthetic method ?$default$1: Int @uncheckedVariance
+         |  Int => scala/Int#
+         |  uncheckedVariance => scala/annotation/unchecked/uncheckedVariance#
+         |""".stripMargin,
+    metacp =
+      """|_empty_/e100#`?$default$1`(). => synthetic method ?$default$1: Int @uncheckedVariance
+         |  Int => scala/Int#
+         |  uncheckedVariance => scala/annotation/unchecked/uncheckedVariance#
+         |""".stripMargin,
+  )
+
+  symbols(
+    "a `?` wildcard of a case class",
+    """|case class e101(a: List[?])
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|_empty_/e101# => case class e101 extends AnyRef with Product with Serializable { +12 decls }
+         |  AnyRef => scala/AnyRef#
+         |  Product => scala/Product#
+         |  Serializable => scala/Serializable#
+         |_empty_/e101#`<init>`(). => primary ctor <init>(val a: List[?$1] forSome { type ?$1 })
+         |  a => _empty_/e101#`<init>`().(a)
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |_empty_/e101#`<init>`().(a) => val param a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |_empty_/e101#a. => val method a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local1
+         |_empty_/e101#canEqual(). => synthetic method canEqual(x$1: Any): Boolean <: scala/Equals#canEqual().
+         |  x$1 => _empty_/e101#canEqual().(x$1)
+         |  Any => scala/Any#
+         |  Boolean => scala/Boolean#
+         |_empty_/e101#canEqual().(x$1) => synthetic param x$1: Any
+         |  Any => scala/Any#
+         |_empty_/e101#copy$default$1(). => synthetic method copy$default$1: List[Any] @uncheckedVariance
+         |  List => scala/collection/immutable/List#
+         |  Any => scala/Any#
+         |  uncheckedVariance => scala/annotation/unchecked/uncheckedVariance#
+         |_empty_/e101#copy(). => synthetic method copy(a: List[?$1] forSome { type ?$1 }): e101
+         |  a => _empty_/e101#copy().(a)
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |  e101 => _empty_/e101#
+         |_empty_/e101#copy().(a) => default param a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |_empty_/e101#equals(). => synthetic override method equals(x$1: Any): Boolean <: scala/Equals#equals()., java/lang/Object#equals()., scala/Any#equals().
+         |  x$1 => _empty_/e101#equals().(x$1)
+         |  Any => scala/Any#
+         |  Boolean => scala/Boolean#
+         |_empty_/e101#equals().(x$1) => synthetic param x$1: Any
+         |  Any => scala/Any#
+         |_empty_/e101#hashCode(). => synthetic override method hashCode(): Int <: java/lang/Object#hashCode()., scala/Any#hashCode().
+         |  Int => scala/Int#
+         |_empty_/e101#productArity(). => synthetic method productArity: Int <: scala/Product#productArity().
+         |  Int => scala/Int#
+         |_empty_/e101#productElement(). => synthetic method productElement(x$1: Int): Any <: scala/Product#productElement().
+         |  x$1 => _empty_/e101#productElement().(x$1)
+         |  Int => scala/Int#
+         |  Any => scala/Any#
+         |_empty_/e101#productElement().(x$1) => synthetic param x$1: Int
+         |  Int => scala/Int#
+         |_empty_/e101#productIterator(). => synthetic override method productIterator: Iterator[Any] <: scala/Product#productIterator().
+         |  Iterator => scala/collection/Iterator#
+         |  Any => scala/Any#
+         |_empty_/e101#productPrefix(). => synthetic override method productPrefix: String <: scala/Product#productPrefix().
+         |  String => java/lang/String#
+         |_empty_/e101#toString(). => synthetic override method toString(): String <: java/lang/Object#toString()., scala/Any#toString().
+         |  String => java/lang/String#
+         |_empty_/e101. => synthetic final object e101 extends AbstractFunction1[List[?$1] forSome { type ?$1 }, e101] with Serializable { +4 decls }
+         |  AbstractFunction1 => scala/runtime/AbstractFunction1#
+         |  List => scala/package.List#
+         |  ?$1 => local2
+         |  e101 => _empty_/e101#
+         |  Serializable => scala/Serializable#
+         |_empty_/e101.apply(). => synthetic method apply(a: List[?$1] forSome { type ?$1 }): e101 <: scala/Function1#apply().
+         |  a => _empty_/e101.apply().(a)
+         |  List => scala/package.List#
+         |  ?$1 => local3
+         |  e101 => _empty_/e101#
+         |_empty_/e101.apply().(a) => param a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local3
+         |_empty_/e101.readResolve(). => private synthetic method readResolve(): Object
+         |  Object => java/lang/Object#
+         |_empty_/e101.toString(). => synthetic final override method toString(): String <: scala/Function1#toString()., java/lang/Object#toString()., scala/Any#toString().
+         |  String => java/lang/String#
+         |_empty_/e101.unapply(). => synthetic method unapply(x$0: e101): Option[List[?$1] forSome { type ?$1 }]
+         |  x$0 => _empty_/e101.unapply().(x$0)
+         |  e101 => _empty_/e101#
+         |  Option => scala/Option#
+         |  List => scala/package.List#
+         |  ?$1 => local4
+         |_empty_/e101.unapply().(x$0) => synthetic param x$0: e101
+         |  e101 => _empty_/e101#
+         |local1 => synthetic abstract type ?$1
+         |""".stripMargin
+    else
+      """|_empty_/e101# => case class e101 extends AnyRef with Product with Serializable { +13 decls }
+         |  AnyRef => scala/AnyRef#
+         |  Product => scala/Product#
+         |  Serializable => scala/package.Serializable#
+         |_empty_/e101#`<init>`(). => primary ctor <init>(val a: List[?$1] forSome { type ?$1 })
+         |  a => _empty_/e101#`<init>`().(a)
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |_empty_/e101#`<init>`().(a) => val param a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |_empty_/e101#a. => val method a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local1
+         |_empty_/e101#canEqual(). => synthetic method canEqual(x$1: Any): Boolean <: scala/Equals#canEqual().
+         |  x$1 => _empty_/e101#canEqual().(x$1)
+         |  Any => scala/Any#
+         |  Boolean => scala/Boolean#
+         |_empty_/e101#canEqual().(x$1) => synthetic param x$1: Any
+         |  Any => scala/Any#
+         |_empty_/e101#copy$default$1(). => synthetic method copy$default$1: List[Any] @uncheckedVariance
+         |  List => scala/collection/immutable/List#
+         |  Any => scala/Any#
+         |  uncheckedVariance => scala/annotation/unchecked/uncheckedVariance#
+         |_empty_/e101#copy(). => synthetic method copy(a: List[?$1] forSome { type ?$1 }): e101
+         |  a => _empty_/e101#copy().(a)
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |  e101 => _empty_/e101#
+         |_empty_/e101#copy().(a) => default param a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |_empty_/e101#equals(). => synthetic override method equals(x$1: Any): Boolean <: scala/Equals#equals()., java/lang/Object#equals()., scala/Any#equals().
+         |  x$1 => _empty_/e101#equals().(x$1)
+         |  Any => scala/Any#
+         |  Boolean => scala/Boolean#
+         |_empty_/e101#equals().(x$1) => synthetic param x$1: Any
+         |  Any => scala/Any#
+         |_empty_/e101#hashCode(). => synthetic override method hashCode(): Int <: java/lang/Object#hashCode()., scala/Any#hashCode().
+         |  Int => scala/Int#
+         |_empty_/e101#productArity(). => synthetic method productArity: Int <: scala/Product#productArity().
+         |  Int => scala/Int#
+         |_empty_/e101#productElement(). => synthetic method productElement(x$1: Int): Any <: scala/Product#productElement().
+         |  x$1 => _empty_/e101#productElement().(x$1)
+         |  Int => scala/Int#
+         |  Any => scala/Any#
+         |_empty_/e101#productElement().(x$1) => synthetic param x$1: Int
+         |  Int => scala/Int#
+         |_empty_/e101#productElementName(). => synthetic override method productElementName(x$1: Int): String <: scala/Product#productElementName().
+         |  x$1 => _empty_/e101#productElementName().(x$1)
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |_empty_/e101#productElementName().(x$1) => synthetic param x$1: Int
+         |  Int => scala/Int#
+         |_empty_/e101#productIterator(). => synthetic override method productIterator: Iterator[Any] <: scala/Product#productIterator().
+         |  Iterator => scala/collection/Iterator#
+         |  Any => scala/Any#
+         |_empty_/e101#productPrefix(). => synthetic override method productPrefix: String <: scala/Product#productPrefix().
+         |  String => java/lang/String#
+         |_empty_/e101#toString(). => synthetic override method toString(): String <: java/lang/Object#toString()., scala/Any#toString().
+         |  String => java/lang/String#
+         |_empty_/e101. => synthetic final object e101 extends AbstractFunction1[List[?$1] forSome { type ?$1 }, e101] with Serializable { +4 decls }
+         |  AbstractFunction1 => scala/runtime/AbstractFunction1#
+         |  List => scala/package.List#
+         |  ?$1 => local2
+         |  e101 => _empty_/e101#
+         |  Serializable => java/io/Serializable#
+         |_empty_/e101.apply(). => synthetic method apply(a: List[?$1] forSome { type ?$1 }): e101 <: scala/Function1#apply().
+         |  a => _empty_/e101.apply().(a)
+         |  List => scala/package.List#
+         |  ?$1 => local3
+         |  e101 => _empty_/e101#
+         |_empty_/e101.apply().(a) => param a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local3
+         |_empty_/e101.toString(). => synthetic final override method toString(): String <: scala/Function1#toString()., java/lang/Object#toString()., scala/Any#toString().
+         |  String => java/lang/String#
+         |_empty_/e101.unapply(). => synthetic method unapply(x$0: e101): Option[List[?$1] forSome { type ?$1 }]
+         |  x$0 => _empty_/e101.unapply().(x$0)
+         |  e101 => _empty_/e101#
+         |  Option => scala/Option#
+         |  List => scala/package.List#
+         |  ?$1 => local4
+         |_empty_/e101.unapply().(x$0) => synthetic param x$0: e101
+         |  e101 => _empty_/e101#
+         |_empty_/e101.writeReplace(). => private synthetic method writeReplace(): Object
+         |  Object => java/lang/Object#
+         |local1 => synthetic abstract type ?$1
+         |""".stripMargin,
+  )
+
+  occurrences(
+    "a `?` wildcard of a case class",
+    """|case class e101(a: List[?])
+       |""".stripMargin,
+    """|[0:11..0:15): e101 <= _empty_/e101#
+       |[0:15..0:15):  <= _empty_/e101#`<init>`().
+       |[0:16..0:17): a <= _empty_/e101#`<init>`().(a)
+       |[0:16..0:17): a <= _empty_/e101#a.
+       |[0:19..0:23): List => scala/package.List#
+       |[0:24..0:25): ? <= local1
+       |""".stripMargin,
+  )
+
+  symbols(
+    "a `?` wildcard of a class's val, var and lazy val",
+    """|class e102(a: List[?], val b: List[?]) {
+       |  var c: List[?] = Nil
+       |  lazy val d: List[?] = Nil
+       |}
+       |""".stripMargin,
+    """|_empty_/e102# => class e102 extends AnyRef { +6 decls }
+       |  AnyRef => scala/AnyRef#
+       |_empty_/e102#`<init>`(). => primary ctor <init>(a: List[?$1] forSome { type ?$1 }, val b: List[?$2] forSome { type ?$2 })
+       |  a => _empty_/e102#`<init>`().(a)
+       |  List => scala/package.List#
+       |  ?$1 => local0
+       |  b => _empty_/e102#`<init>`().(b)
+       |  ?$2 => local1
+       |_empty_/e102#`<init>`().(a) => param a: List[?$1] forSome { type ?$1 }
+       |  List => scala/package.List#
+       |  ?$1 => local0
+       |_empty_/e102#`<init>`().(b) => val param b: List[?$2] forSome { type ?$2 }
+       |  List => scala/package.List#
+       |  ?$2 => local1
+       |_empty_/e102#`c_=`(). => var method c_=(x$1: List[?$3] forSome { type ?$3 }): Unit
+       |  x$1 => _empty_/e102#`c_=`().(x$1)
+       |  List => scala/package.List#
+       |  ?$3 => local5
+       |  Unit => scala/Unit#
+       |_empty_/e102#`c_=`().(x$1) => synthetic param x$1: List[?$3] forSome { type ?$3 }
+       |  List => scala/package.List#
+       |  ?$3 => local5
+       |_empty_/e102#a. => private[this] val method a: List[?$1] forSome { type ?$1 }
+       |  List => scala/package.List#
+       |  ?$1 => local2
+       |_empty_/e102#b. => val method b: List[?$2] forSome { type ?$2 }
+       |  List => scala/package.List#
+       |  ?$2 => local3
+       |_empty_/e102#c(). => var method c: List[?$3] forSome { type ?$3 }
+       |  List => scala/package.List#
+       |  ?$3 => local4
+       |_empty_/e102#d. => lazy val method d: List[?$4] forSome { type ?$4 }
+       |  List => scala/package.List#
+       |  ?$4 => local6
+       |local2 => synthetic abstract type ?$1
+       |local3 => synthetic abstract type ?$2
+       |local4 => synthetic abstract type ?$3
+       |local6 => synthetic abstract type ?$4
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a `?` wildcard of a class's val, var and lazy val",
+    """|class e102(a: List[?], val b: List[?]) {
+       |  var c: List[?] = Nil
+       |  lazy val d: List[?] = Nil
+       |}
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[0:6..0:10): e102 <= _empty_/e102#
+         |[0:10..0:10):  <= _empty_/e102#`<init>`().
+         |[0:11..0:12): a <= _empty_/e102#`<init>`().(a)
+         |[0:11..0:12): a <= _empty_/e102#a.
+         |[0:14..0:18): List => scala/package.List#
+         |[0:19..0:20): ? <= local2
+         |[0:27..0:28): b <= _empty_/e102#`<init>`().(b)
+         |[0:27..0:28): b <= _empty_/e102#b.
+         |[0:30..0:34): List => scala/package.List#
+         |[0:35..0:36): ? <= local3
+         |[1:6..1:7): c <= _empty_/e102#c().
+         |[1:9..1:13): List => scala/package.List#
+         |[1:14..1:15): ? <= local4
+         |[1:19..1:22): Nil => scala/collection/immutable/Nil.
+         |[2:11..2:12): d <= _empty_/e102#d.
+         |[2:14..2:18): List => scala/package.List#
+         |[2:19..2:20): ? <= local6
+         |[2:24..2:27): Nil => scala/collection/immutable/Nil.
+         |""".stripMargin
+    else
+      """|[0:6..0:10): e102 <= _empty_/e102#
+         |[0:10..0:10):  <= _empty_/e102#`<init>`().
+         |[0:11..0:12): a <= _empty_/e102#`<init>`().(a)
+         |[0:11..0:12): a <= _empty_/e102#a.
+         |[0:14..0:18): List => scala/package.List#
+         |[0:19..0:20): ? <= local2
+         |[0:27..0:28): b <= _empty_/e102#`<init>`().(b)
+         |[0:27..0:28): b <= _empty_/e102#b.
+         |[0:30..0:34): List => scala/package.List#
+         |[0:35..0:36): ? <= local3
+         |[1:6..1:7): c <= _empty_/e102#c().
+         |[1:9..1:13): List => scala/package.List#
+         |[1:14..1:15): ? <= local4
+         |[1:19..1:22): Nil => scala/package.Nil.
+         |[2:11..2:12): d <= _empty_/e102#d.
+         |[2:14..2:18): List => scala/package.List#
+         |[2:19..2:20): ? <= local6
+         |[2:24..2:27): Nil => scala/package.Nil.
+         |""".stripMargin,
+  )
+
+  symbols(
+    "a `?` wildcard of a default argument and of a local lazy val",
+    """|class e103 {
+       |  def f(a: List[?] = Nil) = {
+       |    lazy val b: List[?] = a
+       |    b
+       |  }
+       |}
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|_empty_/e103# => class e103 extends AnyRef { +3 decls }
+         |  AnyRef => scala/AnyRef#
+         |_empty_/e103#`<init>`(). => primary ctor <init>()
+         |_empty_/e103#f$default$1(). => synthetic method f$default$1: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local3
+         |_empty_/e103#f(). => method f(a: List[?$1] forSome { type ?$1 }): List[Any]
+         |  a => _empty_/e103#f().(a)
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |  List => scala/collection/immutable/List#
+         |  Any => scala/Any#
+         |_empty_/e103#f().(a) => default param a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |local0 => synthetic abstract type ?$1
+         |local1 => lazy val local b: List[?$2] forSome { type ?$2 }
+         |  List => scala/package.List#
+         |  ?$2 => local2
+         |local2 => synthetic abstract type ?$2
+         |""".stripMargin
+    else
+      """|_empty_/e103# => class e103 extends AnyRef { +3 decls }
+         |  AnyRef => scala/AnyRef#
+         |_empty_/e103#`<init>`(). => primary ctor <init>()
+         |_empty_/e103#f$default$1(). => synthetic method f$default$1: List[Any] @uncheckedVariance
+         |  List => scala/collection/immutable/List#
+         |  Any => scala/Any#
+         |  uncheckedVariance => scala/annotation/unchecked/uncheckedVariance#
+         |_empty_/e103#f(). => method f(a: List[?$1] forSome { type ?$1 }): List[Any]
+         |  a => _empty_/e103#f().(a)
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |  List => scala/collection/immutable/List#
+         |  Any => scala/Any#
+         |_empty_/e103#f().(a) => default param a: List[?$1] forSome { type ?$1 }
+         |  List => scala/package.List#
+         |  ?$1 => local0
+         |local0 => synthetic abstract type ?$1
+         |local1 => lazy val local b: List[?$2] forSome { type ?$2 }
+         |  List => scala/package.List#
+         |  ?$2 => local2
+         |local2 => synthetic abstract type ?$2
+         |""".stripMargin,
+  )
+
+  occurrences(
+    "a `?` wildcard of a default argument and of a local lazy val",
+    """|class e103 {
+       |  def f(a: List[?] = Nil) = {
+       |    lazy val b: List[?] = a
+       |    b
+       |  }
+       |}
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[0:6..0:10): e103 <= _empty_/e103#
+         |[0:11..0:11):  <= _empty_/e103#`<init>`().
+         |[1:6..1:7): f <= _empty_/e103#f().
+         |[1:8..1:9): a <= _empty_/e103#f().(a)
+         |[1:11..1:15): List => scala/package.List#
+         |[1:16..1:17): ? <= local0
+         |[1:21..1:24): Nil => scala/collection/immutable/Nil.
+         |[2:13..2:14): b <= local1
+         |[2:16..2:20): List => scala/package.List#
+         |[2:21..2:22): ? <= local2
+         |[2:26..2:27): a => _empty_/e103#f().(a)
+         |[3:4..3:5): b => local1
+         |""".stripMargin
+    else
+      """|[0:6..0:10): e103 <= _empty_/e103#
+         |[0:11..0:11):  <= _empty_/e103#`<init>`().
+         |[1:6..1:7): f <= _empty_/e103#f().
+         |[1:8..1:9): a <= _empty_/e103#f().(a)
+         |[1:11..1:15): List => scala/package.List#
+         |[1:16..1:17): ? <= local0
+         |[1:21..1:24): Nil => scala/package.Nil.
+         |[2:13..2:14): b <= local1
+         |[2:16..2:20): List => scala/package.List#
+         |[2:21..2:22): ? <= local2
+         |[2:26..2:27): a => _empty_/e103#f().(a)
+         |[3:4..3:5): b => local1
+         |""".stripMargin,
+  )
+
+  symbols(
+    "a `?` wildcard in a pattern of a `for` with a filter",
+    """|class e104 {
+       |  def f(x: List[(Any, Int)]) = for ((y: List[?], z) <- x if z > 0) yield z
+       |}
+       |""".stripMargin,
+    """|_empty_/e104# => class e104 extends AnyRef { +2 decls }
+       |  AnyRef => scala/AnyRef#
+       |_empty_/e104#`<init>`(). => primary ctor <init>()
+       |_empty_/e104#f(). => method f(x: List[Tuple2[Any, Int]]): List[Int]
+       |  x => _empty_/e104#f().(x)
+       |  List => scala/package.List#
+       |  Tuple2 => scala/Tuple2#
+       |  Any => scala/Any#
+       |  Int => scala/Int#
+       |  List => scala/collection/immutable/List#
+       |_empty_/e104#f().(x) => param x: List[Tuple2[Any, Int]]
+       |  List => scala/package.List#
+       |  Tuple2 => scala/Tuple2#
+       |  Any => scala/Any#
+       |  Int => scala/Int#
+       |local0 => synthetic param x$1: Tuple2[Any, Int]
+       |  Tuple2 => scala/Tuple2#
+       |  Any => scala/Any#
+       |  Int => scala/Int#
+       |local1 => synthetic param x$2: Tuple2[Any, Int]
+       |  Tuple2 => scala/Tuple2#
+       |  Any => scala/Any#
+       |  Int => scala/Int#
+       |local2 => val local y: List[_]
+       |  List => scala/package.List#
+       |  _ => local3
+       |local3 => abstract type _
+       |local4 => abstract type _
+       |local5 => val local z: Int
+       |  Int => scala/Int#
+       |local6 => abstract type _
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a `?` wildcard in a pattern of a `for` with a filter",
+    """|class e104 {
+       |  def f(x: List[(Any, Int)]) = for ((y: List[?], z) <- x if z > 0) yield z
+       |}
+       |""".stripMargin,
+    """|[0:6..0:10): e104 <= _empty_/e104#
+       |[0:11..0:11):  <= _empty_/e104#`<init>`().
+       |[1:6..1:7): f <= _empty_/e104#f().
+       |[1:8..1:9): x <= _empty_/e104#f().(x)
+       |[1:11..1:15): List => scala/package.List#
+       |[1:17..1:20): Any => scala/Any#
+       |[1:22..1:25): Int => scala/Int#
+       |[1:37..1:38): y <= local2
+       |[1:40..1:44): List => scala/package.List#
+       |[1:45..1:46): ? <= local4
+       |[1:49..1:50): z <= local5
+       |[1:55..1:56): x => _empty_/e104#f().(x)
+       |[1:60..1:61): z => local5
+       |[1:62..1:63): > => scala/Int#`>`(+3).
+       |[1:73..1:74): z => local5
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "`?` and `_` wildcards in a pattern",
+    """|class e98 {
+       |  def f(x: Any): Unit = x match { case y: List[?] => ; case z: Set[_] => }
+       |}
+       |""".stripMargin,
+    """|[0:6..0:9): e98 <= _empty_/e98#
+       |[0:10..0:10):  <= _empty_/e98#`<init>`().
+       |[1:6..1:7): f <= _empty_/e98#f().
+       |[1:8..1:9): x <= _empty_/e98#f().(x)
+       |[1:11..1:14): Any => scala/Any#
+       |[1:17..1:21): Unit => scala/Unit#
+       |[1:24..1:25): x => _empty_/e98#f().(x)
+       |[1:39..1:40): y <= local0
+       |[1:42..1:46): List => scala/package.List#
+       |[1:47..1:48): ? <= local1
+       |[1:60..1:61): z <= local2
+       |[1:63..1:66): Set => scala/Predef.Set#
+       |[1:67..1:68): _ <= local3
+       |""".stripMargin,
+  )
+
+  symbols(
+    "a `_` wildcard in a pattern of a `for` with a filter",
+    """|class e104u {
+       |  def f(x: List[(Any, Int)]) = for ((y: List[_], z) <- x if z > 0) yield z
+       |}
+       |""".stripMargin,
+    """|_empty_/e104u# => class e104u extends AnyRef { +2 decls }
+       |  AnyRef => scala/AnyRef#
+       |_empty_/e104u#`<init>`(). => primary ctor <init>()
+       |_empty_/e104u#f(). => method f(x: List[Tuple2[Any, Int]]): List[Int]
+       |  x => _empty_/e104u#f().(x)
+       |  List => scala/package.List#
+       |  Tuple2 => scala/Tuple2#
+       |  Any => scala/Any#
+       |  Int => scala/Int#
+       |  List => scala/collection/immutable/List#
+       |_empty_/e104u#f().(x) => param x: List[Tuple2[Any, Int]]
+       |  List => scala/package.List#
+       |  Tuple2 => scala/Tuple2#
+       |  Any => scala/Any#
+       |  Int => scala/Int#
+       |local0 => synthetic param x$1: Tuple2[Any, Int]
+       |  Tuple2 => scala/Tuple2#
+       |  Any => scala/Any#
+       |  Int => scala/Int#
+       |local1 => synthetic param x$2: Tuple2[Any, Int]
+       |  Tuple2 => scala/Tuple2#
+       |  Any => scala/Any#
+       |  Int => scala/Int#
+       |local2 => val local y: List[_]
+       |  List => scala/package.List#
+       |  _ => local3
+       |local3 => abstract type _
+       |local4 => val local z: Int
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a `_` wildcard in a pattern of a `for` with a filter",
+    """|class e104u {
+       |  def f(x: List[(Any, Int)]) = for ((y: List[_], z) <- x if z > 0) yield z
+       |}
+       |""".stripMargin,
+    """|[0:6..0:11): e104u <= _empty_/e104u#
+       |[0:12..0:12):  <= _empty_/e104u#`<init>`().
+       |[1:6..1:7): f <= _empty_/e104u#f().
+       |[1:8..1:9): x <= _empty_/e104u#f().(x)
+       |[1:11..1:15): List => scala/package.List#
+       |[1:17..1:20): Any => scala/Any#
+       |[1:22..1:25): Int => scala/Int#
+       |[1:37..1:38): y <= local2
+       |[1:40..1:44): List => scala/package.List#
+       |[1:45..1:46): _ <= local3
+       |[1:49..1:50): z <= local4
+       |[1:55..1:56): x => _empty_/e104u#f().(x)
+       |[1:60..1:61): z => local4
+       |[1:62..1:63): > => scala/Int#`>`(+3).
+       |[1:73..1:74): z => local4
+       |""".stripMargin,
+  )
+
+  symbols(
+    "a `?` wildcard in a pattern of a partial function literal",
+    """|class e106 {
+       |  def f(x: List[Any]) = x.collect { case y: List[?] => y }
+       |}
+       |""".stripMargin,
+    s"""|_empty_/e106# => class e106 extends AnyRef { +2 decls }
+        |  AnyRef => scala/AnyRef#
+        |_empty_/e106#`<init>`(). => primary ctor <init>()
+        |_empty_/e106#f(). => method f(x: List[Any]): List[List[Any]]
+        |  x => _empty_/e106#f().(x)
+        |  List => scala/package.List#
+        |  Any => scala/Any#
+        |  List => scala/collection/immutable/List#
+        |_empty_/e106#f().(x) => param x: List[Any]
+        |  List => scala/package.List#
+        |  Any => scala/Any#
+        |local0 => @SerialVersionUID synthetic final class $$anonfun extends AbstractPartialFunction[Any, List[Any]] with Serializable { +2 decls }
+        |  SerialVersionUID => scala/SerialVersionUID#
+        |  AbstractPartialFunction => scala/runtime/AbstractPartialFunction#
+        |  Any => scala/Any#
+        |  List => scala/collection/immutable/List#
+        |  Serializable => $serializable
+        |local1 => final override method applyOrElse[A1, B1 >: List[Any]](x1: A1, default: Function1[A1, B1]): B1 <: scala/PartialFunction#applyOrElse().
+        |  A1 => local6
+        |  B1 => local5
+        |  List => scala/collection/immutable/List#
+        |  Any => scala/Any#
+        |  x1 => local3
+        |  default => local4
+        |  Function1 => scala/Function1#
+        |local2 => final method isDefinedAt(x1: Any): Boolean <: scala/PartialFunction#isDefinedAt().
+        |  x1 => local9
+        |  Any => scala/Any#
+        |  Boolean => scala/Boolean#
+        |local3 => synthetic param x1: A1
+        |  A1 => local6
+        |local4 => synthetic param default: Function1[A1, B1]
+        |  Function1 => scala/Function1#
+        |  A1 => local6
+        |  B1 => local5
+        |local5 => typeparam B1 >: List[Any]
+        |  List => scala/collection/immutable/List#
+        |  Any => scala/Any#
+        |local6 => typeparam A1
+        |local7 => val local y: List[_]
+        |  List => scala/package.List#
+        |  _ => local8
+        |local8 => abstract type _
+        |local9 => synthetic param x1: Any
+        |  Any => scala/Any#
+        |local10 => abstract type _
+        |""".stripMargin,
+  )
+
+  occurrences(
+    "a `?` wildcard in a pattern of a partial function literal",
+    """|class e106 {
+       |  def f(x: List[Any]) = x.collect { case y: List[?] => y }
+       |}
+       |""".stripMargin,
+    """|[0:6..0:10): e106 <= _empty_/e106#
+       |[0:11..0:11):  <= _empty_/e106#`<init>`().
+       |[1:6..1:7): f <= _empty_/e106#f().
+       |[1:8..1:9): x <= _empty_/e106#f().(x)
+       |[1:11..1:15): List => scala/package.List#
+       |[1:16..1:19): Any => scala/Any#
+       |[1:24..1:25): x => _empty_/e106#f().(x)
+       |[1:26..1:33): collect => scala/collection/immutable/List#collect().
+       |[1:34..1:34):  <= local0
+       |[1:41..1:42): y <= local7
+       |[1:44..1:48): List => scala/package.List#
+       |[1:49..1:50): ? <= local8
+       |[1:55..1:56): y => local7
+       |""".stripMargin,
+  )
+
+  metacp(
+    "a `?` wildcard of a pattern in an inferred signature",
+    """|class e105 { def m(a: Any) = a match { case x: Map[?, _] => x } }
+       |""".stripMargin,
+    "_empty_/e105#m().",
+    metac =
+      """|_empty_/e105#m(). => method m(a: Any): Map[_, Any] forSome { type _ }
+         |  a => _empty_/e105#m().(a)
+         |  Any => scala/Any#
+         |  Map => scala/collection/immutable/Map#
+         |  _ => local0
+         |""".stripMargin,
+    metacp =
+      """|_empty_/e105#m(). => method m(a: Any): Map[_, Any] forSome { type _ }
+         |  a => _empty_/e105#m().(a)
+         |  Any => scala/Any#
+         |  Map => scala/collection/immutable/Map#
+         |  _ => local0
+         |""".stripMargin,
+  )
+
+  symbols(
+    "a `_` wildcard in a pattern of a partial function literal",
+    """|class e106u {
+       |  def f(x: List[Any]) = x.collect { case y: List[_] => y }
+       |}
+       |""".stripMargin,
+    s"""|_empty_/e106u# => class e106u extends AnyRef { +2 decls }
+        |  AnyRef => scala/AnyRef#
+        |_empty_/e106u#`<init>`(). => primary ctor <init>()
+        |_empty_/e106u#f(). => method f(x: List[Any]): List[List[Any]]
+        |  x => _empty_/e106u#f().(x)
+        |  List => scala/package.List#
+        |  Any => scala/Any#
+        |  List => scala/collection/immutable/List#
+        |_empty_/e106u#f().(x) => param x: List[Any]
+        |  List => scala/package.List#
+        |  Any => scala/Any#
+        |local0 => @SerialVersionUID synthetic final class $$anonfun extends AbstractPartialFunction[Any, List[Any]] with Serializable { +2 decls }
+        |  SerialVersionUID => scala/SerialVersionUID#
+        |  AbstractPartialFunction => scala/runtime/AbstractPartialFunction#
+        |  Any => scala/Any#
+        |  List => scala/collection/immutable/List#
+        |  Serializable => $serializable
+        |local1 => final override method applyOrElse[A1, B1 >: List[Any]](x1: A1, default: Function1[A1, B1]): B1 <: scala/PartialFunction#applyOrElse().
+        |  A1 => local6
+        |  B1 => local5
+        |  List => scala/collection/immutable/List#
+        |  Any => scala/Any#
+        |  x1 => local3
+        |  default => local4
+        |  Function1 => scala/Function1#
+        |local2 => final method isDefinedAt(x1: Any): Boolean <: scala/PartialFunction#isDefinedAt().
+        |  x1 => local9
+        |  Any => scala/Any#
+        |  Boolean => scala/Boolean#
+        |local3 => synthetic param x1: A1
+        |  A1 => local6
+        |local4 => synthetic param default: Function1[A1, B1]
+        |  Function1 => scala/Function1#
+        |  A1 => local6
+        |  B1 => local5
+        |local5 => typeparam B1 >: List[Any]
+        |  List => scala/collection/immutable/List#
+        |  Any => scala/Any#
+        |local6 => typeparam A1
+        |local7 => val local y: List[_]
+        |  List => scala/package.List#
+        |  _ => local8
+        |local8 => abstract type _
+        |local9 => synthetic param x1: Any
+        |  Any => scala/Any#
+        |""".stripMargin,
+  )
+
+  occurrences(
+    "a `_` wildcard in a pattern of a partial function literal",
+    """|class e106u {
+       |  def f(x: List[Any]) = x.collect { case y: List[_] => y }
+       |}
+       |""".stripMargin,
+    """|[0:6..0:11): e106u <= _empty_/e106u#
+       |[0:12..0:12):  <= _empty_/e106u#`<init>`().
+       |[1:6..1:7): f <= _empty_/e106u#f().
+       |[1:8..1:9): x <= _empty_/e106u#f().(x)
+       |[1:11..1:15): List => scala/package.List#
+       |[1:16..1:19): Any => scala/Any#
+       |[1:24..1:25): x => _empty_/e106u#f().(x)
+       |[1:26..1:33): collect => scala/collection/immutable/List#collect().
+       |[1:34..1:34):  <= local0
+       |[1:41..1:42): y <= local7
+       |[1:44..1:48): List => scala/package.List#
+       |[1:49..1:50): _ <= local8
+       |[1:55..1:56): y => local7
+       |""".stripMargin,
+  )
+
+  symbols(
+    "a `?` wildcard of a parent, a self type, a type alias and nested types",
+    """|class e107 extends java.util.ArrayList[List[?]]
+       |trait e107t { this: Map[?, Int] =>
+       |  type A = List[?]
+       |  def a: List[List[?]]
+       |  def b: Map[?, _]
+       |  def c: List[? >: String]
+       |}
+       |""".stripMargin,
+    """|_empty_/e107# => class e107 extends ArrayList[List[?$1] forSome { type ?$1 }] { +1 decls }
+       |  ArrayList => java/util/ArrayList#
+       |  List => scala/package.List#
+       |  ?$1 => local0
+       |_empty_/e107#`<init>`(). => primary ctor <init>()
+       |_empty_/e107t# => trait e107t extends AnyRef { self: Map[?$2, Int] forSome { type ?$2 } => +4 decls }
+       |  AnyRef => scala/AnyRef#
+       |  Map => scala/Predef.Map#
+       |  ?$2 => local1
+       |  Int => scala/Int#
+       |_empty_/e107t#A# => type A = List[?$3] forSome { type ?$3 }
+       |  List => scala/package.List#
+       |  ?$3 => local2
+       |_empty_/e107t#a(). => abstract method a: List[List[?$4] forSome { type ?$4 }]
+       |  List => scala/package.List#
+       |  ?$4 => local3
+       |_empty_/e107t#b(). => abstract method b: Map[?$5, _] forSome { type ?$5; type _ }
+       |  Map => scala/Predef.Map#
+       |  ?$5 => local4
+       |  _ => local5
+       |_empty_/e107t#c(). => abstract method c: List[?$6] forSome { type ?$6 >: String }
+       |  List => scala/package.List#
+       |  ?$6 => local6
+       |  String => scala/Predef.String#
+       |local0 => synthetic abstract type ?$1
+       |local1 => synthetic abstract type ?$2
+       |local2 => synthetic abstract type ?$3
+       |local3 => synthetic abstract type ?$4
+       |local4 => synthetic abstract type ?$5
+       |local5 => synthetic abstract type _
+       |local6 => synthetic abstract type ?$6 >: String
+       |  String => scala/Predef.String#
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a `?` wildcard of a parent, a self type, a type alias and nested types",
+    """|class e107 extends java.util.ArrayList[List[?]]
+       |trait e107t { this: Map[?, Int] =>
+       |  type A = List[?]
+       |  def a: List[List[?]]
+       |  def b: Map[?, _]
+       |  def c: List[? >: String]
+       |}
+       |""".stripMargin,
+    """|[0:6..0:10): e107 <= _empty_/e107#
+       |[0:11..0:11):  <= _empty_/e107#`<init>`().
+       |[0:19..0:23): java => java/
+       |[0:24..0:28): util => java/util/
+       |[0:29..0:38): ArrayList => java/util/ArrayList#
+       |[0:39..0:43): List => scala/package.List#
+       |[0:44..0:45): ? <= local0
+       |[0:47..0:47):  => java/util/ArrayList#`<init>`(+1).
+       |[1:6..1:11): e107t <= _empty_/e107t#
+       |[1:20..1:23): Map => scala/Predef.Map#
+       |[1:24..1:25): ? <= local1
+       |[1:27..1:30): Int => scala/Int#
+       |[2:7..2:8): A <= _empty_/e107t#A#
+       |[2:11..2:15): List => scala/package.List#
+       |[2:16..2:17): ? <= local2
+       |[3:6..3:7): a <= _empty_/e107t#a().
+       |[3:9..3:13): List => scala/package.List#
+       |[3:14..3:18): List => scala/package.List#
+       |[3:19..3:20): ? <= local3
+       |[4:6..4:7): b <= _empty_/e107t#b().
+       |[4:9..4:12): Map => scala/Predef.Map#
+       |[4:13..4:14): ? <= local4
+       |[4:16..4:17): _ <= local5
+       |[5:6..5:7): c <= _empty_/e107t#c().
+       |[5:9..5:13): List => scala/package.List#
+       |[5:14..5:15): ? <= local6
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "a `?` wildcard of an inferred type argument",
+    """|class e108 {
+       |  val a: List[List[?]] = Nil
+       |  val b = Option(a)
+       |}
+       |""".stripMargin,
+    """|[2:10..2:16): Option => *.apply[List[List[?$1] forSome { type ?$1 }]]
+       |  apply => scala/Option.apply().
+       |  List => scala/package.List#
+       |  ?$1 => local0
        |""".stripMargin,
   )
 
