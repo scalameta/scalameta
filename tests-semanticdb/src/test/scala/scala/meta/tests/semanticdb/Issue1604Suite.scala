@@ -1,11 +1,11 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.semanticdb._
+import scala.meta.internal.semanticdb.*
 
-import java.nio.file._
+import java.nio.file.*
 import java.nio.file.attribute.PosixFilePermissions
-import java.util.jar._
-import java.util.zip._
+import java.util.jar.*
+import java.util.zip.*
 
 import scala.util.Try
 

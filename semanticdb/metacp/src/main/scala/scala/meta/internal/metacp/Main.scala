@@ -1,19 +1,19 @@
 package scala.meta.internal.metacp
 
-import scala.meta.cli._
-import scala.meta.internal.classpath._
-import scala.meta.internal.cli._
-import scala.meta.internal.io._
-import scala.meta.internal.scalacp._
-import scala.meta.io._
-import scala.meta.metacp._
+import scala.meta.cli.*
+import scala.meta.internal.classpath.*
+import scala.meta.internal.cli.*
+import scala.meta.internal.io.*
+import scala.meta.internal.scalacp.*
+import scala.meta.io.*
+import scala.meta.metacp.*
 
 import java.io.IOException
-import java.nio.file._
+import java.nio.file.*
 import java.nio.file.attribute.BasicFileAttributes
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import java.util.jar._
+import java.util.jar.*
 
 import scala.collection.{immutable, mutable}
 import scala.concurrent.{ExecutionContextExecutorService, Future}
@@ -22,7 +22,7 @@ import scala.util.{Failure, Success, Try}
 
 class Main(reporter: Reporter)(implicit settings: Settings) {
 
-  import Main._
+  import Main.*
 
   val classpathIndex = ClasspathIndex(
     settings.classpath ++ settings.dependencyClasspath ++ detectJavacp,

@@ -12,7 +12,7 @@ class KeepClass extends StaticAnnotation {
 object KeepClass {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     annottees match {
       case Seq(cdef: ClassDef) => q"$cdef; object ${cdef.name.toTermName} { def lens: Int = 42 }"
       case Seq(cdef: ClassDef, mdef: ModuleDef) =>

@@ -1,6 +1,6 @@
 package scala.meta.tests.io
 
-import scala.meta.internal.io.PlatformFlags._
+import scala.meta.internal.io.PlatformFlags.*
 
 import munit.FunSuite
 

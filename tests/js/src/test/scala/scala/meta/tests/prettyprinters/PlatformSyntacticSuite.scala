@@ -1,7 +1,7 @@
 package scala.meta.tests
 package prettyprinters
 
-import scala.meta._
+import scala.meta.*
 
 class PlatformSyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
 

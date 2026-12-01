@@ -4,9 +4,9 @@ import scala.meta.cli.{Metacp, Reporter}
 import scala.meta.internal.io.PlatformFileIO
 import scala.meta.internal.metap.PrinterSymtab
 import scala.meta.internal.semanticdb.Print
-import scala.meta.internal.semanticdb.Scala._
+import scala.meta.internal.semanticdb.Scala.*
+import scala.meta.internal.semanticdb as s
 import scala.meta.internal.symtab.{GlobalSymbolTable, SymbolTable}
-import scala.meta.internal.{semanticdb => s}
 import scala.meta.io.{AbsolutePath, Classpath}
 import scala.meta.metacp.Settings
 import scala.meta.metap.Format

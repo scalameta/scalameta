@@ -1,9 +1,9 @@
 package scala.meta.internal.semanticdb.scalac
 
 import org.scalameta.internal.ScalaCompat.EOL
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
-import java.io._
+import java.io.*
 import java.net.URI
 
 import scala.collection.mutable
@@ -14,7 +14,7 @@ import scala.util.control.NonFatal
 trait SemanticdbPipeline extends SemanticdbOps {
   self: SemanticdbPlugin =>
 
-  import s.Implicits._
+  import s.Implicits.*
 
   implicit class XtensionURI(uri: URI) {
     def toFile: File = new File(uri)
@@ -45,7 +45,7 @@ trait SemanticdbPipeline extends SemanticdbOps {
       writer.write(s"failed to generate semanticdb$culprit:$EOL")
       ex.printStackTrace(new PrintWriter(writer))
       val msg = writer.toString
-      import scala.meta.internal.semanticdb.scalac.FailureMode._
+      import scala.meta.internal.semanticdb.scalac.FailureMode.*
       config.failures match {
         case Error => global.reporter.error(g.NoPosition, msg)
         case Warning => global.reporter.warning(g.NoPosition, msg)

@@ -9,7 +9,7 @@ class QualifierSuite extends SemanticdbSuite {
   private def occurrences(name: String, before: Seq[String], code: String, expected: String)(
       implicit loc: munit.Location,
   ): Unit = test(s"$name: occurrences")(
-    assertNoDiff(computeDatabaseSectionFromSnippet(code, "Occurrences", before: _*), expected),
+    assertNoDiff(computeDatabaseSectionFromSnippet(code, "Occurrences", before*), expected),
   )
 
   occurrences(

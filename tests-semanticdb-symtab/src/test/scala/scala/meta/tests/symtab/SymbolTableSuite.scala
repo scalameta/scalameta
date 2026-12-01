@@ -1,7 +1,7 @@
 package scala.meta.tests.symtab
 
-import scala.meta.internal.symtab._
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
+import scala.meta.internal.symtab.*
 import scala.meta.io.Classpath
 import scala.meta.tests.BuildInfo
 import scala.meta.tests.metacp.Library
@@ -10,7 +10,7 @@ import munit.FunSuite
 
 class SymbolTableSuite extends FunSuite {
 
-  import s.Implicits._
+  import s.Implicits.*
 
   private val classpath = Library.scalaLibrary.classpath() ++
     Classpath(BuildInfo.databaseClasspath +: BuildInfo.classDirectories: _*)

@@ -1,14 +1,14 @@
 package org.scalameta
 package build
 
-import sbt._
-import sbt.plugins._
+import sbt.*
+import sbt.plugins.*
 
 object Build extends AutoPlugin {
   override def requires: Plugins = JvmPlugin
   override def trigger: PluginTrigger = allRequirements
 
-  import autoImport._
+  import autoImport.*
 
   object autoImport {
 

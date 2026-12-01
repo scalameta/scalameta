@@ -1,7 +1,7 @@
 package scala.meta.tests
 package prettyprinters
 
-import scala.meta._
+import scala.meta.*
 
 /**
  * Pins dialect-flag-driven rendering of ONE hand-built tree under several dialects. Round-trips

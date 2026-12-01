@@ -1,8 +1,8 @@
 package scala.meta.internal.semanticdb
 
-import scala.meta.cli._
+import scala.meta.cli.*
 import scala.meta.internal.metap.{DocumentPrinter, PrinterSymtab}
-import scala.meta.metap._
+import scala.meta.metap.*
 
 import java.io.{ByteArrayOutputStream, PrintStream}
 import java.nio.charset.StandardCharsets

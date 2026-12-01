@@ -1,7 +1,7 @@
 package scala.meta.tests
 package trees
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.dialects.Scala211
 import scala.meta.tests.parsers.ParseSuite
 

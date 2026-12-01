@@ -3,7 +3,7 @@ package internal
 package transversers
 
 import org.scalameta.internal.MacroHelpers
-import scala.meta.internal.trees.{Reflection => AstReflection}
+import scala.meta.internal.trees.Reflection as AstReflection
 
 import scala.reflect.macros.whitebox.Context
 
@@ -12,7 +12,7 @@ trait TransverserMacros extends MacroHelpers with AstReflection {
   lazy val u: c.universe.type = c.universe
   lazy val mirror = c.mirror
   val c: Context
-  import c.universe._
+  import c.universe.*
 
   lazy val TreeClass = tq"_root_.scala.meta.Tree"
   lazy val TreeAdt = TreeSymbol.asRoot
@@ -78,7 +78,7 @@ trait TransverserMacros extends MacroHelpers with AstReflection {
     )
 
     val termPriority = Seq("Term.Name", "Term.Apply", "Lit", "Term.Param", "Term.ApplyInfix")
-    val termTree = getSecondaryApply("Term", termBuilder.result())(termPriority: _*)
+    val termTree = getSecondaryApply("Term", termBuilder.result())(termPriority*)
     val typeTree = getSecondaryApply("Type", typeBuilder.result())("Type.Name", "Type.Apply")
     val defnTree = getSecondaryApply("Defn", defnBuilder.result())()
     val restTree = getSecondaryApply("Rest", restBuilder.result())()

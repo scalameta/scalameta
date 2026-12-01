@@ -1,6 +1,6 @@
 package scala.meta.tests
 
-import scala.meta._
+import scala.meta.*
 
 import scala.annotation.tailrec
 

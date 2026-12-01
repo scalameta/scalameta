@@ -1,8 +1,8 @@
 package scala.meta.tests
 
-import scala.meta.dialects._
+import scala.meta.dialects.*
 
-import munit._
+import munit.*
 
 class DialectSuite extends FunSuite {
 

@@ -1,7 +1,7 @@
 package scala.meta.tests
 package trees
 
-import scala.meta._
+import scala.meta.*
 
 class InfrastructureSuite extends TreeSuiteBase {
 

@@ -5,8 +5,8 @@ import scala.meta.inputs.Input
 
 import scala.annotation.{switch, tailrec}
 
-import fastparse.NoWhitespace._
-import fastparse._
+import fastparse.*
+import fastparse.NoWhitespace.*
 
 /**
  * Copy-pasta from this lihaoyi comment:
@@ -38,7 +38,7 @@ private[meta] class XmlParser(dialect: Dialect) {
     def Content[A: P] = P((CharData | Reference | ScalaExpr | XmlContent).rep)
     def XmlContent[A: P]: P0 = P(Unparsed | CDSect | PI | Comment | Element)
 
-    def ScalaExpr[A: P] = P("{" ~ blockParser.blockRun(implicitly[P[_]]) ~ "}")
+    def ScalaExpr[A: P] = P("{" ~ blockParser.blockRun(implicitly[P[?]]) ~ "}")
 
     def Unparsed[A: P] = P(UnpStart ~/ UnpData ~ UnpEnd)
     def UnpStart[A: P] = P("<xml:unparsed" ~/ (S ~ Attribute).rep ~ S.? ~ ">")
@@ -95,7 +95,7 @@ private[meta] class XmlParser(dialect: Dialect) {
      * See [4] and Appendix B of XML 1.0 specification.
      */
     def isNameChar(ch: Char) = {
-      import java.lang.Character._
+      import java.lang.Character.*
       // The constants represent groups Mc, Me, Mn, Lm, and Nd.
 
       isNameStart(ch) ||
@@ -115,7 +115,7 @@ private[meta] class XmlParser(dialect: Dialect) {
      * We do not allow a name to start with `:`. See [3] and Appendix B of XML 1.0 specification
      */
     def isNameStart(ch: Char) = {
-      import java.lang.Character._
+      import java.lang.Character.*
 
       getType(ch).toByte match {
         case LOWERCASE_LETTER | UPPERCASE_LETTER | OTHER_LETTER | TITLECASE_LETTER |
@@ -138,7 +138,7 @@ private[meta] class ScalaExprPositionParser(dialect: Dialect) {
   private val _splicePositions = List.newBuilder[XmlTokenRange]
   def splicePositions: List[XmlTokenRange] = _splicePositions.result()
 
-  def blockRun = { implicit ctx: ParsingRun[_] =>
+  def blockRun = { implicit ctx: ParsingRun[?] =>
     val index = ctx.index
     val input = Input.String(ctx.input.slice(index, ctx.input.length))
     val scanner = new LegacyScanner(input, dialect)

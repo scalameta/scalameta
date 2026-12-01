@@ -1,7 +1,7 @@
 package scala.meta
 package parsers
 
-import scala.meta.inputs._
+import scala.meta.inputs.*
 import scala.meta.internal.parsers.ScalametaParser
 
 import scala.annotation.{implicitNotFound, nowarn}
@@ -37,7 +37,7 @@ object Parse {
   implicit val parseAmmonite: Parse[MultiSource] = toParse(classOf[MultiSource], _.parseAmmonite())
 
   private[meta] def toParse[T <: Tree](
-      treeType: Class[_ <: Tree], // for ScannerTokens
+      treeType: Class[? <: Tree], // for ScannerTokens
       rule: ScalametaParser => T,
   ): Parse[T] = new Parse[T] {
     def apply(input: Input, dialect: Dialect): Parsed[T] = {

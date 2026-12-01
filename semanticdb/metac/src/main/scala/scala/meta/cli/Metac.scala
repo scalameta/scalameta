@@ -1,8 +1,8 @@
 package scala.meta.cli
 
 import scala.meta.internal.cli.Args
-import scala.meta.internal.metac._
-import scala.meta.metac._
+import scala.meta.internal.metac.*
+import scala.meta.metac.*
 
 object Metac {
   def main(args: Array[String]): Unit = sys.exit(process(args, Reporter()))

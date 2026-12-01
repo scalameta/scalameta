@@ -1,6 +1,6 @@
 package java.io
 
-import scala.meta.internal.io._
+import scala.meta.internal.io.*
 
 import java.net.URI
 import java.nio.file.Path

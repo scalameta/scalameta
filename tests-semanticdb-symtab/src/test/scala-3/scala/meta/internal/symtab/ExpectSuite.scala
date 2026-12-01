@@ -3,7 +3,7 @@ package scala.meta.internal.symtab
 import scala.meta.cli.Reporter
 import scala.meta.internal.classpath.ClasspathIndex
 import scala.meta.internal.io.{FileIO, PathIO}
-import scala.meta.internal.metacp._
+import scala.meta.internal.metacp.*
 import scala.meta.internal.metap.DocumentPrinter
 import scala.meta.internal.scalacp.Scalalib
 import scala.meta.internal.semanticdb.Locator

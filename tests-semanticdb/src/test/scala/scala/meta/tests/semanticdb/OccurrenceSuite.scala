@@ -2,7 +2,7 @@ package scala.meta.tests.semanticdb
 
 import scala.meta.inputs.{Input, Position}
 import scala.meta.internal.io.{FileIO, PathIO}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.AbsolutePath
 import scala.meta.tests.{BuildInfo, Utils}
 
@@ -10,8 +10,8 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 
 import munit.FunSuite
-import s.Implicits._
-import s.Scala._
+import s.Implicits.*
+import s.Scala.*
 import s.scalac.SemanticdbPaths
 import s.{SymbolOccurrence, TextDocument, TextDocuments}
 

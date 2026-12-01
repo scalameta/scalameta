@@ -1,11 +1,11 @@
 package scala.meta.tests.semanticdb
 
-import org.scalameta.collections.Conversions._
+import org.scalameta.collections.Conversions.*
 import scala.meta.cli.Metacp
 import scala.meta.internal.io.FileIO
 import scala.meta.internal.semanticdb.TextDocuments
+import scala.meta.internal.semanticdb as s
 import scala.meta.internal.symtab.GlobalSymbolTable
-import scala.meta.internal.{semanticdb => s}
 import scala.meta.io.{AbsolutePath, Classpath}
 import scala.meta.tests.cli.CliTestUtils
 import scala.meta.tests.metacp.Library

@@ -1,7 +1,7 @@
 package scala.meta.tests
 package io
 
-import scala.meta.internal.io._
+import scala.meta.internal.io.*
 
 import java.io.File
 

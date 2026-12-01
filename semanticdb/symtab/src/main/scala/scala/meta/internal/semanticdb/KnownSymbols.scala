@@ -1,7 +1,7 @@
 package scala.meta.internal.semanticdb
 
-import scala.meta.internal.semanticdb.Scala._
-import scala.meta.internal.semanticdb.Scala.{Descriptor => d}
+import scala.meta.internal.semanticdb.Scala.*
+import scala.meta.internal.semanticdb.Scala.Descriptor as d
 
 object KnownSymbols {
 

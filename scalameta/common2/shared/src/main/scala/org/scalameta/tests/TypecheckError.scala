@@ -1,7 +1,7 @@
 package org.scalameta
 package tests
 
-import scala.meta.internal.CommonImplicits._
+import scala.meta.internal.CommonImplicits.*
 
 import scala.language.experimental.macros
 import scala.reflect.internal.util.Position
@@ -29,7 +29,7 @@ object typecheckError {
   def apply(code: String)(implicit options: Options): String = macro impl
 
   def impl(c: Context)(code: c.Tree)(options: c.Tree): c.Tree = {
-    import c.universe.{Position => _, _}
+    import c.universe.{Position as _, *}
     val s_code = code match {
       case Literal(Constant(s_code: String)) => s_code
       case _ => c.abort(c.enclosingPosition, "this macro only works with literal strings")

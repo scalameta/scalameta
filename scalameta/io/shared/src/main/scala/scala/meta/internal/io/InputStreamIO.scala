@@ -1,6 +1,6 @@
 package scala.meta.internal.io
 
-import java.io._
+import java.io.*
 import java.nio.charset.Charset
 
 trait InputStreamIO[A] {

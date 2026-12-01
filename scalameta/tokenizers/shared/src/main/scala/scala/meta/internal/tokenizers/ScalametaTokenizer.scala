@@ -2,18 +2,18 @@ package scala.meta
 package internal
 package tokenizers
 
-import scala.meta.inputs._
-import scala.meta.tokenizers._
-import scala.meta.tokens._
+import scala.meta.inputs.*
+import scala.meta.tokenizers.*
+import scala.meta.tokens.*
 
-import java.{util => ju}
+import java.util as ju
 
 import scala.annotation.tailrec
 
 import org.portablescala.reflect.annotation.EnableReflectiveInstantiation
 
 class ScalametaTokenizer(input: Input, dialect: Dialect)(implicit options: TokenizerOptions) {
-  import LegacyToken._
+  import LegacyToken.*
 
   private val scanner = new LegacyScanner(input, dialect)
   private val chars = scanner.chars

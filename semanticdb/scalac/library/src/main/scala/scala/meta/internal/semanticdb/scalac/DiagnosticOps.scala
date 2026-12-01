@@ -1,14 +1,14 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
-import scala.reflect.internal.util.{Position => gPosition}
-import scala.{meta => m}
+import scala.meta as m
+import scala.reflect.internal.util.Position as gPosition
 
 trait DiagnosticOps {
   self: SemanticdbOps =>
 
-  import s.Implicits._
+  import s.Implicits.*
 
   implicit class XtensionHijackedDiagnostics(gdiagnostics: Iterator[(gPosition, Int, String)]) {
 

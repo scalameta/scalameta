@@ -1,7 +1,7 @@
 package scala.meta.tests
 package trees
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.internal.trees.Unary
 import scala.meta.parsers.Parse
 
@@ -62,7 +62,7 @@ class TreeSuite extends TreeSuiteBase {
 
   Seq(("+", Unary.Plus), ("-", Unary.Minus), ("~", Unary.Tilde), ("!", Unary.Not)).foreach {
     case (op, unary) => test(s"Unary.$unary") {
-        import scala.meta.internal.trees._
+        import scala.meta.internal.trees.*
         assertEquals(unary.op, op)
         assertEquals(Unary.opMap.get(op), Some(unary))
         assert(op.isUnaryOp)
@@ -160,7 +160,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Tree.maybeParse: full implicit list, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "foo + bar".parse[Term].get
     val obtained = tree.maybeParse(dialects.Scala3, implicitly).get
@@ -169,7 +169,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Tree.reparseAs: full implicit list, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "foo + bar".parse[Term].get
     val obtained = tree.reparseAs[Stat](dialects.Scala3, implicitly).get
@@ -178,7 +178,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Tree.maybeParse: named implicit list, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "foo + bar".parse[Term].get
     val obtained = tree.maybeParse(dialect = dialects.Scala3, parse = implicitly[Parse[Term]]).get
@@ -187,7 +187,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Tree.reparseAs: named implicit list, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "foo + bar".parse[Term].get
     val obtained = tree.reparseAs[Stat](dialect = dialects.Scala3, parse = implicitly).get
@@ -242,7 +242,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Tree.maybeParse: explicit dialect, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "foo + bar".parse[Term].get
     val obtained = tree.maybeParseWith(dialects.Scala3).get
@@ -251,7 +251,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Tree.maybeParseAs: explicit dialect, same type, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "foo + bar".parse[Term].get
     val obtained = tree.maybeParseAsWith[Stat](dialects.Scala3).get
@@ -260,7 +260,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Tree.maybeParseAs: explicit dialect, different type, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "foo".parse[Term].get
     val obtained = tree.maybeParseAsWith[Type](dialects.Scala3).get
@@ -269,7 +269,7 @@ class TreeSuite extends TreeSuiteBase {
   }
 
   test("Tree.reparseAs: explicit dialect, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "foo + bar".parse[Term].get
     val obtained = tree.reparseAsWith[Stat](dialects.Scala3).get

@@ -1,12 +1,12 @@
 package scala.meta.internal.scalacp
 
-import scala.meta.internal.classpath._
-import scala.meta.internal.metacp._
-import scala.meta.internal.semanticdb.Scala._
-import scala.meta.internal.semanticdb.Scala.{Descriptor => d, DisplayNames => dn, Names => n}
-import scala.meta.internal.semanticdb.SymbolInformation.{Kind => k, Property => p}
-import scala.meta.internal.semanticdb.{KnownSymbols => ks, Language => l}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.classpath.*
+import scala.meta.internal.metacp.*
+import scala.meta.internal.semanticdb.Scala.*
+import scala.meta.internal.semanticdb.Scala.{Descriptor as d, DisplayNames as dn, Names as n}
+import scala.meta.internal.semanticdb.SymbolInformation.{Kind as k, Property as p}
+import scala.meta.internal.semanticdb.{KnownSymbols as ks, Language as l}
+import scala.meta.internal.semanticdb as s
 
 import java.io.IOException
 import java.nio.file.Files
@@ -144,7 +144,7 @@ object Scalalib {
       retTpeSymbol: String,
       packageSymbol: String = scalaPackage,
       nullary: Boolean = false,
-  )(implicit builder: mutable.Builder[s.SymbolInformation, _]): Unit = {
+  )(implicit builder: mutable.Builder[s.SymbolInformation, ?]): Unit = {
     val classSymbol = Symbols.Global(packageSymbol, d.Type(className))
     val methodSymbol = Symbols.Global(classSymbol, d.Method(methodName, "()"))
     val tparamSymbols = List.newBuilder[String]

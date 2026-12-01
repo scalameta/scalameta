@@ -2,7 +2,7 @@ package scala.meta.tests
 package semanticdb
 
 import org.scalameta.logger
-import scala.meta.interactive.InteractiveSemanticdb._
+import scala.meta.interactive.InteractiveSemanticdb.*
 import scala.meta.internal.semanticdb.Print
 
 import scala.tools.nsc.interactive.Global

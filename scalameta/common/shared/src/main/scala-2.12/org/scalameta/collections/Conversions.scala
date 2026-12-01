@@ -1,12 +1,12 @@
 package org.scalameta.collections
 
-import java.{util => ju}
+import java.util as ju
 
-import scala.collection.immutable._
+import scala.collection.immutable.*
 import scala.collection.mutable
 
 private[collections] trait Conversions {
-  import scala.collection.JavaConverters._
+  import scala.collection.JavaConverters.*
 
   implicit class XtensionScalaMap[T, U](obj: Map[T, U]) {
     def toJava: ju.HashMap[T, U] = new ju.HashMap[T, U](mapAsJavaMap(obj))

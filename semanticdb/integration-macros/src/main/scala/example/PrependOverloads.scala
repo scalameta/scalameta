@@ -14,7 +14,7 @@ class PrependOverloads extends StaticAnnotation {
 object PrependOverloads {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val (t: ClassDef) +: companion = annottees
     val body = t.impl.body
     // scalac expects the constructor before the members

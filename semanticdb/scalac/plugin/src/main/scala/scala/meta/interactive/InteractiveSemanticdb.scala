@@ -1,8 +1,8 @@
 package scala.meta.interactive
 
 import scala.meta.internal.classpath.ClasspathUtils
-import scala.meta.internal.semanticdb.scalac._
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb.scalac.*
+import scala.meta.internal.semanticdb as s
 
 import java.io.File
 
@@ -83,7 +83,7 @@ object InteractiveSemanticdb extends VersionCompilerOps {
     forceWarnings(compiler)
     semanticdbOps.config = SemanticdbConfig
       .parse(options, _ => (), compiler.reporter, SemanticdbConfig.default)
-    import semanticdbOps._
+    import semanticdbOps.*
     unit.body = tree
     val document = unit.asInstanceOf[semanticdbOps.global.CompilationUnit].toTextDocument
     document

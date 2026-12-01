@@ -1,6 +1,6 @@
 package scala.meta
 
-import java.math.{BigDecimal => JBigDec, MathContext}
+import java.math.{BigDecimal as JBigDec, MathContext}
 
 case class AnyDecimal(digits: String, exponent: String) {
 

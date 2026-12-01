@@ -2,8 +2,8 @@ package scala.meta.cli
 
 import scala.meta.internal.cli.Args
 import scala.meta.internal.io.ExecutionContexts
-import scala.meta.internal.metacp._
-import scala.meta.metacp._
+import scala.meta.internal.metacp.*
+import scala.meta.metacp.*
 
 import scala.concurrent.duration.Duration
 import scala.concurrent.{Await, Future}

@@ -1,18 +1,18 @@
 package scala.meta.tests.metacp
 
-import scala.meta.cli._
-import scala.meta.internal.io._
+import scala.meta.cli.*
+import scala.meta.internal.io.*
 import scala.meta.internal.semanticdb.TextDocuments
-import scala.meta.internal.{semanticdb => s}
-import scala.meta.io._
-import scala.meta.metacp.{Settings => MetacpSettings}
+import scala.meta.internal.semanticdb as s
+import scala.meta.io.*
+import scala.meta.metacp.Settings as MetacpSettings
 
 import java.nio.file.{Files, Path}
 
 import scala.reflect.internal.util.BatchSourceFile
 import scala.reflect.io.{Directory, PlainDirectory}
 import scala.tools.nsc.reporters.StoreReporter
-import scala.tools.nsc.{Global, Settings => CompilerSettings}
+import scala.tools.nsc.{Global, Settings as CompilerSettings}
 
 import munit.FunSuite
 

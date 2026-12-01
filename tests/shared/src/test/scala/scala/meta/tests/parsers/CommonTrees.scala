@@ -1,7 +1,7 @@
 package scala.meta.tests
 package parsers
 
-import scala.meta._
+import scala.meta.*
 
 import scala.language.implicitConversions
 
@@ -45,7 +45,7 @@ object CommonTrees {
     implicit def implicitCommentToOptionComments(obj: Tree.Comment): Option[Tree.Comments] =
       comments(obj)
     implicit def implicitSeqStringToOptionComments(objs: Seq[String]): Option[Tree.Comments] =
-      comments(objs.map(comment): _*)
+      comments(objs.map(comment)*)
 
   }
 
@@ -132,19 +132,19 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
   final def tplNoBody(inits: Init*): Template = tplNoBody(inits.toList)
 
   final def tpl(inits: List[Init], body: Template.Body): Template = Template(Nil, inits, body)
-  final def tpl(inits: List[Init], stats: List[Stat]): Template = tpl(inits, tplBody(stats: _*))
+  final def tpl(inits: List[Init], stats: List[Stat]): Template = tpl(inits, tplBody(stats*))
   final def tpl(inits: List[Init], self: meta.Self, stats: Stat*): Template =
-    tpl(inits, tplBody(self, stats: _*))
+    tpl(inits, tplBody(self, stats*))
   final def tpl(stats: List[Stat]): Template = tpl(Nil, stats)
   final def tpl(stats: Stat*): Template = tpl(stats.toList)
   final def tpl(body: Template.Body): Template = tpl(Nil, body)
-  final def tpl(self: meta.Self, stats: Stat*): Template = tpl(Nil, self, stats: _*)
+  final def tpl(self: meta.Self, stats: Stat*): Template = tpl(Nil, self, stats*)
 
   final def tplBody(selfOpt: Option[meta.Self], stats: Stat*): Template.Body = Template
     .Body(selfOpt, stats.toList)
-  final def tplBody(self: meta.Self, stats: Stat*): Template.Body = tplBody(Option(self), stats: _*)
-  final def tplBody(name: String, stats: Stat*): Template.Body = tplBody(Some(self(name)), stats: _*)
-  final def tplBody(stats: Stat*): Template.Body = tplBody(None, stats: _*)
+  final def tplBody(self: meta.Self, stats: Stat*): Template.Body = tplBody(Option(self), stats*)
+  final def tplBody(name: String, stats: Stat*): Template.Body = tplBody(Some(self(name)), stats*)
+  final def tplBody(stats: Stat*): Template.Body = tplBody(None, stats*)
 
   final def tparam(mods: List[Mod], name: String, tpe: Option[Type] = None): Term.Param = Term
     .Param(mods, mtname(name), tpe, None)
@@ -163,7 +163,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
 
   final def tinfix(lt: Term, op: Term.Name, ta: List[Type], rt: Term*): Term.ApplyInfix = Term
     .ApplyInfix(lt, op, ta, rt.toList)
-  final def tinfix(lt: Term, op: Term.Name, rt: Term*): Term.ApplyInfix = tinfix(lt, op, Nil, rt: _*)
+  final def tinfix(lt: Term, op: Term.Name, rt: Term*): Term.ApplyInfix = tinfix(lt, op, Nil, rt*)
   final def tpostfix(lt: Term, op: String): Term.SelectPostfix = Term.SelectPostfix(lt, op)
   final def tselect(lt: Term, op: Term.Name, ops: Term.Name*): Term.Select = ops
     .foldLeft(Term.Select(lt, op)) { case (res, op) => Term.Select(res, op) }
@@ -173,7 +173,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
   final def tapplytype(fun: Term, args: Type*) = Term.ApplyType(fun, args.toList)
   final def tmatch(mods: Mod*)(lt: Term, cases: Case*): Term.Match = Term
     .Match(lt, cases.toList, mods.toList)
-  final def tmatch(lt: Term, cases: Case*): Term.Match = tmatch()(lt, cases: _*)
+  final def tmatch(lt: Term, cases: Case*): Term.Match = tmatch()(lt, cases*)
   final def tselectmatch(lt: Term, cases: Case*): Term.SelectMatch = Term
     .SelectMatch(lt, cases.toList)
   final def tsubmatch(lt: Term, cases: Case*): Term.SubMatch = Term.SubMatch(lt, cases.toList)
@@ -206,7 +206,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
 
   final def pselect(lt: Term.Ref, op: Term.Name, ops: Term.Name*): Type.Select = ops match {
     case Seq() => Type.Select(lt, t2pname(op))
-    case ops :+ last => Type.Select(tselect(lt, op, ops: _*), t2pname(last))
+    case ops :+ last => Type.Select(tselect(lt, op, ops*), t2pname(last))
   }
 
   final def papply(tpe: Type, args: Type*): Type.Apply = Type.Apply(tpe, args.toList)
@@ -226,9 +226,9 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
     .Capturing(tpe, Type.CapturesSet(caps.toList))
   final def pcap(tpe: String): Type.Capturing = pcap(pname(tpe))
   final def pcap(tpe: String, caps: String*): Type.Capturing =
-    pcap(pname(tpe), caps.map(tnameOrCapset): _*)
+    pcap(pname(tpe), caps.map(tnameOrCapset)*)
 
-  final def tpc(tp: Term.Param*): Term.ParamClause = tpc(null, tp: _*)
+  final def tpc(tp: Term.Param*): Term.ParamClause = tpc(null, tp*)
   final def tpc(mod: Mod.ParamsType, tp: Term.Param*): Term.ParamClause = Term
     .ParamClause(tp.toList, Option(mod))
   final val noTpc = tpc()
@@ -238,7 +238,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
 
   final def pcg(tp: Type.ParamClause, pp: Term.ParamClause*): Member.ParamClauseGroup = Member
     .ParamClauseGroup(tp, pp.toList)
-  final def pcg(pp: Term.ParamClause*): Member.ParamClauseGroup = pcg(Type.ParamClause(Nil), pp: _*)
+  final def pcg(pp: Term.ParamClause*): Member.ParamClauseGroup = pcg(Type.ParamClause(Nil), pp*)
 
   final def patvar(name: String): Pat.Var = Pat.Var(name)
   implicit def implicitStringToPatVar(obj: String): Pat.Var = patvar(obj)

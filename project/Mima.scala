@@ -3,7 +3,7 @@ package build
 
 import scala.reflect.ClassTag
 
-import com.typesafe.tools.mima.core._
+import com.typesafe.tools.mima.core.*
 
 // More details about Mima:
 // https://github.com/typesafehub/migration-manager/wiki/sbt-plugin#basic-usage

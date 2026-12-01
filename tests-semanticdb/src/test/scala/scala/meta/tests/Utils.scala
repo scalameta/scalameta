@@ -20,7 +20,7 @@ object Utils {
   def getFirstAbsResourceOpt(files: String*): Option[AbsolutePath] = files match {
     case head +: tail =>
       val res = getAbsResourceOpt(head)
-      if (res.isEmpty) getFirstAbsResourceOpt(tail: _*) else res
+      if (res.isEmpty) getFirstAbsResourceOpt(tail*) else res
     case _ => None
   }
 

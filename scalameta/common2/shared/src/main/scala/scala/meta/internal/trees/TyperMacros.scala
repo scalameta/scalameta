@@ -2,7 +2,7 @@ package scala.meta
 package internal
 package trees
 
-import org.scalameta.adt.{Reflection => AdtReflection}
+import org.scalameta.adt.Reflection as AdtReflection
 import org.scalameta.internal.{AdtHelpers, MacroHelpers}
 
 import scala.annotation.nowarn
@@ -30,7 +30,7 @@ class CommonTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHe
 
   lazy val u: c.universe.type = c.universe
   lazy val mirror: u.Mirror = c.mirror
-  import c.universe._
+  import c.universe.*
 
   def hierarchyCheck[T](implicit T: c.WeakTypeTag[T]): c.Tree = {
     // NOTE: sealedness is turned off because we can't have @ast hierarchy sealed anymore

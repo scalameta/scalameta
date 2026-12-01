@@ -1,7 +1,7 @@
 package org.scalameta.adt
 
 import org.scalameta.adt.Metadata.Adt
-import scala.meta.internal.trees.{AstNamerMacros, CommonNamerMacros, Reflection => AdtReflection}
+import scala.meta.internal.trees.{AstNamerMacros, CommonNamerMacros, Reflection as AdtReflection}
 
 import scala.language.experimental.macros
 import scala.language.implicitConversions
@@ -21,7 +21,7 @@ object TreeLiftsGenerate {
 class TreeLiftsGenerateMacros(val c: Context)
     extends GenerateHelper with AdtReflection with CommonNamerMacros {
 
-  import c.universe._
+  import c.universe.*
 
   lazy val TermApplySymbol = c.mirror.staticModule("scala.meta.Term").info.member(TypeName("Apply"))
     .asClass
@@ -196,7 +196,7 @@ class TreeLiftsGenerateMacros(val c: Context)
          |  }
          |}
          |""".stripMargin
-    mkStringList(res.result(): _*)
+    mkStringList(res.result()*)
   }
 
   // Methods use holes in implementation, for which we do not have access here, so we implement those elsewhere

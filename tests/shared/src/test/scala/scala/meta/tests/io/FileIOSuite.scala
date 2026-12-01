@@ -1,10 +1,10 @@
 package scala.meta.tests
 package io
 
-import scala.meta.internal.IoImplicits._
+import scala.meta.internal.IoImplicits.*
+import scala.meta.internal.io.*
 import scala.meta.internal.io.PlatformFlags.{isJS, isNative}
-import scala.meta.internal.io._
-import scala.meta.io._
+import scala.meta.io.*
 
 import java.io.File
 import java.nio.charset.{Charset, StandardCharsets}

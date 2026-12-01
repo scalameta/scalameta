@@ -1,8 +1,8 @@
 package scala.meta.internal.metap
 
-import scala.meta.cli._
-import scala.meta.internal.semanticdb._
-import scala.meta.metap._
+import scala.meta.cli.*
+import scala.meta.internal.semanticdb.*
+import scala.meta.metap.*
 
 class Main(settings: Settings, reporter: Reporter) {
 

@@ -1,10 +1,10 @@
 package org.scalameta.tests
 package classifiers
 
-import scala.meta.classifiers._
+import scala.meta.classifiers.*
 import scala.meta.internal.classifiers.classifier
 
-import munit._
+import munit.*
 
 trait Unclassifiable
 class Derived extends Unclassifiable

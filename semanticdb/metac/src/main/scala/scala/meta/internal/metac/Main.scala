@@ -1,15 +1,15 @@
 package scala.meta.internal.metac
 
-import scala.meta.cli._
+import scala.meta.cli.*
 import scala.meta.internal.classpath.ClasspathUtils
-import scala.meta.internal.semanticdb.scalac._
-import scala.meta.metac._
+import scala.meta.internal.semanticdb.scalac.*
+import scala.meta.metac.*
 
-import java.io._
-import java.nio.channels._
-import java.nio.file._
+import java.io.*
+import java.nio.channels.*
+import java.nio.file.*
 
-import scala.tools.nsc.{Main => ScalacMain}
+import scala.tools.nsc.Main as ScalacMain
 
 class Main(settings: Settings, reporter: Reporter) {
 

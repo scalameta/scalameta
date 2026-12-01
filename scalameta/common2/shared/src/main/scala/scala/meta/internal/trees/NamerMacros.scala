@@ -23,7 +23,7 @@ object CommonNamerMacros {
 
 trait CommonNamerMacros extends MacroHelpers {
 
-  import c.universe._
+  import c.universe.*
 
   lazy val TreeClass = tq"_root_.scala.meta.Tree"
   lazy val ClassifierClass = tq"_root_.scala.meta.classifiers.Classifier"

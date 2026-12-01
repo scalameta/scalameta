@@ -1,11 +1,11 @@
 package scala.meta.internal.metap
 
-import scala.meta.inputs._
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.inputs.*
+import scala.meta.internal.semanticdb as s
 
 trait RangePrinter extends BasePrinter {
 
-  import s.Implicits._
+  import s.Implicits.*
 
   def pprint(range: s.Range): Unit = {
     out.print("[")

@@ -1,7 +1,7 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.semanticdb.Implicits._
-import scala.meta.internal.semanticdb._
+import scala.meta.internal.semanticdb.*
+import scala.meta.internal.semanticdb.Implicits.*
 
 import munit.FunSuite
 

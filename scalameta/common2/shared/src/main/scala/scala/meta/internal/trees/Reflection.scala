@@ -2,7 +2,7 @@ package scala.meta
 package internal
 package trees
 
-import org.scalameta.adt.{Reflection => AdtReflection}
+import org.scalameta.adt.Reflection as AdtReflection
 
 import scala.annotation.tailrec
 import scala.collection.mutable
@@ -10,9 +10,9 @@ import scala.language.implicitConversions
 
 trait Reflection extends AdtReflection {
 
-  import u.Flag._
-  import u._
-  import u.internal.decorators._
+  import u.*
+  import u.Flag.*
+  import u.internal.decorators.*
 
   def Protected: Modifiers = Modifiers(PROTECTED)
   def PrivateMeta: Modifiers = PrivateMeta(NoFlags)

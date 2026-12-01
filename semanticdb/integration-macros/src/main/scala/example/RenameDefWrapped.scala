@@ -15,7 +15,7 @@ class RenameDefWrapped extends StaticAnnotation {
 object RenameDefWrapped {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val Seq(d: DefDef) = annottees
     val name = TermName(s"${d.name}$$impl")
     val args = d.vparamss.map(_.map(p => q"${p.name}"))

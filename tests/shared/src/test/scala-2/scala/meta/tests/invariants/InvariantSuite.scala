@@ -1,8 +1,8 @@
 package scala.meta.tests
 package invariants
 
-import org.scalameta._
-import org.scalameta.invariants._
+import org.scalameta.*
+import org.scalameta.invariants.*
 
 class InvariantSuite extends TreeSuiteBase {
 

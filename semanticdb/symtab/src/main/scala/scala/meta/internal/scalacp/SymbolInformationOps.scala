@@ -1,19 +1,19 @@
 package scala.meta.internal.scalacp
 
-import scala.meta.internal.classpath._
-import scala.meta.internal.semanticdb.Scala._
-import scala.meta.internal.semanticdb.Scala.{DisplayNames => dn}
-import scala.meta.internal.semanticdb.SymbolInformation.{Kind => k, Property => p}
-import scala.meta.internal.semanticdb.{Language => l}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.classpath.*
+import scala.meta.internal.semanticdb.Language as l
+import scala.meta.internal.semanticdb.Scala.*
+import scala.meta.internal.semanticdb.Scala.DisplayNames as dn
+import scala.meta.internal.semanticdb.SymbolInformation.{Kind as k, Property as p}
+import scala.meta.internal.semanticdb as s
 
 import scala.collection.mutable
 import scala.reflect.NameTransformer
-import scala.tools.scalap.scalax.rules.scalasig._
+import scala.tools.scalap.scalax.rules.scalasig.*
 
 trait SymbolInformationOps {
   self: Scalacp =>
-  import SymbolOps._
+  import SymbolOps.*
   private val primaryCtors = mutable.Map[String, Int]()
 
   implicit class XtensionGSymbolSSymbolInformation(sym: SymbolInfoSymbol) {

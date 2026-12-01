@@ -1,7 +1,7 @@
 package scala.meta.tests.metacp
 
 import scala.meta.io.Classpath
-import scala.meta.tests._
+import scala.meta.tests.*
 
 object Libraries {
 

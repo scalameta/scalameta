@@ -18,9 +18,9 @@ class ast extends StaticAnnotation {
 
 class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
 
-  import AstNamerMacros._
-  import c.universe.Flag._
-  import c.universe._
+  import AstNamerMacros.*
+  import c.universe.*
+  import c.universe.Flag.*
 
   lazy val u: c.universe.type = c.universe
   lazy val mirror = c.mirror
@@ -1278,7 +1278,7 @@ object AstNamerMacros {
 
   // the fields that the companion's current newBuilder takes, in its order
   def getRequiredFieldNames(u: scala.reflect.api.Universe)(companion: u.Symbol): List[String] = {
-    import u._
+    import u.*
     val deprecatedType = typeOf[scala.deprecated]
     companion.info.member(TermName("newBuilder")).alternatives
       .find(m => !m.annotations.exists(_.tree.tpe <:< deprecatedType))

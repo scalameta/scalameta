@@ -4,7 +4,7 @@ import java.io.{ByteArrayInputStream, ByteArrayOutputStream, FilterInputStream}
 
 import dotty.tools.dotc.semanticdb.internal.{InvalidProtocolBufferException, MD5,
   SemanticdbInputStream, SemanticdbOutputStream}
-import dotty.tools.dotc.{semanticdb => d}
+import dotty.tools.dotc.semanticdb as d
 
 class DotcRuntimeSuite extends munit.FunSuite {
 

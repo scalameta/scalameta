@@ -1,7 +1,7 @@
 package scala.meta
 package internal.prettyprinters
 
-import scala.meta.internal.trees._
+import scala.meta.internal.trees.*
 
 // NOTE: these groups closely follow non-terminals in the grammar spec from SLS, except for:
 // 1) we don't care about tracking non-terminals (with m() and/or p()) when that doesn't affect parenthesization

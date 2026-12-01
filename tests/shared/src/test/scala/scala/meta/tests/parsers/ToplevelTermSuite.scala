@@ -1,6 +1,6 @@
 package scala.meta.tests.parsers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.tests.TreeSuiteBase
 
 class ToplevelTermSuite extends TreeSuiteBase {

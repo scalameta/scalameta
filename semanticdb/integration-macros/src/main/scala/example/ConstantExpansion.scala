@@ -7,7 +7,7 @@ object ConstantExpansion {
   def one[T](t: T): Any = macro oneImpl
 
   def oneImpl(c: whitebox.Context)(t: c.Tree): c.Tree = {
-    import c.universe._
+    import c.universe.*
     q"1"
   }
 

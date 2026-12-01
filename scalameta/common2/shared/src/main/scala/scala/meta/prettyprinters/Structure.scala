@@ -7,7 +7,7 @@ import scala.annotation.implicitNotFound
 trait Structure[-T] extends Show[T]
 
 object Structure {
-  import Show.{repeat => r, sequence => _, _}
+  import Show.{repeat as r, sequence as _, *}
 
   def apply[T](f: T => Show.Result): Structure[T] = new Structure[T] {
     def apply(input: T) = f(input)

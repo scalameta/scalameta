@@ -1,7 +1,7 @@
 package scala.meta.tests.semanticdb
 
+import scala.meta.internal.semanticdb as s
 import scala.meta.internal.symtab.GlobalSymbolTable
-import scala.meta.internal.{semanticdb => s}
 import scala.meta.io.{AbsolutePath, Classpath}
 import scala.meta.tests.metacp.Library
 

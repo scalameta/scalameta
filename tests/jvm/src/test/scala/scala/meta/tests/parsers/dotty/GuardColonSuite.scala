@@ -1,6 +1,6 @@
 package scala.meta.tests.parsers.dotty
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.inputs.InputException
 import scala.meta.tests.BuildInfo
 
@@ -12,7 +12,7 @@ import scala.util.control.NonFatal
 /** Pins the parse of each input in `guard-colon.txt`, one line per dialect. */
 class GuardColonSuite extends BaseDottySuite {
 
-  import GuardColonSuite._
+  import GuardColonSuite.*
 
   test("guard-colon.expect")(assertNoDiff(obtained, read(ExpectFile)))
 

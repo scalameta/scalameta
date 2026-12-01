@@ -1,8 +1,8 @@
 package scala.meta.tests
 package parsers
 
+import scala.meta.*
 import scala.meta.Name.Anonymous
-import scala.meta._
 
 class ImportSuite extends ParseSuite {
 

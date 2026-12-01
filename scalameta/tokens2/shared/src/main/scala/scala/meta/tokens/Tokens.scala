@@ -1,11 +1,11 @@
 package scala.meta
 package tokens
 
-import scala.meta.common._
-import scala.meta.inputs._
-import scala.meta.internal.prettyprinters._
+import scala.meta.common.*
+import scala.meta.inputs.*
+import scala.meta.internal.prettyprinters.*
 import scala.meta.internal.tokens.ScalaCompat.IndexedSeqOptimized
-import scala.meta.prettyprinters._
+import scala.meta.prettyprinters.*
 
 import scala.annotation.nowarn
 import scala.collection.immutable

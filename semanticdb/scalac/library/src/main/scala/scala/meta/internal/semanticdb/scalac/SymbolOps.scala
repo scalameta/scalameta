@@ -1,27 +1,27 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.meta.internal.scalacp._
-import scala.meta.internal.semanticdb.Scala._
-import scala.meta.internal.semanticdb.Scala.{Descriptor => d, Names => n}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.scalacp.*
+import scala.meta.internal.semanticdb.Scala.*
+import scala.meta.internal.semanticdb.Scala.{Descriptor as d, Names as n}
+import scala.meta.internal.semanticdb as s
 
 import java.nio.CharBuffer
 
 import scala.annotation.tailrec
 import scala.collection.mutable
+import scala.meta as m
 import scala.reflect.NameTransformer
-import scala.reflect.internal.util.{NoSourceFile => GNoSourceFile, SourceFile => GSourceFile}
-import scala.reflect.internal.{Chars, Flags => gf}
+import scala.reflect.internal.util.{NoSourceFile as GNoSourceFile, SourceFile as GSourceFile}
+import scala.reflect.internal.{Chars, Flags as gf}
 import scala.reflect.io.AbstractFile
 import scala.tools.nsc.backend.jvm.GenBCode
-import scala.tools.nsc.interactive.{Global => InteractiveGlobal}
+import scala.tools.nsc.interactive.Global as InteractiveGlobal
 import scala.util.control.NonFatal
-import scala.{meta => m}
 
 trait SymbolOps {
   self: SemanticdbOps =>
 
-  import SymbolOps._
+  import SymbolOps.*
 
   def clearSymbolCaches(): Unit = {
     clearRunCaches()
@@ -409,7 +409,7 @@ trait SymbolOps {
     /* scalac desugars `val p = e` into a match of `e` against `p`, and puts the binders of
      * that match at transparent positions: the value that such a binder defines */
     def patternValue(sourceIndex: => SourceIndex): g.Symbol = {
-      import g._
+      import g.*
       if (sym.pos.isTransparent) {
         val owner = sym.owner.earlyMember.orElse(sym.owner)
         if (owner.isTerm) {

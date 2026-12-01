@@ -5,10 +5,10 @@ import scala.annotation.{nowarn, tailrec}
 
 trait MacroHelpers extends DebugFinder with MacroCompat with FreeLocalFinder with ImplTransformers {
 
-  import scala.reflect.internal.Flags._
+  import scala.reflect.internal.Flags.*
 
-  import c.universe._
-  import c.universe.definitions._
+  import c.universe.*
+  import c.universe.definitions.*
 
   implicit class XtensionModifiers(mods: Modifiers) {
 
@@ -152,7 +152,7 @@ trait MacroHelpers extends DebugFinder with MacroCompat with FreeLocalFinder wit
       if (isListSymbol(tpe.typeSymbol)) TreeTpe.getSoleTreeArg(tpe) else None
 
     private def isListSymbol(sym: Symbol): Boolean = sym == ListSymbol || {
-      val typeSeq = typeOf[Seq[_]]
+      val typeSeq = typeOf[Seq[?]]
       sym == typeSeq.typeSymbol || typeSeq.baseClasses.contains(sym)
     }
 

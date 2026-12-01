@@ -6,11 +6,11 @@ import scala.reflect.macros.blackbox.Context
 trait ImplTransformers {
   val c: Context
 
-  import c.universe.Flag._
-  import c.universe._
+  import c.universe.*
+  import c.universe.Flag.*
 
   implicit class XtensionAnnotteeTransformer(annottees: Seq[Tree]) {
-    def transformAnnottees(transformer: ImplTransformer): Tree = transformer.transform(annottees: _*)
+    def transformAnnottees(transformer: ImplTransformer): Tree = transformer.transform(annottees*)
   }
 
   class ImplTransformer {

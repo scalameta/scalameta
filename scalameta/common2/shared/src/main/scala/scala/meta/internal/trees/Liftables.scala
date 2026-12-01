@@ -2,9 +2,9 @@ package scala.meta
 package internal
 package trees
 
-import org.scalameta.adt.{LiftableMacros => AdtLiftableMacros}
+import org.scalameta.adt.LiftableMacros as AdtLiftableMacros
 import scala.meta.internal.trees.Metadata.Ast
-import scala.meta.internal.trees.{Reflection => AstReflection}
+import scala.meta.internal.trees.Reflection as AstReflection
 
 import scala.language.experimental.macros
 import scala.language.implicitConversions
@@ -19,7 +19,7 @@ trait Liftables {
 
 class LiftableMacros(override val c: Context) extends AdtLiftableMacros(c) with AstReflection {
 
-  import c.universe._
+  import c.universe.*
 
   lazy val TermApplySymbol = c.mirror.staticModule("scala.meta.Term").info.member(TypeName("Apply"))
     .asClass

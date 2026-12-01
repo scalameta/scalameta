@@ -1,7 +1,7 @@
 package scala.meta.internal.cli
 
-import java.io._
-import java.util.concurrent.atomic._
+import java.io.*
+import java.util.concurrent.atomic.*
 
 object Job {
 

@@ -10,22 +10,22 @@ object ExpansionSynthetics {
   def untyped(): Any = macro untypedImpl
 
   def typeApplyImpl(c: blackbox.Context)(): c.Tree = {
-    import c.universe._
+    import c.universe.*
     c.typecheck(q"_root_.scala.collection.immutable.List(1).map(x => x)")
   }
 
   def implicitArgImpl(c: blackbox.Context)(): c.Tree = {
-    import c.universe._
+    import c.universe.*
     c.typecheck(q"_root_.scala.collection.immutable.List(1, 2).sorted")
   }
 
   def implicitViewImpl(c: blackbox.Context)(): c.Tree = {
-    import c.universe._
+    import c.universe.*
     c.typecheck(q""""a".reverse""")
   }
 
   def untypedImpl(c: blackbox.Context)(): c.Tree = {
-    import c.universe._
+    import c.universe.*
     q"""_root_.scala.collection.immutable.List(1, 2).sorted.map(x => x + "a")"""
   }
 

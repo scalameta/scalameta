@@ -1,7 +1,7 @@
 package scala.meta.tests.metacp
 
 import scala.meta.internal.semanticdb.Locator
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.Classpath
 
 import java.nio.file.Path

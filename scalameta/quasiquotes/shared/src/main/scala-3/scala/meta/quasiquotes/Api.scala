@@ -1,8 +1,8 @@
 package scala.meta
 package quasiquotes
 
-import scala.meta._
-import scala.meta.internal.quasiquotes._
+import scala.meta.*
+import scala.meta.internal.quasiquotes.*
 import scala.meta.parsers.Parse
 
 import scala.util.NotGiven

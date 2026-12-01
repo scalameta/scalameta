@@ -1,9 +1,9 @@
 package scala.meta.metap
 
-import scala.meta.cli._
+import scala.meta.cli.*
 
-import java.io._
-import java.nio.file._
+import java.io.*
+import java.nio.file.*
 
 import scala.annotation.tailrec
 

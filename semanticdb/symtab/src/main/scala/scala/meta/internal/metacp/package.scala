@@ -1,7 +1,7 @@
 package scala.meta.internal
 
-import org.scalameta.collections.Conversions._
-import scala.meta.internal.classpath._
+import org.scalameta.collections.Conversions.*
+import scala.meta.internal.classpath.*
 import scala.meta.internal.scalacp.{ScalaSigAttribute, ScalaSigNode}
 import scala.meta.io.AbsolutePath
 
@@ -11,9 +11,9 @@ import java.nio.file.Files
 import java.util
 
 import scala.reflect.internal.pickling.ByteCodecs
-import scala.tools.asm.ClassReader._
-import scala.tools.asm._
-import scala.tools.asm.tree._
+import scala.tools.asm.*
+import scala.tools.asm.ClassReader.*
+import scala.tools.asm.tree.*
 import scala.tools.scalap.Main
 import scala.tools.scalap.scalax.rules.scalasig.{ByteCode, ScalaSig, ScalaSigAttributeParsers}
 
@@ -39,7 +39,7 @@ package object metacp {
         val baos = new ByteArrayOutputStream()
         val bytes: Array[Byte] = anyBytes match {
           case bytesString: String => bytesString.getBytes(StandardCharsets.UTF_8)
-          case bytesArray: util.ArrayList[_] =>
+          case bytesArray: util.ArrayList[?] =>
             bytesArray.toScala.foreach { case bytesString: String =>
               baos.write(bytesString.getBytes(StandardCharsets.UTF_8))
             }

@@ -1,6 +1,6 @@
 package scala.meta.internal.io
 
-import java.io._
+import java.io.*
 
 trait OutputStreamIO[A] {
   def write(obj: A, os: OutputStream): Unit

@@ -1,9 +1,9 @@
 package scala.meta.tests.parsers.dotty
 
-import scala.meta._
+import scala.meta.*
 
 class AndOrTypesSuite extends BaseDottySuite {
-  import Type._
+  import Type.*
 
   test("A with B")(runTestAssert[Type]("A with B", None)(With(pname("A"), pname("B"))))
 

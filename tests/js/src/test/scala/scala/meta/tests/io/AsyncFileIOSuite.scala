@@ -25,7 +25,7 @@ class AsyncFileIOSuite extends FunSuite {
   }
 
   /** Returns the message of the failure of the future, with `<root>` in place of the root. */
-  private def failure(root: AbsolutePath)(future: Future[_]): Future[String] = future.failed
+  private def failure(root: AbsolutePath)(future: Future[?]): Future[String] = future.failed
     .map(_.toString.replace(root.toString, "<root>"))(ExecutionContexts.parasitic)
 
   tmp.test("an empty file")(roundTrip(_, ""))

@@ -1,8 +1,8 @@
 package scala.meta.tests
 package io
 
-import scala.meta._
-import scala.meta.internal.io._
+import scala.meta.*
+import scala.meta.internal.io.*
 
 import java.net.URI
 import java.nio.file.attribute.PosixFilePermissions

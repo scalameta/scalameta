@@ -12,7 +12,7 @@ import munit.{FunSuite, Location}
  */
 class ImplicitScopeSuite extends FunSuite {
 
-  import ImplicitScopeSuite._
+  import ImplicitScopeSuite.*
 
   // the first test compiles every cell
   override val munitTimeout: Duration = Duration(5, "min")

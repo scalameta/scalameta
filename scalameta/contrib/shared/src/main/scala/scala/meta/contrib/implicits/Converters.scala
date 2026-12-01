@@ -1,6 +1,6 @@
 package scala.meta.contrib.implicits
 
-import scala.meta._
+import scala.meta.*
 
 trait Converters {
 

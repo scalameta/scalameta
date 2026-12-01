@@ -1,9 +1,9 @@
 package scala.meta.tests.parsers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.internal.parsers.{LazyTokenIterator, ScannerTokens}
 
-import MoreHelpers._
+import MoreHelpers.*
 
 class ScannerTokensSuite extends ParseSuite {
 
@@ -17,7 +17,7 @@ class ScannerTokensSuite extends ParseSuite {
     if (idx < 0) "<before>" else if (idx >= st.tokens.length) "<after>" else st.tokens(idx).text
 
   test("tree type of the tokens")(
-    assertEquals[Class[_], Class[_]](tokensOf("a").treeType, classOf[Stat]),
+    assertEquals[Class[?], Class[?]](tokensOf("a").treeType, classOf[Stat]),
   )
 
   test("next and previous tokens past trivia") {

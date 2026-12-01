@@ -2,19 +2,19 @@ package scala.meta
 package internal
 package quasiquotes
 
-import org.scalameta._
-import org.scalameta.adt.{Liftables => AdtLiftables}
+import org.scalameta.*
+import org.scalameta.adt.Liftables as AdtLiftables
 import org.scalameta.internal.ScalaCompat.EOL
-import org.scalameta.invariants._
-import scala.meta.inputs.{Position => MetaPosition, _}
-import scala.meta.internal.parsers.Absolutize._
+import org.scalameta.invariants.*
+import scala.meta.Tree as MetaTree
+import scala.meta.inputs.{Position as MetaPosition, *}
+import scala.meta.internal.parsers.Absolutize.*
 import scala.meta.internal.parsers.Messages
 import scala.meta.internal.prettyprinters.TokensToString
-import scala.meta.internal.trees.{Liftables => AstLiftables, Reflection => AstReflection, _}
-import scala.meta.parsers._
-import scala.meta.tokenizers._
+import scala.meta.internal.trees.{Liftables as AstLiftables, Reflection as AstReflection, *}
+import scala.meta.parsers.*
+import scala.meta.tokenizers.*
 import scala.meta.trees.Origin
-import scala.meta.{Tree => MetaTree}
 
 import scala.annotation.{nowarn, tailrec}
 import scala.collection.mutable
@@ -27,8 +27,8 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
   lazy val u: c.universe.type = c.universe
   lazy val mirror: u.Mirror = c.mirror
 
-  import c.universe.{Position => ReflectPosition, Symbol => ReflectSymbol, Tree => ReflectTree,
-    Type => _, _}
+  import c.universe.{Position as ReflectPosition, Symbol as ReflectSymbol, Tree as ReflectTree,
+    Type as _, *}
 
   type MetaParser = (Input, Dialect) => MetaTree
   val XtensionQuasiquoteTerm = "shadow scala.meta quasiquotes"
@@ -190,9 +190,9 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
       case ParseException(pos, message) => c.abort(pos, message)
     }
 
-  private implicit class XtensionRankedClazz(clazz: Class[_]) {
-    def unwrap: Class[_] = if (clazz.isArray) clazz.getComponentType.unwrap else clazz
-    def wrap(rank: Int): Class[_] =
+  private implicit class XtensionRankedClazz(clazz: Class[?]) {
+    def unwrap: Class[?] = if (clazz.isArray) clazz.getComponentType.unwrap else clazz
+    def wrap(rank: Int): Class[?] =
       if (rank == 0) clazz else ScalaRunTime.arrayClass(clazz).wrap(rank - 1)
 
     def toTpe: u.Type =

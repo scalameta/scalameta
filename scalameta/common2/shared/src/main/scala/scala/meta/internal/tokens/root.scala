@@ -12,7 +12,7 @@ class root extends StaticAnnotation {
 }
 
 class RootNamerMacros(val c: Context) extends TokenNamerMacroHelpers {
-  import c.universe._
+  import c.universe.*
 
   def impl(annottees: Tree*): Tree = annottees.transformAnnottees {
     new ImplTransformer {

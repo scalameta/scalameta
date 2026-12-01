@@ -20,7 +20,7 @@ class fixed(name: String) extends StaticAnnotation {
 }
 
 class TokenNamerMacros(val c: Context) extends TokenNamerMacroHelpers {
-  import c.universe._
+  import c.universe.*
 
   val Dialect = tq"_root_.scala.meta.Dialect"
   val Input = tq"_root_.scala.meta.inputs.Input"

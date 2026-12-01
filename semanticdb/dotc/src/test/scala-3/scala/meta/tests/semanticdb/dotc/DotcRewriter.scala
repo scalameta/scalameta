@@ -1,6 +1,6 @@
 package scala.meta.tests.semanticdb.dotc
 
-import scala.meta._
+import scala.meta.*
 
 import java.nio.file.Path
 

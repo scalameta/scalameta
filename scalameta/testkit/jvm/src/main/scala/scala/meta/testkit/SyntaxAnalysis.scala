@@ -1,8 +1,8 @@
 package scala.meta.testkit
 
-import org.scalameta.collections.Conversions._
-import scala.meta._
-import scala.meta.testkit.ScalaCompat._
+import org.scalameta.collections.Conversions.*
+import scala.meta.*
+import scala.meta.testkit.ScalaCompat.*
 
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger

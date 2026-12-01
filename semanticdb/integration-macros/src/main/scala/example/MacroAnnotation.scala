@@ -12,7 +12,7 @@ class MacroAnnotation extends StaticAnnotation {
 object MacroAnnotation {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val Seq(cdef, mdef) = annottees
     val q"$mods class $name[..$tparams] $ctorMods(...$paramss) extends { ..$earlydefns } with ..$parents { $self => ..$stats }" =
       cdef

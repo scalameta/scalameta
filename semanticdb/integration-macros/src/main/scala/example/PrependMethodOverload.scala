@@ -12,7 +12,7 @@ class PrependMethodOverload extends StaticAnnotation {
 object PrependMethodOverload {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val Seq(d: DefDef) = annottees
     q"def ${d.name}(s: Int): Int = 2; $d"
   }

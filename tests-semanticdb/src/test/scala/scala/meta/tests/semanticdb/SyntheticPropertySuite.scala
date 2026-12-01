@@ -2,7 +2,7 @@ package scala.meta.tests
 package semanticdb
 
 import scala.meta.internal.metap.PrinterSymtab
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.metap.Format
 
 // Regression tests for #1492: compiler-synthesized symbols (members generated for
@@ -10,8 +10,8 @@ import scala.meta.metap.Format
 // symbols written by the user must not.
 class SyntheticPropertySuite extends SemanticdbSuite with MetacpSnippets {
 
-  import s.Implicits._
-  import s._
+  import s.*
+  import s.Implicits.*
 
   private def info(doc: s.TextDocument, suffix: String): s.SymbolInformation =
     doc.symbols.filter(_.symbol.endsWith(suffix)) match {

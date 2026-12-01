@@ -1,10 +1,10 @@
 package scala.meta.tests.semanticdb.dotc
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
 import dotty.tools.dotc.semanticdb.internal.{SemanticdbGeneratedMessage,
   SemanticdbGeneratedMessageCompanion}
-import dotty.tools.dotc.{semanticdb => d}
+import dotty.tools.dotc.semanticdb as d
 import scalapb.{GeneratedMessage, GeneratedMessageCompanion}
 
 /**

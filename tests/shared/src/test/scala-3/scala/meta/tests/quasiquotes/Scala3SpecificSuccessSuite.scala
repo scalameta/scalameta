@@ -2,7 +2,7 @@ package scala.meta.tests
 
 package quasiquotes
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.dialects.Scala3
 
 class Scala3SpecificSuccessSuite extends TreeSuiteBase {

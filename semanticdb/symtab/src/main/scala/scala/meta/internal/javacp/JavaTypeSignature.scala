@@ -1,6 +1,6 @@
 package scala.meta.internal.javacp
 
-import scala.meta.internal.javacp.asm._
+import scala.meta.internal.javacp.asm.*
 
 import scala.tools.asm.signature.SignatureReader
 

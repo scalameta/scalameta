@@ -1,13 +1,13 @@
 package scala.meta.tests.cli
 
-import scala.meta.cli._
-import scala.meta.testkit._
-import scala.meta.tests.metacp._
+import scala.meta.cli.*
+import scala.meta.testkit.*
+import scala.meta.tests.metacp.*
 
-import java.nio.charset.StandardCharsets._
-import java.nio.file._
+import java.nio.charset.StandardCharsets.*
+import java.nio.file.*
 
-import scala.collection.JavaConverters._
+import scala.collection.JavaConverters.*
 
 import munit.FunSuite
 
@@ -31,7 +31,7 @@ class CliSuite extends FunSuite {
   }
 
   test("metac " + HelloWorld.scalaFile) {
-    import HelloWorld._
+    import HelloWorld.*
     val (success, out, err) = CliTestUtils.communicate { (out, err) =>
       val scalacArgs = List(
         "-cp",
@@ -52,7 +52,7 @@ class CliSuite extends FunSuite {
   }
 
   test("metap " + HelloWorld.scalaFile) {
-    import HelloWorld._
+    import HelloWorld.*
     val (success, out, err) = CliTestUtils.withReporter { reporter =>
       val format = scala.meta.metap.Format.Detailed
       val settings = scala.meta.metap.Settings().withFormat(format).withPaths(List(semanticdb))

@@ -16,7 +16,7 @@ private[meta] trait Api {
     def is[U](implicit c: C[U]): Boolean = ops.is[U]
     def isNot[U](implicit c: C[U]): Boolean = ops.isNot[U]
 
-    def isAnyOf(cs: C[_]*): Boolean = ops.isAnyOf(cs: _*)
+    def isAnyOf(cs: C[?]*): Boolean = ops.isAnyOf(cs*)
 
     def isAny[U1, U2](implicit c1: C[U1], c2: C[U2]): Boolean = ops.isAny[U1, U2]
 
@@ -39,8 +39,8 @@ private[meta] trait Api {
     def is[U](implicit c: C[U]): Boolean = ops.is[U]
     def isOpt[U](implicit c: C[U]): Boolean = ops.isOpt[U]
 
-    def isAnyOf(cs: C[_]*): Boolean = ops.isAnyOf(cs: _*)
-    def isAnyOfOpt(cs: C[_]*): Boolean = ops.isAnyOfOpt(cs: _*)
+    def isAnyOf(cs: C[?]*): Boolean = ops.isAnyOf(cs*)
+    def isAnyOfOpt(cs: C[?]*): Boolean = ops.isAnyOfOpt(cs*)
 
     def isAny[U1: C, U2: C]: Boolean = ops.isAny[U1, U2]
     def isAnyOpt[U1: C, U2: C]: Boolean = ops.isAnyOpt[U1, U2]

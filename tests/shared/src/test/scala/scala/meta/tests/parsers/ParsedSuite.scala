@@ -1,6 +1,6 @@
 package scala.meta.tests.parsers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.inputs.InputException
 import scala.meta.parsers.{Parse, ParserOptions}
 import scala.meta.tests.TreeSuiteBase
@@ -147,20 +147,20 @@ class ParsedSuite extends TreeSuiteBase {
   }
 
   test("string, full implicit list, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     val tree = "a".parse[Term](implicitly, implicitly, dialects.Scala3).get
     assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
   }
 
   test("string, named implicit list, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     val tree = "a".parse[Term](convert = implicitly, parse = implicitly, dialect = dialects.Scala3)
       .get
     assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
   }
 
   test("string, explicit dialect, ParserImplicits") {
-    import ParserImplicits._
+    import ParserImplicits.*
     val tree = "a".parseWith[Term](dialects.Scala3).get
     assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
   }

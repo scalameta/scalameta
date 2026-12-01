@@ -1,7 +1,7 @@
 package scala.meta.contrib.instances
 
-import scala.meta._
-import scala.meta.contrib._
+import scala.meta.*
+import scala.meta.contrib.*
 
 trait ExtractStatInstances {
 

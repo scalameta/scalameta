@@ -3,13 +3,13 @@ package scala.meta.internal.semanticdb
 import scala.meta.inputs.{Input, Position}
 import scala.meta.internal.io.{InputStreamIO, OutputStreamIO}
 import scala.meta.internal.metap.IdentifierOrdering
-import scala.meta.internal.semanticdb.{Language => l}
+import scala.meta.internal.semanticdb.Language as l
 
 import java.io.{InputStream, OutputStream}
 
 object Implicits {
 
-  import SymbolInformation.{Kind => k, Property => p}
+  import SymbolInformation.{Kind as k, Property as p}
 
   implicit class XtensionPositionToRange(private val pos: Position) extends AnyVal {
 

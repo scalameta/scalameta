@@ -1,6 +1,6 @@
 package scala.meta.internal.javacp.asm
 
-import scala.meta.internal.javacp._
+import scala.meta.internal.javacp.*
 
 import scala.tools.asm.signature.SignatureVisitor
 
@@ -35,7 +35,7 @@ class JavaTypeSignatureVisitor(isArray: Boolean) extends TypedSignatureVisitor[J
   override def visitClassType(name: String): Unit = referenceTypeSignature.visitClassType(name)
 
   override def visitBaseType(descriptor: Char): Unit = {
-    import BaseType._
+    import BaseType.*
     baseType = descriptor match {
       case 'V' => V
       case 'B' => B

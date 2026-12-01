@@ -1,11 +1,11 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
 trait AnnotationOps {
   self: SemanticdbOps =>
 
-  import s.Implicits._
+  import s.Implicits.*
 
   implicit class XtensionAnnotationInfo(gann: g.AnnotationInfo) {
 

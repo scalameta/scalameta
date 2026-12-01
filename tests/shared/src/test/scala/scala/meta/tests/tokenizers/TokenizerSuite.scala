@@ -1,16 +1,16 @@
 package scala.meta.tests
 package tokenizers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.parsers.Parse
 import scala.meta.tests.io.TestTree
-import scala.meta.tests.parsers.MoreHelpers._
+import scala.meta.tests.parsers.MoreHelpers.*
 import scala.meta.tokenizers.TokenizerOptions
-import scala.meta.tokens.Token._
+import scala.meta.tokens.Token.*
 
 class TokenizerSuite extends BaseTokenizerSuite {
 
-  import TokenizerSuite._
+  import TokenizerSuite.*
 
   override protected implicit val dialect: Dialect = dialects.Scala211
   override protected implicit def tokenizerOptions: TokenizerOptions =
@@ -3096,20 +3096,20 @@ class TokenizerSuite extends BaseTokenizerSuite {
   }
 
   test("string, full implicit list, TokenizerImplicits") {
-    import TokenizerImplicits._
+    import TokenizerImplicits.*
     val tokens = "a".tokenize(implicitly, implicitly, dialects.Scala3).get
     assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
   }
 
   test("string, named implicit list, TokenizerImplicits") {
-    import TokenizerImplicits._
+    import TokenizerImplicits.*
     val tokens = "a".tokenize(convert = implicitly, tokenize = implicitly, dialect = dialects.Scala3)
       .get
     assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
   }
 
   test("string, explicit dialect, TokenizerImplicits") {
-    import TokenizerImplicits._
+    import TokenizerImplicits.*
     val tokens = "a".tokenizeWith(dialects.Scala3).get
     assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
   }

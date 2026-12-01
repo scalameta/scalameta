@@ -1,11 +1,11 @@
 package scala.meta.tests
 package parsers
 
-import scala.meta.parsers._
+import scala.meta.parsers.*
 
 import scala.scalajs.js
 
-import munit._
+import munit.*
 
 class JSFacadeSuite extends FunSuite {
 
@@ -15,16 +15,16 @@ class JSFacadeSuite extends FunSuite {
     obj
   }
 
-  private[this] def a[A](xs: A*): js.Array[A] = js.Array(xs: _*)
+  private[this] def a[A](xs: A*): js.Array[A] = js.Array(xs*)
   private[this] def pos(s: Int, e: Int) = d("start" -> s, "end" -> e)
 
-  private[this] def lit[A](tpe: String, value: A, syntax: String, pos: js.Dictionary[_]) =
+  private[this] def lit[A](tpe: String, value: A, syntax: String, pos: js.Dictionary[?]) =
     d("type" -> tpe, "pos" -> pos, "value" -> value, "syntax" -> syntax)
 
-  private[this] def toJSON(a: js.Dictionary[_]): String = js.JSON
+  private[this] def toJSON(a: js.Dictionary[?]): String = js.JSON
     .stringify(a.asInstanceOf[js.Any], space = 2)
 
-  private[this] def check(a: js.Dictionary[_], b: js.Dictionary[_])(implicit loc: munit.Location) =
+  private[this] def check(a: js.Dictionary[?], b: js.Dictionary[?])(implicit loc: munit.Location) =
     assertEquals(toJSON(a), toJSON(b))
 
   test("parseSource") {

@@ -3,7 +3,7 @@ package internal
 package tokens
 
 import scala.meta.prettyprinters.{Reprint, Structure, Syntax}
-import scala.meta.tokens._
+import scala.meta.tokens.*
 
 import scala.annotation.nowarn
 import scala.language.implicitConversions

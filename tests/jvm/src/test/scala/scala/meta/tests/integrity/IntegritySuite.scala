@@ -1,13 +1,13 @@
 package scala.meta.tests
 package integrity
 
-import org.scalameta.collections.Conversions._
+import org.scalameta.collections.Conversions.*
 
 import java.io.File
 import java.io.File.{pathSeparator, separator}
 import java.util.zip.ZipFile
 
-import munit._
+import munit.*
 
 class IntegritySuite extends FunSuite {
   // NOTE: Here's a real-life issue that this test suite has detected.

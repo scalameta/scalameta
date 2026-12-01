@@ -1,10 +1,10 @@
 package scala.meta.internal.metap
 
-import scala.meta.cli._
-import scala.meta.internal.{semanticdb => s}
-import scala.meta.metap._
+import scala.meta.cli.*
+import scala.meta.internal.semanticdb as s
+import scala.meta.metap.*
 
-import java.io._
+import java.io.*
 
 abstract class BasePrinter(
     val settings: Settings,
@@ -13,7 +13,7 @@ abstract class BasePrinter(
     val symtab: PrinterSymtab,
 ) {
 
-  import s.Implicits._
+  import s.Implicits.*
 
   def out: PrintStream = reporter.out
 

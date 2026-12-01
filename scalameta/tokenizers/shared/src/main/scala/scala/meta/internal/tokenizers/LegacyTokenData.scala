@@ -8,7 +8,7 @@ import java.math.{MathContext, RoundingMode}
 
 private[meta] final class LegacyTokenData {
 
-  import LegacyToken._
+  import LegacyToken.*
 
   /** the next token */
   var token: LegacyToken = EMPTY

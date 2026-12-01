@@ -2,10 +2,10 @@ package scala.meta
 package internal
 package prettyprinters
 
-import scala.meta.inputs._
-import scala.meta.prettyprinters._
+import scala.meta.inputs.*
+import scala.meta.prettyprinters.*
 
-import scala.Console._
+import scala.Console.*
 import scala.annotation.{implicitNotFound, nowarn}
 
 trait PositionStyle
@@ -28,7 +28,7 @@ object SliceStyle {
 trait Positions[T] extends Show[T]
 
 object Positions {
-  import Show.{repeat => r, sequence => s}
+  import Show.{repeat as r, sequence as s}
 
   def apply[T](f: T => Show.Result): Positions[T] = new Positions[T] {
     def apply(input: T) = f(input)
@@ -51,13 +51,13 @@ object Positions {
         case el: Tree => loopTree(el)
         case _: Nil.type => s("Nil".colored(color))
         case List(List()) => s("List(List())".colored(color))
-        case el: ::[_] => s(
+        case el: ::[?] => s(
             "List(".colored(color),
             r(el.map(el => loopField(el, color)), ", ".colored(color)),
             ")".colored(color),
           )
         case _: None.type => s("None".colored(color))
-        case el: Some[_] => s("Some(".colored(color), loopField(el.get, color), ")".colored(color))
+        case el: Some[?] => s("Some(".colored(color), loopField(el.get, color), ")".colored(color))
         case el => Show.literal(el.toString.colored(color))
       }
       def pos(x: Tree): String =

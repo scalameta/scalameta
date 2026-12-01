@@ -1,11 +1,11 @@
 package scala.meta.tests.parsers.dotty
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.tests.parsers.ParseSuite
 
 class PatSuite extends ParseSuite {
 
-  import Pat._
+  import Pat.*
 
   private def assertPat(expr: String)(
       tree: Tree,

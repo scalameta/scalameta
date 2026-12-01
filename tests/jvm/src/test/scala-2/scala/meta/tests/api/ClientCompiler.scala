@@ -28,7 +28,7 @@ object ClientCompiler {
     settings.processArguments("-cp" :: classpath :: "-Ystop-after:refchecks" :: options, true)
     val reporter = ReporterCompat.storeReporter(settings)
     val global = new Global(settings, reporter)
-    import global._
+    import global.*
     val source = new BatchSourceFile("Client.scala", code)
     val run = new Run
     run.compileSources(List(source))

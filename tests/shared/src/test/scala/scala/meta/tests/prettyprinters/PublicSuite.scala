@@ -1,10 +1,10 @@
 package scala.meta.tests
 package prettyprinters
 
-import scala.meta.inputs._
-import scala.meta.{Input => _, Position => _, _}
+import scala.meta.inputs.*
+import scala.meta.{Input as _, Position as _, *}
 
-import java.io._
+import java.io.*
 import java.nio.charset.Charset
 
 class PublicSuite extends TreeSuiteBase {
@@ -253,7 +253,7 @@ class PublicSuite extends TreeSuiteBase {
   test("scala.meta.parsers.Parsed.Success.toString") {
     val parsed = "foo + bar".parse[Term]
     parsed match {
-      case _: Parsed.Success[_] =>
+      case _: Parsed.Success[?] =>
       case _ =>
     }
     assertEquals(parsed.toString, "foo + bar")
@@ -302,7 +302,7 @@ class PublicSuite extends TreeSuiteBase {
   }
 
   test("scala.meta.tokens.StringExtensions") {
-    import scala.meta.TokenImplicits._
+    import scala.meta.TokenImplicits.*
     assert(!"foo".isBackquoted)
     assert(!"`foo".isBackquoted)
     assert(!"foo`".isBackquoted)

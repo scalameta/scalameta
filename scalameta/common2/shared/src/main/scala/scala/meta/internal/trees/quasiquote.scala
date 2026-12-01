@@ -17,7 +17,7 @@ class quasiquote[T](qname: String) extends StaticAnnotation {
 }
 
 class QuasiquoteMacros(val c: Context) extends MacroHelpers {
-  import c.universe._
+  import c.universe.*
   val ReificationMacros = q"_root_.scala.meta.internal.quasiquotes.ReificationMacros"
 
   def impl(annottees: c.Tree*): c.Tree = annottees.transformAnnottees {

@@ -1,8 +1,8 @@
 package scala.meta.tests
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.internal.CommonImplicits
-import scala.meta.internal.inputs._
+import scala.meta.internal.inputs.*
 import scala.meta.internal.tokenizers.ScalametaTokenizer
 import scala.meta.tests.parsers.CommonTrees
 import scala.meta.tokenizers.{Tokenize, TokenizerOptions}
@@ -11,7 +11,7 @@ import scala.meta.trees.Origin
 import scala.language.implicitConversions
 import scala.util.control.NonFatal
 
-import munit._
+import munit.*
 
 abstract class TreeSuiteBase extends FunSuite with CommonTrees {
 
@@ -98,7 +98,7 @@ abstract class TreeSuiteBase extends FunSuite with CommonTrees {
       obtained: Tree*,
   )(syntax: String*)(expected: Tree*)(implicit loc: Location, dialect: Dialect): Unit = {
     assertEquals(obtained.length, syntax.length)
-    checkTreesWithSyntax(obtained.zip(syntax): _*)(expected: _*)
+    checkTreesWithSyntax(obtained.zip(syntax)*)(expected*)
   }
 
   protected def checkTreesWithSyntax(
@@ -109,7 +109,7 @@ abstract class TreeSuiteBase extends FunSuite with CommonTrees {
   }
 
   protected implicit class implicitTree[T <: Tree](tree: T) {
-    import scala.meta.internal.prettyprinters._
+    import scala.meta.internal.prettyprinters.*
 
     def original: String = tree.origin match {
       case o: Origin.Parsed => TreeSyntax.original(tree, o).toString
@@ -263,7 +263,7 @@ abstract class TreeSuiteBase extends FunSuite with CommonTrees {
       case t =>
         object IterableIndex {
           def unapply(obj: Any): Option[Int] = obj match {
-            case x: Iterable[_] => x.zipWithIndex.collectFirst { case (`t`, idx) => idx }
+            case x: Iterable[?] => x.zipWithIndex.collectFirst { case (`t`, idx) => idx }
             case _ => None
           }
         }

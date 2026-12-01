@@ -1,7 +1,7 @@
 package scala.meta
 package tokenizers
 
-import scala.meta.inputs._
+import scala.meta.inputs.*
 import scala.meta.internal.SingletonReference
 
 trait Tokenize {

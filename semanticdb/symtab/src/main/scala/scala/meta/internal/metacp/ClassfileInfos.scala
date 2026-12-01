@@ -1,14 +1,14 @@
 package scala.meta.internal.metacp
 
-import org.scalameta.collections.Conversions._
-import scala.meta.cli._
+import org.scalameta.collections.Conversions.*
+import scala.meta.cli.*
 import scala.meta.internal.classpath.ClasspathIndex
 import scala.meta.internal.io.FileIO
 import scala.meta.internal.javacp.Javacp
 import scala.meta.internal.scalacp.Scalacp
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.AbsolutePath
-import scala.meta.metacp._
+import scala.meta.metacp.*
 
 import java.nio.file.Files
 
@@ -19,7 +19,7 @@ final case class ClassfileInfos(
     language: s.Language,
     infos: List[s.SymbolInformation],
 ) {
-  import s.Implicits._
+  import s.Implicits.*
 
   def toTextDocuments: s.TextDocuments = {
     val semanticdbDocument = s.TextDocument(

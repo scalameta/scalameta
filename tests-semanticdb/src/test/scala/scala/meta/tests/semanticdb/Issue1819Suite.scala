@@ -2,8 +2,8 @@ package scala.meta.tests.semanticdb
 
 import scala.meta.internal.metap.PrinterSymtab
 import scala.meta.internal.semanticdb.{Print, SymbolInformation}
+import scala.meta.internal.semanticdb as s
 import scala.meta.internal.symtab.GlobalSymbolTable
-import scala.meta.internal.{semanticdb => s}
 import scala.meta.io.{AbsolutePath, Classpath}
 import scala.meta.metap.Format
 import scala.meta.tests.metacp.Library
@@ -197,7 +197,7 @@ class Issue1819Suite extends SemanticdbSuite {
     })
 
   private def scalacDecls(cls: String): List[String] = {
-    import scalac._
+    import scalac.*
     exitingTyper(rootMirror.getRequiredClass(cls).info.decls.toList.map(_.name.toString))
   }
 

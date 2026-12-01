@@ -1,20 +1,20 @@
 package scala.meta.internal.scalacp
 
 import scala.meta.internal.classpath.MissingSymbolException
-import scala.meta.internal.semanticdb.{KnownSymbols => ks}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb.KnownSymbols as ks
+import scala.meta.internal.semanticdb as s
 
 import scala.annotation.tailrec
 import scala.collection.mutable
-import scala.reflect.internal.pickling.PickleFormat._
-import scala.tools.scalap.scalax.rules.scalasig._
+import scala.reflect.internal.pickling.PickleFormat.*
+import scala.tools.scalap.scalax.rules.scalasig.*
 import scala.util.control.NonFatal
 
 trait AnnotationOps {
   self: Scalacp =>
 
-  import AnnotationOps._
-  import s.Implicits._
+  import AnnotationOps.*
+  import s.Implicits.*
 
   private def parseEntry(ref: Int): Any = node.scalaSig.parseEntry(ref)
 
@@ -250,7 +250,7 @@ object AnnotationOps {
   private val syntheticAnnotationsSymbols = Set(ks.MacroImpl)
 
   private val entryRefsParser = {
-    import ScalaSigEntryParsers._
+    import ScalaSigEntryParsers.*
     ref.*
   }
 

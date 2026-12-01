@@ -1,8 +1,8 @@
 package scala.meta.metacp
 
-import scala.meta.cli._
+import scala.meta.cli.*
 import scala.meta.internal.io.PathIO
-import scala.meta.io._
+import scala.meta.io.*
 
 import scala.annotation.tailrec
 

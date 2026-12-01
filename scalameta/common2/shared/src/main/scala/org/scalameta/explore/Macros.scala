@@ -7,7 +7,7 @@ import scala.collection.mutable.Set
 import scala.reflect.macros.whitebox.Context
 
 class ExploreMacros(val c: Context) extends MacroHelpers {
-  import c.universe._
+  import c.universe.*
   lazy val m = c.mirror
 
   private implicit class XtensionExploreSymbol(sym: Symbol) {

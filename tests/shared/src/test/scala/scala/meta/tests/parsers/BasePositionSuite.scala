@@ -7,8 +7,8 @@ import scala.reflect.{ClassTag, classTag}
 import munit.{Location, TestOptions}
 
 abstract class BasePositionSuite extends ParseSuite {
-  import scala.meta._
-  import scala.meta.tests.parsers.MoreHelpers._
+  import scala.meta.*
+  import scala.meta.tests.parsers.MoreHelpers.*
 
   def checkPositions[T <: Tree: Parse: ClassTag](
       code: TestOptions,
@@ -57,7 +57,7 @@ abstract class BasePositionSuite extends ParseSuite {
     if (expectedTokens.nonEmpty) assertTokenizedAsStructureLines(
       code.name,
       expectedTokens,
-      classTag[T].runtimeClass.asInstanceOf[Class[_ <: Tree]],
+      classTag[T].runtimeClass.asInstanceOf[Class[? <: Tree]],
     )
     val tree = code.name.asInput.parse[T]
       .fold(x => fail("parse failure", x.details), MoreHelpers.requireNonEmptyOrigin(_))

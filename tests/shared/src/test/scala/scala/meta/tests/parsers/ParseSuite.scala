@@ -2,15 +2,15 @@ package scala.meta.tests
 package parsers
 
 import org.scalameta.logger
-import scala.meta._
-import scala.meta.internal.parsers._
+import scala.meta.*
+import scala.meta.internal.parsers.*
 import scala.meta.parsers.Parse
 
 import scala.language.implicitConversions
 
 abstract class ParseSuite extends TreeSuiteBase with CommonTrees {
 
-  import MoreHelpers._
+  import MoreHelpers.*
 
   val escapedEOL = if (EOL == "\n") """\n""" else """\r\n"""
 
@@ -262,7 +262,7 @@ abstract class ParseSuite extends TreeSuiteBase with CommonTrees {
     } else runTestAssert[T](original, reprinted)(tree)
   }
 
-  protected def scannerTokens(code: String, treeType: Class[_ <: Tree])(implicit
+  protected def scannerTokens(code: String, treeType: Class[? <: Tree])(implicit
       dialect: Dialect,
   ): Iterable[Token] = {
     val st = ScannerTokens(code.asInput, treeType)
@@ -281,7 +281,7 @@ abstract class ParseSuite extends TreeSuiteBase with CommonTrees {
   protected def assertTokenizedAsStructureLines(
       code: String,
       expected: String,
-      treeType: Class[_ <: Tree],
+      treeType: Class[? <: Tree],
   )(implicit loc: munit.Location, dialect: Dialect): Unit =
     assertTokensAsStructureLines(scannerTokens(code, treeType), expected)
 

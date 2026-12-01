@@ -1,8 +1,8 @@
 package scala.meta
 package tokenizers
 
-import scala.meta.common._
-import scala.meta.inputs._
+import scala.meta.common.*
+import scala.meta.inputs.*
 import scala.meta.internal.{CompanionTokenize, NotGiven}
 
 import scala.annotation.nowarn

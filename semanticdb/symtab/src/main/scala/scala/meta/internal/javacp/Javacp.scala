@@ -1,21 +1,21 @@
 package scala.meta.internal.javacp
 
-import org.scalameta.collections.Conversions._
+import org.scalameta.collections.Conversions.*
 import scala.meta.internal.classpath.{Classfile, ClasspathIndex, MissingSymbolException}
-import scala.meta.internal.javacp.asm._
-import scala.meta.internal.metacp._
+import scala.meta.internal.javacp.asm.*
+import scala.meta.internal.metacp.*
 import scala.meta.internal.scalacp.Scalalib
-import scala.meta.internal.semanticdb.Scala._
-import scala.meta.internal.semanticdb.Scala.{Descriptor => d, Names => n}
-import scala.meta.internal.semanticdb.SymbolInformation.{Kind => k}
-import scala.meta.internal.semanticdb.{KnownSymbols => ks, Language => l}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb.Scala.*
+import scala.meta.internal.semanticdb.Scala.{Descriptor as d, Names as n}
+import scala.meta.internal.semanticdb.SymbolInformation.Kind as k
+import scala.meta.internal.semanticdb.{KnownSymbols as ks, Language as l}
+import scala.meta.internal.semanticdb as s
 
 import scala.collection.mutable
 import scala.collection.mutable.{ArrayBuffer, ListBuffer}
 import scala.reflect.NameTransformer.{MODULE_SUFFIX_STRING, NAME_JOIN_STRING}
+import scala.tools.asm.Opcodes as o
 import scala.tools.asm.tree.{ClassNode, FieldNode, InnerClassNode, MethodNode}
-import scala.tools.asm.{Opcodes => o}
 import scala.tools.nsc.backend.jvm.GenBCode
 
 object Javacp {
@@ -311,7 +311,7 @@ object Javacp {
       paramDsls: List[(String, String)],
       retTpeSymbol: String,
       nullary: Boolean = false,
-  )(implicit builder: mutable.Builder[s.SymbolInformation, _]): Unit = Scalalib.builtinMethod(
+  )(implicit builder: mutable.Builder[s.SymbolInformation, ?]): Unit = Scalalib.builtinMethod(
     className,
     List(s.SymbolInformation.Property.FINAL),
     methodName,

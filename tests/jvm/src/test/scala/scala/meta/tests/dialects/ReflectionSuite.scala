@@ -3,9 +3,9 @@ package dialects
 
 import scala.meta.Dialect
 
-import scala.{meta => m}
+import scala.meta as m
 
-import munit._
+import munit.*
 
 class ReflectionSuite extends FunSuite {
 

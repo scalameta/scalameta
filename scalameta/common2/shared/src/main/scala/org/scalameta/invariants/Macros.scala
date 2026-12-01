@@ -6,7 +6,7 @@ import scala.annotation.nowarn
 import scala.reflect.macros.blackbox.Context
 
 class Macros(val c: Context) extends MacroHelpers {
-  import c.universe._
+  import c.universe.*
 
   def require(requirement: Tree): Tree = requireWithClue(requirement, q"null")
 
@@ -140,23 +140,23 @@ class Macros(val c: Context) extends MacroHelpers {
     def simplify(prop: Prop): Prop = prop match {
       case Not(Atom(tree)) => Not(Atom(tree))
       case Not(Not(prop)) => simplify(prop)
-      case Not(And(props @ _*)) => simplify(Or(props.map(prop => Not(prop)): _*))
-      case Not(Or(props @ _*)) => simplify(And(props.map(prop => Not(prop)): _*))
+      case Not(And(props*)) => simplify(Or(props.map(prop => Not(prop))*))
+      case Not(Or(props*)) => simplify(And(props.map(prop => Not(prop))*))
       case Not(Eq(atom1, atom2)) => simplify(Ne(atom1, atom2))
       case Not(Ne(atom1, atom2)) => simplify(Eq(atom1, atom2))
       case Not(Forall(list, Atom(fn))) => simplify(Exists(list, Atom(negate(fn))))
       case Not(Exists(list, Atom(fn))) => simplify(Forall(list, Atom(negate(fn))))
-      case And(props @ _*) if props.exists(_.isInstanceOf[Debug]) =>
-        simplify(And(props.filter(!_.isInstanceOf[Debug]): _*))
-      case And(props @ _*) if props.exists(_.isInstanceOf[And]) =>
+      case And(props*) if props.exists(_.isInstanceOf[Debug]) =>
+        simplify(And(props.filter(!_.isInstanceOf[Debug])*))
+      case And(props*) if props.exists(_.isInstanceOf[And]) =>
         val i = props.indexWhere(_.isInstanceOf[And])
         simplify(And(props.take(i) ++ props(i).asInstanceOf[And].props ++ props.drop(i + 1): _*))
-      case And(props @ _*) => And(props.map(simplify): _*)
-      case Or(props @ _*) if props.exists(_.isInstanceOf[Debug]) => Debug()
-      case Or(props @ _*) if props.exists(_.isInstanceOf[Or]) =>
+      case And(props*) => And(props.map(simplify)*)
+      case Or(props*) if props.exists(_.isInstanceOf[Debug]) => Debug()
+      case Or(props*) if props.exists(_.isInstanceOf[Or]) =>
         val i = props.indexWhere(_.isInstanceOf[Or])
         simplify(Or(props.take(i) ++ props(i).asInstanceOf[Or].props ++ props.drop(i + 1): _*))
-      case Or(props @ _*) => Or(props.map(simplify): _*)
+      case Or(props*) => Or(props.map(simplify)*)
       case prop => prop
     }
 

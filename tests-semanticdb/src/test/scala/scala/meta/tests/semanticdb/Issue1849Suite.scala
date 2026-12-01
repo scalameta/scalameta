@@ -1,9 +1,9 @@
 package scala.meta.tests.semanticdb
 
-import org.scalameta.collections.Conversions._
+import org.scalameta.collections.Conversions.*
 import scala.meta.cli.Metac
 import scala.meta.internal.semanticdb.scalac.SemanticdbPaths
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.AbsolutePath
 import scala.meta.metac
 import scala.meta.testkit.StringFS

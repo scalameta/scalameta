@@ -6,8 +6,8 @@ import scala.reflect.macros.blackbox.Context
 trait FreeLocalFinder {
   val c: Context
 
-  import c.internal.decorators._
-  import c.universe._
+  import c.internal.decorators.*
+  import c.universe.*
 
   def freeLocals(tree: Tree): Map[String, Tree] = {
     object freeLocalFinder extends Traverser {

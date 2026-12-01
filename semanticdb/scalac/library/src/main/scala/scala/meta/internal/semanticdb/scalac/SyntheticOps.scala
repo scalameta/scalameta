@@ -1,11 +1,11 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.{meta => m}
+import scala.meta as m
 
 trait SyntheticOps {
   self: SemanticdbOps =>
-  import m.internal.{semanticdb => s}
-  import s.Implicits._
+  import m.internal.semanticdb as s
+  import s.Implicits.*
 
   implicit class XtensionGTreeSTree(gTree: g.Tree) {
 

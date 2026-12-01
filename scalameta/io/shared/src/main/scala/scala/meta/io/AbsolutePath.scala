@@ -2,10 +2,10 @@ package scala.meta.io
 
 import scala.meta.internal.io.{FileIO, PathIO, PlatformPathIO}
 
-import java.io._
-import java.net._
+import java.io.*
+import java.net.*
 import java.nio.file.{Path, Paths}
-import java.nio.{file => nio}
+import java.nio.file as nio
 
 import scala.annotation.nowarn
 

@@ -1,15 +1,15 @@
 package scala.meta.internal.bench
 
-import scala.meta.internal.bench.Scalac._
+import scala.meta.internal.bench.Scalac.*
 
-import java.nio.file._
+import java.nio.file.*
 import java.util.concurrent.TimeUnit
 
-import scala.tools.nsc._
-import scala.tools.nsc.reporters._
+import scala.tools.nsc.*
+import scala.tools.nsc.reporters.*
 
-import org.openjdk.jmh.annotations.Mode._
-import org.openjdk.jmh.annotations._
+import org.openjdk.jmh.annotations.*
+import org.openjdk.jmh.annotations.Mode.*
 
 object Scalac {
   @State(Scope.Benchmark)

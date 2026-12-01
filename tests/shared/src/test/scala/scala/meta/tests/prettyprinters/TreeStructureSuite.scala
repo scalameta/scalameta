@@ -1,7 +1,7 @@
 package scala.meta.tests.prettyprinters
 
 import org.scalameta.logger
-import scala.meta._
+import scala.meta.*
 import scala.meta.tests.parsers.ParseSuite
 
 import munit.Location

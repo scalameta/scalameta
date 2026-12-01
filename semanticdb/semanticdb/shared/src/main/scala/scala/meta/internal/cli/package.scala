@@ -1,6 +1,6 @@
 package scala.meta.internal
 
-import java.io._
+import java.io.*
 
 package object cli {
 

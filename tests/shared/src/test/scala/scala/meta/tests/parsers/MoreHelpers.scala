@@ -1,12 +1,12 @@
 package scala.meta.tests.parsers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.parsers.{Parse, ParserOptions}
 import scala.meta.tests.TestHelpers
 import scala.meta.tokenizers.TokenizerOptions
 import scala.meta.trees.Origin
 
-import munit._
+import munit.*
 
 object MoreHelpers {
 

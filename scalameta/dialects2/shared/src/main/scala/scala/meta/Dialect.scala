@@ -1,8 +1,8 @@
 package scala.meta
 
 import scala.meta.Dialect.UnquoteType
-import scala.meta.dialects._
-import scala.meta.internal.dialects._
+import scala.meta.dialects.*
+import scala.meta.internal.dialects.*
 
 /**
  * A dialect is used to configure what Scala syntax is allowed during tokenization and parsing.

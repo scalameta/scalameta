@@ -1,14 +1,14 @@
 package scala.meta.tests
 package parsers
 
-import scala.meta._
+import scala.meta.*
 
 import scala.language.implicitConversions
 
 class TermSuite extends ParseSuite {
 
   import Name.{Anonymous, Indeterminate}
-  import Term.{Name => _, _}
+  import Term.{Name as _, *}
 
   implicit val dialect: Dialect = dialects.Scala211
   implicit def parseTerm(code: String)(implicit dialect: Dialect): Term = term(code)
@@ -1722,7 +1722,7 @@ class TermSuite extends ParseSuite {
     (":=", true),
   ).foreach { case (op, isAssignment) =>
     test(s"isAssignmentOp($op) == $isAssignment") {
-      import scala.meta.internal.trees._
+      import scala.meta.internal.trees.*
       matchSubStructure[Term](op, { case x: Name if x.isAssignmentOp == isAssignment => })
       matchSubStructure[Term](
         s"a $op b",

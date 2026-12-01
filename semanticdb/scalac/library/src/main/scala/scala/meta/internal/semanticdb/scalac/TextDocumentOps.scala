@@ -1,27 +1,27 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.meta.internal.NullableOps._
-import scala.meta.internal.inputs._
-import scala.meta.internal.scalacp._
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.NullableOps.*
+import scala.meta.internal.inputs.*
+import scala.meta.internal.scalacp.*
+import scala.meta.internal.semanticdb as s
 
 import scala.annotation.tailrec
 import scala.collection.mutable
-import scala.reflect.internal._
-import scala.reflect.internal.{Flags => gf, util => gu}
+import scala.meta as m
+import scala.reflect.internal.*
+import scala.reflect.internal.{Flags as gf, util as gu}
 import scala.tools.nsc.settings.ScalaVersion
 import scala.util.control.NonFatal
-import scala.{meta => m}
 
-import s.Implicits._
-import s.Scala._
-import s.{KnownSymbols => ks}
+import s.Implicits.*
+import s.KnownSymbols as ks
+import s.Scala.*
 
 trait TextDocumentOps {
   self: SemanticdbOps =>
 
-  import m.internal.trees._
-  import TextDocumentOps._
+  import m.internal.trees.*
+  import TextDocumentOps.*
 
   private lazy val gscalaPackageObject = g.definitions.ScalaPackageClass.packageObject
 

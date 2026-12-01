@@ -1,6 +1,6 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.reflect.internal.util.{Position => gPosition}
+import scala.reflect.internal.util.Position as gPosition
 import scala.tools.nsc.reporters.StoreReporter
 
 trait ReporterOps {

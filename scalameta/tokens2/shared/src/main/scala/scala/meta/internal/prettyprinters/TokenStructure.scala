@@ -3,10 +3,10 @@ package internal
 package prettyprinters
 
 import scala.meta.internal.tokens.Chars
-import scala.meta.prettyprinters.Show.{literal => lit, sequence => s}
-import scala.meta.prettyprinters._
+import scala.meta.prettyprinters.*
+import scala.meta.prettyprinters.Show.{literal as lit, sequence as s}
 import scala.meta.tokens.Token
-import scala.meta.tokens.Token._
+import scala.meta.tokens.Token.*
 
 object TokenStructure {
 
@@ -16,7 +16,7 @@ object TokenStructure {
       case t: Constant.Char => Chars.escape(t.value)
       case t: Constant.String => Chars.escape(t.value)
       case t: Constant.Symbol => Chars.escape(t.value.name)
-      case t: NumericConstant[_] => t.value.toString
+      case t: NumericConstant[?] => t.value.toString
       case t: Interpolation.Id => Chars.escape(t.value)
       case t: Interpolation.Start => t.text
       case t: Interpolation.Part => Chars.escape(t.value)

@@ -1,7 +1,7 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.{semanticdb => s}
-import scala.meta.tests.semanticdb.ScalaVersion._
+import scala.meta.internal.semanticdb as s
+import scala.meta.tests.semanticdb.ScalaVersion.*
 
 class OperatorNamesSuite extends SemanticdbSuite with MetacpSnippets {
 

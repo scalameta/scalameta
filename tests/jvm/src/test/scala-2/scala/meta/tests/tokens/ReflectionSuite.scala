@@ -2,8 +2,8 @@ package scala.meta.tests
 package tokens
 
 import scala.annotation.nowarn
-import scala.reflect.runtime.universe._
-import scala.reflect.runtime.{universe => ru}
+import scala.reflect.runtime.universe.*
+import scala.reflect.runtime.universe as ru
 
 class ReflectionSuite extends TreeSuiteBase {
 
@@ -15,7 +15,7 @@ class ReflectionSuite extends TreeSuiteBase {
       }
       with scala.meta.internal.tokens.Reflection
 
-  import TokenReflection._
+  import TokenReflection.*
   val tokens = symbolOf[scala.meta.tokens.Token].asRoot.allLeafs
 
   test("freeform tokens") {

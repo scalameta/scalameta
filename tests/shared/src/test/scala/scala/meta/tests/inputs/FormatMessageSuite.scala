@@ -1,8 +1,8 @@
 package scala.meta.tests
 package inputs
 
-import scala.meta._
-import scala.meta.internal.inputs._
+import scala.meta.*
+import scala.meta.internal.inputs.*
 
 class FormatMessageSuite extends TreeSuiteBase {
 

@@ -1,6 +1,6 @@
 package scala.meta.internal.io
 
-import scala.meta.io._
+import scala.meta.io.*
 
 import java.net.URI
 import java.nio.charset.Charset

@@ -15,7 +15,7 @@ class AddMember extends StaticAnnotation {
 object AddMember {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val q"$mods object $name extends { ..$early } with ..$parents { $self => ..$stats }" =
       annottees.head
     val stats1 = stats :+ q"def anon = new AnyRef { def z = 1 }" :+

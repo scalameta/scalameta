@@ -2,7 +2,7 @@ package scala.meta
 package internal
 package tokenizers
 
-import scala.meta.internal.tokens.Chars._
+import scala.meta.internal.tokens.Chars.*
 
 private[meta] final case class CharArrayReader(
     buf: Array[Char],

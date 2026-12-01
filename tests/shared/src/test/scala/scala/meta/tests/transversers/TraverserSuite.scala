@@ -1,7 +1,7 @@
 package scala.meta.tests
 package transversers
 
-import scala.meta._
+import scala.meta.*
 
 class TraverserSuite extends TreeSuiteBase {
 

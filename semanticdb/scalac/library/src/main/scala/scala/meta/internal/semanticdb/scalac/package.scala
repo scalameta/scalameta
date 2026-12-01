@@ -1,6 +1,6 @@
 package scala.meta.internal.semanticdb
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.AbsolutePath
 
 import java.io.IOException

@@ -3,7 +3,7 @@ package internal
 package trees
 
 import org.scalameta.internal.MacroHelpers
-import scala.meta.internal.trees.{Reflection => AstReflection}
+import scala.meta.internal.trees.Reflection as AstReflection
 
 import scala.annotation.StaticAnnotation
 import scala.language.experimental.macros
@@ -19,7 +19,7 @@ class registry extends StaticAnnotation {
 class RegistryMacros(val c: Context) extends AstReflection with MacroHelpers {
   lazy val u: c.universe.type = c.universe
   lazy val mirror: u.Mirror = c.mirror
-  import c.universe._
+  import c.universe.*
 
   def impl(annottees: Tree*): Tree = annottees.transformAnnottees {
     new ImplTransformer {

@@ -2,7 +2,7 @@ package scala.meta
 package internal
 package quasiquotes
 
-import scala.quoted._
+import scala.quoted.*
 
 trait HasInternalQuotes:
   val internalQuotes: Quotes

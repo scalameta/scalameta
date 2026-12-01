@@ -3,15 +3,15 @@ package internal
 package tokenizers
 
 import org.scalameta.internal.ScalaCompat.EOL
-import scala.meta.inputs._
-import scala.meta.internal.tokens.Chars._
+import scala.meta.inputs.*
+import scala.meta.internal.tokens.Chars.*
 
 import scala.annotation.{switch, tailrec}
 import scala.collection.mutable
 
 private[meta] final class LegacyScanner(input: Input, dialect: Dialect) {
 
-  import LegacyToken._
+  import LegacyToken.*
 
   private[tokenizers] val chars = input.chars
 
@@ -23,8 +23,8 @@ private[meta] final class LegacyScanner(input: Input, dialect: Dialect) {
 
   private val reader: CharArrayReader = new CharArrayReader(chars, dialect)
 
-  import curr._
-  import reader._
+  import curr.*
+  import reader.*
 
   private[tokenizers] var openComments = -1
 
@@ -949,7 +949,7 @@ private[meta] final class LegacyScanner(input: Input, dialect: Dialect) {
     val xmlParser = new XmlParser(dialect)
     val parsed = fastparse.parse(input.text, xmlParser.XmlExpr(using _), startIndex = start)
     val result: Int = parsed match {
-      case x: fastparse.Parsed.Success[_] => x.index
+      case x: fastparse.Parsed.Success[?] => x.index
       case x: fastparse.Parsed.Failure =>
         val err = "malformed xml literal, expected:" + EOL + x.extra.trace().terminalsMsg
         setInvalidToken(curr, x.index)(err)

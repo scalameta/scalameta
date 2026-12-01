@@ -3,25 +3,25 @@ package semanticdb
 
 import org.scalameta.internal.ScalaCompat.EOL
 import scala.meta.interactive.InteractiveSemanticdb
-import scala.meta.internal.{semanticdb => s}
-import scala.meta.io._
-import scala.meta.transversers._
+import scala.meta.internal.semanticdb as s
+import scala.meta.io.*
+import scala.meta.transversers.*
 
 import java.io.{File, PrintWriter}
 
-import scala.reflect.io._
+import scala.meta as m
+import scala.reflect.io.*
 import scala.tools.nsc.reporters.StoreReporter
 import scala.tools.nsc.{CompilerCommand, Global, Settings}
 import scala.util.Properties
-import scala.{meta => m}
 
-import munit._
+import munit.*
 
 abstract class SemanticdbSuite extends FunSuite {
   self =>
 
-  import s.Implicits._
-  import s.scalac._
+  import s.Implicits.*
+  import s.scalac.*
 
   private def test(code: String)(fn: => Unit): Unit = if (!Properties.isWin) {
     var name = code.trim.replace(EOL, " ")
@@ -69,7 +69,7 @@ abstract class SemanticdbSuite extends FunSuite {
   }
 
   def customizeConfig(config: SemanticdbConfig): SemanticdbConfig = config
-  import databaseOps._
+  import databaseOps.*
 
   private def assertNoReporterErrors()(implicit loc: munit.Location): Unit = {
     val reporter = g.reporter.asInstanceOf[StoreReporter]
@@ -132,12 +132,12 @@ abstract class SemanticdbSuite extends FunSuite {
   }
 
   protected def computeDatabaseFromSnippet(code: String, before: String*): s.TextDocument =
-    documentOf(typedUnit(code, before: _*))
+    documentOf(typedUnit(code, before*))
 
   protected def documentOf(unit: g.CompilationUnit): s.TextDocument = unit.toTextDocument
 
   protected def computePayloadFromSnippet(code: String, before: String*): String = {
-    val document = computeDatabaseFromSnippet(code, before: _*)
+    val document = computeDatabaseFromSnippet(code, before*)
     val format = scala.meta.metap.Format.Detailed
     s.Print.document(format, document)
   }
@@ -152,7 +152,7 @@ abstract class SemanticdbSuite extends FunSuite {
       code: String,
       sectionName: String,
       before: String*,
-  ): String = computeSectionFromPayload(computePayloadFromSnippet(code, before: _*), sectionName)
+  ): String = computeSectionFromPayload(computePayloadFromSnippet(code, before*), sectionName)
 
   def checkSection(code: String, expected: String, section: String)(implicit
       loc: munit.Location,
@@ -205,7 +205,7 @@ abstract class SemanticdbSuite extends FunSuite {
       expected: String,
       compat: (ScalaVersion.Version, String)*,
   )(implicit loc: munit.Location): Unit = test(code) {
-    val obtained = computeDatabaseSectionFromSnippet(code, "Occurrences", before: _*)
+    val obtained = computeDatabaseSectionFromSnippet(code, "Occurrences", before*)
     assertNoDiff(obtained, ScalaVersion.getExpected(compat, expected))
   }
 

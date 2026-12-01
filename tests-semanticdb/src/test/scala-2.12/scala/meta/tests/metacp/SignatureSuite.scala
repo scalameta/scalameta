@@ -1,17 +1,17 @@
 package scala.meta.tests.metacp
 
-import scala.meta.internal.IoImplicits._
-import scala.meta.internal.io._
-import scala.meta.internal.javacp._
-import scala.meta.internal.javacp.asm._
-import scala.meta.internal.metacp._
+import scala.meta.internal.IoImplicits.*
+import scala.meta.internal.io.*
+import scala.meta.internal.javacp.*
+import scala.meta.internal.javacp.asm.*
+import scala.meta.internal.metacp.*
 import scala.meta.io.AbsolutePath
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.{FileVisitResult, Files, Path}
 
-import scala.collection.JavaConverters._
+import scala.collection.JavaConverters.*
 import scala.collection.mutable.ArrayBuffer
 import scala.tools.asm.tree.{ClassNode, FieldNode, MethodNode}
 import scala.util.control.NonFatal

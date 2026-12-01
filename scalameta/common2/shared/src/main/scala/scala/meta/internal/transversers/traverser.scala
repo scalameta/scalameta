@@ -11,7 +11,7 @@ class traverser extends StaticAnnotation {
 }
 
 class TraverserMacros(val c: Context) extends TransverserMacros {
-  import c.universe._
+  import c.universe.*
 
   def leafHandler(l: Leaf, treeName: TermName): Tree = {
     val relevantFields = l.fields

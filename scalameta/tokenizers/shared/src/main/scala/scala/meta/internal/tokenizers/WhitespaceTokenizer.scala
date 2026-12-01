@@ -1,9 +1,9 @@
 package scala.meta.internal.tokenizers
 
 import scala.meta.Dialect
-import scala.meta.inputs._
-import scala.meta.tokenizers._
-import scala.meta.tokens._
+import scala.meta.inputs.*
+import scala.meta.tokenizers.*
+import scala.meta.tokens.*
 
 import scala.collection.mutable.ListBuffer
 

@@ -15,9 +15,9 @@ object StructurallyEqual {
     def loop(x: Any, y: Any): Boolean = {
       val ok: Boolean = (x, y) match {
         case (x, y) if x == null || y == null => x == null && y == null
-        case (x: Some[_], y: Some[_]) => loop(x.get, y.get)
+        case (x: Some[?], y: Some[?]) => loop(x.get, y.get)
         case (_: None.type, _: None.type) => true
-        case (xs: List[_], ys: List[_]) => xs.length == ys.length &&
+        case (xs: List[?], ys: List[?]) => xs.length == ys.length &&
           xs.zip(ys).forall { case (x, y) => loop(x, y) }
         case (x: Tree, y: Tree) =>
           def sameStructure = x.productPrefix == y.productPrefix &&

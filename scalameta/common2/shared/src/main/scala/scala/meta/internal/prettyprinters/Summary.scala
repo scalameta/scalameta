@@ -3,8 +3,8 @@ package internal
 package prettyprinters
 
 import org.scalameta.internal.ScalaCompat.EOL
-import scala.meta.PrettyprinterImplicits._
-import scala.meta.prettyprinters._
+import scala.meta.PrettyprinterImplicits.*
+import scala.meta.prettyprinters.*
 
 import scala.annotation.implicitNotFound
 

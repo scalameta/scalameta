@@ -1,14 +1,14 @@
 package scala.meta.tests
 package quasiquotes
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.dialects.Scala213
 
 import java.io.DataInputStream
 
 import scala.annotation.nowarn
 
-import munit._
+import munit.*
 
 // a quasiquote expands into the client's bytecode, so the names it calls must outlive a release
 object ExpansionSuite {
@@ -31,7 +31,7 @@ object ExpansionSuite {
 
 class ExpansionSuite extends FunSuite {
 
-  import ExpansionSuite._
+  import ExpansionSuite.*
 
   // the classes a class file refers to, and the methods it calls as `owner.name`
   private def refs(name: String): (Set[String], Set[String]) = {

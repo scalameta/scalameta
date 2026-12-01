@@ -1,6 +1,6 @@
 package org.scalameta.adt
 
-import org.scalameta.adt.{Metadata => AdtMetadata, Reflection => AdtReflection}
+import org.scalameta.adt.{Metadata as AdtMetadata, Reflection as AdtReflection}
 import org.scalameta.internal.MacroHelpers
 import scala.meta.common.Optional
 
@@ -36,8 +36,8 @@ class none extends StaticAnnotation {
 }
 
 class AdtNamerMacros(val c: Context) extends MacroHelpers {
-  import c.universe.Flag._
-  import c.universe._
+  import c.universe.*
+  import c.universe.Flag.*
 
   def root(annottees: Tree*): Tree = annottees.transformAnnottees {
     new ImplTransformer {
@@ -204,8 +204,8 @@ class AdtTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHelpe
   lazy val u: c.universe.type = c.universe
   lazy val mirror: u.Mirror = c.mirror
 
-  import c.internal.decorators._
-  import c.universe._
+  import c.internal.decorators.*
+  import c.universe.*
 
   private def fail(message: String): Nothing = c.abort(c.enclosingPosition, message)
 

@@ -3,7 +3,7 @@ package scala.meta.internal.bench
 import scala.meta.AbsolutePath
 import scala.meta.internal.io.FileIO
 
-import java.nio.file._
+import java.nio.file.*
 
 trait FileFixtures {
   lazy val scalapDir: AbsolutePath = AbsolutePath(BuildInfo.sourceroot)

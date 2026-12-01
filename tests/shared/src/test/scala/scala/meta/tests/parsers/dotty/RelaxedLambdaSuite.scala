@@ -1,6 +1,6 @@
 package scala.meta.tests.parsers.dotty
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.parsers.Parse
 
 class RelaxedLambdaSuite extends BaseDottySuite {
