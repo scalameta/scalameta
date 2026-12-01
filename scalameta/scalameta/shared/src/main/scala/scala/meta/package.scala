@@ -82,20 +82,26 @@ package object meta
    * extensions
    */
 
+  // TODO: drop the dialect tuples in a release that breaks binary compatibility
   implicit class XtensionDialectApply(private val dialect: Dialect) extends AnyVal {
 
+    @deprecated("Use input.parseWith(dialect) or input.tokenizeWith(dialect)", ">4.17.4")
     def apply[T](value: T)(implicit
         convert: common.Convert[T, inputs.Input],
     ): (Dialect, inputs.Input) = (dialect, convert(value))
 
+    @deprecated("Use Token methods with an implicit dialect directly", ">4.17.4")
     def apply(value: tokens.Token): (Dialect, tokens.Token) = (dialect, value)
+    @deprecated("Use tokens.parseWith(dialect), .tokenizeWith(dialect) or .syntax", ">4.17.4")
     def apply(value: tokens.Tokens): (Dialect, tokens.Tokens) = (dialect, value)
+    @deprecated("Use Tree methods with an implicit dialect directly", ">4.17.4")
     def apply(value: Tree): (Dialect, Tree) = (dialect, value)
   }
 
   implicit class XtensionDialectTokenSyntax(private val dialectToken: (Dialect, tokens.Token))
       extends AnyVal {
 
+    @deprecated("Use token.syntax with an implicit dialect", ">4.17.4")
     def syntax: String = {
       implicit val (dialect, token) = dialectToken
       token.syntax
@@ -106,17 +112,20 @@ package object meta
   implicit class XtensionDialectTokensSyntax(private val dialectTokens: (Dialect, tokens.Tokens))
       extends AnyVal {
 
+    @deprecated("Use tokens.syntax with an implicit dialect", ">4.17.4")
     def syntax: String = {
       implicit val (dialect, tokens) = dialectTokens
       tokens.syntax
     }
 
+    @deprecated("Use tokens.tokenizeWith(dialect)", ">4.17.4")
     def tokenize(implicit tokenize: tokenizers.Tokenize): tokenizers.Tokenized = {
       val (dialect, tokens) = dialectTokens
       val input = Tokens.tokensToInput(tokens)
       tokenize.apply(input, dialect)
     }
 
+    @deprecated("Use tokens.parseWith(dialect)", ">4.17.4")
     def parse[U](implicit parse: parsers.Parse[U]): parsers.Parsed[U] = {
       val (dialect, tokens) = dialectTokens
       val input = Tokens.tokensToInput(tokens)
@@ -128,6 +137,7 @@ package object meta
   implicit class XtensionDialectTreeSyntax(private val dialectTree: (Dialect, Tree))
       extends AnyVal {
 
+    @deprecated("Use tree.syntax with an implicit dialect", ">4.17.4")
     def syntax: String = {
       implicit val (dialect, tree) = dialectTree
       tree.syntax
