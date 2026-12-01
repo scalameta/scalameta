@@ -2,7 +2,7 @@ package scala.meta.tests
 package trees
 
 import org.scalameta.invariants.InvariantFailedException
-import scala.meta._
+import scala.meta.*
 import scala.meta.inputs.Position
 import scala.meta.trees.Origin
 

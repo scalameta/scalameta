@@ -1,6 +1,6 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
 // https://github.com/scalameta/scalameta/issues/1830
 class Issue1830Suite extends SemanticdbSuite {

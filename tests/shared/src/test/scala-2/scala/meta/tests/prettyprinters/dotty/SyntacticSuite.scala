@@ -1,6 +1,6 @@
 package scala.meta.tests.prettyprinters.dotty
 
-import scala.meta._
+import scala.meta.*
 
 class SyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
 

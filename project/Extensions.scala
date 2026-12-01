@@ -1,22 +1,22 @@
 package org.scalameta
 package build
 
-import sbt.Keys._
+import sbt.*
+import sbt.Keys.*
 import sbt.ProjectExtra.given
-import sbt._
 
 import scala.scalanative.build.Mode
 import scala.scalanative.sbtplugin.ScalaNativeCrossVersion
-import scala.scalanative.sbtplugin.ScalaNativePlugin.autoImport._
+import scala.scalanative.sbtplugin.ScalaNativePlugin.autoImport.*
 
 import org.scalajs.linker.interface.StandardConfig
 import org.scalajs.sbtplugin.ScalaJSCrossVersion
-import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport._
+import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.*
 
 import com.github.sbt.shading.ShadingPlugin
-import com.github.sbt.shading.ShadingPlugin.autoImport._
+import com.github.sbt.shading.ShadingPlugin.autoImport.*
 import com.jsuereth.sbtpgp.PgpKeys
-import com.typesafe.tools.mima.plugin.MimaPlugin.autoImport._
+import com.typesafe.tools.mima.plugin.MimaPlugin.autoImport.*
 
 /**
  * Settings a project gets for the platform it builds for, and the combinators that hand them out.
@@ -26,7 +26,7 @@ import com.typesafe.tools.mima.plugin.MimaPlugin.autoImport._
  */
 object Extensions {
 
-  import Versions._
+  import Versions.*
 
   def isScalaBinaryVersion(version: String) = Def.setting(scalaBinaryVersion.value == version)
   lazy val isScala212 = isScalaBinaryVersion("2.12")

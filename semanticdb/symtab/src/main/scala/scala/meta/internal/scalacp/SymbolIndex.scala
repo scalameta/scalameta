@@ -1,12 +1,12 @@
 package scala.meta.internal.scalacp
 
-import scala.meta.internal.classpath._
-import scala.meta.internal.metacp._
+import scala.meta.internal.classpath.*
+import scala.meta.internal.metacp.*
 
 import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.reflect.NameTransformer
-import scala.tools.scalap.scalax.rules.scalasig._
+import scala.tools.scalap.scalax.rules.scalasig.*
 import scala.util.control.NonFatal
 
 final class SymbolIndex private (classpathIndex: ClasspathIndex) {

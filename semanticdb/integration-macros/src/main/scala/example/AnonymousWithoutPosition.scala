@@ -8,7 +8,7 @@ object AnonymousWithoutPosition {
 
   // typecheck before scalac positions the expansion, so the anonymous class symbol has no position
   def impl(c: blackbox.Context)(): c.Tree = {
-    import c.universe._
+    import c.universe.*
     c.typecheck(q"new AnyRef { override def toString: String = super.toString }")
   }
 

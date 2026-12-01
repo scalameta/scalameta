@@ -1,13 +1,13 @@
 package scala.meta.parser.dotty
 
-import scala.meta._
+import scala.meta.*
 
 import java.nio.file.{Files, Path, Paths}
 
 import scala.concurrent.duration
 
 import munit.FunSuite
-import sys.process._
+import sys.process.*
 
 class CommunityDottySuite extends FunSuite {
 
@@ -119,7 +119,7 @@ class CommunityDottySuite extends FunSuite {
       val ds = Files.newDirectoryStream(path)
       val (dirs, files) =
         try {
-          import org.scalameta.collections.Conversions._
+          import org.scalameta.collections.Conversions.*
           ds.iterator().toScala.toList.partition(Files.isDirectory(_))
         } finally ds.close()
       files.iterator.flatMap { x =>

@@ -1,18 +1,18 @@
 package scala.meta
 
-import org.scalameta.invariants._
-import scala.meta.classifiers._
-import scala.meta.internal.NullableOps._
-import scala.meta.internal.prettyprinters._
-import scala.meta.internal.trees.FieldAnnotations._
-import scala.meta.internal.trees._
-import scala.meta.prettyprinters._
-import scala.meta.trees._
+import org.scalameta.invariants.*
+import scala.meta.classifiers.*
+import scala.meta.internal.NullableOps.*
+import scala.meta.internal.prettyprinters.*
+import scala.meta.internal.trees.*
+import scala.meta.internal.trees.FieldAnnotations.*
+import scala.meta.prettyprinters.*
+import scala.meta.trees.*
 
-import java.lang.{String => JString}
+import java.lang.String as JString
 
 import scala.annotation.tailrec
-import scala.{meta => sm}
+import scala.meta as sm
 
 @root
 trait Tree extends InternalTree {
@@ -1235,7 +1235,7 @@ object Member {
 
   @branch
   trait Infix extends Tree {
-    import scala.meta.internal.trees._
+    import scala.meta.internal.trees.*
     def lhs: Tree
     def op: Name
     def arg: Tree
@@ -1850,7 +1850,7 @@ package internal.trees {
   trait Quasi extends Tree {
     def rank: Int
     def tree: Tree
-    def pt: Class[_]
+    def pt: Class[?]
     def become[T <: Tree: AstInfo]: T
     // `become` should be returning `T with Quasi`,
     // workaround for https://github.com/scala/scala3/issues/22177

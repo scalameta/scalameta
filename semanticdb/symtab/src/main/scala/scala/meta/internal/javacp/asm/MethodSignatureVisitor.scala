@@ -1,6 +1,6 @@
 package scala.meta.internal.javacp.asm
 
-import scala.meta.internal.javacp._
+import scala.meta.internal.javacp.*
 
 import scala.tools.asm.signature.SignatureVisitor
 

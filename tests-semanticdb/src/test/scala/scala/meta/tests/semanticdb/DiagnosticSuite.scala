@@ -3,7 +3,7 @@ package scala.meta.tests.semanticdb
 import scala.meta.internal.io.FileIO
 import scala.meta.internal.semanticdb.TextDocuments
 import scala.meta.internal.semanticdb.scalac.{SemanticdbOps, SemanticdbReporter}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.AbsolutePath
 import scala.meta.metap.Format
 
@@ -21,7 +21,7 @@ class DiagnosticSuite extends SemanticdbSuite {
       val global: DiagnosticSuite.this.g.type = DiagnosticSuite.this.g
     }
 
-  import ops._
+  import ops.*
 
   // `ops` caches the input of a file by its path, so each test uses its own path
   private def toMtrees(name: String, code: String) =

@@ -1,9 +1,9 @@
 package scala.meta.tests
 package parsers
 
-import scala.meta._
+import scala.meta.*
 
-import java.io._
+import java.io.*
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 

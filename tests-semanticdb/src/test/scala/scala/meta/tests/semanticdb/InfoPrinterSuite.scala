@@ -2,7 +2,7 @@ package scala.meta.tests.semanticdb
 
 import scala.meta.internal.metap.PrinterSymtab
 import scala.meta.internal.semanticdb.Print
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.metap.Format
 
 import java.io.ByteArrayOutputStream
@@ -71,17 +71,14 @@ class InfoPrinterSuite extends FunSuite {
   private val returnType = ref("_empty_/R#")
 
   private def implicitParam(name: String, tpe: String, props: s.SymbolInformation.Property*) =
-    param(s"_empty_/f().($name)", name, ref(tpe)).withProperties(properties(props: _*))
+    param(s"_empty_/f().($name)", name, ref(tpe)).withProperties(properties(props*))
 
   /** `(x: B)(o: C, p: D): R`, where `o` and `p` have `props` */
   private def methodWithClause(props: s.SymbolInformation.Property*): s.Signature = s
     .MethodSignature(
       parameterLists = List(
         scope(param("_empty_/f().(x)", "x", ref("_empty_/B#"))),
-        scope(
-          implicitParam("o", "_empty_/C#", props: _*),
-          implicitParam("p", "_empty_/D#", props: _*),
-        ),
+        scope(implicitParam("o", "_empty_/C#", props*), implicitParam("p", "_empty_/D#", props*)),
       ),
       returnType = returnType,
     )
@@ -196,7 +193,7 @@ class InfoPrinterSuite extends FunSuite {
     def method(name: String, props: s.SymbolInformation.Property*) = s.SymbolInformation(
       symbol = s"_empty_/C#$name().",
       kind = s.SymbolInformation.Kind.METHOD,
-      properties = properties(props: _*),
+      properties = properties(props*),
       displayName = name,
     )
     val infos = List(
@@ -561,7 +558,7 @@ class InfoPrinterSuite extends FunSuite {
   ) = s.SymbolInformation(
     symbol = sym,
     kind = kind,
-    properties = properties(props: _*),
+    properties = properties(props*),
     displayName = name,
     signature = sig,
   )

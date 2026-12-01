@@ -1,6 +1,6 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.{meta => m}
+import scala.meta as m
 
 trait SymbolOpsCompat {
   self: SemanticdbOps =>

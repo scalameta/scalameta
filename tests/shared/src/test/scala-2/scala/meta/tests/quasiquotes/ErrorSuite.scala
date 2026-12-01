@@ -6,7 +6,7 @@
 // package scala.meta.tests
 package quasiquotes
 
-import org.scalameta.tests._
+import org.scalameta.tests.*
 import scala.meta.tests.TreeSuiteBase
 
 import typecheckError.Options.WithPositions

@@ -1,17 +1,17 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.meta.internal.scalacp._
-import scala.meta.internal.semanticdb.Scala.{DisplayNames => dn}
-import scala.meta.internal.semanticdb.SymbolInformation.{Kind => k, Property => p}
-import scala.meta.internal.semanticdb.{KnownSymbols => ks, Language => l}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.scalacp.*
+import scala.meta.internal.semanticdb.Scala.DisplayNames as dn
+import scala.meta.internal.semanticdb.SymbolInformation.{Kind as k, Property as p}
+import scala.meta.internal.semanticdb.{KnownSymbols as ks, Language as l}
+import scala.meta.internal.semanticdb as s
 
 import scala.collection.mutable
-import scala.reflect.internal.{Flags => gf}
+import scala.reflect.internal.Flags as gf
 
 trait SymbolInformationOps {
   self: SemanticdbOps =>
-  import g._
+  import g.*
 
   implicit class XtensionGSymbolMSymbolInformation(gsym0: g.Symbol) {
 

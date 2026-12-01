@@ -29,8 +29,8 @@ class none extends StaticAnnotation {
 }
 
 class DataMacros(val c: Context) extends MacroHelpers {
-  import c.universe.Flag._
-  import c.universe._
+  import c.universe.*
+  import c.universe.Flag.*
 
   def data(annottees: Tree*): Tree = annottees.transformAnnottees {
     new ImplTransformer {

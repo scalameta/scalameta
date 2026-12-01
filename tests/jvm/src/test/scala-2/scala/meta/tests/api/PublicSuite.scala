@@ -2,9 +2,9 @@
 // package scala.meta.tests
 // package api
 
-import org.scalameta.tests._
+import org.scalameta.tests.*
 
-import munit._
+import munit.*
 
 class PublicSuite extends FunSuite {
 

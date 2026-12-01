@@ -8,7 +8,7 @@ object SelfTypeWithoutPosition {
 
   // typecheck before scalac positions the expansion, so the original of the self type has no position
   def impl(c: blackbox.Context)(): c.Tree = {
-    import c.universe._
+    import c.universe.*
     c.typecheck(q"new Serializable { self: Serializable => }")
   }
 

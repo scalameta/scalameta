@@ -1,6 +1,6 @@
 package scala.meta.tests.semanticdb
 
-import org.scalameta.collections.Conversions._
+import org.scalameta.collections.Conversions.*
 import scala.meta.tests.BuildInfo
 
 import java.io.File

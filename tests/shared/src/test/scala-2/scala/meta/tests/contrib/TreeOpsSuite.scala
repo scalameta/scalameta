@@ -1,8 +1,8 @@
 package scala.meta.tests
 package contrib
 
-import scala.meta._
-import scala.meta.contrib._
+import scala.meta.*
+import scala.meta.contrib.*
 
 import scala.collection.mutable.ListBuffer
 

@@ -1,7 +1,7 @@
 package scala.meta.internal
 
 import org.scalameta.internal.ScalaCompat.EOL
-import scala.meta.inputs._
+import scala.meta.inputs.*
 import scala.meta.tokens.Tokens
 
 package object inputs {

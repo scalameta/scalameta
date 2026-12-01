@@ -2,7 +2,7 @@ package scala.meta.tests
 
 package quasiquotes
 
-import scala.meta._
+import scala.meta.*
 
 import scala.annotation.nowarn
 
@@ -35,19 +35,17 @@ class DottySuccessSuite extends TreeSuiteBase {
     assertEquals(tparams.length, 0)
 
     assertEquals(paramss.length, 3)
-    assertTrees(paramss(0): _*)(cparam)
-    assertTrees(paramss(1): _*)(
+    assertTrees(paramss(0)*)(cparam)
+    assertTrees(paramss(1)*)(
       tparam(List(Mod.Using()), "", "Context"),
       tparam(List(Mod.Using()), "x", "Int"),
     )
-    assertTrees(paramss(2): _*)(
+    assertTrees(paramss(2)*)(
       tparam(List(Mod.Using()), "y", "String"),
       tparam(List(Mod.Using()), "", "File"),
     )
 
-    assertTrees(stats: _*)(
-      Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)),
-    )
+    assertTrees(stats*)(Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)))
   }
 
   test("extension quasiquotes: triple, with tparams") {
@@ -60,22 +58,20 @@ class DottySuccessSuite extends TreeSuiteBase {
                 def crc: Int = 2
               }"""
 
-    assertTrees(tparams: _*)(pparam("A"), pparam("B"))
+    assertTrees(tparams*)(pparam("A"), pparam("B"))
 
     assertEquals(paramss.length, 3)
-    assertTrees(paramss(0): _*)(cparam)
-    assertTrees(paramss(1): _*)(
+    assertTrees(paramss(0)*)(cparam)
+    assertTrees(paramss(1)*)(
       tparam(List(Mod.Using()), "", "Context"),
       tparam(List(Mod.Using()), "x", "Int"),
     )
-    assertTrees(paramss(2): _*)(
+    assertTrees(paramss(2)*)(
       tparam(List(Mod.Using()), "y", "String"),
       tparam(List(Mod.Using()), "", "File"),
     )
 
-    assertTrees(stats: _*)(
-      Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)),
-    )
+    assertTrees(stats*)(Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)))
   }
 
   test("extension quasiquotes: double, no tparams") {
@@ -90,11 +86,9 @@ class DottySuccessSuite extends TreeSuiteBase {
 
     assertEquals(tparams.length, 0)
 
-    assertTrees(params: _*)(cparam)
+    assertTrees(params*)(cparam)
 
-    assertTrees(stats: _*)(
-      Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)),
-    )
+    assertTrees(stats*)(Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)))
   }
 
   test("extension quasiquotes: double, with tparams") {
@@ -107,13 +101,11 @@ class DottySuccessSuite extends TreeSuiteBase {
               def crc: Int = 2
             }"""
 
-    assertTrees(tparams: _*)(pparam("A"))
+    assertTrees(tparams*)(pparam("A"))
 
-    assertTrees(params: _*)(cparam)
+    assertTrees(params*)(cparam)
 
-    assertTrees(stats: _*)(
-      Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)),
-    )
+    assertTrees(stats*)(Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)))
   }
 
   test("extension quasiquotes: single, no tparams") {
@@ -131,7 +123,7 @@ class DottySuccessSuite extends TreeSuiteBase {
 
     assertTree(param)(cparam)
 
-    assertTrees(stats: _*)(
+    assertTrees(stats*)(
       Defn.Def(Nil, Term.Name("crb"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(1)),
       Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)),
     )
@@ -148,11 +140,11 @@ class DottySuccessSuite extends TreeSuiteBase {
               def crc: Int = 2
             }"""
 
-    assertTrees(tparams: _*)(pparam("A"), pparam("B"), pparam("C"))
+    assertTrees(tparams*)(pparam("A"), pparam("B"), pparam("C"))
 
     assertTree(param)(cparam)
 
-    assertTrees(stats: _*)(
+    assertTrees(stats*)(
       Defn.Def(Nil, Term.Name("crb"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(1)),
       Defn.Def(Nil, Term.Name("crc"), Nil, Nil, Some(Type.Name("Int")), Lit.Int(2)),
     )
@@ -162,9 +154,9 @@ class DottySuccessSuite extends TreeSuiteBase {
     val q"..$mods def $name(...$paramss): $tpe" = q"def f(x: Int)(y: Int): Unit"
     val paramsExpected = tpc(tparam("x", "Int")) :: tpc(tparam("y", "Int")) :: Nil
 
-    checkTreesWithSyntax(paramss: _*)("(x: Int)", "(y: Int)")(paramsExpected: _*)
+    checkTreesWithSyntax(paramss*)("(x: Int)", "(y: Int)")(paramsExpected*)
     assertTree(q"..$mods def $name(...$paramss): $tpe")(
-      Decl.Def(Nil, Term.Name("f"), pcg(paramsExpected: _*) :: Nil, Type.Name("Unit")),
+      Decl.Def(Nil, Term.Name("f"), pcg(paramsExpected*) :: Nil, Type.Name("Unit")),
     )
   }
 
@@ -174,10 +166,9 @@ class DottySuccessSuite extends TreeSuiteBase {
     val paramsExpected = tpc(tparam("x", "Int")) :: tpc(tparam("y", "Int")) :: Nil
 
     checkTree(tparams, "[A, B]")(tparamsExpected)
-    checkTreesWithSyntax(paramss: _*)("(x: Int)", "(y: Int)")(paramsExpected: _*)
+    checkTreesWithSyntax(paramss*)("(x: Int)", "(y: Int)")(paramsExpected*)
     assertTree(q"..$mods def $name[..$tparams](...$paramss): $tpe")(
-      Decl
-        .Def(Nil, Term.Name("f"), pcg(tparamsExpected, paramsExpected: _*) :: Nil, Type.Name("Unit")),
+      Decl.Def(Nil, Term.Name("f"), pcg(tparamsExpected, paramsExpected*) :: Nil, Type.Name("Unit")),
     )
   }
 
@@ -187,7 +178,7 @@ class DottySuccessSuite extends TreeSuiteBase {
     val pcGroups = pcg(List(tparam("x", "Int"))) ::
       pcg(List(pparam("A")), List(tparam("y", "Int"))) :: pcg(List(pparam("B"))) :: Nil
 
-    checkTreesWithSyntax(paramss: _*)("(x: Int)", "[A](y: Int)", "[B]")(pcGroups: _*)
+    checkTreesWithSyntax(paramss*)("(x: Int)", "[A](y: Int)", "[B]")(pcGroups*)
     assertTree(q"..$mods def $name(....$paramss): $tpe")(
       Decl.Def(Nil, Term.Name("f"), pcGroups, Type.Name("Unit")),
     )

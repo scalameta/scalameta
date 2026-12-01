@@ -2,23 +2,23 @@ package scala.meta
 package internal
 package parsers
 
-import org.scalameta._
+import org.scalameta.*
 import org.scalameta.invariants.InvariantFailedException
-import scala.meta.TokenImplicits._
-import scala.meta.inputs._
-import scala.meta.internal.NullableOps._
-import scala.meta.internal.parsers.Absolutize._
-import scala.meta.internal.parsers.Location._
-import scala.meta.internal.prettyprinters.{TreeSyntacticGroup => TSG}
+import scala.meta.TokenImplicits.*
+import scala.meta.inputs.*
+import scala.meta.internal.NullableOps.*
+import scala.meta.internal.parsers.Absolutize.*
+import scala.meta.internal.parsers.Location.*
+import scala.meta.internal.prettyprinters.TreeSyntacticGroup as TSG
 import scala.meta.internal.tokenizers.DedentedString
-import scala.meta.internal.trees._
-import scala.meta.parsers._
-import scala.meta.tokens.Token._
-import scala.meta.tokens._
+import scala.meta.internal.trees.*
+import scala.meta.parsers.*
+import scala.meta.tokens.*
+import scala.meta.tokens.Token.*
 import scala.meta.trees.Origin
 
 import scala.annotation.{nowarn, tailrec}
-import scala.collection.immutable._
+import scala.collection.immutable.*
 import scala.collection.mutable
 import scala.collection.mutable.ListBuffer
 import scala.language.implicitConversions
@@ -30,9 +30,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
 ) {
   parser =>
 
-  import ScalametaParser._
-  import ScannerTokens._
-  import scannerTokens._
+  import ScalametaParser.*
+  import ScannerTokens.*
+  import scannerTokens.*
 
   /* ------------- NESTED CONTEXT OBJECTS ----------------------------------------- */
   // must all be parser-specific, to avoid sharing state with other parsers
@@ -1025,7 +1025,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   /* ------------- ERROR HANDLING ------------------------------------------- */
 
   final lazy val reporter = Reporter()
-  import this.reporter._
+  import this.reporter.*
 
   @inline
   private def at[T: ClassTag]: Boolean = currToken.is[T]
@@ -1246,7 +1246,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     if (null eq unquoteDialect) syntaxError(s"$dialect doesn't support unquotes", at = unquote)
     // NOTE: I considered having Input.Slice produce absolute positions from the get-go,
     // but then such positions wouldn't be usable with Input.Slice.chars.
-    def parseUnquote(treeType: Class[_ <: Tree], rule: ScalametaParser => Tree): Tree = {
+    def parseUnquote(treeType: Class[? <: Tree], rule: ScalametaParser => Tree): Tree = {
       implicit val dialect: Dialect = unquoteDialect
       try parse(Input.Slice(input, unquote.start + 1, unquote.end), treeType, rule)
       catch { case ex: Exception => throw ex.absolutize }
@@ -1707,7 +1707,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         inMatchType: Boolean,
         inGivenSig: Boolean,
     ): Type = {
-      import TypeInfixContext._
+      import TypeInfixContext.*
       val base = stack
       def getNextRhs(rhs: Typ)(op: Op): Typ = {
         newLineOptWhenFollowedBy(TypeIntro)
@@ -2007,7 +2007,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   private def literal(unary: Unary, unaryPos: Int, token: Token, tokenPos: Int): Lit =
     (token match {
       case t: Constant.FloatXL => Left(Lit.FloatXL(t.value))
-      case _: NumericConstant[_] => rawNumericLiteral(unary match {
+      case _: NumericConstant[?] => rawNumericLiteral(unary match {
           case unary: Unary.Numeric => unary
           case _ => Unary.Noop
         })(token)
@@ -2786,7 +2786,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   private def postfixExpr(rhs0: Term, startPos: Int, allowRepeated: Boolean)(implicit
       location: Location,
   ): Term = {
-    import TermInfixContext._
+    import TermInfixContext.*
     val base = stack
 
     def getLhsStartPos(lhs: Typ): Int = if (lhs eq rhs0) startPos else lhs.begIndex
@@ -2924,7 +2924,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     val startToken = currToken
     val init = startToken match {
       // the language makes a minus part of the number after it
-      case _: NumericConstant[_] if unary eq Unary.Minus =>
+      case _: NumericConstant[?] if unary eq Unary.Minus =>
         next()
         val lit = literal(unary, unaryPos, startToken, startPos)
         return simpleExprRest(lit, canApply = canApply, startPos = unaryPos)
@@ -3537,7 +3537,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     }
 
     def pattern3(isForComprehension: Boolean = false): Pat = {
-      import PatInfixContext._
+      import PatInfixContext.*
       val startPos = currIndex
       val lhs = simplePattern(badPattern3, isForComprehension = isForComprehension)
       val base = stack
@@ -3557,7 +3557,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     }
 
     def badPattern3(tok: Token): Nothing = {
-      import PatInfixContext._
+      import PatInfixContext.*
       def isComma = tok.is[Comma]
       def isDelimiter = tok.isAny[RightParen, RightBrace]
       def isCommaOrDelimiter = isComma || isDelimiter
@@ -5264,7 +5264,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
 
 object ScalametaParser {
 
-  def parse[T <: Tree](input: Input, treeType: Class[_ <: Tree], rule: ScalametaParser => T)(
+  def parse[T <: Tree](input: Input, treeType: Class[? <: Tree], rule: ScalametaParser => T)(
       implicit
       dialect: Dialect,
       options: ParserOptions,

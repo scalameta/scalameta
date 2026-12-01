@@ -1,13 +1,13 @@
 package scala.meta.internal.bench
 
-import scala.meta._
+import scala.meta.*
 
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import java.util.stream.Collectors
 
-import org.openjdk.jmh.annotations._
+import org.openjdk.jmh.annotations.*
 import org.openjdk.jmh.infra.Blackhole
 
 /**

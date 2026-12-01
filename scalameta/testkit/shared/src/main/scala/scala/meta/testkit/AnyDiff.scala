@@ -1,6 +1,6 @@
 package scala.meta.testkit
 
-import scala.meta._
+import scala.meta.*
 
 /** Helper class to create textual diff between two objects */
 case class AnyDiff(a: Any, b: Any) extends Exception {
@@ -12,7 +12,7 @@ case class AnyDiff(a: Any, b: Any) extends Exception {
     (a match {
       case e: Tree => e.pos.startLine
       case Some(t: Tree) => t.pos.startLine
-      case lst: List[_] => lst match {
+      case lst: List[?] => lst match {
           case (head: Tree) :: _ => head.pos.startLine
           case _ => -2
         }
@@ -35,7 +35,7 @@ case class AnyDiff(a: Any, b: Any) extends Exception {
                                      |${t1.structure}
                                      |${t2.structure}
                                      |""".stripMargin
-    case (t1: List[_], t2: List[_]) => t1.zip(t2).map { case (a, b) => compare(a, b) }.mkString
+    case (t1: List[?], t2: List[?]) => t1.zip(t2).map { case (a, b) => compare(a, b) }.mkString
     case _ => toString
   }
 

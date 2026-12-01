@@ -20,7 +20,7 @@ object ClassifierImplicits {
     def is[U](implicit c: C[U]): Boolean = c(self)
     def isNot[U](implicit c: C[U]): Boolean = !c(self)
 
-    def isAnyOf(cs: C[_]*): Boolean = cs.exists(_(self))
+    def isAnyOf(cs: C[?]*): Boolean = cs.exists(_(self))
 
     def isAny[U1, U2](implicit c1: C[U1], c2: C[U2]): Boolean = c1(self) || c2(self)
 
@@ -43,8 +43,8 @@ object ClassifierImplicits {
     def is[U](implicit c: C[U]): Boolean = self.exists(c.apply)
     def isOpt[U](implicit c: C[U]): Boolean = self.forall(c.apply)
 
-    def isAnyOf(cs: C[_]*): Boolean = self.exists(new XtensionClassifiable(_).isAnyOf(cs: _*))
-    def isAnyOfOpt(cs: C[_]*): Boolean = self.forall(new XtensionClassifiable(_).isAnyOf(cs: _*))
+    def isAnyOf(cs: C[?]*): Boolean = self.exists(new XtensionClassifiable(_).isAnyOf(cs*))
+    def isAnyOfOpt(cs: C[?]*): Boolean = self.forall(new XtensionClassifiable(_).isAnyOf(cs*))
 
     def isAny[U1: C, U2: C]: Boolean = self.exists(new XtensionClassifiable(_).isAny[U1, U2])
     def isAnyOpt[U1: C, U2: C]: Boolean = self.forall(new XtensionClassifiable(_).isAny[U1, U2])

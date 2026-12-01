@@ -1,9 +1,9 @@
 package scala.meta.tests.semanticdb
 
 import scala.meta.cli.Metac
-import scala.meta.internal.semanticdb.Scala._
+import scala.meta.internal.semanticdb.Scala.*
 import scala.meta.internal.semanticdb.scalac.SemanticdbPaths
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.{AbsolutePath, RelativePath}
 import scala.meta.metac
 import scala.meta.testkit.StringFS

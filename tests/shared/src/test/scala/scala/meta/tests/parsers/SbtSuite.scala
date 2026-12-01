@@ -1,7 +1,7 @@
 package scala.meta.tests
 package parsers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.dialects.Sbt0137
 
 class SbtSuite extends TreeSuiteBase {

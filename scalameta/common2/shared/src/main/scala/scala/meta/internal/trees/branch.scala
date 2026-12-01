@@ -2,7 +2,7 @@ package scala.meta
 package internal
 package trees
 
-import scala.meta.internal.trees.{Reflection => AstReflection}
+import scala.meta.internal.trees.Reflection as AstReflection
 
 import scala.annotation.StaticAnnotation
 import scala.collection.mutable.ListBuffer
@@ -15,8 +15,8 @@ class branch extends StaticAnnotation {
 }
 
 class BranchNamerMacros(val c: Context) extends AstReflection with CommonNamerMacros {
-  import c.universe.Flag._
-  import c.universe._
+  import c.universe.*
+  import c.universe.Flag.*
 
   lazy val u: c.universe.type = c.universe
   lazy val mirror = c.mirror

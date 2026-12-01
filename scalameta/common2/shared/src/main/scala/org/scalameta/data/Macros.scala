@@ -1,6 +1,6 @@
 package org.scalameta.data
 
-import org.scalameta.adt.{Reflection => AdtReflection}
+import org.scalameta.adt.Reflection as AdtReflection
 import org.scalameta.internal.MacroHelpers
 
 import scala.language.experimental.macros
@@ -16,8 +16,8 @@ object DataTyperMacros {
 class DataTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHelpers {
   lazy val u: c.universe.type = c.universe
   lazy val mirror: u.Mirror = c.mirror
-  import c.universe._
-  import definitions._
+  import c.universe.*
+  import definitions.*
 
   def nullCheck(x: c.Tree): c.Tree =
     if (!x.tpe.baseClasses.contains(ObjectClass)) q"()"

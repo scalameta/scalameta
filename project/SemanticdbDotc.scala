@@ -1,15 +1,15 @@
 package org.scalameta
 package build
 
-import sbt.Keys._
-import sbt._
+import sbt.*
+import sbt.Keys.*
 
 import scala.language.implicitConversions
 
 import sbtbuildinfo.BuildInfoPlugin
-import sbtbuildinfo.BuildInfoPlugin.autoImport.{_, given}
+import sbtbuildinfo.BuildInfoPlugin.autoImport.{*, given}
 import sbtprotoc.ProtocPlugin.autoImport.PB
-import ScalaPB._
+import ScalaPB.*
 
 /** The build code of semanticdb-dotc, apart from its project definition in build.sbt. */
 object SemanticdbDotc {

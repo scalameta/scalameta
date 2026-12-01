@@ -1,10 +1,10 @@
 package scala.meta.tests.metacp
 
-import scala.meta.cli._
-import scala.meta.io._
-import scala.meta.metacp._
+import scala.meta.cli.*
+import scala.meta.io.*
+import scala.meta.metacp.*
 
-import java.nio.file._
+import java.nio.file.*
 
 import scala.concurrent.duration
 

@@ -2,21 +2,21 @@ package scala.meta
 package internal
 package quasiquotes
 
-import org.scalameta._
+import org.scalameta.*
 import org.scalameta.internal.ScalaCompat.EOL
-import scala.meta.internal.parsers.Absolutize._
+import scala.meta.internal.parsers.Absolutize.*
 import scala.meta.internal.parsers.Messages
 import scala.meta.internal.prettyprinters.TokensToString
-import scala.meta.internal.trees._
-import scala.meta.parsers._
-import scala.meta.quasiquotes._
-import scala.meta.tokenizers._
+import scala.meta.internal.trees.*
+import scala.meta.parsers.*
+import scala.meta.quasiquotes.*
+import scala.meta.tokenizers.*
 import scala.meta.trees.Origin
 
 import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.language.implicitConversions
-import scala.quoted._
+import scala.quoted.*
 import scala.runtime.ScalaRunTime
 
 object ReificationMacros {
@@ -94,7 +94,7 @@ object ReificationMacros {
   def unapplyImpl(using
       Quotes,
   )(scCallExpr: Expr[QuasiquoteUnapply], scrutineeExpr: Expr[Any]): Expr[Any] =
-    import quotes.reflect._
+    import quotes.reflect.*
     // match by name: `quasiquotes.Api` and `QuasiquoteImplicits` each define these methods
     val (stringContext, quasiquoteType) = scCallExpr.asTerm.underlyingArgument match
       case Apply(fn, List(sc)) if UnapplyTypes.contains(fn.symbol.name) =>
@@ -126,11 +126,11 @@ object ReificationMacros {
 class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuotes {
   rei =>
 
-  import scala.meta.inputs.{Position => _, _}
-  import scala.meta.{Dialect, Tree => MetaTree}
+  import scala.meta.inputs.{Position as _, *}
+  import scala.meta.{Dialect, Tree as MetaTree}
 
-  import ReificationMacros._
-  import internalQuotes.reflect._
+  import ReificationMacros.*
+  import internalQuotes.reflect.*
 
   type MetaParser = (Input, Dialect) => MetaTree
 
@@ -226,7 +226,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
   private def extractModePattern(
       selectorExpr: Expr[Any],
   )(using strCtxExpr: Expr[StringContext]): Mode = {
-    val '{ StringContext(${ Varargs(parts) }: _*) } = strCtxExpr: @unchecked
+    val '{ StringContext(${ Varargs(parts) }*) } = strCtxExpr: @unchecked
     val partPosIter = parts.iterator.map(_.asTerm.pos)
 
     // EXPERIMENT: Workaround mechanism for getting type declarations from unapply pattern.
@@ -350,7 +350,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
     }
 
     object Internal extends TreeLifts(using quotes)(mode.isPattern, dialectExpr) {
-      import internalQuotes.reflect._
+      import internalQuotes.reflect.*
       def liftTree(tree: MetaTree): internalQuotes.reflect.Tree = this.liftableSubTree0(tree)
         .asInstanceOf[internalQuotes.reflect.Tree]
       def liftOptionTree[T: Type](maybeTree: Option[MetaTree]): internalQuotes.reflect.Tree =
@@ -565,9 +565,9 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       protected def unquotesName(q: scala.meta.internal.trees.Quasi): Boolean = false
     }
 
-    implicit class XtensionRankedClazz(clazz: Class[_]) {
-      def unwrap: Class[_] = if (clazz.isArray) clazz.getComponentType.unwrap else clazz
-      def wrap(rank: Int): Class[_] =
+    implicit class XtensionRankedClazz(clazz: Class[?]) {
+      def unwrap: Class[?] = if (clazz.isArray) clazz.getComponentType.unwrap else clazz
+      def wrap(rank: Int): Class[?] =
         if (rank == 0) clazz else ScalaRunTime.arrayClass(clazz).wrap(rank - 1)
       def toTpe: TypeRepr =
         if (clazz.isArray) clazz.getComponentType.toTpe.asType match
@@ -638,7 +638,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
             ).asExprOf[t]
 
       case Mode.Pattern(_, holes, unapplySelector) =>
-        import Internal.internalQuotes.reflect._
+        import Internal.internalQuotes.reflect.*
 
         val pattern = Internal.liftTree(meta)
 

@@ -3,7 +3,7 @@ package scala.meta.tests.io
 import scala.meta.io.AbsolutePath
 
 import java.io.IOException
-import java.nio.file._
+import java.nio.file.*
 import java.nio.file.attribute.{BasicFileAttributes, PosixFilePermissions}
 
 /** Builds and removes a tree of files in a temporary directory. */

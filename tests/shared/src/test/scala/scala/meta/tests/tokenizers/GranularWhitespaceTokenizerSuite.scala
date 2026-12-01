@@ -1,14 +1,14 @@
 package scala.meta.tests.tokenizers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.parsers.Parse
-import scala.meta.tests.parsers.MoreHelpers._
+import scala.meta.tests.parsers.MoreHelpers.*
 import scala.meta.tokenizers.TokenizerOptions
-import scala.meta.tokens.Token._
+import scala.meta.tokens.Token.*
 
 class GranularWhitespaceTokenizerSuite extends BaseTokenizerSuite {
 
-  import TokenizerSuite._
+  import TokenizerSuite.*
 
   override protected implicit val dialect: Dialect = dialects.Scala211
   override protected implicit def tokenizerOptions: TokenizerOptions =

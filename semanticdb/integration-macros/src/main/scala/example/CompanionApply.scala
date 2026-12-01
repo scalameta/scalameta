@@ -15,7 +15,7 @@ class CompanionApply extends StaticAnnotation {
 object CompanionApply {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val Seq(cdef: ClassDef) = annottees
     val ctor = cdef.impl.body
       .collectFirst { case d: DefDef if d.name == termNames.CONSTRUCTOR => d }.get

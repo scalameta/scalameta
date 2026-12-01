@@ -2,11 +2,11 @@ package scala.meta
 package internal
 package tokens
 
-import org.scalameta.adt.{Reflection => AdtReflection}
-import scala.meta.internal.tokens.{Metadata => TokenMetadata}
+import org.scalameta.adt.Reflection as AdtReflection
+import scala.meta.internal.tokens.Metadata as TokenMetadata
 
 trait Reflection extends AdtReflection {
-  import u._
+  import u.*
 
   implicit class XtensionTokenMetadataSymbol(sym: Symbol) {
     def isToken: Boolean = sym.hasAnnotation[TokenMetadata.tokenClass]

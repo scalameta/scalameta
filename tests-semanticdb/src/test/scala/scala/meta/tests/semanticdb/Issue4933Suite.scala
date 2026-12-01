@@ -1,7 +1,7 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.semanticdb.scalac._
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb.scalac.*
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.AbsolutePath
 
 import java.nio.file.{Files, Path}

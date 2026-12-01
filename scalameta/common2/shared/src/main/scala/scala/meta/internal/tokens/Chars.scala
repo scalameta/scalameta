@@ -1,6 +1,6 @@
 package scala.meta.internal.tokens
 
-import java.lang.{Character => JC}
+import java.lang.Character as JC
 
 import scala.annotation.switch
 

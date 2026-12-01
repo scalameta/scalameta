@@ -3,14 +3,14 @@ package internal
 package prettyprinters
 
 import org.scalameta.internal.ScalaCompat.EOL
-import scala.meta.TokenImplicits._
+import scala.meta.TokenImplicits.*
 import scala.meta.inputs.Position
-import scala.meta.internal.NullableOps._
-import scala.meta.internal.tokens.Chars._
-import scala.meta.internal.trees._
-import scala.meta.prettyprinters._
-import scala.meta.tokens._
-import scala.meta.tokens.{Token => T}
+import scala.meta.internal.NullableOps.*
+import scala.meta.internal.tokens.Chars.*
+import scala.meta.internal.trees.*
+import scala.meta.prettyprinters.*
+import scala.meta.tokens.*
+import scala.meta.tokens.Token as T
 import scala.meta.trees.Origin
 
 import scala.annotation.tailrec
@@ -19,9 +19,9 @@ import scala.reflect.{ClassTag, classTag}
 
 object TreeSyntax {
 
-  import Show.{alt, blank, indent => i, keyword => kw, literal => lit, meta => m, newline => n,
-    nosplit => nosp, opt => o, repeat => r, sequence => s, sequenceFiltered => sf, spaceOnly => spc,
-    spacei => spi, spacen => spn, wrap => w}
+  import Show.{alt, blank, indent as i, keyword as kw, literal as lit, meta as m, newline as n,
+    nosplit as nosp, opt as o, repeat as r, sequence as s, sequenceFiltered as sf, spaceOnly as spc,
+    spacei as spi, spacen as spn, wrap as w}
 
   private def collect[T](xs: Seq[T])(f: T => Show.Result): Show.Result = {
     val res = List.newBuilder[Show.Result]
@@ -30,7 +30,7 @@ object TreeSyntax {
       val x = f(iter.next())
       if (x ne Show.None) res += x
     }
-    sf(res.result(): _*)
+    sf(res.result()*)
   }
 
   private def sequenceWithLast[T](xs: Seq[T])(f: (T, Boolean) => Show.Result): Show.Result = {
@@ -40,16 +40,16 @@ object TreeSyntax {
       val x = f(iter.next(), !iter.hasNext)
       if (x ne Show.None) res += x
     }
-    s(res.result(): _*)
+    s(res.result()*)
   }
 
   private final class SyntaxInstances(comments: Boolean)(implicit dialect: Dialect) {
 
     val keywords = tokenizers.keywords(dialect)
-    import TreeSyntacticGroup._
+    import TreeSyntacticGroup.*
 
-    private val escapableSoftKeywords: Map[String, Seq[Class[_]]] = {
-      val seq = Seq.newBuilder[(String, Seq[ClassTag[_]])]
+    private val escapableSoftKeywords: Map[String, Seq[Class[?]]] = {
+      val seq = Seq.newBuilder[(String, Seq[ClassTag[?]])]
 
       seq += "|" -> Seq(classTag[Pat.ExtractInfix])
 
@@ -445,7 +445,7 @@ object TreeSyntax {
       case t: Term.EnumeratorsBlock =>
         val enums = t.enums
         // a line break inside parens would end an enumerator
-        val useBraces = hasComments(enums) || hasMultilineComments(enums: _*)
+        val useBraces = hasComments(enums) || hasMultilineComments(enums*)
         if (useBraces) s("{", r(enums.map(i(_))), n("}")) else s("(", rsep(enums, ";"), ")")
       case t: Term.New => m(SimpleExpr, s(kw("new"), " ", t.init))
       case t: Term.EndMarker => s(kw("end"), " ", withComments(t.name)(t.name.value))
@@ -556,7 +556,7 @@ object TreeSyntax {
             res += nosp(s(kw(": "), bounds))
           case _ =>
         }
-        s(res.result(): _*)
+        s(res.result()*)
       case t: Type.Repeated => t.tpe match {
           case tByName: Type.ByName => m(ParamTyp, s(kw("=>"), " ", p(Typ, tByName.tpe), kw("*")))
           case _ => m(ParamTyp, s(p(Typ, t.tpe), kw("*")))
@@ -741,7 +741,7 @@ object TreeSyntax {
         s(kw("package"), " ", t.ref, body)
       case t: Pkg.Object => r(" ")(kw("package"), t.mods, kw("object"), t.name, t.templ)
       case t: Ctor.Primary =>
-        s(w(t.mods, " ", t.mods.nonEmpty && t.paramClauses.nonEmpty), s(t.paramClauses: _*))
+        s(w(t.mods, " ", t.mods.nonEmpty && t.paramClauses.nonEmpty), s(t.paramClauses*))
       // a block with a comment before it keeps its braces, so the comment stays its own
       case t: Ctor.Block =>
         val isEmpty = t.stats.isEmpty && (!comments || t.begComment.isEmpty)
@@ -1055,7 +1055,7 @@ object TreeSyntax {
       s(xs.map {
         case x: Term.ParamClause => nosp(x)
         case x => s(x)
-      }: _*),
+      }*),
     )
 
     implicit def syntaxTypeOpt: Syntax[Option[Type]] = Syntax(o(kw(": "), _))
@@ -1255,7 +1255,7 @@ object TreeSyntax {
         require(notLast == argsIter.hasNext, s"$what has more parts than args")
         res += { if (notLast) s(lit(part), f(argsIter.next())) else lit(part) }
       }
-      s(res.result(): _*)
+      s(res.result()*)
     }
 
     implicit def syntaxStats: Syntax[Seq[Stat]] = Syntax(printStats(_))
@@ -1636,7 +1636,7 @@ object TreeSyntax {
         case 1 => i(res)
         case _ => i(i(res))
       }
-      s(s(line.map(printComment(_)): _*), indented)
+      s(s(line.map(printComment(_))*), indented)
     }
   }
 
@@ -1646,11 +1646,11 @@ object TreeSyntax {
     if (count > 1) blank() else if (count > 0) n() else none
   // the structure printer keeps one comment per line
   private def printBegCommentsPlain(t: Tree.Comments): Show.Result =
-    s(s(t.values.map(x => printComment(x, pre = n(), post = s())): _*), n())
+    s(s(t.values.map(x => printComment(x, pre = n(), post = s()))*), n())
 
   private def printEndCommentsPlain(t: Tree.Comments): Show.Result = {
     val rest = t.values.tail.map(x => printComment(x, pre = n(), post = s()))
-    s(printComment(t.values.head), s(rest: _*), n())
+    s(printComment(t.values.head), s(rest*), n())
   }
 
   // the leading comments `xs` of the tree that follows, with `newlines` before them
@@ -1684,7 +1684,7 @@ object TreeSyntax {
         else if (afterKeyword) syntax
         // a body's comments go on lines of their own, at the column of its brace
         else if (opensBody(tree))
-          s(s(c.values.map(x => Show.outerNewline(printComment(x))): _*), syntax)
+          s(s(c.values.map(x => Show.outerNewline(printComment(x)))*), syntax)
         else { // a blank line inside an infix would end it
           val newlines = if (isAfterInfixLhs(tree)) c.newlinesBefore.min(1) else c.newlinesBefore
           s(printLeading(c.values, newlines), syntax)

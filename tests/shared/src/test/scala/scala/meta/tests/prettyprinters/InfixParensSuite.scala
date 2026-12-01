@@ -1,7 +1,7 @@
 package scala.meta.tests
 package prettyprinters
 
-import scala.meta._
+import scala.meta.*
 
 /**
  * Pins Term/Type/Pat infix parenthesization for hand-built trees (no parser involved): parse ->

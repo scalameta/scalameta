@@ -1,7 +1,7 @@
 package scala.meta.tests
 package quasiquotes
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.dialects.Scala211
 
 // Deconstructon ascription is a Scala 2 only feature for now,
@@ -27,7 +27,7 @@ class DeconstructionAscriptionsSuite extends TreeSuiteBase {
     val q"foo($x, ..$ys, $z)" = q"foo(1, 2, 3)"
     assertTree(x)(int(1))
     assertEquals(ys.toString, "List(2)")
-    assertTrees(ys: _*)(int(2))
+    assertTrees(ys*)(int(2))
     assertTree(z)(int(3))
   }
 

@@ -3,13 +3,13 @@ package scala.meta.internal.semanticdb.scalac
 import scala.reflect.macros.Attachments
 import scala.tools.nsc.Global
 import scala.tools.nsc.doc.ScaladocGlobal
-import scala.tools.nsc.interactive.{Global => InteractiveGlobal}
+import scala.tools.nsc.interactive.Global as InteractiveGlobal
 import scala.tools.nsc.interpreter.ReplGlobal
 
 trait ReflectionToolkit {
 
   val global: Global
-  import global._
+  import global.*
   lazy val g: global.type = global
 
   def isInteractiveCompiler: Boolean = global.isInstanceOf[InteractiveGlobal]

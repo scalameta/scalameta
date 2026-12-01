@@ -1,25 +1,25 @@
 package scala.meta.internal.scalacp
 
 import scala.meta.internal.classpath.MissingSymbolException
-import scala.meta.internal.semanticdb.Scala._
-import scala.meta.internal.semanticdb.Scala.{Descriptor => d, Names => n}
-import scala.meta.internal.semanticdb.SymbolInformation.{Kind => k}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb.Scala.*
+import scala.meta.internal.semanticdb.Scala.{Descriptor as d, Names as n}
+import scala.meta.internal.semanticdb.SymbolInformation.Kind as k
+import scala.meta.internal.semanticdb as s
 
 import java.util.HashSet
 
 import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.reflect.NameTransformer
+import scala.reflect.internal.Flags as gf
 import scala.reflect.internal.pickling.PickleFormat
-import scala.reflect.internal.{Flags => gf}
 import scala.tools.nsc.backend.jvm.GenBCode
-import scala.tools.scalap.scalax.rules.scalasig._
+import scala.tools.scalap.scalax.rules.scalasig.*
 
 trait SymbolOps {
   self: Scalacp =>
 
-  import SymbolOps._
+  import SymbolOps.*
 
   lazy val symbolCache = new mutable.HashMap[Symbol, String]
   private lazy val classfileOrderCache = new mutable.HashMap[Symbol, List[Symbol]]
@@ -412,7 +412,7 @@ trait SymbolOps {
 
 object SymbolOps {
 
-  import TypeOps._
+  import TypeOps.*
 
   implicit class XtensionResultClass(private val sym: SymbolInfoSymbol) extends AnyVal {
 

@@ -1,13 +1,13 @@
 package scala.meta.internal.symtab
 
-import scala.meta.cli._
+import scala.meta.cli.*
 import scala.meta.internal.classpath.{Classfile, ClasspathIndex}
-import scala.meta.internal.metacp._
+import scala.meta.internal.metacp.*
 import scala.meta.internal.scalacp.Scalalib
-import scala.meta.internal.semanticdb.Scala._
+import scala.meta.internal.semanticdb.Scala.*
 import scala.meta.internal.semanticdb.SymbolInformation
-import scala.meta.io._
-import scala.meta.metacp._
+import scala.meta.io.*
+import scala.meta.metacp.*
 
 import scala.collection.concurrent.TrieMap
 import scala.reflect.NameTransformer

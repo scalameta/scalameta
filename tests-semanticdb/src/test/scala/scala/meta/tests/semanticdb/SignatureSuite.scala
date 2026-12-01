@@ -4,7 +4,7 @@ import scala.meta.internal.metap.PrinterSymtab
 import scala.meta.internal.scalacp.SymlinkChildren
 import scala.meta.internal.semanticdb.Print
 import scala.meta.internal.semanticdb.scalac.SemanticdbOps
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.metap.Format
 
 class SignatureSuite extends SemanticdbSuite {
@@ -13,7 +13,7 @@ class SignatureSuite extends SemanticdbSuite {
     val global: SignatureSuite.this.g.type = SignatureSuite.this.g
   }
 
-  import ops._
+  import ops.*
 
   /** the information of `gsym` as metap prints it, also for a Java symbol */
   private def info(gsym: g.Symbol): String = Print.info(

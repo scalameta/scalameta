@@ -1,11 +1,11 @@
 package scala.meta.internal.bench
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.tokens.Tokens
 
 import java.util.concurrent.TimeUnit
 
-import org.openjdk.jmh.annotations._
+import org.openjdk.jmh.annotations.*
 
 /**
  * Benchmarks for the front end: tokenization and parsing.

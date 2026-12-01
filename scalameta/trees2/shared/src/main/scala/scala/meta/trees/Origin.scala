@@ -1,9 +1,9 @@
 package scala.meta.trees
 
 import scala.meta.Dialect
-import scala.meta.common._
-import scala.meta.inputs._
-import scala.meta.tokens._
+import scala.meta.common.*
+import scala.meta.inputs.*
+import scala.meta.tokens.*
 
 sealed trait Origin extends Optional {
   def position: Position
@@ -113,7 +113,7 @@ object Origin {
               case Some(dialect) => fromDialect(dialect)
               case _ => loop(iterator)
             }
-          case x: Iterable[_] =>
+          case x: Iterable[?] =>
             queue.enqueue(x.iterator)
             loop(iterator)
           case _ => loop(iterator)

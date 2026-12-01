@@ -1,16 +1,16 @@
 package scala.meta.tests.metacp
 
-import scala.meta.internal.metacp._
+import scala.meta.internal.metacp.*
 import scala.meta.internal.metap.PrinterSymtab
-import scala.meta.internal.scalacp.SymbolOps._
-import scala.meta.internal.scalacp.TypeOps._
+import scala.meta.internal.scalacp.SymbolOps.*
+import scala.meta.internal.scalacp.TypeOps.*
 import scala.meta.internal.scalacp.{SymlinkChildren, Synthetics}
 import scala.meta.internal.semanticdb.Print
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.metap.Format
 import scala.meta.tests.semanticdb.MetacpSnippets
 
-import scala.tools.scalap.scalax.rules.scalasig._
+import scala.tools.scalap.scalax.rules.scalasig.*
 
 import munit.FunSuite
 

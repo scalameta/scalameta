@@ -2,7 +2,7 @@ package scala.meta.tests.semanticdb
 
 import scala.meta.interactive.InteractiveSemanticdb
 import scala.meta.internal.semanticdb.scalac.SemanticdbOps
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
 import java.lang.ref.WeakReference
 
@@ -83,7 +83,7 @@ class DocumentBuildSuite extends SemanticdbSuite {
       val global: pc.type = pc
     }
 
-    import ops._
+    import ops.*
     private var unit = InteractiveSemanticdb.addCompilationUnit(pc, code, "B.scala")
 
     /** replaces the unit of the file with one of `code`, as Metals does at an edit */
@@ -156,7 +156,7 @@ class DocumentBuildSuite extends SemanticdbSuite {
   }
 
   /** whether a full collection clears `ref` */
-  private def isCollected(ref: WeakReference[_ <: AnyRef]): Boolean = (1 to 3).exists { _ =>
+  private def isCollected(ref: WeakReference[? <: AnyRef]): Boolean = (1 to 3).exists { _ =>
     System.gc()
     Thread.sleep(10)
     ref.get eq null

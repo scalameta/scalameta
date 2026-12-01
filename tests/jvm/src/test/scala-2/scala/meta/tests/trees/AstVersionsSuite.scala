@@ -1,8 +1,8 @@
 package scala.meta.tests.trees
 
-import scala.meta._
-import scala.meta.internal.trees.FieldAnnotations._
-import scala.meta.internal.trees._
+import scala.meta.*
+import scala.meta.internal.trees.*
+import scala.meta.internal.trees.FieldAnnotations.*
 
 import munit.FunSuite
 
@@ -40,9 +40,9 @@ object AstVersionsSuite {
 
 class AstVersionsSuite extends FunSuite {
 
-  import AstVersionsSuite._
+  import AstVersionsSuite.*
 
-  private def assertSignatures(cls: Class[_], methods: String*)(
+  private def assertSignatures(cls: Class[?], methods: String*)(
       expected: String*,
   )(implicit loc: munit.Location): Unit = {
     def show(tpe: java.lang.reflect.Type) = tpe.getTypeName.replaceAll("\\b([a-z]\\w*\\.)+", "")

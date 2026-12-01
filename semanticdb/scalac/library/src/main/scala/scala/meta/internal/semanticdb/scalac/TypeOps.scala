@@ -1,17 +1,17 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.meta.internal.scalacp._
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.scalacp.*
+import scala.meta.internal.semanticdb as s
 
 import scala.annotation.tailrec
 import scala.collection.mutable
-import scala.reflect.internal.{Flags => gf}
+import scala.reflect.internal.Flags as gf
 
 trait TypeOps {
   self: SemanticdbOps =>
 
-  import s.Implicits._
-  import s.{KnownSymbols => ks}
+  import s.Implicits.*
+  import s.KnownSymbols as ks
 
   // the existentials of the `ExistentialType`s that a conversion is inside
   private lazy val boundExistentials = new mutable.HashSet[g.Symbol]

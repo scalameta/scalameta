@@ -3,7 +3,7 @@ package scala.meta.internal.io
 import java.nio.file.Path
 
 import scala.scalajs.js
-import scala.scalajs.js.JSConverters._
+import scala.scalajs.js.JSConverters.*
 import scala.util.{Failure, Success, Try}
 
 object PlatformProcessIO {

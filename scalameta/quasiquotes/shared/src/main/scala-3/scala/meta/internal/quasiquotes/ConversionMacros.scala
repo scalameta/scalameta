@@ -3,7 +3,7 @@ package internal
 package quasiquotes
 
 import scala.language.experimental.macros
-import scala.quoted._
+import scala.quoted.*
 
 // Note copied from the Scala 2 counterpart file.
 // NOTE: we don't have the signature as [O, I] to keep symmetry with Unlift
@@ -45,7 +45,7 @@ class ConversionMacros(using val internalQuotes: Quotes) extends HasInternalQuot
 
   import scala.meta.quasiquotes.{Lift, Unlift}
 
-  import internalQuotes.reflect._
+  import internalQuotes.reflect.*
 
   private def typeMismatchMessage(found: TypeRepr, req: TypeRepr): String = {
     val foundReqMessage = found.show + ", required " + req.show

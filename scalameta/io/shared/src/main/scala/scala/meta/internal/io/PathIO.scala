@@ -1,9 +1,9 @@
 package scala.meta.internal.io
 
-import scala.meta.io._
+import scala.meta.io.*
 
 import java.io.File
-import java.nio.file._
+import java.nio.file.*
 
 object PathIO {
 

@@ -1,12 +1,12 @@
 package scala.meta.internal.scalacp
 
-import scala.meta.cli._
-import scala.meta.internal.classpath._
-import scala.meta.internal.metacp._
-import scala.meta.internal.{semanticdb => s}
-import scala.meta.metacp._
+import scala.meta.cli.*
+import scala.meta.internal.classpath.*
+import scala.meta.internal.metacp.*
+import scala.meta.internal.semanticdb as s
+import scala.meta.metacp.*
 
-import scala.tools.scalap.scalax.rules.scalasig._
+import scala.tools.scalap.scalax.rules.scalasig.*
 
 final class Scalacp private (
     val node: ScalaSigNode,

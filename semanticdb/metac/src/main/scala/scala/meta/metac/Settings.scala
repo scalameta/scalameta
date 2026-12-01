@@ -1,6 +1,6 @@
 package scala.meta.metac
 
-import scala.meta.cli._
+import scala.meta.cli.*
 
 import scala.annotation.nowarn
 

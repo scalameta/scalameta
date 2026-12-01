@@ -1,7 +1,7 @@
 package scala.meta.tests
 package parsers
 
-import scala.meta._
+import scala.meta.*
 
 class LitSuite extends ParseSuite {
 

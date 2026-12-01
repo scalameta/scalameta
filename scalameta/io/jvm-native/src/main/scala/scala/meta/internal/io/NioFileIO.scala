@@ -2,7 +2,7 @@ package scala.meta.internal.io
 
 import java.io.IOException
 import java.nio.charset.{Charset, StandardCharsets}
-import java.nio.file._
+import java.nio.file.*
 import java.nio.file.attribute.BasicFileAttributes
 
 import scala.concurrent.Future
@@ -12,7 +12,7 @@ import scala.util.Try
 private[io] trait NioFileIO {
 
   import FileIO.{WalkVisit, WalkVisitor}
-  import NioFileIO._
+  import NioFileIO.*
 
   def exists(path: Path): Boolean = Files.exists(path)
 
@@ -23,8 +23,7 @@ private[io] trait NioFileIO {
 
   def tryGetFileStat(path: Path, followLinks: Boolean): Try[FileStat] = {
     val linkOpts = if (followLinks) Nil else Seq(LinkOption.NOFOLLOW_LINKS)
-    Try(Files.readAttributes(path, classOf[BasicFileAttributes], linkOpts: _*))
-      .map(new NioFileStat(_))
+    Try(Files.readAttributes(path, classOf[BasicFileAttributes], linkOpts*)).map(new NioFileStat(_))
   }
 
   def symlink(link: Path, target: Path): Unit = Files.createSymbolicLink(link, target)

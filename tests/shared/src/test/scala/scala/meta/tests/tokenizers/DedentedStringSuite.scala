@@ -1,6 +1,6 @@
 package scala.meta.tests.tokenizers
 
-import scala.meta._
+import scala.meta.*
 
 import munit.{Location, TestOptions}
 

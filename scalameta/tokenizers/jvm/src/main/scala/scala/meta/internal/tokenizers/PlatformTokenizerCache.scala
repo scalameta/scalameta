@@ -2,11 +2,11 @@ package scala.meta
 package internal
 package tokenizers
 
-import scala.meta.inputs._
-import scala.meta.tokens._
+import scala.meta.inputs.*
+import scala.meta.tokens.*
 
-import java.util.{concurrent => juc}
-import java.{util => ju}
+import java.util.concurrent as juc
+import java.util as ju
 
 import scala.collection.mutable
 

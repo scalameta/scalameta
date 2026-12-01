@@ -16,7 +16,7 @@ class Structurally[+A <: Tree](val tree: A) extends TreeEquality[A] {
   override def hashCode(): Int = hash
 
   override def equals(obj: scala.Any): Boolean = obj match {
-    case e2: Structurally[_] => Structurally.equal(tree, e2.tree)
+    case e2: Structurally[?] => Structurally.equal(tree, e2.tree)
     case _ => false
   }
 
@@ -52,7 +52,7 @@ object Structurally {
           }
         case (Some(x), Some(y)) => stack = (x, y) :: stack
         case (None, None) =>
-        case (xs: Iterable[_], ys: Iterable[_]) =>
+        case (xs: Iterable[?], ys: Iterable[?]) =>
           val xi = xs.iterator
           val yi = ys.iterator
           while (xi.hasNext)

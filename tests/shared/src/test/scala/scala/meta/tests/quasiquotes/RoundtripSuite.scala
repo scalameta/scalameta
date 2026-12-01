@@ -1,7 +1,7 @@
 package scala.meta.tests
 package quasiquotes
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.dialects.Scala211
 
 /** Checks only at compile time that each quasiquote expands in a pattern and in an expression. */

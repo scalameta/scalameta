@@ -1,6 +1,6 @@
 package scala.meta.tests.metacp
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
 import munit.FunSuite
 

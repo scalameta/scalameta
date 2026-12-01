@@ -1,6 +1,6 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.semanticdb.scalac._
+import scala.meta.internal.semanticdb.scalac.*
 
 class SyntheticLocalsWithoutSyntheticsSuite extends SemanticdbSuite {
 

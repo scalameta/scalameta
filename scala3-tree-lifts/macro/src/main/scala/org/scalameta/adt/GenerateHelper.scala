@@ -7,7 +7,7 @@ import scala.language.experimental.macros
 abstract class GenerateHelper extends MacroHelpers {
   lazy val u: c.universe.type = c.universe
   lazy val mirror: c.mirror.type = c.mirror
-  import c.universe._
+  import c.universe.*
 
   protected def getNameSuffix(name: String) = name.stripPrefix("scala.meta.")
   protected def getFullName(sym: Symbol) = getNameSuffix(sym.fullName)

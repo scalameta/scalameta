@@ -1,7 +1,7 @@
 package scala.meta.internal.semanticdb.scalac
 
-import scala.meta.internal.io._
-import scala.meta.internal.semanticdb.Implicits._
+import scala.meta.internal.io.*
+import scala.meta.internal.semanticdb.Implicits.*
 import scala.meta.internal.semanticdb.Range
 import scala.meta.io.{AbsolutePath, RelativePath}
 
@@ -11,14 +11,14 @@ import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.Path
 import java.security.MessageDigest
 
-import scala.reflect.internal.util.{Position => GPosition, SourceFile => GSourceFile}
-import scala.reflect.io.{PlainFile => GPlainFile, VirtualFile}
-import scala.{meta => m}
+import scala.meta as m
+import scala.reflect.internal.util.{Position as GPosition, SourceFile as GSourceFile}
+import scala.reflect.io.{PlainFile as GPlainFile, VirtualFile}
 
 trait InputOps {
   self: SemanticdbOps =>
 
-  import InputOps._
+  import InputOps.*
 
   implicit class XtensionGSourceFileInput(gsource: GSourceFile) {
 

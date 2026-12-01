@@ -1,8 +1,8 @@
 package scala.meta.cli
 
-import scala.meta.internal.cli._
+import scala.meta.internal.cli.*
 
-import java.io._
+import java.io.*
 
 final class Reporter private (val out: PrintStream, val err: PrintStream) {
   private def this() = this(out = System.out, err = System.err)

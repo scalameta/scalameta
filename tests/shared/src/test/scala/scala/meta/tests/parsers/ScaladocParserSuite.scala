@@ -1,7 +1,7 @@
 package scala.meta.tests.parsers
 
 import scala.meta.internal.Scaladoc
-import scala.meta.internal.Scaladoc._
+import scala.meta.internal.Scaladoc.*
 import scala.meta.internal.parsers.ScaladocParser
 
 import scala.language.implicitConversions
@@ -13,7 +13,7 @@ import munit.FunSuite
  */
 class ScaladocParserSuite extends FunSuite {
 
-  import ScaladocParserSuite._
+  import ScaladocParserSuite.*
 
   private def parseString(comment: String) = ScaladocParser.parse(comment.trim)
 

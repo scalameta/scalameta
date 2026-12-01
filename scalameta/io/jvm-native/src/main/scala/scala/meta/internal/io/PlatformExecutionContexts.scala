@@ -1,6 +1,6 @@
 package scala.meta.internal.io
 
-import java.util.concurrent._
+import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicInteger
 
 import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService}

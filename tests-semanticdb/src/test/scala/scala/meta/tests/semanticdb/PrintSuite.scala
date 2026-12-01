@@ -1,6 +1,6 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.tests.semanticdb.ScalaVersion.Scala212
 
 class PrintSuite extends PrintSuiteBase {

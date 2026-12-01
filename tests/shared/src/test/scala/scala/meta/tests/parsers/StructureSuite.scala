@@ -1,7 +1,7 @@
 package scala.meta.tests.parsers
 
 import org.scalameta.logger
-import scala.meta._
+import scala.meta.*
 import scala.meta.parsers.Parse
 
 import munit.Location

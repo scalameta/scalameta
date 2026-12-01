@@ -13,7 +13,7 @@ class Syntactically[+A <: Tree](val tree: A) extends TreeEquality[A] {
   override def hashCode(): Int = syntax.hashCode
 
   override def equals(obj: scala.Any): Boolean = obj match {
-    case e2: Syntactically[_] => syntax == e2.syntax
+    case e2: Syntactically[?] => syntax == e2.syntax
     case _ => false
   }
 

@@ -5,7 +5,7 @@ import scala.meta.io.AbsolutePath
 
 import scala.scalajs.js
 import scala.scalajs.js.annotation.JSImport
-import scala.scalajs.js.typedarray._
+import scala.scalajs.js.typedarray.*
 import scala.util.Try
 
 /** Builds and removes a tree of files in a temporary directory. */

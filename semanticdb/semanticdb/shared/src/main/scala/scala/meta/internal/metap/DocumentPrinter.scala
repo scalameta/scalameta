@@ -1,8 +1,8 @@
 package scala.meta.internal.metap
 
-import scala.meta.cli._
-import scala.meta.internal.{semanticdb => s}
-import scala.meta.metap._
+import scala.meta.cli.*
+import scala.meta.internal.semanticdb as s
+import scala.meta.metap.*
 
 class DocumentPrinter(
     settings: Settings,
@@ -15,8 +15,8 @@ class DocumentPrinter(
     with DiagnosticPrinter
     with SyntheticPrinter {
 
-  import s.Implicits._
-  import s.Language._
+  import s.Implicits.*
+  import s.Language.*
 
   def this(settings: Settings, reporter: Reporter, doc: s.TextDocument) =
     this(settings, reporter, doc, PrinterSymtab.fromTextDocument(doc))

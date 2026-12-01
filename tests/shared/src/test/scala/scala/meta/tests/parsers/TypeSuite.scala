@@ -1,12 +1,12 @@
 package scala.meta.tests
 package parsers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.parsers.ParseException
 
 class TypeSuite extends ParseSuite {
 
-  import Type._
+  import Type.*
 
   private def assertTpe(expr: String)(tree: => Tree)(implicit dialect: Dialect): Unit =
     assertTree(tpe(expr))(tree)

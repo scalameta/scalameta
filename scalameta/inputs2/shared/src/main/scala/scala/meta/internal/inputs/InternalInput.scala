@@ -1,7 +1,7 @@
 package scala.meta.internal
 package inputs
 
-import scala.meta.inputs._
+import scala.meta.inputs.*
 import scala.meta.tokens.Tokens
 import scala.meta.{Dialect, TokenizerImplicits}
 

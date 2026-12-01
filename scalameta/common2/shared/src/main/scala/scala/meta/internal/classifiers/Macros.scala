@@ -9,7 +9,7 @@ import scala.reflect.macros.whitebox.Context
 // NOTE: It really sucks that `@foo object Bar` can't produce `class Bar`.
 // Because of that, we have to uglify our classifier DSL.
 class ClassifierMacros(val c: Context) extends MacroHelpers {
-  import c.universe._
+  import c.universe.*
 
   lazy val ClassifierClass = tq"_root_.scala.meta.classifiers.Classifier"
 

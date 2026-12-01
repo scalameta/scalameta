@@ -1,11 +1,11 @@
 package scala.meta.tests
 package parsers
 
-import scala.meta._
+import scala.meta.*
 
 class PatSuite extends ParseSuite {
 
-  import Pat._
+  import Pat.*
 
   implicit val dialect: Dialect = dialects.Scala211
 

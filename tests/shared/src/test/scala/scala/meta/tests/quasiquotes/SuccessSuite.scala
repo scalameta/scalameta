@@ -1,7 +1,7 @@
 package scala.meta.tests
 package quasiquotes
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.dialects.Scala211
 import scala.meta.trees.Origin
 
@@ -29,7 +29,7 @@ class SuccessSuite extends TreeSuiteBase {
 
   test("1 Type.Var or Type.Name") {
     val q"1 match { case _: List[..$tpes] => }" = q"1 match { case _: List[t] => }"
-    assertTrees(tpes: _*)(Type.Var(pname("t")))
+    assertTrees(tpes*)(Type.Var(pname("t")))
   }
 
   test("2 Type.Var or Type.Name") {
@@ -72,7 +72,7 @@ class SuccessSuite extends TreeSuiteBase {
     val q"foo($term1, ..$terms, $term2)" = q"foo(x, y, z, q)"
     assertTree(term1)(tname("x"))
     assertEquals(terms.toString, "List(y, z)")
-    assertTrees(terms: _*)(tname("y"), tname("z"))
+    assertTrees(terms*)(tname("y"), tname("z"))
     assertTree(term2)(tname("q"))
   }
 
@@ -218,8 +218,8 @@ class SuccessSuite extends TreeSuiteBase {
   test("4 q\"foo[..tpes]\"") {
     val foo = q"foo"
     val types = List.empty[Type]
-    assertTree(q"$foo[..$types]")(tapplytype(tname("foo"), types: _*))
-    assertTree(q"$foo[..$types]()")(tapply(tapplytype(tname("foo"), types: _*)))
+    assertTree(q"$foo[..$types]")(tapplytype(tname("foo"), types*))
+    assertTree(q"$foo[..$types]()")(tapply(tapplytype(tname("foo"), types*)))
   }
 
   test("1 q\"expr name[..tpes] (..exprs)\"") {
@@ -229,7 +229,7 @@ class SuccessSuite extends TreeSuiteBase {
     assertEquals(tpes.toString, "[T, U]")
     assertTree(tpes)(Type.ArgClause(List(pname("T"), pname("U"))))
     assertEquals(exprs.toString, "(1, b)")
-    assertTrees(exprs: _*)(int(1), tname("b"))
+    assertTrees(exprs*)(int(1), tname("b"))
   }
 
   test("2 q\"expr name[..tpes] (..exprs)\"") {
@@ -328,7 +328,7 @@ class SuccessSuite extends TreeSuiteBase {
     val q"$expr1(...$exprs) = $expr2" = q"foo(a, b) = bar"
     assertTree(expr1)(tname("foo"))
     assertEquals(exprs.map(_.toString), List("(a, b)"))
-    assertTrees(exprs: _*)(Term.ArgClause(List(tname("a"), tname("b"))))
+    assertTrees(exprs*)(Term.ArgClause(List(tname("a"), tname("b"))))
     assertTree(expr2)(tname("bar"))
   }
 
@@ -346,8 +346,8 @@ class SuccessSuite extends TreeSuiteBase {
     assertTree(expr1)(tname("foo"))
     assertEquals(exprs1.toString, "(a, b)")
     assertEquals(exprs2.toString, "(c)")
-    assertTrees(exprs1: _*)(tname("a"), tname("b"))
-    assertTrees(exprs2: _*)(tname("c"))
+    assertTrees(exprs1*)(tname("a"), tname("b"))
+    assertTrees(exprs2*)(tname("c"))
     assertTree(expr2)(tname("bar"))
   }
 
@@ -424,7 +424,7 @@ class SuccessSuite extends TreeSuiteBase {
     val q"$exprr: @q ..@$annotz @$ar" = q"foo: @q @w @e @r"
     assertTree(exprr)(tname("foo"))
     assertEquals(annotz.toString, "List(@w, @e)")
-    assertTrees(annotz: _*)(Mod.Annot(init("w")), Mod.Annot(init("e")))
+    assertTrees(annotz*)(Mod.Annot(init("w")), Mod.Annot(init("e")))
     assertTree(ar)(Mod.Annot(init("r")))
   }
 
@@ -439,7 +439,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("q\"(..exprs)\"") {
     val q"(..$terms)" = q"(y, z)"
     assertEquals(terms.toString, "List(y, z)")
-    assertTrees(terms: _*)(tname("y"), tname("z"))
+    assertTrees(terms*)(tname("y"), tname("z"))
   }
 
   test("2 q\"(..exprs)\"") {
@@ -450,7 +450,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 val q\"(..params)\" = q\"(x: Int, y: String)\"") {
     val q"(..$params)" = q"(x: Int, y: String)"
     assertEquals(params.toString, "List(x: Int, y: String)")
-    assertTrees(params: _*)(
+    assertTrees(params*)(
       Term.Ascribe(tname("x"), pname("Int")),
       Term.Ascribe(tname("y"), pname("String")),
     )
@@ -466,7 +466,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"{ ..stats }\"") {
     val q"{foo; ..$statz; $astat}" = q"{foo; val a = x; val b = y; val c = z}"
     assertEquals(statz.toString, "List(val a = x, val b = y)")
-    assertTrees(statz: _*)(
+    assertTrees(statz*)(
       Defn.Val(Nil, List(patvar("a")), None, tname("x")),
       Defn.Val(Nil, List(patvar("b")), None, tname("y")),
     )
@@ -501,8 +501,8 @@ class SuccessSuite extends TreeSuiteBase {
     val q"$expr match { case bar => baz; ..case $casez; case q => w}" =
       q"foo match { case bar => baz; case _ => foo ; case q => w }"
     assertTree(expr)(tname("foo"))
-    assertWithOriginalSyntax(casez: _*)("case _ => foo ;")("case _ => foo")
-    assertTrees(casez: _*)(Case(patwildcard, None, tname("foo")))
+    assertWithOriginalSyntax(casez*)("case _ => foo ;")("case _ => foo")
+    assertTrees(casez*)(Case(patwildcard, None, tname("foo")))
   }
 
   test("2 q\"expr match { ..case cases }\"") {
@@ -515,14 +515,11 @@ class SuccessSuite extends TreeSuiteBase {
   test("3 q\"expr match { ..case cases }\"") {
     val q"$expr match { ..case $casez }" = q"foo match { case bar => baz; case _ => foo }"
     assertTree(expr)(tname("foo"))
-    assertWithOriginalSyntax(casez: _*)("case bar => baz;", "case _ => foo")(
+    assertWithOriginalSyntax(casez*)("case bar => baz;", "case _ => foo")(
       "case bar => baz",
       "case _ => foo",
     )
-    assertTrees(casez: _*)(
-      Case(patvar("bar"), None, tname("baz")),
-      Case(patwildcard, None, tname("foo")),
-    )
+    assertTrees(casez*)(Case(patvar("bar"), None, tname("baz")), Case(patwildcard, None, tname("foo")))
   }
 
   test("4 q\"expr match { ..case cases }\"") {
@@ -537,18 +534,18 @@ class SuccessSuite extends TreeSuiteBase {
     val term = q"_.toString match { case s => s }"
     val q"$expr match { ..case $casez }" = term.asInstanceOf[Term.AnonymousFunction].body
     assertTree(expr)(tselect(Term.Placeholder(), "toString"))
-    assertTrees(casez: _*)(Case(patvar("s"), None, tname("s")))
+    assertTrees(casez*)(Case(patvar("s"), None, tname("s")))
   }
 
   test("1 q\"try expr catch { ..case cases } finally expropt\"") {
     val q"try $expr catch { case $case1 ..case $cases; case $case2 } finally $expropt" =
       q"try foo catch { case a => b; case _ => bar; case 1 => 2; case q => w} finally baz"
     assertTree(expr)(tname("foo"))
-    assertWithOriginalSyntax(cases: _*)("case _ => bar;", "case 1 => 2;")(
+    assertWithOriginalSyntax(cases*)("case _ => bar;", "case 1 => 2;")(
       "case _ => bar",
       "case 1 => 2",
     )
-    assertTrees(cases: _*)(Case(patwildcard, None, tname("bar")), Case(int(1), None, int(2)))
+    assertTrees(cases*)(Case(patwildcard, None, tname("bar")), Case(int(1), None, int(2)))
     assertTree(case1)(Case(patvar("a"), None, tname("b")))
     assertTree(case2)(Case(patvar("q"), None, tname("w")))
     assertTree(expropt)(Some(tname("baz")))
@@ -602,7 +599,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"(..params) => expr\"") {
     val q"(..$paramz) => $expr" = q"(x: Int, y: String) => 42"
     assertEquals(paramz.toString, "(x: Int, y: String)")
-    assertTrees(paramz: _*)(tparam("x", "Int"), tparam("y", "String"))
+    assertTrees(paramz*)(tparam("x", "Int"), tparam("y", "String"))
     assertTree(expr)(int(42))
   }
 
@@ -615,7 +612,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 val q\"(..q, y: Y, e) => r\" = q\"(x: X, y: Y, z: Z) => 1\"") {
     val q"(..$q, y: Y, $e) => $r" = q"(x: X, y: Y, z: Z) => 1"
     assertEquals(q.toString, "List(x: X)")
-    assertTrees(q: _*)(tparam("x", "X"))
+    assertTrees(q*)(tparam("x", "X"))
     assertTree(e)(tparam("z", "Z"))
     assertTree(r)(int(1))
   }
@@ -631,7 +628,7 @@ class SuccessSuite extends TreeSuiteBase {
 
   test("1 q\"{ ..case cases }\"") {
     val q"{ ..case $cases }" = q"{ case i: Int => i + 1 }"
-    assertTrees(cases: _*)(
+    assertTrees(cases*)(
       Case(Pat.Typed(patvar("i"), pname("Int")), None, tinfix(tname("i"), "+", int(1))),
     )
   }
@@ -671,7 +668,7 @@ class SuccessSuite extends TreeSuiteBase {
     val q"for ($enum1; ..$enumerators; if $cond; $enum2) $exprr" =
       q"for (a <- as; x <- xs; y <- ys; if bar; b <- bs) foo(x, y)"
     assertEquals(enumerators.toString, "List(x <- xs, y <- ys)")
-    assertTrees(enumerators: _*)(
+    assertTrees(enumerators*)(
       Enumerator.Generator(patvar("x"), tname("xs")),
       Enumerator.Generator(patvar("y"), tname("ys")),
     )
@@ -698,7 +695,7 @@ class SuccessSuite extends TreeSuiteBase {
     val q"for (a <- as; ..$enumerators; b <- bs) yield $expr" =
       q"for (a <- as; x <- xs; y <- ys; b <- bs) yield foo(x, y)"
     assertEquals(enumerators.toString, "List(x <- xs, y <- ys)")
-    assertTrees(enumerators: _*)(
+    assertTrees(enumerators*)(
       Enumerator.Generator(patvar("x"), tname("xs")),
       Enumerator.Generator(patvar("y"), tname("ys")),
     )
@@ -721,7 +718,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("3 q\"for (..enumerators) yield expr\"") {
     val term = q"for (x <- _) yield x"
     val q"for (..$enumerators) yield $expr" = term.asInstanceOf[Term.AnonymousFunction].body
-    assertTrees(enumerators: _*)(Enumerator.Generator(patvar("x"), Term.Placeholder()))
+    assertTrees(enumerators*)(Enumerator.Generator(patvar("x"), Term.Placeholder()))
     assertTree(expr)(tname("x"))
   }
 
@@ -751,11 +748,11 @@ class SuccessSuite extends TreeSuiteBase {
     val q"new {..$stats; val b = 4} with $a {$tself => ..$statz}" =
       q"new {val a = 2; val b = 4} with A { self => val b = 3 }"
     assertEquals(stats.toString, "List(val a = 2)")
-    assertTrees(stats: _*)(Defn.Val(Nil, List(patvar("a")), None, int(2)))
+    assertTrees(stats*)(Defn.Val(Nil, List(patvar("a")), None, int(2)))
     assertTree(a)(init("A"))
     assertTree(tself)(Some(self("self")))
     assertEquals(statz.toString, "List(val b = 3)")
-    assertTrees(statz: _*)(Defn.Val(Nil, List(patvar("b")), None, int(3)))
+    assertTrees(statz*)(Defn.Val(Nil, List(patvar("b")), None, int(3)))
   }
 
   test("3 q\"new { ..stat } with ..inits { self => ..stats }\"") {
@@ -909,7 +906,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 t\"(..tpes)\"") {
     val t"(..$tpes)" = t"(X, Y)"
     assertEquals(tpes.toString, "List(X, Y)")
-    assertTrees(tpes: _*)(pname("X"), pname("Y"))
+    assertTrees(tpes*)(pname("X"), pname("Y"))
   }
 
   test("t\"(..tpes)\"") {
@@ -922,7 +919,7 @@ class SuccessSuite extends TreeSuiteBase {
     assertEquals(tpe.toString, "Some(A with B with C)")
     assertTree(tpe)(Some(Type.With(Type.With(pname("A"), pname("B")), pname("C"))))
     assertEquals(stats.toString, "{ val a: A; val b: B }")
-    assertTrees(stats: _*)(
+    assertTrees(stats*)(
       Decl.Val(Nil, List(patvar("a")), pname("A")),
       Decl.Val(Nil, List(patvar("b")), pname("B")),
     )
@@ -941,7 +938,7 @@ class SuccessSuite extends TreeSuiteBase {
     val t"$tpe forSome { ..$stats }" = t"X forSome { val a: A; val b: B }"
     assertTree(tpe)(pname("X"))
     assertEquals(stats.toString, "{ val a: A; val b: B }")
-    assertTrees(stats: _*)(
+    assertTrees(stats*)(
       Decl.Val(Nil, List(patvar("a")), pname("A")),
       Decl.Val(Nil, List(patvar("b")), pname("B")),
     )
@@ -960,7 +957,7 @@ class SuccessSuite extends TreeSuiteBase {
     val t"$tpe ..@$annots" = t"X @a @b"
     assertTree(tpe)(pname("X"))
     assertEquals(annots.toString, "List(@a, @b)")
-    assertTrees(annots: _*)(Mod.Annot(init("a")), Mod.Annot(init("b")))
+    assertTrees(annots*)(Mod.Annot(init("a")), Mod.Annot(init("b")))
   }
 
   test("2 t\"tpe ..@annots\"") {
@@ -1068,7 +1065,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 p\"(..pats)\"") {
     val p"(..$pats)" = p"(X, Y)"
     assertEquals(pats.toString, "List(X, Y)")
-    assertTrees(pats: _*)(tname("X"), tname("Y"))
+    assertTrees(pats*)(tname("X"), tname("Y"))
   }
 
   test("2 p\"(..pats)\"") {
@@ -1091,14 +1088,14 @@ class SuccessSuite extends TreeSuiteBase {
     val p"$expr(..$pats)" = p"x[A, B](Q, W)"
     assertTree(expr)(tapplytype(tname("x"), pname("A"), pname("B")))
     assertEquals(pats.toString, "(Q, W)")
-    assertTrees(pats: _*)(tname("Q"), tname("W"))
+    assertTrees(pats*)(tname("Q"), tname("W"))
   }
 
   test("2 p\"expr(..pats)\"") {
     val p"$expr(..$pats)" = p"x(Q, W)"
     assertTree(expr)(tname("x"))
     assertEquals(pats.toString, "(Q, W)")
-    assertTrees(pats: _*)(tname("Q"), tname("W"))
+    assertTrees(pats*)(tname("Q"), tname("W"))
   }
 
   test("3 p\"expr(..pats)\"") {
@@ -1136,7 +1133,7 @@ class SuccessSuite extends TreeSuiteBase {
     assertTree(pat)(patvar("x"))
     assertTree(name)(tname("y"))
     assertEquals(pats.toString, "(Q, W)")
-    assertTrees(pats: _*)(tname("Q"), tname("W"))
+    assertTrees(pats*)(tname("Q"), tname("W"))
   }
 
   test("2 p\"pat name (..pats)\"") {
@@ -1228,9 +1225,9 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"..mods val ..pats: tpe\"") {
     val q"..$mods val ..$pats: $tpe" = q"private final val x, y: T"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertEquals(pats.toString, "List(x, y)")
-    assertTrees(pats: _*)(patvar("x"), patvar("y"))
+    assertTrees(pats*)(patvar("x"), patvar("y"))
     assertTree(tpe)(pname("T"))
   }
 
@@ -1246,9 +1243,9 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"..mods var ..pats: tpe\"") {
     val q"..$mods var ..$pats: $tpe" = q"private final var x, y: T"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertEquals(pats.toString, "List(x, y)")
-    assertTrees(pats: _*)(patvar("x"), patvar("y"))
+    assertTrees(pats*)(patvar("x"), patvar("y"))
     assertTree(tpe)(pname("T"))
   }
 
@@ -1265,11 +1262,11 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods def $name[..$tparams](...$paramss): $tpe" =
       q"private final def m[T, W](x: X, y: Y): R"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(tname("m"))
     checkTree(tparams, "[T, W]")(ppc(pparam("T"), pparam("W")))
     assertEquals(paramss.lengthCompare(1), 0)
-    checkTreesWithSyntax(paramss: _*)("(x: X, y: Y)")(Term.ParamClause(
+    checkTreesWithSyntax(paramss*)("(x: X, y: Y)")(Term.ParamClause(
       List(tparam("x", "X"), tparam("y", "Y")),
     ))
     assertTree(tpe)(pname("R"))
@@ -1294,7 +1291,7 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods type $name[..$tparams] >: $tpeopt1 <: $tpeopt2" =
       q"private final type T[T, W] >: A <: B"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(pname("T"))
     assertEquals(tparams.toString, "[T, W]")
     assertTree(tparams)(ppc(pparam("T"), pparam("W")))
@@ -1319,9 +1316,9 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"..mods val ..pats: tpeopt = expr\"") {
     val q"..$mods val ..$pats: $tpeopt = $expr" = q"private final val x, y: T = t"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertEquals(pats.toString, "List(x, y)")
-    assertTrees(pats: _*)(patvar("x"), patvar("y"))
+    assertTrees(pats*)(patvar("x"), patvar("y"))
     assertTree(tpeopt)(Some(pname("T")))
     assertTree(expr)(tname("t"))
   }
@@ -1342,9 +1339,9 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"..mods var ..pats: tpeopt = expropt\"") {
     val q"..$mods var ..$pats: $tpeopt = $expr" = q"private final var x, y: T = t"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertEquals(pats.toString, "List(x, y)")
-    assertTrees(pats: _*)(patvar("x"), patvar("y"))
+    assertTrees(pats*)(patvar("x"), patvar("y"))
     assertTree(tpeopt)(Some(pname("T")))
     assertTree(expr)(tname("t"))
   }
@@ -1366,10 +1363,10 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods def $name[..$tparams](...$paramss): $tpeopt = $expr" =
       q"private final def m[T, W](x: X, y: Y): R = r"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(tname("m"))
     checkTree(tparams, "[T, W]")(ppc(pparam("T"), pparam("W")))
-    checkTreesWithSyntax(paramss: _*)("(x: X, y: Y)")(Term.ParamClause(
+    checkTreesWithSyntax(paramss*)("(x: X, y: Y)")(Term.ParamClause(
       List(tparam("x", "X"), tparam("y", "Y")),
     ))
     assertTree(tpeopt)(Some(pname("R")))
@@ -1397,10 +1394,10 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods def $name[..$tparams](...$paramss): $tpeopt = macro $expr" =
       q"private final def m[T, W](x: X, y: Y): R = macro r"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(tname("m"))
     checkTree(tparams, "[T, W]")(ppc(pparam("T"), pparam("W")))
-    checkTreesWithSyntax(paramss: _*)("(x: X, y: Y)")(Term.ParamClause(
+    checkTreesWithSyntax(paramss*)("(x: X, y: Y)")(Term.ParamClause(
       List(tparam("x", "X"), tparam("y", "Y")),
     ))
     assertTree(tpeopt)(Some(pname("R")))
@@ -1427,7 +1424,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"..mods type tname[..tparams] = tpe\"") {
     val q"..$mods type $name[..$tparams] = $tpe" = q"private final type Q[T, W] = R"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(pname("Q"))
     assertEquals(tparams.toString, "[T, W]")
     assertTree(tparams)(ppc(pparam("T"), pparam("W")))
@@ -1452,12 +1449,12 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods class $name[..$tparams] $mod (...$paramss) $template" =
       q"private final class Q[T, W] private (x: X, y: Y) extends Y"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(pname("Q"))
     assertEquals(tparams.toString, "[T, W]")
     assertTree(tparams)(ppc(pparam("T"), pparam("W")))
     assertTree(mod)(Mod.Private(anon))
-    checkTreesWithSyntax(paramss: _*)("(x: X, y: Y)")(Term.ParamClause(
+    checkTreesWithSyntax(paramss*)("(x: X, y: Y)")(Term.ParamClause(
       List(tparam("x", "X"), tparam("y", "Y")),
     ))
     assertTree(template)(tplNoBody(init("Y")))
@@ -1467,12 +1464,12 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods class $name[..$tparams] $mod (...$paramss) $template" =
       q"private final class Q[T, W] protected (x: X, y: Y) extends { def m1 = 42; def m2 = 666 }"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(pname("Q"))
     assertEquals(tparams.toString, "[T, W]")
     assertTree(tparams)(ppc(pparam("T"), pparam("W")))
     assertTree(mod)(Mod.Protected(anon))
-    checkTreesWithSyntax(paramss: _*)("(x: X, y: Y)")(Term.ParamClause(
+    checkTreesWithSyntax(paramss*)("(x: X, y: Y)")(Term.ParamClause(
       List(tparam("x", "X"), tparam("y", "Y")),
     ))
     assertTree(template)(tpl(
@@ -1500,7 +1497,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"..mods trait tname[..tparams] template\"") {
     val q"..$mods trait $name[..$tparams] $template" = q"private sealed trait Q[T, W] extends Y"
     assertEquals(mods.toString, "List(private, sealed)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Sealed())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Sealed())
     assertTree(name)(pname("Q"))
     assertEquals(tparams.toString, "[T, W]")
     assertTree(tparams)(ppc(pparam("T"), pparam("W")))
@@ -1511,7 +1508,7 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods trait $name[..$tparams] $template" =
       q"private sealed trait Q[T, W] extends { def m1 = 42; def m2 = 666 }"
     assertEquals(mods.toString, "List(private, sealed)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Sealed())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Sealed())
     assertTree(name)(pname("Q"))
     assertEquals(tparams.toString, "[T, W]")
     assertTree(tparams)(ppc(pparam("T"), pparam("W")))
@@ -1538,7 +1535,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"..mods object name template\"") {
     val q"..$mods object $name $template" = q"private final object Q extends Y"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(tname("Q"))
     assertTree(template)(tplNoBody(init("Y")))
   }
@@ -1547,7 +1544,7 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods object $name $template" =
       q"private final object Q extends { def m1 = 42; def m2 = 666 }"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
     assertTree(name)(tname("Q"))
     assertTree(template)(tpl(
       Defn.Def(Nil, tname("m1"), Nil, Nil, None, int(42)),
@@ -1632,8 +1629,8 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 q\"..mods def this(...paramss)\"") {
     val q"..$mods def this(...$paramss)" = q"private def this(x: X, y: Y)"
     assertEquals(mods.toString, "List(private)")
-    assertTrees(mods: _*)(Mod.Private(anon))
-    checkTreesWithSyntax(paramss: _*)("(x: X, y: Y)")(Term.ParamClause(
+    assertTrees(mods*)(Mod.Private(anon))
+    checkTreesWithSyntax(paramss*)("(x: X, y: Y)")(Term.ParamClause(
       List(tparam("x", "X"), tparam("y", "Y")),
     ))
   }
@@ -1650,8 +1647,8 @@ class SuccessSuite extends TreeSuiteBase {
     val q"..$mods def this(...$paramss) = $tinit" =
       q"private final def this(x: X, y: Y) = this(foo, bar)"
     assertEquals(mods.toString, "List(private, final)")
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final())
-    checkTreesWithSyntax(paramss: _*)("(x: X, y: Y)")(Term.ParamClause(
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final())
+    checkTreesWithSyntax(paramss*)("(x: X, y: Y)")(Term.ParamClause(
       List(tparam("x", "X"), tparam("y", "Y")),
     ))
     assertTree(tinit)(init(Type.Singleton(Term.This(anon)), List(tname("foo"), tname("bar"))))
@@ -1672,7 +1669,7 @@ class SuccessSuite extends TreeSuiteBase {
 
   test("1 param\"..mods paramname: tpeopt = expropt\"") {
     val param"..$mods $paramname: $tpeopt = $expropt" = param"private final val x: X = 42"
-    assertTrees(mods: _*)(Mod.Private(anon), Mod.Final(), Mod.ValParam())
+    assertTrees(mods*)(Mod.Private(anon), Mod.Final(), Mod.ValParam())
     assertTree(paramname)(tname("x"))
     assertTree(tpeopt)(Some(pname("X")))
     assertTree(expropt)(Some(int(42)))
@@ -1692,16 +1689,16 @@ class SuccessSuite extends TreeSuiteBase {
     val tparam"..$mods $tparamname[..$tparams] >: $tpeopt1 <: $tpeopt2 <% ..$tpes1 : ..$tpes2" =
       tparam"+Z[Q,W] >: E <: R <% T with Y : U with I"
     assertEquals(mods.toString, "List(+)")
-    assertTrees(mods: _*)(Mod.Covariant())
+    assertTrees(mods*)(Mod.Covariant())
     assertTree(tparamname)(pname("Z"))
     assertWithOriginalSyntax(tparams)("[Q,W]")("[Q, W]")
     assertTree(tparams)(ppc(pparam("Q"), pparam("W")))
     assertTree(tpeopt1)(Some(pname("E")))
     assertTree(tpeopt2)(Some(pname("R")))
     assertEquals(tpes1.toString, "List(T with Y)")
-    assertTrees(tpes1: _*)(Type.With(pname("T"), pname("Y")))
+    assertTrees(tpes1*)(Type.With(pname("T"), pname("Y")))
     assertEquals(tpes2.toString, "List(U with I)")
-    assertTrees(tpes2: _*)(Type.With(pname("U"), pname("I")))
+    assertTrees(tpes2*)(Type.With(pname("U"), pname("I")))
   }
 
   test("2 tparam\"..mods tparamname[..tparams] >: tpeopt <: tpeopt <% ..tpes : ..tpes\"") {
@@ -1732,7 +1729,7 @@ class SuccessSuite extends TreeSuiteBase {
     assertEquals(tpe.toString, "C")
     assertTree(tpe)(pname("C"))
     assertEquals(exprss.map(_.toString), List("(40)", "(2)"))
-    assertTrees(exprss: _*)(Term.ArgClause(List(int(40))), Term.ArgClause(List(int(2))))
+    assertTrees(exprss*)(Term.ArgClause(List(int(40))), Term.ArgClause(List(int(2))))
   }
 
   test("2 init\"tpe(...exprss)\"") {
@@ -1744,7 +1741,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("1 init\"this(...exprss)\"") {
     val init"this(...$exprss)" = init"this(40)(2)"
     assertEquals(exprss.map(_.toString), List("(40)", "(2)"))
-    assertTrees(exprss: _*)(Term.ArgClause(List(int(40))), Term.ArgClause(List(int(2))))
+    assertTrees(exprss*)(Term.ArgClause(List(int(40))), Term.ArgClause(List(int(2))))
   }
 
   test("2 init\"this(...exprss)\"") {
@@ -1790,10 +1787,10 @@ class SuccessSuite extends TreeSuiteBase {
       Defn.Val(Nil, List(patvar("b")), None, int(2)),
     )))
     assertEquals(inits.toString, "List(T, U)")
-    assertTrees(inits: _*)(init("T"), init("U"))
+    assertTrees(inits*)(init("T"), init("U"))
     assertTree(self1)(Some(self("self", "Z")))
     assertEquals(stats2.toString, "List(def m = 2, def n = 2)")
-    assertTrees(stats2: _*)(
+    assertTrees(stats2*)(
       Defn.Def(Nil, tname("m"), Nil, Nil, None, int(2)),
       Defn.Def(Nil, tname("n"), Nil, Nil, None, int(2)),
     )
@@ -2004,8 +2001,8 @@ class SuccessSuite extends TreeSuiteBase {
 
   test("1 source\"..stats\"") {
     val source"..$stats" = source"class A { val a = 'a'}"
-    assertWithOriginalSyntax(stats: _*)("class A { val a = 'a'}")("class A { val a = 'a' }")
-    assertTrees(stats: _*)(
+    assertWithOriginalSyntax(stats*)("class A { val a = 'a'}")("class A { val a = 'a' }")
+    assertTrees(stats*)(
       Defn
         .Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(Defn.Val(Nil, List(patvar("a")), None, lit('a')))),
     )
@@ -2014,8 +2011,8 @@ class SuccessSuite extends TreeSuiteBase {
   test("2 source\"..stats\"") {
     val source"class B { val b = 'b'}; ..$stats" =
       source"class B { val b = 'b'}; class A { val a = 'a'}"
-    assertWithOriginalSyntax(stats: _*)("class A { val a = 'a'}")("class A { val a = 'a' }")
-    assertTrees(stats: _*)(
+    assertWithOriginalSyntax(stats*)("class A { val a = 'a'}")("class A { val a = 'a' }")
+    assertTrees(stats*)(
       Defn
         .Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(Defn.Val(Nil, List(patvar("a")), None, lit('a')))),
     )
@@ -2052,7 +2049,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("initial support for ...") {
     val q"..$mods def $name[..$tparams](...$paramss): $tpe = $rhs" = q"def f(x: Int) = ???"
     checkTree(tparams, "")(noPpc)
-    checkTreesWithSyntax(paramss: _*)("(x: Int)")(tpc(tparam("x", "Int")))
+    checkTreesWithSyntax(paramss*)("(x: Int)")(tpc(tparam("x", "Int")))
     assertTree(q"..$mods def $name[..$tparams](...$paramss): $tpe = $rhs")(
       Defn.Def(Nil, tname("f"), Nil, List(List(tparam("x", "Int"))), None, tname("???")),
     )
@@ -2061,7 +2058,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("initial support for ..., with tparams") {
     val q"..$mods def $name[..$tparams](...$paramss): $tpe = $rhs" = q"def f[A](x: Int) = ???"
     assertTree(tparams)(ppc(pparam("A")))
-    checkTreesWithSyntax(paramss: _*)("(x: Int)")(tpc(tparam("x", "Int")))
+    checkTreesWithSyntax(paramss*)("(x: Int)")(tpc(tparam("x", "Int")))
     assertTree(q"..$mods def $name[..$tparams](...$paramss): $tpe = $rhs")(
       Defn.Def(Nil, tname("f"), List(pparam("A")), List(List(tparam("x", "Int"))), None, tname("???")),
     )
@@ -2185,7 +2182,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("#468 - primary constructor IV") {
     val q"case class A(...$paramss)" = q"case class A(a: Int)(b: String)"
     assertEquals(paramss.length, 2)
-    checkTreesWithSyntax(paramss: _*)("(a: Int)", "(b: String)")(
+    checkTreesWithSyntax(paramss*)("(a: Int)", "(b: String)")(
       tpc(tparam("a", "Int")),
       tpc(tparam("b", "String")),
     )
@@ -2212,7 +2209,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("#468 - function parameter list IV") {
     val q"def foo(...$paramss): Int = a" = q"def foo(a: Int)(b: String): Int = a"
     assertEquals(paramss.length, 2)
-    checkTreesWithSyntax(paramss: _*)("(a: Int)", "(b: String)")(
+    checkTreesWithSyntax(paramss*)("(a: Int)", "(b: String)")(
       tpc(tparam("a", "Int")),
       tpc(tparam("b", "String")),
     )
@@ -2221,7 +2218,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("#468 - function parameter list V") {
     val q"def foo(...$paramss)(..$params)($param): Int = a" =
       q"def foo(a: Int)(b: String)(c: Long): Int = a"
-    checkTreesWithSyntax(paramss: _*)("(a: Int)")(tpc(tparam("a", "Int")))
+    checkTreesWithSyntax(paramss*)("(a: Int)")(tpc(tparam("a", "Int")))
     checkTree(params, "(b: String)")(tpc(tparam("b", "String")))
     checkTree(param, "c: Long")(tparam("c", "Long"))
   }
@@ -2304,7 +2301,7 @@ class SuccessSuite extends TreeSuiteBase {
       q"object X extends Y"
     assertEquals(mods, Nil)
     assertEquals(earlydefns, None)
-    assertTrees(parents: _*)(init("Y"))
+    assertTrees(parents*)(init("Y"))
     assertTree(self)(None)
     assertEquals(stats, Nil)
   }
@@ -2315,16 +2312,16 @@ class SuccessSuite extends TreeSuiteBase {
       q"object X extends Y { def foo }"
     assertEquals(mods, Nil)
     assertEquals(earlydefns, None)
-    assertTrees(parents: _*)(init("Y"))
+    assertTrees(parents*)(init("Y"))
     assertTree(self)(None)
-    assertTrees(stats: _*)(Decl.Def(Nil, tname("foo"), Nil, Nil, pname("Unit")))
+    assertTrees(stats*)(Decl.Def(Nil, tname("foo"), Nil, Nil, pname("Unit")))
   }
 
   test("#2841 empty, partial sig") {
     @nowarn("msg=never used|unused") // the pattern names every part
     val q"..$mods object $ename extends ..$parents { ..$stats }" = q"object X extends Y"
     assertEquals(mods, Nil)
-    assertTrees(parents: _*)(init("Y"))
+    assertTrees(parents*)(init("Y"))
     assertEquals(stats, Nil)
   }
 
@@ -2332,8 +2329,8 @@ class SuccessSuite extends TreeSuiteBase {
     @nowarn("msg=never used|unused") // the pattern names every part
     val q"..$mods object $ename extends ..$parents { ..$stats }" = q"object X extends Y { def foo }"
     assertEquals(mods, Nil)
-    assertTrees(parents: _*)(init("Y"))
-    assertTrees(stats: _*)(Decl.Def(Nil, tname("foo"), Nil, Nil, pname("Unit")))
+    assertTrees(parents*)(init("Y"))
+    assertTrees(stats*)(Decl.Def(Nil, tname("foo"), Nil, Nil, pname("Unit")))
   }
 
   test("#3388") {
@@ -2342,10 +2339,10 @@ class SuccessSuite extends TreeSuiteBase {
     val assignB = Term.Assign(tname("b"), tname("b"))
 
     val q"""new Foo(..$params2)""" = term
-    assertTrees(params2: _*)(assignA, assignB)
+    assertTrees(params2*)(assignA, assignB)
 
     val q"""new Foo(...$params3)""" = term
-    assertTrees(params3: _*)(Term.ArgClause(List(assignA, assignB), None))
+    assertTrees(params3*)(Term.ArgClause(List(assignA, assignB), None))
   }
 
   test("#3409") {
@@ -2366,7 +2363,7 @@ class SuccessSuite extends TreeSuiteBase {
     assertWithOriginalSyntax(valX, "x // X", "x // X")
     assertWithOriginalSyntax(fOfX, "func(\n  x // X\n)", "func(\n  x // X\n)")
 
-    def assertOriginType(obtained: Tree, expected: Class[_ <: Origin]): Unit = assertEquals(
+    def assertOriginType(obtained: Tree, expected: Class[? <: Origin]): Unit = assertEquals(
       obtained.origin.getClass.asInstanceOf[Class[Origin]],
       expected.asInstanceOf[Class[Origin]],
     )

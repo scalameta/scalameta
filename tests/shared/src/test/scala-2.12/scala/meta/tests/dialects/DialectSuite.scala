@@ -1,7 +1,7 @@
 package scala.meta.tests
 package dialects
 
-import scala.meta._
+import scala.meta.*
 
 import munit.FunSuite
 

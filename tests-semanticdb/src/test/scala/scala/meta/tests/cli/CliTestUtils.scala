@@ -1,9 +1,9 @@
 package scala.meta.tests.cli
 
-import scala.meta.cli._
+import scala.meta.cli.*
 
-import java.io._
-import java.nio.charset.StandardCharsets._
+import java.io.*
+import java.nio.charset.StandardCharsets.*
 
 object CliTestUtils {
 

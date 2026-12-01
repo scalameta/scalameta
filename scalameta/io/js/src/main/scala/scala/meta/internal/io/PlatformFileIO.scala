@@ -1,6 +1,6 @@
 package scala.meta.internal.io
 
-import scala.meta.io._
+import scala.meta.io.*
 
 import java.io.{ByteArrayInputStream, ByteArrayOutputStream, InputStream}
 import java.net.URI
@@ -11,7 +11,7 @@ import scala.collection.mutable
 import scala.concurrent.Future
 import scala.io.Codec
 import scala.scalajs.js
-import scala.scalajs.js.JSConverters._
+import scala.scalajs.js.JSConverters.*
 import scala.util.Try
 import scala.util.control.NonFatal
 

@@ -3,12 +3,12 @@ package internal
 package prettyprinters
 
 import scala.meta.internal.trees.Quasi
-import scala.meta.prettyprinters._
+import scala.meta.prettyprinters.*
 
 import scala.annotation.tailrec
 
 object TreeStructure {
-  import Show.{indent => i, literal => lit, newline => n, repeat => r, sequence => s}
+  import Show.{indent as i, literal as lit, newline as n, repeat as r, sequence as s}
 
   def apply[T <: Tree]: Structure[T] = Structure(anyTree)
 
@@ -20,12 +20,12 @@ object TreeStructure {
     case el: Tree => Show.defer(anyTree(el))
     case None => s("None")
     case Some(el) => s("Some(", i(anyStructure(el)), n(")"))
-    case el: List[_] => iterableStructure(el, "List")
-    case el: Seq[_] => iterableStructure(el, "Seq")
+    case el: List[?] => iterableStructure(el, "List")
+    case el: Seq[?] => iterableStructure(el, "Seq")
     case el => lit(el.toString)
   }
 
-  private def iterableStructure(xs: Seq[_], cls: String): Show.Result =
+  private def iterableStructure(xs: Seq[?], cls: String): Show.Result =
     if (xs.isEmpty) s("Nil") else s(s"$cls(", r(xs.map(x => i(anyStructure(x))), ","), n(")"))
 
   private def anyTree(tree: Tree): Show.Result = TreeSyntax.withComments(tree, layout = false) {
@@ -55,7 +55,7 @@ object TreeStructure {
       case Name.Indeterminate(value) => s("Name(", DoubleQuotes(value), ")")
       case x =>
         val args: List[Show.Result] = getArgs
-        val showArgs = if (args.lengthCompare(1) > 0) r(s(), ",", n())(args.map(i): _*) else r(args)
+        val showArgs = if (args.lengthCompare(1) > 0) r(s(), ",", n())(args.map(i)*) else r(args)
         s(x.productPrefix, "(", showArgs, ")")
     }
   }

@@ -1,7 +1,7 @@
 package scala.meta.tests
 package trees
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.dialects.Scala211
 
 class InvariantSuite extends TreeSuiteBase {
@@ -29,37 +29,37 @@ class InvariantSuite extends TreeSuiteBase {
   }
 
   test("Term.Repeated") {
-    import scala.meta._
+    import scala.meta.*
     val xs = q"xs: _*"
     assertSyntax("xs: _* + (xs: _*)")(q"$xs + $xs")
   }
 
   test("Pat.Var") {
-    import scala.meta._
+    import scala.meta.*
     val x = p"X"
     assertSyntax("case X =>")(p"case $x =>")
   }
 
   test("Type.ByName") {
-    import scala.meta._
+    import scala.meta.*
     val t = t"=> T"
     assertSyntax("List[=> T]")(t"List[$t]")
   }
 
   test("Type.Repeated") {
-    import scala.meta._
+    import scala.meta.*
     val t = t"T*"
     assertSyntax("List[(T*)]")(t"List[$t]")
   }
 
   test("Pat.SeqWildcard") {
-    import scala.meta._
+    import scala.meta.*
     val p = p"_*"
     assertSyntax("case _* =>")(p"case $p =>")
   }
 
   test("Type.Var") {
-    import scala.meta._
+    import scala.meta.*
     val p"$_: List[$tvar]" = p"xs: List[t]"
     assert(tvar.is[Type.Var])
     assertSyntax("x: t")(p"x: $tvar")

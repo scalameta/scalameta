@@ -1,7 +1,7 @@
 package scala.meta.internal.semanticdb.scalac
 
 import scala.meta.internal.io.PathIO
-import scala.meta.io._
+import scala.meta.io.*
 
 import scala.reflect.internal.util.NoPosition
 import scala.tools.nsc.reporters.Reporter
@@ -187,7 +187,7 @@ object FailureMode {
 
 sealed abstract class BinaryMode {
   def name: String = toString.toLowerCase
-  import BinaryMode._
+  import BinaryMode.*
   def isOn: Boolean = this == On
   def isOff: Boolean = this == Off
 }
@@ -202,7 +202,7 @@ object BinaryMode {
 // Same as BinaryMode except additionally supports "Locals"
 sealed abstract class SymbolMode {
   def name: String = toString.toLowerCase
-  import SymbolMode._
+  import SymbolMode.*
   def isAll: Boolean = this == All
   def isLocalOnly: Boolean = this == LocalOnly
   def isNone: Boolean = this == None

@@ -1,7 +1,7 @@
 package scala.meta
 package quasiquotes
 
-import scala.meta.common._
+import scala.meta.common.*
 
 import scala.annotation.{implicitNotFound, nowarn}
 import scala.reflect.ClassTag

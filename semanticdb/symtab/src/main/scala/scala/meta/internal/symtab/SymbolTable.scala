@@ -1,7 +1,7 @@
 package scala.meta.internal.symtab
 
-import org.scalameta.collections.Conversions._
-import scala.meta.internal.{semanticdb => s}
+import org.scalameta.collections.Conversions.*
+import scala.meta.internal.semanticdb as s
 
 import scala.annotation.tailrec
 import scala.collection.mutable
@@ -9,9 +9,9 @@ import scala.reflect.ClassTag
 
 trait SymbolTable {
 
-  import s.Implicits._
-  import s.Scala.{Descriptor => d, _}
-  import s.{KnownSymbols => ks, _}
+  import s.Implicits.*
+  import s.Scala.{Descriptor as d, *}
+  import s.{KnownSymbols as ks, *}
 
   /** Returns the SymbolInformation for the given symbol, or None if the symbol is missing. */
   def info(symbol: String): Option[SymbolInformation]

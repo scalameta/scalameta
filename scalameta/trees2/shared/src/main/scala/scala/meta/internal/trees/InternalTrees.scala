@@ -2,12 +2,12 @@ package scala.meta
 package internal
 package trees
 
-import scala.meta.inputs._
+import scala.meta.inputs.*
 import scala.meta.internal.prettyprinters.TreeSyntax
 import scala.meta.prettyprinters.{Reprint, Structure, Syntax}
-import scala.meta.tokenizers._
-import scala.meta.tokens.Token._
-import scala.meta.tokens._
+import scala.meta.tokenizers.*
+import scala.meta.tokens.*
+import scala.meta.tokens.Token.*
 import scala.meta.trees.{Error, Origin}
 
 import scala.annotation.{nowarn, tailrec}

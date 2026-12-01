@@ -15,7 +15,7 @@ class RenameDefs extends StaticAnnotation {
 object RenameDefs {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val (t: ClassDef) +: companion = annottees
     val body = t.impl.body.flatMap {
       case d: DefDef if d.name != termNames.CONSTRUCTOR =>

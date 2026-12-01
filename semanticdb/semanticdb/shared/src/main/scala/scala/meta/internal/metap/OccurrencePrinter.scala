@@ -1,8 +1,8 @@
 package scala.meta.internal.metap
 
-import scala.meta.internal.semanticdb.SymbolOccurrence.Role._
-import scala.meta.internal.semanticdb.SymbolOccurrence._
-import scala.meta.internal.semanticdb._
+import scala.meta.internal.semanticdb.*
+import scala.meta.internal.semanticdb.SymbolOccurrence.*
+import scala.meta.internal.semanticdb.SymbolOccurrence.Role.*
 
 trait OccurrencePrinter extends BasePrinter with RangePrinter {
 

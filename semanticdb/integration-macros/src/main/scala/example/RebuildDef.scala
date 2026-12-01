@@ -12,7 +12,7 @@ class RebuildDef extends StaticAnnotation {
 object RebuildDef {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val Seq(q"$mods def $name[..$tparams](...$paramss): $tpt = $rhs") = annottees
     q"$mods def $name[..$tparams](...$paramss): $tpt = { println(${name.toString}); $rhs }"
   }

@@ -3,10 +3,10 @@ package api
 
 import scala.annotation.nowarn
 
-import munit._
+import munit.*
 
 class NameclashSuite extends FunSuite {
-  import scala.reflect.runtime.{universe => ru}
+  import scala.reflect.runtime.universe as ru
 
   @nowarn("msg=early initializers are deprecated")
   object TreeReflection
@@ -25,12 +25,12 @@ class NameclashSuite extends FunSuite {
       with scala.meta.internal.tokens.Reflection
 
   val TreeRoot = {
-    import TreeReflection._
+    import TreeReflection.*
     ru.symbolOf[scala.meta.Tree].asRoot
   }
 
   val TokenRoot = {
-    import TokenReflection._
+    import TokenReflection.*
     ru.symbolOf[scala.meta.tokens.Token].asRoot
   }
 

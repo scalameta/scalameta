@@ -1,7 +1,7 @@
 package org.scalameta.adt
 
 import org.scalameta.adt.Metadata.Adt
-import org.scalameta.adt.{Reflection => AdtReflection}
+import org.scalameta.adt.Reflection as AdtReflection
 import scala.meta.internal.trees.AstNamerMacros
 
 import scala.annotation.nowarn
@@ -19,7 +19,7 @@ trait Liftables {
 class LiftableMacros(val c: Context) extends AdtReflection {
   lazy val u: c.universe.type = c.universe
   lazy val mirror: u.Mirror = c.mirror
-  import c.universe._
+  import c.universe.*
   @nowarn("cat=unused-params") // a hook for subclasses
   def customAdts(root: Root): Option[List[Adt]] = None
   @nowarn("cat=unused-params") // a hook for subclasses

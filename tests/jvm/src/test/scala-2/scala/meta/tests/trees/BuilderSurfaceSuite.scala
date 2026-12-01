@@ -3,9 +3,9 @@ package trees
 
 import scala.meta.{Defn, Template, Tree}
 
-import scala.reflect.runtime.universe._
+import scala.reflect.runtime.universe.*
 
-import munit._
+import munit.*
 
 /* a client compiled against an older release keeps linking: every shape of newBuilder stays on
  * the companion, every field's setter stays on the builder, old names included, and the comment
@@ -50,8 +50,8 @@ class BuilderSurfaceSuite extends FunSuite {
   ))
 
   // a field added after the comment fields must not shift their default getters
-  private def checkCommentDefaults(cls: Class[_], companion: AnyRef, pos: Int): Unit = {
-    def ret(c: Class[_], name: String) = c.getMethod(name).getReturnType.getName
+  private def checkCommentDefaults(cls: Class[?], companion: AnyRef, pos: Int): Unit = {
+    def ret(c: Class[?], name: String) = c.getMethod(name).getReturnType.getName
     (pos to pos + 1).foreach { i =>
       assertEquals(ret(cls, s"copyWithComments$$default$$$i"), "scala.Option")
       assertEquals(ret(companion.getClass, s"createWithComments$$default$$$i"), "scala.Option")

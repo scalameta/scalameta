@@ -1,7 +1,7 @@
 package scala.meta.tests
 package semanticdb
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
 // Tests for https://github.com/scalameta/scalameta/issues/1544:
 // ClassSignature.declarations must list declared members in source order, even though

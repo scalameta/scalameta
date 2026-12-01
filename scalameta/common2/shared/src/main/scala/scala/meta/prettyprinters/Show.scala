@@ -288,7 +288,7 @@ private[meta] object Show {
           case SpaceOrNewline(res, space) =>
             if (space) addSpace()
             maybePush(res)
-          case Sequence(xs @ _*) =>
+          case Sequence(xs*) =>
             val it = xs.reverseIterator
             while (it.hasNext) maybePush(it.next())
           case Repeat(xs, sep) if sep.forall(_ == ' ') =>
@@ -444,10 +444,10 @@ private[meta] object Show {
   def sequenceFiltered(xs: Result*): Result = xs match {
     case Seq() => None
     case Seq(head) => head
-    case res => Sequence(res: _*)
+    case res => Sequence(res*)
   }
 
-  def sequence(xs: Result*): Result = sequenceFiltered(xs.filter(_ ne None): _*)
+  def sequence(xs: Result*): Result = sequenceFiltered(xs.filter(_ ne None)*)
 
   def indent(res: Result): Result = if (res eq None) None else Indent(res)
   def indent(res: Result, cond: Boolean): Result = if (cond) indent(res) else res
@@ -459,7 +459,7 @@ private[meta] object Show {
   }
 
   def repeat(sep: String)(xs: Result*): Result = repeatFiltered(sep)(xs.filter(_ ne None))
-  def repeat(xs: Seq[Result], sep: String = ""): Result = repeat(sep)(xs: _*)
+  def repeat(xs: Seq[Result], sep: String = ""): Result = repeat(sep)(xs*)
   def repeat(prefix: => Result, sep: String, suffix: => Result)(xs: Result*): Result =
     wrap(prefix, repeat(xs, sep), suffix)
 
@@ -521,7 +521,7 @@ private[meta] object Show {
     case s: StringLike =>
       val c = s.value.trim
       if (c.isEmpty) null else c
-    case Sequence(xs @ _*) => firstSyntaxElem(xs.iterator, null)
+    case Sequence(xs*) => firstSyntaxElem(xs.iterator, null)
     case Repeat(xs, sep) => firstSyntaxElem(xs.iterator, sep)
     case Indent(x) => firstSyntaxElem(x)
     case SpaceOrIndent(x, _) => firstSyntaxElem(x)

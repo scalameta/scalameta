@@ -8,7 +8,7 @@ object AnonymousExpansion {
   def apply(): AnyRef = macro impl
 
   def impl(c: blackbox.Context)(): c.Tree = {
-    import c.universe._
+    import c.universe.*
     q"new AnyRef { override def toString: String = super.toString }"
   }
 

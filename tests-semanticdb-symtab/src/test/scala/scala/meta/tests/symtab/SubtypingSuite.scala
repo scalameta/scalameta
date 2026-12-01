@@ -1,6 +1,6 @@
 package scala.meta.tests.symtab
 
-import scala.meta.internal.semanticdb._
+import scala.meta.internal.semanticdb.*
 import scala.meta.internal.symtab.{GlobalSymbolTable, LocalSymbolTable}
 import scala.meta.io.Classpath
 import scala.meta.tests.BuildInfo

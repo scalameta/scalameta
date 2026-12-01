@@ -1,10 +1,10 @@
 package org.scalameta
 package build
 
-import sbt.Keys._
-import sbt._
+import sbt.*
+import sbt.Keys.*
 
-import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport._
+import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.*
 
 /**
  * Packaging for the one npm artifact this build publishes, scalameta-parsers.

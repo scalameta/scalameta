@@ -1,13 +1,13 @@
 package scala.meta.internal.parsers
 
-import scala.meta.TokenImplicits._
-import scala.meta._
+import scala.meta.*
+import scala.meta.TokenImplicits.*
 import scala.meta.inputs.Input
-import scala.meta.internal.NullableOps._
-import scala.meta.internal.trees._
-import scala.meta.tokenizers._
-import scala.meta.tokens.Token._
-import scala.meta.tokens._
+import scala.meta.internal.NullableOps.*
+import scala.meta.internal.trees.*
+import scala.meta.tokenizers.*
+import scala.meta.tokens.*
+import scala.meta.tokens.Token.*
 
 import scala.annotation.tailrec
 
@@ -18,10 +18,10 @@ import scala.annotation.tailrec
 private[meta] final class ScannerTokens(
     val input: Input,
     val tokens: Tokens,
-    val treeType: Class[_ <: Tree],
+    val treeType: Class[? <: Tree],
 )(implicit val dialect: Dialect) {
 
-  import ScannerTokens._
+  import ScannerTokens.*
 
   // NOTE: Scala's parser isn't ready to accept whitespace and comment tokens,
   // so we have to filter them out, because otherwise we'll get errors like `expected blah, got whitespace`
@@ -1236,8 +1236,8 @@ private[meta] final class ScannerTokens(
           iter(sepRegionsOrig)
         }
       result match {
-        case x: Right[_, TokenRef] => x.value
-        case x: Left[List[SepRegion], _] =>
+        case x: Right[?, TokenRef] => x.value
+        case x: Left[List[SepRegion], ?] =>
           nextToken(prevToken, prevPos, prevPointPos, nextPos, x.value)
         case null => nextToken(prevToken, prevPos, prevPointPos, nextPos, sepRegionsOrig)
       }
@@ -1568,7 +1568,7 @@ private[meta] object ScannerTokens {
     object InvalidArg extends LeadingInfix
   }
 
-  def apply(input: Input, treeType: Class[_ <: Tree])(implicit
+  def apply(input: Input, treeType: Class[? <: Tree])(implicit
       dialect: Dialect,
       tokenize: Tokenize,
   ): ScannerTokens = new ScannerTokens(input, tokenize(input, dialect).get, treeType)

@@ -143,7 +143,7 @@ package object trees {
   }
 
   @tailrec
-  def arrayClass(clazz: Class[_], rank: Int): Class[_] = {
+  def arrayClass(clazz: Class[?], rank: Int): Class[?] = {
     import scala.runtime.ScalaRunTime
     Predef.require(rank >= 0)
     if (rank == 0) clazz else arrayClass(ScalaRunTime.arrayClass(clazz), rank - 1)

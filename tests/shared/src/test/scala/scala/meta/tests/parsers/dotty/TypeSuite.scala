@@ -1,13 +1,13 @@
 package scala.meta.tests.parsers.dotty
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.parsers.ParseException
 
 class TypeSuite extends BaseDottySuite {
 
   import Name.Anonymous
-  import Term.{Name => TermName, Super}
-  import Type.{Name => TypeName, _}
+  import Term.{Name as TermName, Super}
+  import Type.{Name as TypeName, *}
 
   private def assertTpe(expr: String)(tree: Tree)(implicit dialect: Dialect): Unit =
     assertTree(tpe(expr))(tree)
@@ -698,7 +698,7 @@ class TypeSuite extends BaseDottySuite {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "def foo(a: A^{}): Unit"
     val layout = "def foo(a: A^{}): Unit"
-    val tree = Decl.Def(Nil, "foo", Nil, List(List(tparam("a", Some(pcap("A", Nil: _*))))), "Unit")
+    val tree = Decl.Def(Nil, "foo", Nil, List(List(tparam("a", Some(pcap("A", Nil*))))), "Unit")
     runTestAssert[Stat](code, layout)(tree)
   }
 

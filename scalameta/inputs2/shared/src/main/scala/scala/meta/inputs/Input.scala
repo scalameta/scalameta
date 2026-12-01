@@ -1,14 +1,14 @@
 package scala.meta.inputs
 
-import scala.meta.common._
-import scala.meta.internal._
-import scala.meta.io._
+import scala.meta.common.*
+import scala.meta.internal.*
+import scala.meta.io.*
 import scala.meta.tokenizers.TokenizerOptions
 
-import java.lang.{StringBuilder => JSB}
+import java.lang.StringBuilder as JSB
 import java.net.URI
 import java.nio.charset.{Charset, StandardCharsets}
-import java.nio.{file => nio}
+import java.nio.file as nio
 
 import scala.annotation.nowarn
 

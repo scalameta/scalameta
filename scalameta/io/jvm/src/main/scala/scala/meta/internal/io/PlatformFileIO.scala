@@ -1,13 +1,13 @@
 package scala.meta.internal.io
 
-import scala.meta.io._
+import scala.meta.io.*
 
 import java.io.{ByteArrayOutputStream, IOException}
 import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.channels.{AsynchronousFileChannel, CompletionHandler}
 import java.nio.charset.Charset
-import java.nio.file._
+import java.nio.file.*
 import java.nio.file.attribute.BasicFileAttributes
 import java.util
 
@@ -34,7 +34,7 @@ object PlatformFileIO extends NioFileIO {
       osio: OutputStreamIO[A],
   ): Unit = {
     Files.createDirectories(path.toNIO.getParent)
-    val os = Files.newOutputStream(path.toNIO, openOptions: _*)
+    val os = Files.newOutputStream(path.toNIO, openOptions*)
     try osio.write(msg, os)
     finally os.close()
   }
@@ -139,7 +139,7 @@ object PlatformFileIO extends NioFileIO {
     promise.future
   }(ExecutionContexts.parasitic)
 
-  private abstract class Handler[A <: Context[_]] extends CompletionHandler[Integer, A] {
+  private abstract class Handler[A <: Context[?]] extends CompletionHandler[Integer, A] {
     override def failed(exc: Throwable, obj: A): Unit = obj.failed(exc)
   }
 

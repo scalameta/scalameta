@@ -18,7 +18,7 @@ private[parsers] class LazyTokenIterator private (
     private var curr: TokenRef,
 ) extends TokenIterator {
 
-  import scannerTokens._
+  import scannerTokens.*
 
   @inline
   private def getNextTokenRef(): TokenRef = nextToken(curr)

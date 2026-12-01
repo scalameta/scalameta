@@ -5,7 +5,7 @@ import java.net.URI
 
 import org.rauschig.jarchivelib.ArchiverFactory
 
-import sys.process._
+import sys.process.*
 
 /**
  * A collection of Scala source files to run [[SyntaxAnalysis]].

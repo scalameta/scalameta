@@ -1,6 +1,6 @@
 package scala.meta.internal.trees
 
-import scala.meta._
+import scala.meta.*
 
 import scala.annotation.tailrec
 import scala.collection.mutable

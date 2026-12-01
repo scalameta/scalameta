@@ -1,6 +1,6 @@
 package scala.meta.internal
 
-import scala.meta.internal.io._
+import scala.meta.internal.io.*
 import scala.meta.io.{AbsolutePath, Classpath}
 
 import java.nio.file.{FileVisitor, Files, Path}

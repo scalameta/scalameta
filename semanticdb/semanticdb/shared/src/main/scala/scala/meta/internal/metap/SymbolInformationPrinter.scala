@@ -1,14 +1,14 @@
 package scala.meta.internal.metap
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
 import scala.collection.mutable
 
-import s.Implicits._
-import s.Scala._
-import s.SymbolInformation.Kind._
-import s.SymbolInformation._
-import s._
+import s.*
+import s.Implicits.*
+import s.Scala.*
+import s.SymbolInformation.*
+import s.SymbolInformation.Kind.*
 
 object SymbolInformationPrinter {
 

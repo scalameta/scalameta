@@ -1,6 +1,6 @@
 package scala.meta.tests.prettyprinters
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.tests.parsers.ParseSuite
 
 import munit.TestOptions

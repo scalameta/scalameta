@@ -1,19 +1,19 @@
 package scala.meta.tests
 package semanticdb
 
-import org.scalameta.collections.Conversions._
-import scala.meta.cli._
-import scala.meta.internal.io._
-import scala.meta.internal.semanticdb._
+import org.scalameta.collections.Conversions.*
+import scala.meta.cli.*
+import scala.meta.internal.io.*
+import scala.meta.internal.semanticdb.*
 import scala.meta.io.{AbsolutePath, Classpath}
 import scala.meta.tests.cli.CliTestUtils
 import scala.meta.tests.metacp.MetacpOps
 
-import java.io._
-import java.nio.charset.StandardCharsets._
-import java.nio.file._
-import java.util.jar._
-import java.{util => ju}
+import java.io.*
+import java.nio.charset.StandardCharsets.*
+import java.nio.file.*
+import java.util.jar.*
+import java.util as ju
 
 import scala.collection.mutable
 
@@ -25,37 +25,37 @@ class ExpectSuite extends FunSuite {
   override def munitIgnore: Boolean = !ScalaVersion.isLatest212Or213
 
   test("scalalib.expect") {
-    import ScalalibExpect._
+    import ScalalibExpect.*
     this.assertNoDiff(loadObtained, loadExpected)
   }
 
   test("metacp.expect") {
-    import MetacpExpect._
+    import MetacpExpect.*
     this.assertNoDiff(loadObtained, loadExpected)
   }
 
   test("metac.expect") {
-    import MetacExpect._
+    import MetacExpect.*
     this.assertNoDiff(loadObtained, loadExpected)
   }
 
   test("metac-metacp.diff") {
-    import MetacMetacpDiffExpect._
+    import MetacMetacpDiffExpect.*
     this.assertNoDiff(loadObtained, loadExpected)
   }
 
   test("manifest.metap") {
-    import ManifestMetap._
+    import ManifestMetap.*
     this.assertNoDiff(loadObtained, loadExpected)
   }
 
   test("manifest.metacp") {
-    import ManifestMetacp._
+    import ManifestMetacp.*
     this.assertNoDiff(loadObtained, loadExpected)
   }
 
   test("metacp.undefined") {
-    import MetacpUndefined._
+    import MetacpUndefined.*
     this.assertNoDiff(loadObtained, loadExpected)
   }
 
@@ -88,8 +88,8 @@ trait ExpectHelpers extends munit.Assertions {
       original: String,
       revised: String,
   ): String = {
-    val originalLines = ju.Arrays.asList(original.split("\n"): _*)
-    val revisedLines = ju.Arrays.asList(revised.split("\n"): _*)
+    val originalLines = ju.Arrays.asList(original.split("\n")*)
+    val revisedLines = ju.Arrays.asList(revised.split("\n")*)
     val OnlyCurlyBrace = "\\s+}".r
     val diff = {
       val lines = DiffUtils.generateUnifiedDiff(
@@ -117,7 +117,7 @@ trait ExpectHelpers extends munit.Assertions {
 
   protected def metap(dirOrJar: Path): String = {
     val (success, out, err) = CliTestUtils.communicate { (out, err) =>
-      import scala.meta.metap.Format._
+      import scala.meta.metap.Format.*
       val settings = scala.meta.metap.Settings().withFormat(Detailed).withPaths(List(dirOrJar))
       val reporter = Reporter().withOut(out).withErr(err)
       Metap.process(settings, reporter)

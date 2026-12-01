@@ -1,12 +1,12 @@
 package scala.meta.internal.semanticdb
 
-import org.scalameta.collections.Conversions._
+import org.scalameta.collections.Conversions.*
 import scala.meta.internal.io.FileIO
 import scala.meta.io.AbsolutePath
 
 import java.io.InputStream
-import java.nio.file._
-import java.util.jar._
+import java.nio.file.*
+import java.util.jar.*
 
 import scala.util.{Success, Try}
 

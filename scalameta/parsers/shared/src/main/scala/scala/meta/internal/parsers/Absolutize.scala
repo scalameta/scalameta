@@ -2,9 +2,9 @@ package scala.meta
 package internal
 package parsers
 
-import scala.meta.inputs._
-import scala.meta.parsers._
-import scala.meta.tokenizers._
+import scala.meta.inputs.*
+import scala.meta.parsers.*
+import scala.meta.tokenizers.*
 
 object Absolutize {
 

@@ -5,7 +5,7 @@ import scala.meta.{Dialect, Mod}
 
 class SoftKeywords(dialect: Dialect) {
 
-  import Keywords._
+  import Keywords.*
 
   object KwAs extends IsWithName(dialect.allowAsForImportRename, "as")
   object KwUsing extends IsWithName(dialect.allowGivenUsing, "using")

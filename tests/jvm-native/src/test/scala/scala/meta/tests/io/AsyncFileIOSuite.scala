@@ -1,6 +1,6 @@
 package scala.meta.tests.io
 
-import scala.meta.internal.io._
+import scala.meta.internal.io.*
 import scala.meta.io.AbsolutePath
 
 import scala.concurrent.Future
@@ -27,7 +27,7 @@ class AsyncFileIOSuite extends FunSuite {
   }
 
   /** Returns the failure of the future, with `<root>` in place of the root. */
-  private def failure(root: AbsolutePath)(future: Future[_]): Future[String] = future.failed
+  private def failure(root: AbsolutePath)(future: Future[?]): Future[String] = future.failed
     .map(_.toString.replace(root.toString, "<root>"))(ExecutionContexts.parasitic)
 
   tmp.test("an empty file")(roundTrip(_, ""))

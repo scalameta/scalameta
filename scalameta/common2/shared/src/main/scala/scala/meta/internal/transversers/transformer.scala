@@ -13,7 +13,7 @@ class transformer extends StaticAnnotation {
 }
 
 class TransformerMacros(val c: Context) extends TransverserMacros {
-  import c.universe._
+  import c.universe.*
 
   override def applyModifiers: Modifiers = Modifiers(Flag.PROTECTED)
 

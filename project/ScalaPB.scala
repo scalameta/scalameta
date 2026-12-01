@@ -1,8 +1,8 @@
 package org.scalameta
 package build
 
-import sbt.Keys._
-import sbt._
+import sbt.*
+import sbt.Keys.*
 
 /** How the build runs ScalaPB on the SemanticDB schema. */
 object ScalaPB {

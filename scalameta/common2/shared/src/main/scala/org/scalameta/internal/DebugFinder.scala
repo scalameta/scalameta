@@ -5,7 +5,7 @@ import scala.reflect.macros.blackbox.Context
 
 trait DebugFinder {
   val c: Context
-  import c.universe._
+  import c.universe.*
 
   def debuggees(tree: Tree): Map[String, Tree] = {
     object debugFinder extends Traverser {

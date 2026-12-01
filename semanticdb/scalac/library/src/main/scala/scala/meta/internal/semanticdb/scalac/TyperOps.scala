@@ -9,8 +9,8 @@ import scala.util.control.NonFatal
 trait TyperOps {
   self: SemanticdbOps =>
 
-  import g._
-  import g.analyzer._
+  import g.*
+  import g.analyzer.*
 
   // used to record RHS of a ValDef; will add flags to distinguish if necessary
   private[meta] final class ValDefRhs(val tree: Tree)

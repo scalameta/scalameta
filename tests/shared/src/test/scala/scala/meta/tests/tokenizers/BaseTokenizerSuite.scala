@@ -1,6 +1,6 @@
 package scala.meta.tests.tokenizers
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.tests.{TestHelpers, TreeSuiteBase}
 
 import munit.Location
@@ -26,8 +26,8 @@ abstract class BaseTokenizerSuite extends TreeSuiteBase {
       expected: String,
       dialect: Dialect = this.dialect,
   )(implicit loc: Location): Unit = {
-    import scala.meta.internal.tokenizers._
-    import scala.meta.tests.parsers.MoreHelpers._
+    import scala.meta.internal.tokenizers.*
+    import scala.meta.tests.parsers.MoreHelpers.*
 
     val input = code.asInput
     val scanner = new LegacyScanner(input = input, dialect = dialect)

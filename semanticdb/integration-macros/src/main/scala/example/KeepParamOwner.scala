@@ -12,7 +12,7 @@ class KeepParamOwner extends StaticAnnotation {
 object KeepParamOwner {
 
   def impl(c: blackbox.Context)(annottees: c.Tree*): c.Tree = {
-    import c.universe._
+    import c.universe.*
     // the parameter comes first, then its owner and the owner's companion
     q"..${annottees.tail}"
   }

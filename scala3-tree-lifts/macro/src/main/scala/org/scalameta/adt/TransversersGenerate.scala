@@ -1,6 +1,6 @@
 package org.scalameta.adt
 
-import scala.meta.internal.trees.{AstNamerMacros, Reflection => AstReflection}
+import scala.meta.internal.trees.{AstNamerMacros, Reflection as AstReflection}
 
 import scala.language.experimental.macros
 import scala.reflect.macros.blackbox.Context
@@ -12,7 +12,7 @@ object TransversersGenerate {
 
 class TransversersGenerateMacros(val c: Context) extends GenerateHelper with AstReflection {
 
-  import c.universe._
+  import c.universe.*
 
   private lazy val TermAdt = mirror.staticClass("scala.meta.Term").asAdt
   private lazy val TypeAdt = mirror.staticClass("scala.meta.Type").asAdt

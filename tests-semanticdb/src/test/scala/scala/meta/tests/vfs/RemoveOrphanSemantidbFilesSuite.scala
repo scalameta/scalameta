@@ -1,6 +1,6 @@
 package scala.meta.tests.vfs
 
-import scala.meta.internal.semanticdb.scalac.SemanticdbPaths._
+import scala.meta.internal.semanticdb.scalac.SemanticdbPaths.*
 import scala.meta.internal.semanticdb.scalac.{FileFilter, RemoveOrphanSemanticdbFiles,
   SemanticdbConfig}
 import scala.meta.io.{AbsolutePath, RelativePath}

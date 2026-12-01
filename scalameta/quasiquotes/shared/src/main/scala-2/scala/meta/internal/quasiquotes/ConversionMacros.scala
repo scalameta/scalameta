@@ -2,7 +2,7 @@ package scala.meta
 package internal
 package quasiquotes
 
-import scala.meta.internal.trees.{Reflection => AstReflection}
+import scala.meta.internal.trees.Reflection as AstReflection
 
 import scala.annotation.nowarn
 import scala.language.experimental.macros
@@ -28,7 +28,7 @@ class ConversionMacros(val c: Context) extends AstReflection {
   lazy val u: c.universe.type = c.universe
   lazy val mirror: u.Mirror = c.mirror
   val XtensionQuasiquoteTerm = "shadow scala.meta quasiquotes"
-  import u._
+  import u.*
 
   val MetaLift = mirror.staticClass("scala.meta.quasiquotes.Lift")
   val MetaUnlift = mirror.staticClass("scala.meta.quasiquotes.Unlift")

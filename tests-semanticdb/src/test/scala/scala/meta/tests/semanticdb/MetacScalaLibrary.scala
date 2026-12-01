@@ -1,10 +1,10 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.cli._
+import scala.meta.cli.*
 import scala.meta.internal.classpath.ClasspathUtils
 import scala.meta.internal.io.FileIO
 import scala.meta.io.AbsolutePath
-import scala.meta.metac._
+import scala.meta.metac.*
 import scala.meta.tests.BuildInfo
 
 import java.io.File

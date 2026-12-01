@@ -1,6 +1,6 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.trees.{Version => SV}
+import scala.meta.internal.trees.Version as SV
 import scala.meta.tests.BuildInfo
 
 import scala.math.Ordered.orderingToOrdered

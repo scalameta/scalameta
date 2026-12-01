@@ -3,7 +3,7 @@ package internal
 package prettyprinters
 
 import scala.meta.inputs.Input
-import scala.meta.tokens._
+import scala.meta.tokens.*
 
 object TokensToString {
 

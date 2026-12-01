@@ -1,6 +1,6 @@
 package scala.meta.tests.prettyprinters
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.internal.prettyprinters.TreeSyntax
 import scala.meta.prettyprinters.Show
 
@@ -357,7 +357,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   locally {
     import scala.meta.prettyprinters.Show
-    import scala.meta.prettyprinters.Show.{blank, newline => n, sequence => s}
+    import scala.meta.prettyprinters.Show.{blank, newline as n, sequence as s}
     def checkBlankLine(name: String, res: Show.Result, expected: String)(implicit
         loc: munit.Location,
     ): Unit = test(s"blank line: $name")(assertEquals(res.toString.replace("\r\n", "\n"), expected))

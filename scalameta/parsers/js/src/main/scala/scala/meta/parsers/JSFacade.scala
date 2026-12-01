@@ -3,12 +3,12 @@ package parsers
 
 import scala.scalajs.js
 
-import js.JSConverters._
-import js.annotation._
+import js.JSConverters.*
+import js.annotation.*
 
 object JSFacade {
 
-  import inputs._
+  import inputs.*
 
   // https://stackoverflow.com/a/36573183/846273
   private[this] def mergeJSObjects(objs: js.Dynamic*): js.Dynamic = {
@@ -32,8 +32,8 @@ object JSFacade {
 
   private[this] def toNode(t: Any): js.Any = t match {
     case t: Tree => toNode(t)
-    case tt: List[_] => tt.map(toNode).toJSArray
-    case t: Option[_] => t.map(toNode).orUndefined
+    case tt: List[?] => tt.map(toNode).toJSArray
+    case t: Option[?] => t.map(toNode).orUndefined
     case _ => ()
   }
 
@@ -45,7 +45,7 @@ object JSFacade {
 
     val fields = js.Dictionary(t.productFields.zip(t.productIterator.toList).collect {
       case (name, value) => name -> toNode(value)
-    }: _*).asInstanceOf[js.Dynamic]
+    }*).asInstanceOf[js.Dynamic]
 
     def v[A](a: A): js.Dynamic = js.Dynamic.literal("value" -> a.asInstanceOf[js.Any])
 
@@ -82,7 +82,7 @@ object JSFacade {
     extractDialect(settings) match {
       case Left(error) => js.Dictionary("error" -> error)
       case Right(dialect) => code.parseWith[A](dialect) match {
-          case x: Parsed.Success[_] => toNode(x.tree).asInstanceOf[js.Dictionary[Any]]
+          case x: Parsed.Success[?] => toNode(x.tree).asInstanceOf[js.Dictionary[Any]]
           case x: Parsed.Error => js.Dictionary(
               "error" -> x.message,
               "pos" -> toPosition(x.pos),

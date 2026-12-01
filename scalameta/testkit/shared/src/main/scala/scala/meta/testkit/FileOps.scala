@@ -5,7 +5,7 @@ import java.nio.file.{Files, Paths}
 
 object FileOps {
   def workingDirectory: File = new File(".")
-  def getFile(first: String, str: String*): File = Paths.get(first, str: _*).toFile
+  def getFile(first: String, str: String*): File = Paths.get(first, str*).toFile
   def readFile(file: File): String = new String(Files.readAllBytes(Paths.get(file.toURI)))
 
   def listFiles(file: File): Iterator[String] =

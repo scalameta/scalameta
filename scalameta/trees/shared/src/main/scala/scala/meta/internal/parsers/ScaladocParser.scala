@@ -7,15 +7,15 @@ import java.util.regex.Pattern
 
 import scala.annotation.switch
 
-import fastparse.NoWhitespace._
-import fastparse._
+import fastparse.*
+import fastparse.NoWhitespace.*
 
 /**
  * Represents a scaladoc line.
  */
 object ScaladocParser {
 
-  import Scaladoc._
+  import Scaladoc.*
 
   private val numberOfSupportedHeadingLevels = 6
 

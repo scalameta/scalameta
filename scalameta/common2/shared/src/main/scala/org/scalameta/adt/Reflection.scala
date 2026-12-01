@@ -1,8 +1,8 @@
 package org.scalameta.adt
 
-import org.scalameta.adt.{Metadata => AdtMetadata}
+import org.scalameta.adt.Metadata as AdtMetadata
 import org.scalameta.internal.AdtHelpers
-import scala.meta.internal.trees.{Metadata => AstMetadata}
+import scala.meta.internal.trees.Metadata as AstMetadata
 
 import scala.annotation.tailrec
 import scala.reflect.api.Universe
@@ -13,8 +13,8 @@ trait Reflection {
   val u: Universe
   val mirror: u.Mirror
 
-  import u._
-  import u.internal.decorators._
+  import u.*
+  import u.internal.decorators.*
 
   implicit class XtensionAnnotatedSymbol(sym: Symbol) {
     // NOTE: Can't use TypeTag here, because this method can be called at runtime as well,

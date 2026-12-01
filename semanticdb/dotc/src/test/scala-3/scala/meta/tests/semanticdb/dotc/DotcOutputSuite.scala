@@ -1,11 +1,11 @@
 package scala.meta.tests.semanticdb.dotc
 
-import scala.meta._
+import scala.meta.*
 
 import java.nio.file.Files
 
 import scala.collection.immutable.SortedMap
-import scala.jdk.CollectionConverters._
+import scala.jdk.CollectionConverters.*
 import scala.util.Using
 
 class DotcOutputSuite extends munit.FunSuite {

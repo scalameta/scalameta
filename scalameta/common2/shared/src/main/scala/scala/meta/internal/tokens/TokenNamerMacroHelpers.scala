@@ -3,7 +3,7 @@ package scala.meta.internal.tokens
 import org.scalameta.internal.MacroHelpers
 
 trait TokenNamerMacroHelpers extends MacroHelpers {
-  import c.universe._
+  import c.universe.*
 
   protected val Token = tq"_root_.scala.meta.tokens.Token"
   protected val Classifier = tq"_root_.scala.meta.classifiers.Classifier"

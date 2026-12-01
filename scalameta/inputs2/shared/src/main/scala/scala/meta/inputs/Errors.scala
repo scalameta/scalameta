@@ -1,6 +1,6 @@
 package scala.meta.inputs
 
-import scala.meta.internal.inputs._
+import scala.meta.internal.inputs.*
 
 class InputException(pos: Position, shortMessage: String)
     extends Exception(pos.formatMessage("error", shortMessage)) {

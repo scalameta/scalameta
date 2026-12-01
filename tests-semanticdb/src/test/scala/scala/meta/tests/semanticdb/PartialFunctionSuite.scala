@@ -1,6 +1,6 @@
 package scala.meta.tests.semanticdb
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
 import scala.collection.mutable
 
@@ -18,7 +18,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
   private def treeSymbols(name: String, code: String, expected: String)(implicit
       loc: munit.Location,
   ): Unit = test(s"$name: tree symbols") {
-    import scala.meta._
+    import scala.meta.*
     val occurrences = computeDatabaseFromSnippet(code).occurrences
     val obtained = mutable.LinkedHashSet.empty[String]
     code.parseWith[Source](dialects.Scala213).get.traverse { case t =>

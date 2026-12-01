@@ -1,8 +1,8 @@
 package scala.meta.internal.metap
 
-import scala.meta.internal.semanticdb.Diagnostic.Severity._
-import scala.meta.internal.semanticdb.Diagnostic._
-import scala.meta.internal.semanticdb._
+import scala.meta.internal.semanticdb.*
+import scala.meta.internal.semanticdb.Diagnostic.*
+import scala.meta.internal.semanticdb.Diagnostic.Severity.*
 
 trait DiagnosticPrinter extends BasePrinter with RangePrinter {
 

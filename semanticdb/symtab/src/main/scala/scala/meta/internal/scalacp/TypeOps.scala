@@ -1,16 +1,16 @@
 package scala.meta.internal.scalacp
 
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 
-import scala.tools.scalap.scalax.rules.scalasig._
+import scala.tools.scalap.scalax.rules.scalasig.*
 
 trait TypeOps {
   self: Scalacp =>
 
-  import TypeOps._
-  import s.Implicits._
-  import s.Scala.{Descriptor => d, _}
-  import s.{KnownSymbols => ks}
+  import TypeOps.*
+  import s.Implicits.*
+  import s.KnownSymbols as ks
+  import s.Scala.{Descriptor as d, *}
 
   implicit class XtensionTypeSType(tpe: Type) {
 
@@ -155,7 +155,7 @@ trait TypeOps {
 }
 
 object TypeOps {
-  import SymbolOps._
+  import SymbolOps.*
 
   implicit class XtensionTypeRefType(private val tpe: TypeRefType) extends AnyVal {
     def hasTrivialPrefix: Boolean = tpe.prefix.isTrivialPrefixOf(tpe.symbol)

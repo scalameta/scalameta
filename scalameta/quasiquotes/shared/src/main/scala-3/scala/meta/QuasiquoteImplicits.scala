@@ -1,6 +1,6 @@
 package scala.meta
 
-import scala.meta.internal.quasiquotes._
+import scala.meta.internal.quasiquotes.*
 
 object QuasiquoteImplicits {
 

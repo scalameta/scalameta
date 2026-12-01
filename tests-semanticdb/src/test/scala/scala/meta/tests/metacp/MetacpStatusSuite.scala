@@ -1,20 +1,20 @@
 package scala.meta.tests.metacp
 
-import scala.meta.cli._
+import scala.meta.cli.*
 import scala.meta.internal.io.{InputStreamIO, PathIO}
-import scala.meta.io._
+import scala.meta.io.*
 import scala.meta.metacp.{Result, Settings}
-import scala.meta.tests._
+import scala.meta.tests.*
 import scala.meta.tests.cli.CliTestUtils
 
 import java.io.File.pathSeparator
 import java.io.{ByteArrayOutputStream, IOException, OutputStream, PrintStream}
 import java.net.URI
 import java.nio.charset.StandardCharsets.UTF_8
-import java.nio.file._
+import java.nio.file.*
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import java.util.jar._
+import java.util.jar.*
 import java.util.zip.{ZipException, ZipFile}
 
 import scala.concurrent.Await
@@ -74,7 +74,7 @@ class MetacpStatusSuite extends FunSuite {
 
   // an output path uses the separator of the platform
   private def status(entries: (String, String)*): String =
-    rawStatus("", entries.map { case (in, out) => in -> s"${Paths.get(out)}" }: _*)
+    rawStatus("", entries.map { case (in, out) => in -> s"${Paths.get(out)}" }*)
       .replace("\\", "\\\\")
 
   private def rawStatus(synthetics: String, entries: (String, String)*): String = entries
@@ -217,8 +217,8 @@ class MetacpStatusSuite extends FunSuite {
       loc: Location,
   ): Unit =
     if (par) assertEquals(
-      unordered(obtained.linesIterator.toList, shared: _*),
-      unordered(expected.linesIterator.toList, shared: _*),
+      unordered(obtained.linesIterator.toList, shared*),
+      unordered(expected.linesIterator.toList, shared*),
     )
     else assertNoDiff(obtained, expected)
 
@@ -727,7 +727,7 @@ class MetacpStatusSuite extends FunSuite {
   }
 
   test("--usejavacp with the Scala library") {
-    val a = Paths.get(classOf[Option[_]].getProtectionDomain.getCodeSource.getLocation.toURI)
+    val a = Paths.get(classOf[Option[?]].getProtectionDomain.getCodeSource.getLocation.toURI)
       .toString
     val out = tmp.resolve("out-usejavacp")
     val (stdout, stderr) = metacp(parse(out, a, "--usejavacp"))
@@ -1015,7 +1015,7 @@ class MetacpStatusSuite extends FunSuite {
     val in = dir("signatures", "A.class" -> aclass).toString
     val out = tmp.resolve("out-signatures")
     val flags = List("--stub-broken-signatures", "--log-broken-signatures")
-    val (stdout, stderr) = metacp(parse(out, s"$in$pathSeparator$in", flags: _*))
+    val (stdout, stderr) = metacp(parse(out, s"$in$pathSeparator$in", flags*))
     assertNoDiff(stdout, status(in -> s"$out/signatures", in -> s"$out/signatures"))
     assertNoDiff(
       stderr,
@@ -1031,7 +1031,7 @@ class MetacpStatusSuite extends FunSuite {
     val in = jar("linked-signatures/own.jar", manifest("a.jar")).toString
     val out = tmp.resolve("out-linked-signatures")
     val flags = List("--stub-broken-signatures", "--log-broken-signatures")
-    val (stdout, stderr) = metacp(parse(out, in, flags: _*))
+    val (stdout, stderr) = metacp(parse(out, in, flags*))
     assertNoDiff(stdout, status(in -> s"$out/own.jar"))
     assertNoDiff(
       stderr,
@@ -1194,7 +1194,7 @@ class MetacpStatusSuite extends FunSuite {
     val outs = "lib.jar" +: (1 until 8).map(i => s"lib-$i.jar")
     val out = tmp.resolve("out-eight")
     val (stdout, stderr) = metacp(parse(out, ins.mkString(pathSeparator)))
-    assertNoDiff(stdout, status(ins.zip(outs).map { case (in, o) => in -> s"$out/$o" }: _*))
+    assertNoDiff(stdout, status(ins.zip(outs).map { case (in, o) => in -> s"$out/$o" }*))
     assertNoDiff(stderr, "")
     assertEquals(out.toFile.list().sorted.toList, outs.sorted.toList)
   }
@@ -1203,7 +1203,7 @@ class MetacpStatusSuite extends FunSuite {
     val ins = (0 until 1000).map(i => dir(s"thousand/$i").toString)
     val out = tmp.resolve("out-thousand")
     val (stdout, stderr) = metacp(parse(out, ins.mkString(pathSeparator)))
-    assertNoDiff(stdout, status(ins.indices.map(i => ins(i) -> s"$out/$i"): _*))
+    assertNoDiff(stdout, status(ins.indices.map(i => ins(i) -> s"$out/$i")*))
     assertNoDiff(stderr, "")
   }
 
@@ -1302,7 +1302,7 @@ class MetacpStatusSuite extends FunSuite {
     val b = dir("signatures-b", "A.class" -> aclass).toString
     val out = tmp.resolve("out-signatures-two")
     val flags = List("--stub-broken-signatures", "--log-broken-signatures")
-    val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b", flags: _*))
+    val (stdout, stderr) = metacp(parse(out, s"$a$pathSeparator$b", flags*))
     assertNoDiff(stdout, status(a -> s"$out/signatures-a", b -> s"$out/signatures-b"))
     assertStderr(
       stderr,

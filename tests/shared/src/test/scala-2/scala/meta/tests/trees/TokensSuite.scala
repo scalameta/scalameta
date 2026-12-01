@@ -1,8 +1,8 @@
 package scala.meta.tests
 package trees
 
-import scala.meta._
-import scala.meta.internal.inputs._
+import scala.meta.*
+import scala.meta.internal.inputs.*
 
 class TokensSuite extends TreeSuiteBase {
 
@@ -108,8 +108,8 @@ class TokensSuite extends TreeSuiteBase {
              |   import p3.a3 // ct3
              |// ct4
              |""".stripMargin
-        getTokens(stats: _*).permutations.foreach(x =>
-          Tokens.merge(x: _*) match {
+        getTokens(stats*).permutations.foreach(x =>
+          Tokens.merge(x*) match {
             case Seq(one) =>
               assertEquals((1, 39), (one.start, one.length))
               assertNoDiff(one.syntax, merged3)
@@ -117,7 +117,7 @@ class TokensSuite extends TreeSuiteBase {
           },
         )
         getTokens(stats(2), stats(1)).permutations.foreach { x =>
-          Tokens.merge(x: _*) match {
+          Tokens.merge(x*) match {
             case Seq(one) =>
               assertEquals((12, 28), (one.start, one.length))
               assertNoDiff(
@@ -135,7 +135,7 @@ class TokensSuite extends TreeSuiteBase {
           }
         }
         getTokens(stats(0), stats(1)).permutations.foreach { x =>
-          Tokens.merge(x: _*) match {
+          Tokens.merge(x*) match {
             case Seq(one) =>
               assertEquals((1, 24), (one.start, one.length))
               assertNoDiff(
@@ -152,7 +152,7 @@ class TokensSuite extends TreeSuiteBase {
           }
         }
         getTokens(stats(0), stats(2)).permutations.foreach { x =>
-          Tokens.merge(x: _*) match {
+          Tokens.merge(x*) match {
             case Seq(one, two) =>
               assertEquals((1, 9), (one.start, one.length))
               assertNoDiff(

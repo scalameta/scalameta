@@ -4,7 +4,7 @@ import scala.meta.AbsolutePath
 
 import scala.concurrent.ExecutionContext.Implicits.global
 
-import coursier._
+import coursier.*
 
 case class ModuleID(organization: String, name: String, version: String) {
   def toCoursier: Dependency =
@@ -37,8 +37,8 @@ object Jars {
   ): List[AbsolutePath] = fetch(ModuleID(org, artifact, version) :: provided, fetchSourceJars)
 
   def fetch(modules: Iterable[ModuleID], fetchSourceJars: Boolean): List[AbsolutePath] = Fetch()
-    .addDependencies(modules.map(_.toCoursier).toList: _*)
-    .addClassifiers((if (fetchSourceJars) Classifier.sources :: Nil else Nil): _*)
+    .addDependencies(modules.map(_.toCoursier).toList*)
+    .addClassifiers((if (fetchSourceJars) Classifier.sources :: Nil else Nil)*)
     .addRepositories(MavenRepository("https://scala-ci.typesafe.com/artifactory/scala-integration/"))
     .run().map(AbsolutePath(_)).toList
 

@@ -3,8 +3,8 @@ package scala.meta.internal.io
 import java.io.File
 import java.net.URI
 import java.nio.file.Path
+import java.util.Iterator as JIterator
 import java.util.regex.Pattern
-import java.util.{Iterator => JIterator}
 
 import scala.collection.mutable
 
@@ -12,7 +12,7 @@ import scala.collection.mutable
 // path but has undefined behavior for error handling.
 case class NodeNIOPath(filename: String) extends Path {
 
-  import NodeNIOPath._
+  import NodeNIOPath.*
 
   private lazy val normalized =
     if (JSIO.isNode) JSPath.normalize(filename)
@@ -127,7 +127,7 @@ object NodeNIOPath {
 
   private def parse(path: String) = {
     val parsed = JSPath.parse(normalizeForParsing(path))
-    import parsed._
+    import parsed.*
     var idx = root.length
     val parts =
       if (dir.length == idx) if (base.isEmpty && path.nonEmpty) Array.empty[String] else Array(base)

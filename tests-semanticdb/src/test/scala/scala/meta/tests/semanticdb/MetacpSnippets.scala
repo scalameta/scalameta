@@ -4,7 +4,7 @@ import scala.meta.cli.Metacp
 import scala.meta.internal.classpath.ClasspathUtils
 import scala.meta.internal.io.{FileIO, PathIO}
 import scala.meta.internal.semanticdb.scalac.SemanticdbPlugin
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.{AbsolutePath, Classpath}
 import scala.meta.testkit.StringFS
 import scala.meta.tests.cli.CliTestUtils
@@ -13,7 +13,7 @@ import scala.meta.tests.metacp.Library
 import java.io.File
 import java.nio.file.Files
 
-import scala.tools.nsc.{Main => ScalacMain}
+import scala.tools.nsc.Main as ScalacMain
 
 import munit.Assertions
 

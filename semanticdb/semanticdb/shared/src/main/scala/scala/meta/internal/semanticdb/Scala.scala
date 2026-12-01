@@ -1,7 +1,7 @@
 package scala.meta.internal.semanticdb
 
 import org.scalameta.internal.ScalaCompat.EOL
-import scala.meta.internal.semanticdb.Scala.{Descriptor => d, Names => n}
+import scala.meta.internal.semanticdb.Scala.{Descriptor as d, Names as n}
 
 import scala.annotation.tailrec
 

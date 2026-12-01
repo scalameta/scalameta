@@ -1,8 +1,8 @@
 package scala.meta
 package parsers
 
-import scala.meta.common._
-import scala.meta.inputs._
+import scala.meta.common.*
+import scala.meta.inputs.*
 
 import scala.annotation.nowarn
 import scala.language.implicitConversions

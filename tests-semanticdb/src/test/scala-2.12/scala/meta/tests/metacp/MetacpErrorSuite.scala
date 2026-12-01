@@ -1,12 +1,12 @@
 package scala.meta.tests.metacp
 
-import scala.meta.cli._
-import scala.meta.io._
+import scala.meta.cli.*
+import scala.meta.io.*
 import scala.meta.metacp.Settings
-import scala.meta.tests._
+import scala.meta.tests.*
 import scala.meta.tests.cli.CliTestUtils
 
-import java.nio.file._
+import java.nio.file.*
 
 import munit.FunSuite
 

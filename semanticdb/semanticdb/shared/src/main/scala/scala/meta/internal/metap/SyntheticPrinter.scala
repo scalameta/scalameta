@@ -1,12 +1,12 @@
 package scala.meta.internal.metap
 
-import scala.meta.internal.semanticdb._
+import scala.meta.internal.semanticdb.*
 
 import scala.collection.mutable
 
 trait SyntheticPrinter extends BasePrinter with RangePrinter with SymbolInformationPrinter {
 
-  import SyntheticPrinter._
+  import SyntheticPrinter.*
 
   def pprint(synth: Synthetic): Unit = {
     opt(synth.range)(pprint)

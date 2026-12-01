@@ -2,10 +2,10 @@ package scala.meta.tests.semanticdb
 
 import scala.meta.interactive.InteractiveSemanticdb
 import scala.meta.internal.io.FileIO
-import scala.meta.internal.semanticdb.Scala._
+import scala.meta.internal.semanticdb.Scala.*
 import scala.meta.internal.semanticdb.TextDocuments
 import scala.meta.internal.semanticdb.scalac.{BinaryMode, SemanticdbOps, SemanticdbPlugin}
-import scala.meta.internal.{semanticdb => s}
+import scala.meta.internal.semanticdb as s
 import scala.meta.io.AbsolutePath
 import scala.meta.metap.Format
 
@@ -176,7 +176,7 @@ class LocalSymbolsSuite extends FunSuite {
     val out = Files.createTempDirectory("issue1591_")
     // each other classpath is a new directory, so a compiler for it runs once
     val compiler =
-      if (classpath.isEmpty) semanticdb else new Compiler(semanticdb.options, classpath: _*)
+      if (classpath.isEmpty) semanticdb else new Compiler(semanticdb.options, classpath*)
     assertEquals(compiler.compile(sources, out).map(_.msg), Nil)
     out
   }
@@ -4762,7 +4762,7 @@ class LocalSymbolsSuite extends FunSuite {
     val ops = new SemanticdbOps {
       val global: pc.type = pc
     }
-    import ops._
+    import ops.*
     val x = run.units.next().body
       .collect { case t: pc.ValDef if t.name.toString == "x" => t.symbol }
     assertEquals(x.map(_.toSemantic), List("local0"))
@@ -4784,7 +4784,7 @@ class LocalSymbolsSuite extends FunSuite {
     }
 
     ops.config = ops.config.copy(sourceroot = AbsolutePath(dir))
-    import ops._
+    import ops.*
     def locals(name: String): List[String] = unit.body
       .collect { case t: pc.ValDef if t.name.toString == name => t.symbol.toSemantic }
     def document: s.TextDocument = unit.toTextDocument
@@ -5768,7 +5768,7 @@ class LocalSymbolsSuite extends FunSuite {
       "param x$1",
     )
     assertNoDiff(
-      infos(doc, heads: _*),
+      infos(doc, heads*),
       if (ScalaVersion.is212)
         """|local0 => synthetic method copy[+T](t: T): k[T]
            |  T => local1
@@ -6233,7 +6233,7 @@ class LocalSymbolsSuite extends FunSuite {
   test("a local case class that escapes its method, in another file of the run") {
     val doc = inOneRun(escapingCaseClass, escapingCaseClassUse, "U.scala")
     assertNoDiff(
-      infos(doc, escapingHeads: _*),
+      infos(doc, escapingHeads*),
       """|local0 => synthetic method copy(t: Int): ks
          |  t => local1
          |  Int => scala/Int#
@@ -6255,7 +6255,7 @@ class LocalSymbolsSuite extends FunSuite {
   test("a local case class that escapes its method, from a classfile") {
     val doc = fromClassfile(escapingCaseClass, escapingCaseClassUse, "U.scala")
     assertNoDiff(
-      infos(doc, escapingHeads: _*),
+      infos(doc, escapingHeads*),
       """|local0 => synthetic method copy(t: Int): ks
          |  t => local1
          |  Int => scala/Int#

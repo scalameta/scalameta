@@ -1,13 +1,13 @@
 package scala.meta.internal.classpath
 
-import org.scalameta.collections.Conversions._
+import org.scalameta.collections.Conversions.*
 import scala.meta.cli.Reporter
 import scala.meta.internal.io.PathIO
 import scala.meta.io.{AbsolutePath, Classpath}
 
 import java.io.IOException
 import java.net.URI
-import java.nio.file._
+import java.nio.file.*
 import java.util.jar.JarFile
 
 import scala.collection.mutable

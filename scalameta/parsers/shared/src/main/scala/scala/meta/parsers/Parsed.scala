@@ -1,12 +1,12 @@
 package scala.meta.parsers
 
-import org.scalameta.adt._
-import scala.meta.inputs._
+import org.scalameta.adt.*
+import scala.meta.inputs.*
 
 trait Parsed[+T] extends Product with Serializable with Metadata.Adt with Equals {
 
   def fold[A](fe: Parsed.Error => A, ft: T => A): A = this match {
-    case x: Parsed.Success[_] => ft(x.tree)
+    case x: Parsed.Success[?] => ft(x.tree)
     case e: Parsed.Error => fe(e)
   }
 

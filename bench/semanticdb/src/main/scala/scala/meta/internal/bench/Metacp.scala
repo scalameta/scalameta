@@ -1,16 +1,16 @@
 package scala.meta.internal.bench
 
-import scala.meta.cli._
-import scala.meta.internal.bench.Metacp._
-import scala.meta.io._
-import scala.meta.metacp._
-import scala.meta.tests.metacp._
+import scala.meta.cli.*
+import scala.meta.internal.bench.Metacp.*
+import scala.meta.io.*
+import scala.meta.metacp.*
+import scala.meta.tests.metacp.*
 
-import java.nio.file._
+import java.nio.file.*
 import java.util.concurrent.TimeUnit
 
-import org.openjdk.jmh.annotations.Mode._
-import org.openjdk.jmh.annotations._
+import org.openjdk.jmh.annotations.*
+import org.openjdk.jmh.annotations.Mode.*
 
 object Metacp {
 

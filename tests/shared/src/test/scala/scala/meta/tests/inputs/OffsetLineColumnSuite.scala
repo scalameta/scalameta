@@ -1,9 +1,9 @@
 package scala.meta.tests
 package inputs
 
-import scala.meta._
+import scala.meta.*
 
-import munit._
+import munit.*
 
 class OffsetLineColumnSuite extends FunSuite {
 
