@@ -40,24 +40,28 @@ object ClassifierImplicits {
 
     type C[U] = Classifier[T, U]
 
-    def is[U](implicit c: C[U]): Boolean = self.exists(c.apply)
-    def isOpt[U](implicit c: C[U]): Boolean = self.forall(c.apply)
+    def is[U](implicit c: C[U]): Boolean = self.nonEmpty && c(self.get)
+    def isOpt[U](implicit c: C[U]): Boolean = self.isEmpty || c(self.get)
 
-    def isAnyOf(cs: C[?]*): Boolean = self.exists(new XtensionClassifiable(_).isAnyOf(cs*))
-    def isAnyOfOpt(cs: C[?]*): Boolean = self.forall(new XtensionClassifiable(_).isAnyOf(cs*))
+    def isAnyOf(cs: C[?]*): Boolean = self.nonEmpty && new XtensionClassifiable(self.get)
+      .isAnyOf(cs*)
+    def isAnyOfOpt(cs: C[?]*): Boolean = self.isEmpty || new XtensionClassifiable(self.get)
+      .isAnyOf(cs*)
 
-    def isAny[U1: C, U2: C]: Boolean = self.exists(new XtensionClassifiable(_).isAny[U1, U2])
-    def isAnyOpt[U1: C, U2: C]: Boolean = self.forall(new XtensionClassifiable(_).isAny[U1, U2])
+    def isAny[U1: C, U2: C]: Boolean = self.nonEmpty && new XtensionClassifiable(self.get)
+      .isAny[U1, U2]
+    def isAnyOpt[U1: C, U2: C]: Boolean = self.isEmpty || new XtensionClassifiable(self.get)
+      .isAny[U1, U2]
 
-    def isAny[U1: C, U2: C, U3: C]: Boolean = self
-      .exists(new XtensionClassifiable(_).isAny[U1, U2, U3])
-    def isAnyOpt[U1: C, U2: C, U3: C]: Boolean = self
-      .forall(new XtensionClassifiable(_).isAny[U1, U2, U3])
+    def isAny[U1: C, U2: C, U3: C]: Boolean = self.nonEmpty && new XtensionClassifiable(self.get)
+      .isAny[U1, U2, U3]
+    def isAnyOpt[U1: C, U2: C, U3: C]: Boolean = self.isEmpty || new XtensionClassifiable(self.get)
+      .isAny[U1, U2, U3]
 
-    def isAny[U1: C, U2: C, U3: C, U4: C]: Boolean = self
-      .exists(new XtensionClassifiable(_).isAny[U1, U2, U3, U4])
-    def isAnyOpt[U1: C, U2: C, U3: C, U4: C]: Boolean = self
-      .forall(new XtensionClassifiable(_).isAny[U1, U2, U3, U4])
+    def isAny[U1: C, U2: C, U3: C, U4: C]: Boolean = self.nonEmpty &&
+      new XtensionClassifiable(self.get).isAny[U1, U2, U3, U4]
+    def isAnyOpt[U1: C, U2: C, U3: C, U4: C]: Boolean = self.isEmpty ||
+      new XtensionClassifiable(self.get).isAny[U1, U2, U3, U4]
 
   }
 
