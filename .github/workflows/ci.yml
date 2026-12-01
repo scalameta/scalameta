@@ -39,6 +39,9 @@ jobs:
           distribution: 'temurin'
       - &cache
         uses: coursier/cache-action@v9
+        with:
+          # a pull request reads main's caches; its own would fill the 10 GB
+          cacheMode: ${{ github.event_name == 'push' && 'write' || 'read' }}
       - &sbt
         uses: sbt/setup-sbt@v1
         with:
