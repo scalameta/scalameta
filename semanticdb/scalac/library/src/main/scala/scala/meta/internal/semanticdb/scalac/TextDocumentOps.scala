@@ -631,7 +631,7 @@ trait TextDocumentOps {
           tryWithin(withinOf(mtree), gsym)
           tryWithin(
             mtree.parent match {
-              case Some(p: m.Member with m.Stat.WithCtor) if p.name eq mtree => withinOf(p.ctor.mods)
+              case Some(p: (m.Member & m.Stat.WithCtor)) if p.name eq mtree => withinOf(p.ctor.mods)
               case _ => null
             },
             gsym.primaryConstructor,
@@ -1051,8 +1051,8 @@ trait TextDocumentOps {
             mtree: m.Tree,
             name: String,
             inBody: Boolean = true, // false when `mtree` didn't come from the body
-        ): m.Member with m.Stat.WithMods = mtree.parent match {
-          case Some(p: m.Member with m.Stat.WithMods with m.Stat.WithTemplate) if (p match {
+        ): m.Member & m.Stat.WithMods = mtree.parent match {
+          case Some(p: (m.Member & m.Stat.WithMods & m.Stat.WithTemplate)) if (p match {
                 case _: m.Pkg.Object => DisplayNames.PackageObject
                 case _ => p.name.value
               }) == name => if (inBody) p else null
@@ -2855,7 +2855,7 @@ object TextDocumentOps {
 
   // a pattern of a val or a var, like `a :: Nil` in `val a :: Nil = xs`
   private def isValPat(mpat: m.Pat): Boolean = mpat.parent match {
-    case Some(p: m.Stat.WithMods with m.Tree.WithPats) => p.pats.contains(mpat)
+    case Some(p: (m.Stat.WithMods & m.Tree.WithPats)) => p.pats.contains(mpat)
     case _ => false
   }
 
