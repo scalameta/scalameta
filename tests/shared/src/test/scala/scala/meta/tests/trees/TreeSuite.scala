@@ -159,6 +159,124 @@ class TreeSuite extends TreeSuiteBase {
     assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
   }
 
+  test("Tree.maybeParse: full implicit list, ParserImplicits") {
+    import ParserImplicits._
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.maybeParse(dialects.Scala3, implicitly).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.reparseAs: full implicit list, ParserImplicits") {
+    import ParserImplicits._
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.reparseAs[Stat](dialects.Scala3, implicitly).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.maybeParse: named implicit list, ParserImplicits") {
+    import ParserImplicits._
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.maybeParse(dialect = dialects.Scala3, parse = implicitly[Parse[Term]]).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.reparseAs: named implicit list, ParserImplicits") {
+    import ParserImplicits._
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.reparseAs[Stat](dialect = dialects.Scala3, parse = implicitly).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.maybeParse: explicit dialect") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.maybeParseWith(dialects.Scala3).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.maybeParse: explicit dialect equivalent to the origin's, implicit one not") {
+    val tree = "foo + bar".parseWith[Term](dialects.Scala213).get
+    implicit val dialect: Dialect = dialects.Scala3
+    assertEquals(tree.maybeParse.get.origin.dialectOpt, Some(dialects.Scala3))
+    assertEquals(tree.maybeParseWith(dialects.Scala213).get, tree)
+  }
+
+  test("Tree.maybeParse: implicit dialect equivalent to the origin's, explicit one not") {
+    val tree = "foo + bar".parseWith[Term](dialects.Scala213).get
+    implicit val dialect: Dialect = dialects.Scala213
+    assertEquals(tree.maybeParse.get, tree)
+    assertEquals(tree.maybeParseWith(dialects.Scala3).get.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.maybeParseAs: explicit dialect, same type") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.maybeParseAsWith[Stat](dialects.Scala3).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.maybeParseAs: explicit dialect, different type") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo".parse[Term].get
+    val obtained = tree.maybeParseAsWith[Type](dialects.Scala3).get
+    assertTree(obtained)(pname("foo"))
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.reparseAs: explicit dialect") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.reparseAsWith[Stat](dialects.Scala3).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.maybeParse: explicit dialect, ParserImplicits") {
+    import ParserImplicits._
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.maybeParseWith(dialects.Scala3).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.maybeParseAs: explicit dialect, same type, ParserImplicits") {
+    import ParserImplicits._
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.maybeParseAsWith[Stat](dialects.Scala3).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.maybeParseAs: explicit dialect, different type, ParserImplicits") {
+    import ParserImplicits._
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo".parse[Term].get
+    val obtained = tree.maybeParseAsWith[Type](dialects.Scala3).get
+    assertTree(obtained)(pname("foo"))
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("Tree.reparseAs: explicit dialect, ParserImplicits") {
+    import ParserImplicits._
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = "foo + bar".parse[Term].get
+    val obtained = tree.reparseAsWith[Stat](dialects.Scala3).get
+    assertTree(obtained)(tree)
+    assertEquals(obtained.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
   test("#4351 copy preserves dialect: scala3-specific tree with inline") {
     implicit val dialect: Dialect = dialects.Scala3
     val tree = Defn

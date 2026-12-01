@@ -101,7 +101,6 @@ class TransformerMacros(val c: Context) extends TransverserMacros {
   def generatedMethods(): Tree =
     q"""
       private def fail(field: String, from: $TreeClass, to: $TreeClass): $NothingClass = {
-        import scala.meta.prettyprinters._
         val errorPrefix = "Invalid transformation of " + field + ": "
         val errorHeader = errorPrefix + from.productPrefix + " -> " + to.productPrefix + ". "
         val errorDetails = "From: " + from.structure + ", to: " + to.structure

@@ -146,6 +146,25 @@ class ParsedSuite extends TreeSuiteBase {
     assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
   }
 
+  test("string, full implicit list, ParserImplicits") {
+    import ParserImplicits._
+    val tree = "a".parse[Term](implicitly, implicitly, dialects.Scala3).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("string, named implicit list, ParserImplicits") {
+    import ParserImplicits._
+    val tree = "a".parse[Term](convert = implicitly, parse = implicitly, dialect = dialects.Scala3)
+      .get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
+  test("string, explicit dialect, ParserImplicits") {
+    import ParserImplicits._
+    val tree = "a".parseWith[Term](dialects.Scala3).get
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
+  }
+
   test("input, explicit dialect") {
     val tree = Input.String("a").parseWith[Term](dialects.Scala3).get
     assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))

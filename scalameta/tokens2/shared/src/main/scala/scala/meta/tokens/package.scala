@@ -1,48 +1,40 @@
 package scala.meta
 
-import scala.meta.internal.tokens.Chars
+package object tokens extends tokens.Api with tokens.DeprecatedApi {
 
-import scala.annotation.tailrec
+  // TODO: drop with its class in a release that breaks binary compatibility
+  @deprecated("Call the extension method directly", ">4.17.4")
+  def TokenExtensions(value: Token): TokenExtensions = new TokenExtensions(value)
 
-package object tokens extends tokens.Api {
-
-  implicit class TokenExtensions(private val value: Token) extends AnyVal {
+  class TokenExtensions(private val self: Token) extends AnyVal {
+    private def ops = new internal.tokens.InternalToken.TokenExtensions(self)
     @inline
-    def isBackquoted: Boolean = value.text.isBackquoted
-
+    def isBackquoted: Boolean = ops.isBackquoted
     @inline
-    def isSymbolicInfixOperator: Boolean = value.isInstanceOf[Token.Ident] &&
-      isIdentSymbolicInfixOperator
-
+    def isSymbolicInfixOperator: Boolean = ops.isSymbolicInfixOperator
     @inline
-    def isIdentSymbolicInfixOperator: Boolean = value.text.isIdentSymbolicInfixOperator
+    def isIdentSymbolicInfixOperator: Boolean = ops.isIdentSymbolicInfixOperator
   }
 
-  implicit class StringExtensions(private val value: String) extends AnyVal {
+  // TODO: drop with its class in a release that breaks binary compatibility
+  @deprecated("import scala.meta.TokenImplicits._", ">4.17.4")
+  def StringExtensions(value: String): StringExtensions = new StringExtensions(value)
 
-    private[meta] def isBackquotedNonEmpty: Boolean = value.head == '`' && value.last == '`'
+  class StringExtensions(private val self: String) extends AnyVal {
+    private def ops = new TokenImplicits.StringExtensions(self)
 
-    def isBackquoted: Boolean = value.nonEmpty && isBackquotedNonEmpty
+    private[meta] def isBackquotedNonEmpty: Boolean = ops.isBackquotedNonEmpty
 
-    def isPatVar: Boolean = value.nonEmpty && value.head.isLower && !isBackquotedNonEmpty
+    def isBackquoted: Boolean = ops.isBackquoted
 
-    private[meta] def isAlphanumIdentifierNonEmpty: Boolean = Chars
-      .isIdentifierStart(value.codePointAt(0))
+    def isPatVar: Boolean = ops.isPatVar
 
-    def isIdentSymbolicNonBackquotedInfixOperator: Boolean = {
-      @tailrec
-      def iter(idx: Int, nonEmpty: Boolean): Boolean = {
-        val ch = value(idx)
-        if (ch == '_') nonEmpty || idx > 0 && iter(idx - 1, false)
-        else Chars.isOperatorPart(ch) && (idx == 0 || iter(idx - 1, true))
-      }
+    private[meta] def isAlphanumIdentifierNonEmpty: Boolean = ops.isAlphanumIdentifierNonEmpty
 
-      val len = value.length
-      len == 0 || iter(len - 1, false)
-    }
+    def isIdentSymbolicNonBackquotedInfixOperator: Boolean =
+      ops.isIdentSymbolicNonBackquotedInfixOperator
 
-    def isIdentSymbolicInfixOperator: Boolean = isBackquoted ||
-      isIdentSymbolicNonBackquotedInfixOperator
+    def isIdentSymbolicInfixOperator: Boolean = ops.isIdentSymbolicInfixOperator
   }
 
 }

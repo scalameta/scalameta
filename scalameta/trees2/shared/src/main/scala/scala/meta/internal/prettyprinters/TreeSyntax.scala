@@ -3,7 +3,7 @@ package internal
 package prettyprinters
 
 import org.scalameta.internal.ScalaCompat.EOL
-import scala.meta.classifiers._
+import scala.meta.TokenImplicits._
 import scala.meta.inputs.Position
 import scala.meta.internal.NullableOps._
 import scala.meta.internal.tokens.Chars._

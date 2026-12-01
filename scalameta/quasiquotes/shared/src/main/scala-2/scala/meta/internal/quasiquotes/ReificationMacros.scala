@@ -68,7 +68,14 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
       if (mode.isTerm) underlyingDialect.unquoteTerm(mode.multiline)
       else underlyingDialect.unquotePat(mode.multiline)
     val skeleton = parseSkeleton(parser, input, dialect)
-    reifySkeleton(skeleton, mode, input)
+    reifySkeleton(skeleton, mode, input, conversionIsDeprecated)
+  }
+
+  // TODO: drop with `Deprecation`
+  private def conversionIsDeprecated: Boolean = c.macroApplication match {
+    case q"$conversion($_).$_.$_[..$_](...$_)" => conversion.symbol.owner !=
+        c.mirror.staticModule("scala.meta.QuasiquoteImplicits").moduleClass
+    case _ => false
   }
 
   private def mkHoles(args: Seq[ReflectTree]) = {
@@ -206,7 +213,12 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
 
   }
 
-  private def reifySkeleton(meta: MetaTree, mode: Mode, input: Input): ReflectTree = {
+  private def reifySkeleton(
+      meta: MetaTree,
+      mode: Mode,
+      input: Input,
+      deprecated: Boolean,
+  ): ReflectTree = {
     val isTerm = mode.isTerm
     val pendingQuasis = mutable.Stack[Quasi]()
     implicit class XtensionQuasiHole(quasi: Quasi) {
@@ -353,13 +365,19 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
         case x: Ident => x.name == sourceName
         case _ => false
       }
-      if (reads)
-        q"""
-          val $sourceName = new $OriginModule.ParsedSource(
-            _root_.scala.meta.inputs.Input.String(${TokensToString.quasi(meta.tokens, input)})
-          )
-        """ :: Nil
-      else Nil
+      val source =
+        if (reads)
+          q"""
+            val $sourceName = new $OriginModule.ParsedSource(
+              _root_.scala.meta.inputs.Input.String(${TokensToString.quasi(meta.tokens, input)})
+            )
+          """ :: Nil
+        else Nil
+      // TODO: drop with `Deprecation`
+      // make the compiler report a deprecation in the client's code
+      if (deprecated)
+        q"_root_.scala.meta.internal.quasiquotes.Deprecation.quasiquoteWithoutImport()" :: source
+      else source
     }
     mode match {
       case _: Mode.Term =>

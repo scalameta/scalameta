@@ -4,7 +4,7 @@ package parsers
 
 import org.scalameta._
 import org.scalameta.invariants.InvariantFailedException
-import scala.meta.classifiers._
+import scala.meta.TokenImplicits._
 import scala.meta.inputs._
 import scala.meta.internal.NullableOps._
 import scala.meta.internal.parsers.Absolutize._
@@ -13,7 +13,6 @@ import scala.meta.internal.prettyprinters.{TreeSyntacticGroup => TSG}
 import scala.meta.internal.tokenizers.DedentedString
 import scala.meta.internal.trees._
 import scala.meta.parsers._
-import scala.meta.prettyprinters._
 import scala.meta.tokens.Token._
 import scala.meta.tokens._
 import scala.meta.trees.Origin

@@ -3095,6 +3095,25 @@ class TokenizerSuite extends BaseTokenizerSuite {
     assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
   }
 
+  test("string, full implicit list, TokenizerImplicits") {
+    import TokenizerImplicits._
+    val tokens = "a".tokenize(implicitly, implicitly, dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("string, named implicit list, TokenizerImplicits") {
+    import TokenizerImplicits._
+    val tokens = "a".tokenize(convert = implicitly, tokenize = implicitly, dialect = dialects.Scala3)
+      .get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
+  test("string, explicit dialect, TokenizerImplicits") {
+    import TokenizerImplicits._
+    val tokens = "a".tokenizeWith(dialects.Scala3).get
+    assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))
+  }
+
   test("input, explicit dialect") {
     val tokens = Input.String("a").tokenizeWith(dialects.Scala3).get
     assertEquals(tokens.map(_.dialect).toSet, Set(dialects.Scala3))

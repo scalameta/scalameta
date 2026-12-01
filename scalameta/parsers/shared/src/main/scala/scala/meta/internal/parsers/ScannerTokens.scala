@@ -1,11 +1,10 @@
 package scala.meta.internal.parsers
 
+import scala.meta.TokenImplicits._
 import scala.meta._
-import scala.meta.classifiers._
 import scala.meta.inputs.Input
 import scala.meta.internal.NullableOps._
 import scala.meta.internal.trees._
-import scala.meta.prettyprinters._
 import scala.meta.tokenizers._
 import scala.meta.tokens.Token._
 import scala.meta.tokens._
