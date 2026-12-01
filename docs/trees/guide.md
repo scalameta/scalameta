@@ -176,24 +176,23 @@ println(buildSbt.parse[Source])
 ```
 
 This error happens because vals are not allowed as top-level statements in
-normal Scala programs. To fix this problem, wrap the input with `dialects.Sbt1`
+normal Scala programs. To fix this problem, use `parseWith` with `dialects.Sbt1`
 
 ```scala mdoc
-println(dialects.Sbt1(buildSbt).parse[Source].get.stats)
+println(buildSbt.parseWith[Source](dialects.Sbt1).get.stats)
 ```
 
 The same solution works for virtual files
 
 ```scala mdoc
 println(
-  dialects.Sbt1(
-    Input.VirtualFile("build.sbt", buildSbt)
-  ).parse[Source].get.stats
+  Input.VirtualFile("build.sbt", buildSbt)
+    .parseWith[Source](dialects.Sbt1).get.stats
 )
 ```
 
-The difference between `dialects.Sbt1(input)` and `parse[Stat]` is that
-`parse[Stat]` does not allow multiple top-level statements
+The difference between `parseWith[Source](dialects.Sbt1)` and `parse[Stat]` is
+that `parse[Stat]` does not allow multiple top-level statements
 
 ```scala mdoc
 println(buildSbt.parse[Stat])
@@ -203,7 +202,7 @@ Note that `dialects.Sbt1` does not accept programs with package declarations
 
 ```scala mdoc
 println(
-  dialects.Sbt1("package library; object Main").parse[Source]
+  "package library; object Main".parseWith[Source](dialects.Sbt1)
 )
 ```
 

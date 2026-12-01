@@ -23,13 +23,18 @@ private[meta] trait Api {
 
   }
 
+  // TODO: drop the dialect tuples in a release that breaks binary compatibility
   implicit class XtensionTokenizersDialectApply(dialect: Dialect) {
+
+    @deprecated("Use input.parseWith(dialect) or input.tokenizeWith(dialect)", ">4.17.4")
     def apply[T](inputLike: T)(implicit convert: Convert[T, Input]): (Dialect, Input) =
       (dialect, convert(inputLike))
+
   }
 
   implicit class XtensionTokenizeDialectInput(dialectInput: (Dialect, Input)) {
 
+    @deprecated("Use input.tokenizeWith(dialect)", ">4.17.4")
     def tokenize(implicit tokenize: Tokenize): Tokenized = {
       val (dialect, input) = dialectInput
       input.tokenizerOptions.getTokenize.apply(input, dialect)
@@ -39,6 +44,7 @@ private[meta] trait Api {
 
   implicit class XtensionTokenizeInputDialect(inputDialect: (Input, Dialect)) {
 
+    @deprecated("Use input.tokenizeWith(dialect)", ">4.17.4")
     def tokenize(implicit tokenize: Tokenize): Tokenized = {
       val (input, dialect) = inputDialect
       (dialect, input).tokenize

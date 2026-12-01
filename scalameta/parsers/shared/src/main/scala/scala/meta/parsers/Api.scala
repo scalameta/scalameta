@@ -21,13 +21,18 @@ private[meta] trait Api {
 
   }
 
+  // TODO: drop the dialect tuples in a release that breaks binary compatibility
   implicit class XtensionParsersDialectInput(dialect: Dialect) {
+
+    @deprecated("Use input.parseWith(dialect) or input.tokenizeWith(dialect)", ">4.17.4")
     def apply[T](inputLike: T)(implicit convert: Convert[T, Input]): (Dialect, Input) =
       (dialect, convert(inputLike))
+
   }
 
   implicit class XtensionParseDialectInput(dialectInput: (Dialect, Input)) {
 
+    @deprecated("Use input.parseWith(dialect)", ">4.17.4")
     def parse[U](implicit parse: Parse[U]): Parsed[U] = {
       val (dialect, input) = dialectInput
       parse.apply(input, dialect)
@@ -37,6 +42,7 @@ private[meta] trait Api {
 
   implicit class XtensionParseInputDialect(inputDialect: (Input, Dialect)) {
 
+    @deprecated("Use input.parseWith(dialect)", ">4.17.4")
     def parse[U](implicit parse: Parse[U]): Parsed[U] = {
       val (input, dialect) = inputDialect
       (dialect, input).parse[U]

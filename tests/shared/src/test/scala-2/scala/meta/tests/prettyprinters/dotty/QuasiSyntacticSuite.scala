@@ -6,7 +6,7 @@ class QuasiSyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
 
   import dialects.Scala3
 
-  test("trait parameters")(assertEquals(Scala3(q"trait T(a: Int)").syntax, "trait T(a: Int)"))
+  test("trait parameters")(assertEquals(q"trait T(a: Int)".syntax, "trait T(a: Int)"))
 
   test("literalTypes") {
     assertEquals(q"val a: 42 = 42".syntax, "val a: 42 = 42")
