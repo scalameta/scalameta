@@ -2124,6 +2124,39 @@ class SyntheticLocalsSuite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  occurrences(
+    "context bounds beside a written implicit parameter with the name of an evidence",
+    """|object ev8 {
+       |  def f[T: Ordering](t: T)(implicit evidence$9: Numeric[T]) = t
+       |  class c[T: Ordering](t: T)(implicit evidence$9: Numeric[T])
+       |}
+       |""".stripMargin,
+    """|[0:7..0:10): ev8 <= _empty_/ev8.
+       |[1:6..1:7): f <= _empty_/ev8.f().
+       |[1:8..1:9): T <= _empty_/ev8.f().[T]
+       |[1:11..1:11):  <= _empty_/ev8.f().(evidence$1)
+       |[1:11..1:19): Ordering => scala/package.Ordering#
+       |[1:21..1:22): t <= _empty_/ev8.f().(t)
+       |[1:24..1:25): T => _empty_/ev8.f().[T]
+       |[1:36..1:46): evidence$9 <= _empty_/ev8.f().(evidence$9)
+       |[1:48..1:55): Numeric => scala/package.Numeric#
+       |[1:56..1:57): T => _empty_/ev8.f().[T]
+       |[1:62..1:63): t => _empty_/ev8.f().(t)
+       |[2:8..2:9): c <= _empty_/ev8.c#
+       |[2:10..2:11): T <= _empty_/ev8.c#[T]
+       |[2:13..2:13):  <= _empty_/ev8.c#`<init>`().(evidence$2)
+       |[2:13..2:13):  <= _empty_/ev8.c#evidence$2.
+       |[2:13..2:21): Ordering => scala/package.Ordering#
+       |[2:23..2:24): t <= _empty_/ev8.c#`<init>`().(t)
+       |[2:23..2:24): t <= _empty_/ev8.c#t.
+       |[2:26..2:27): T => _empty_/ev8.c#[T]
+       |[2:38..2:48): evidence$9 <= _empty_/ev8.c#`<init>`().(evidence$9)
+       |[2:38..2:48): evidence$9 <= _empty_/ev8.c#evidence$9.
+       |[2:50..2:57): Numeric => scala/package.Numeric#
+       |[2:58..2:59): T => _empty_/ev8.c#[T]
+       |""".stripMargin,
+  )
+
   symbols(
     "default argument that refers to a parameter",
     """|object s7 {
@@ -4940,6 +4973,45 @@ class SyntheticLocalsSuite extends SemanticdbSuite {
        |[5:20..5:21): L => local0
        |[5:21..5:21):  => local5
        |[5:24..5:25): e => local3
+       |""".stripMargin,
+  )
+
+  private val ev11Code =
+    """|object ev11 {
+       |  def f(x: Any = { class c[T: Ordering](t: T) { def g = implicitly[Ordering[T]] }; new c(1) }) = x
+       |}
+       |""".stripMargin
+
+  if (ScalaVersion.is213) occurrences(
+    "context bound of a local class in a default argument",
+    ev11Code,
+    """|[0:7..0:11): ev11 <= _empty_/ev11.
+       |[1:6..1:7): f <= _empty_/ev11.f().
+       |[1:8..1:9): x <= _empty_/ev11.f().(x)
+       |[1:11..1:14): Any => scala/Any#
+       |[1:25..1:26): c <= local0
+       |[1:27..1:28): T <= local5
+       |[1:30..1:30):  <= local7
+       |[1:30..1:38): Ordering => scala/package.Ordering#
+       |[1:40..1:41): t <= local1
+       |[1:43..1:44): T => local5
+       |[1:52..1:53): g <= local4
+       |[1:56..1:66): implicitly => scala/Predef.implicitly().
+       |[1:67..1:75): Ordering => scala/package.Ordering#
+       |[1:76..1:77): T => local5
+       |[1:87..1:88): c => local0
+       |[1:88..1:88):  => local3
+       |[1:97..1:98): x => _empty_/ev11.f().(x)
+       |""".stripMargin,
+  )
+
+  if (ScalaVersion.is213) synthetics(
+    "context bound of a local class in a default argument",
+    ev11Code,
+    """|[1:56..1:79): implicitly[Ordering[T]] => *(evidence$1)
+       |  evidence$1 => local2
+       |[1:83..1:91): new c(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
 
