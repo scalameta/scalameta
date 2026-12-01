@@ -5,7 +5,7 @@ import org.scalameta.logger
 import scala.meta.interactive.InteractiveSemanticdb.*
 import scala.meta.internal.semanticdb.Print
 
-import scala.tools.nsc.interactive.Global
+import scala.tools.nsc.interactive.{Global, PresentationCompilerThread}
 
 import munit.FunSuite
 
@@ -569,5 +569,43 @@ class InteractiveSuite extends FunSuite {
       .withDiagnostics(Nil)
     assertEquals(document("-P:semanticdb:diagnostics:off"), document())
   }
+
+  private def compilerThreads: Array[PresentationCompilerThread] = Thread.getAllStackTraces.keySet
+    .toArray().collect { case t: PresentationCompilerThread => t }
+
+  /** the number of compiler threads that outlive `newSuite`, a suite that uses its compiler */
+  private def outliving(newSuite: => FunSuite): Int = {
+    val before = compilerThreads.toSet
+    val fixtures = newSuite.munitFixtures
+    fixtures.foreach(_.apply())
+    val started = compilerThreads.filterNot(before.contains)
+    assertEquals(started.length, 1)
+    fixtures.foreach(_.afterAll())
+    started.foreach(_.join(10000))
+    started.count(_.isAlive)
+  }
+
+  test("the compiler threads of suites whose tests use no compiler") {
+    val before = compilerThreads.toSet
+    List(new InteractiveSuite, new Source3Suite, new PrintSuite).flatMap(_.munitFixtures).foreach {
+      x =>
+        x.beforeAll()
+        x.afterAll()
+    }
+    val obtained = compilerThreads.count(!before.contains(_))
+    assertEquals(obtained, 3)
+  }
+
+  test("the compiler thread of InteractiveSuite, after the suite")(
+    assertEquals(outliving(new InteractiveSuite), 1),
+  )
+
+  test("the compiler thread of Source3Suite, after the suite")(
+    assertEquals(outliving(new Source3Suite), 1),
+  )
+
+  test("the compiler thread of PrintSuite, after the suite")(
+    assertEquals(outliving(new PrintSuite), 1),
+  )
 
 }
