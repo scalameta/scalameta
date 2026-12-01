@@ -18,25 +18,8 @@ object IoImplicits {
     }
 
     def foreach(fn: ClasspathFile => Unit): Unit = {
-      def processEntry(base: AbsolutePath, manifestJar: Option[ClasspathFile]): Unit =
-        if (base.isDirectory) fn(ClasspathFile(base, None, manifestJar))
-        else if (base.isFile) PathIO.fileExtension(base.toNIO) match {
-          case ".jar" => FileIO.withJarFileSystem(base, create = false, close = true) { root =>
-              val classpathFile =
-                ClasspathFile(root, enclosingJar = Some(base), enclosingManifestJar = manifestJar)
-              fn(classpathFile)
-              root.toManifest.foreach { manifest =>
-                val classpathAttr = manifest.getMainAttributes.getValue("Class-Path")
-                if (classpathAttr != null) classpathAttr.split(" ").foreach { relativePath =>
-                  val jar = base.resolveSibling(_ => relativePath)
-                  processEntry(jar, manifestJar = Some(classpathFile))
-                }
-              }
-            }
-          case _ => sys.error(s"Expected jar file, obtained $base")
-        }
-        else ()
-      cp.entries.foreach(entry => processEntry(entry, manifestJar = None))
+      val walk = new ClasspathWalk(fn)
+      cp.entries.foreach(walk.walk(_, None))
     }
 
   }
@@ -66,6 +49,27 @@ object IoImplicits {
     def delete(): Unit = FileIO.delete(path)
     def mkdir(): Unit = FileIO.mkdir(path)
     def mkdirs(): Unit = FileIO.mkdirs(path)
+
+  }
+
+  private final class ClasspathWalk(fn: ClasspathFile => Unit)
+      extends ManifestWalk[Option[ClasspathFile]] {
+
+    override protected def visitDir(dir: AbsolutePath, manifestJar: Option[ClasspathFile]): Unit =
+      fn(ClasspathFile(dir, None, manifestJar))
+
+    override protected def visitJar(jar: AbsolutePath, manifestJar: Option[ClasspathFile])(
+        follow: (Manifest, Option[ClasspathFile]) => Unit,
+    ): Unit = PathIO.fileExtension(jar.toNIO) match {
+      case PathIO.JarExtension => FileIO
+          .withJarFileSystem(jar, create = false, close = true) { root =>
+            val classpathFile =
+              ClasspathFile(root, enclosingJar = Some(jar), enclosingManifestJar = manifestJar)
+            fn(classpathFile)
+            root.toManifest.foreach(follow(_, Some(classpathFile)))
+          }
+      case _ => sys.error(s"Expected jar file, obtained $jar")
+    }
 
   }
 

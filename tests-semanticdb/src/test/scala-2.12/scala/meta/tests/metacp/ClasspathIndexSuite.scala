@@ -318,7 +318,7 @@ class ClasspathIndexSuite extends FunSuite {
       """|A.class: lib/a.jar
          |B.class: lib/b.jar
          |C.class: lib/c.jar
-         |D.class: lib/D.class
+         |D.class: -
          |""".stripMargin,
     )
     assertNoDiff(err, "")
@@ -331,7 +331,7 @@ class ClasspathIndexSuite extends FunSuite {
     assertNoDiff(
       found,
       """|A.class: lib/a.jar
-         |D.class: lib/D.class
+         |D.class: -
          |""".stripMargin,
     )
     assertNoDiff(err, "")
@@ -346,7 +346,7 @@ class ClasspathIndexSuite extends FunSuite {
       found,
       """|A.class: lib/a.jar
          |B.class: lib/b.jar
-         |D.class: lib/D.class
+         |D.class: -
          |""".stripMargin,
     )
     assertNoDiff(err, "")

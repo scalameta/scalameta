@@ -163,18 +163,8 @@ class Main(reporter: Reporter)(implicit settings: Settings) {
       else
         try jar.getManifest
         finally jar.close()
-    val classPath =
-      if (null eq manifest) null else manifest.getMainAttributes.getValue(Attributes.Name.CLASS_PATH)
-    if (null eq classPath) Nil
-    else {
-      val dir = path.toNIO.getParent
-      val res = List.newBuilder[AbsolutePath]
-      classPath.split(" ").foreach { x =>
-        val absPath = AbsolutePath(dir.resolve(x))
-        if (absPath.isFile || absPath.isDirectory) res += absPath
-      }
-      res.result()
-    }
+    ManifestLinks(path.toNIO, manifest).map(AbsolutePath(_)).filter(x => x.isFile || x.isDirectory)
+      .toList
   }
 
   private def saveInfoVisitor(
