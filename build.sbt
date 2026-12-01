@@ -558,7 +558,7 @@ def testsJvmSettings = Def.settings(
     { if (isScala3.value) Nil else Seq("org.scala-lang" % "scala-library" % scalaVersion.value) },
   libraryDependencies ++=
     { if (!isScala3.value) List("org.scala-lang" % "scala-reflect" % scalaVersion.value) else Nil },
-  dependencyOverrides += "org.scala-lang.modules" %% "scala-xml" % "2.4.0",
+  dependencyOverrides += "org.scala-lang.modules" %% "scala-xml" % "2.5.0",
   libraryDependencies ++= {
     if (isScala213.value) List(
       "org.scala-lang" % "scala-compiler" % scalaVersion.value % Test,
