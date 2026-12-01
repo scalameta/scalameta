@@ -5,20 +5,22 @@ import org.scalameta.logger
 import scala.meta.interactive.InteractiveSemanticdb.*
 import scala.meta.internal.semanticdb.Print
 
-import scala.tools.nsc.interactive.{Global, PresentationCompilerThread}
+import scala.tools.nsc.interactive.PresentationCompilerThread
 
 import munit.FunSuite
 
 class InteractiveSuite extends FunSuite {
 
   val option = "-Ywarn-unused:imports"
-  val compiler: Global = newCompiler(scalacOptions = option :: Nil)
+  private val compiler = new CompilerFixture(option)
+
+  override def munitFixtures: Seq[Fixture[?]] = List(compiler)
 
   def check(original: String, expected: String, compat: (ScalaVersion.Version, String)*)(implicit
       loc: munit.Location,
   ): Unit = test(logger.revealWhitespace(original)) {
     val options = List("-P:semanticdb:synthetics:on", "-P:semanticdb:text:on")
-    val document = toTextDocument(compiler, original, options)
+    val document = toTextDocument(compiler(), original, options)
     val format = scala.meta.metap.Format.Detailed
     val syntax = Print.document(format, document)
     val expectedCompat = ScalaVersion.getExpected(compat, expected)
@@ -560,12 +562,12 @@ class InteractiveSuite extends FunSuite {
   }
 
   test("diagnostics:off") {
-    val document = toTextDocument(compiler, unusedImport, List("-P:semanticdb:diagnostics:off"))
+    val document = toTextDocument(compiler(), unusedImport, List("-P:semanticdb:diagnostics:off"))
     assertEquals(document.diagnostics.map(_.message).toList, Nil)
   }
 
   test("diagnostics:off, the rest of the document") {
-    def document(options: String*) = toTextDocument(compiler, unusedImport, options.toList)
+    def document(options: String*) = toTextDocument(compiler(), unusedImport, options.toList)
       .withDiagnostics(Nil)
     assertEquals(document("-P:semanticdb:diagnostics:off"), document())
   }
@@ -593,19 +595,19 @@ class InteractiveSuite extends FunSuite {
         x.afterAll()
     }
     val obtained = compilerThreads.count(!before.contains(_))
-    assertEquals(obtained, 3)
+    assertEquals(obtained, 0)
   }
 
   test("the compiler thread of InteractiveSuite, after the suite")(
-    assertEquals(outliving(new InteractiveSuite), 1),
+    assertEquals(outliving(new InteractiveSuite), 0),
   )
 
   test("the compiler thread of Source3Suite, after the suite")(
-    assertEquals(outliving(new Source3Suite), 1),
+    assertEquals(outliving(new Source3Suite), 0),
   )
 
   test("the compiler thread of PrintSuite, after the suite")(
-    assertEquals(outliving(new PrintSuite), 1),
+    assertEquals(outliving(new PrintSuite), 0),
   )
 
 }

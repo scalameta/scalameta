@@ -5140,8 +5140,9 @@ class LocalSymbolsSuite extends FunSuite {
          |""".stripMargin
     val pc = InteractiveSemanticdb.newCompiler()
     val options = List("-P:semanticdb:synthetics:on")
-    val doc = InteractiveSemanticdb.toTextDocument(pc, code, options)
-    pc.askShutdown()
+    val doc =
+      try InteractiveSemanticdb.toTextDocument(pc, code, options)
+      finally pc.askShutdown()
     assertNoDiff(
       section(doc, "Synthetics"),
       """|[1:10..1:16) => *.apply[Class[?0]]
