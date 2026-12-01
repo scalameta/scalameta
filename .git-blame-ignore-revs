@@ -24,3 +24,6 @@ b18e2594d5d79cf5c92575daa9bec66aa8552641
 # scalafmt: enable top-level-statement blanks
 684d02fb8f571e20c2f9970666d6fd9a7bab72de
 f4c392347dfb01419b2c9135f04c35eae0dd7484
+
+# scalafmt: use scala212source3 and its new syntax
+ed60a552fc0350dba3f700dd0b9a7a69e9a90892
