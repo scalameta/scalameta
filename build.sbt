@@ -911,8 +911,9 @@ lazy val mergeSettings = Def.settings(
 
 lazy val protobufSettings = Def.settings(
   // sbt 2 puts managed sources in the sources jar already, and adding them duplicates the entries
-  Compile / PB.targets :=
-    Seq(scalapbTarget(Def.setting((Compile / sourceManaged).value / "protobuf")).value),
+  Compile / PB.targets := Seq(
+    scalapbTarget(scalapbVersion, Def.setting((Compile / sourceManaged).value / "protobuf")).value,
+  ),
   Compile / PB.protoSources := Seq(SemanticdbProtoDir),
   PB.additionalDependencies := Nil,
   libraryDependencies ++= {

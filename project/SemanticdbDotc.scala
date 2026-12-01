@@ -17,6 +17,9 @@ object SemanticdbDotc {
   /** The configuration in which sbt-protoc runs ScalaPB. sbt does not compile its output. */
   val DotcGen = config("dotcgen").extend(Compile).hide
 
+  /** The ScalaPB version whose traits the module adapts, and whose output DotcRewriter edits. */
+  private val DotcScalapbVersion = Def.setting("0.11.20")
+
   private val dotcGenDir = Def.setting(target.value / "dotcgen")
 
   /** Copies the schema, with the module's own ScalaPB options in place of the schema's. */
@@ -81,7 +84,7 @@ object SemanticdbDotc {
     Test / scalacOptions := scalacOptions.value,
     Compile / unmanagedSourceDirectories += (Compile / sourceDirectory).value / "generated",
     libraryDependencies ++= Seq(
-      "com.thesamet.scalapb" %% "scalapb-runtime" % scalapbVersion.value % "protobuf",
+      "com.thesamet.scalapb" %% "scalapb-runtime" % DotcScalapbVersion.value % "protobuf",
       "org.scalameta" %% "munit" % munit.sbtmunit.BuildInfo.munitVersion % Test,
     ),
     inConfig(DotcGen)(Def.settings(
@@ -89,7 +92,8 @@ object SemanticdbDotc {
       PB.protoSources := Seq(dotcGenDir.value / "proto"),
       // leave out the schema directory of semanticdb-shared, a test dependency
       PB.includePaths := PB.protoSources.value :+ PB.externalIncludePath.value,
-      PB.targets := Seq(scalapbTarget(Def.setting(dotcGenDir.value / "scala")).value),
+      PB.targets :=
+        Seq(scalapbTarget(DotcScalapbVersion, Def.setting(dotcGenDir.value / "scala")).value),
     )),
     inConfig(Test)(BuildInfoPlugin.buildInfoDefaultSettings),
     BuildInfoPlugin.buildInfoScopedSettings(Test),
