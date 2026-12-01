@@ -13,7 +13,8 @@ object ScalaPB {
    */
   def getScalapbVersion(ver: String) = VersionNumber(ver).numbers match {
     case Seq(2, 13, patch, _*) if patch < 16 => "0.11.17"
-    case _ => "0.11.20"
+    case Seq(2, 13, patch, _*) if patch < 18 => "0.11.20"
+    case _ => "0.11.21"
   }
 
   def scalapbVersion = Def.setting(getScalapbVersion(scalaVersion.value))
