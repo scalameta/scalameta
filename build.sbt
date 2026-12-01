@@ -369,7 +369,7 @@ lazy val common2 = projectMatrix.in(file("scalameta/common2")).settings(
 lazy val common = projectMatrix.in(file("scalameta/common")).settings(
   moduleName := "common",
   sharedSettings,
-  libraryDependencies += "com.lihaoyi" %% "sourcecode" % "0.4.4",
+  libraryDependencies += "com.lihaoyi" %% "sourcecode" % "0.4.6",
   description := "Bag of private and public helpers used in scalameta APIs and implementations",
   enableMacros,
 ).crossAllPublished(TestedScalaVersions, PublishedScalaVersions).dependsOn(common2)
