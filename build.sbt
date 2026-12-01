@@ -350,12 +350,14 @@ lazy val semanticdbMetacp = projectMatrix.in(file("semanticdb/metacp")).settings
 
 /* ============== CODEGEN FOR SCALA 3 QUASIQUOTES, TRANSVERSERS ============= */
 lazy val scala3TreeLiftsMacro = projectMatrix.in(file("scala3-tree-lifts/macro"))
-  .settings(enableMacros, nonPublishableSettings).crossJvm(Seq(PublishedScala213))
+  .settings(enableMacros, nonPublishableSettings, source3Settings).crossJvm(Seq(PublishedScala213))
   .dependsOn(trees, common)
 
-lazy val scala3TreeLiftsCodeGen = projectMatrix.in(file("scala3-tree-lifts/impl"))
-  .settings(libraryDependencies += "com.github.scopt" %% "scopt" % "4.1.0", nonPublishableSettings)
-  .crossJvm(Seq(PublishedScala213)).dependsOn(scala3TreeLiftsMacro)
+lazy val scala3TreeLiftsCodeGen = projectMatrix.in(file("scala3-tree-lifts/impl")).settings(
+  libraryDependencies += "com.github.scopt" %% "scopt" % "4.1.0",
+  nonPublishableSettings,
+  source3Settings,
+).crossJvm(Seq(PublishedScala213)).dependsOn(scala3TreeLiftsMacro)
 
 /* ======================== SCALAMETA ======================== */
 lazy val common2 = projectMatrix.in(file("scalameta/common2")).settings(
@@ -528,7 +530,8 @@ lazy val semanticdbIntegration = projectMatrix.in(file("semanticdb/integration")
 ).dependsOn(semanticdbIntegrationMacros, semanticdbScalacPlugin)
 
 lazy val semanticdbIntegrationMacros = projectMatrix.in(file("semanticdb/integration-macros"))
-  .settings(sharedBaseSettings, nonPublishableSettings, enableMacros).crossFullJvm(AllScala2Versions)
+  .settings(sharedBaseSettings, nonPublishableSettings, enableMacros, source3Settings)
+  .crossFullJvm(AllScala2Versions)
 
 lazy val testkit = projectMatrix.in(file("scalameta/testkit")).settings(
   moduleName := "testkit",
@@ -783,6 +786,7 @@ lazy val sharedSettings = Def.settings(
   scalacOptions ++= { if (isScala212.value) Nil else List("-Xfatal-warnings") },
   scalacOptions ++= { if (isScala212.value) List("-language:higherKinds") else Nil },
   scalacOptions ++= { if (isScala213.value) List("-Wconf:cat=deprecation:is") else Nil },
+  source3Settings,
   scalacOptions ++= {
     val loader = scalaInstance.value.loader
     val noInline = // scalac runs in sbt's JVM and reads that JDK's classes
@@ -809,6 +813,10 @@ lazy val sharedSettings = Def.settings(
   },
   scalacOptions ++= unusedOptions.value,
 )
+
+lazy val source3Settings = Def.settings(scalacOptions ++= {
+  if (isScala3.value) Nil else List("-Xsource:3")
+})
 
 def copyAssemblyJar = Def.task {
   val fatJar = crossTarget.value / (assembly / assemblyJarName).value
