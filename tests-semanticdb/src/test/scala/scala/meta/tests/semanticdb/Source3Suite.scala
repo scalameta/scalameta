@@ -5,15 +5,15 @@ import org.scalameta.logger
 import scala.meta.interactive.InteractiveSemanticdb.*
 import scala.meta.internal.semanticdb.Print
 
-import scala.tools.nsc.interactive.Global
-
 import munit.FunSuite
 
 class Source3Suite extends FunSuite {
 
   override def munitIgnore: Boolean = !ScalaVersion.isSupported(minimal212 = 14, minimal213 = 6)
 
-  val compiler: Global = newCompiler(scalacOptions = "-Xsource:3" :: Nil)
+  private val compiler = new CompilerFixture("-Xsource:3")
+
+  override def munitFixtures: Seq[Fixture[?]] = List(compiler)
 
   def check(
       original: String,
@@ -21,7 +21,7 @@ class Source3Suite extends FunSuite {
       compat: List[(ScalaVersion.Version, String)] = List.empty,
   )(implicit loc: munit.Location): Unit = test(logger.revealWhitespace(original)) {
     val options = List("-P:semanticdb:synthetics:on", "-P:semanticdb:text:on")
-    val document = toTextDocument(compiler, original, options)
+    val document = toTextDocument(compiler(), original, options)
     val format = scala.meta.metap.Format.Detailed
     val syntax = Print.document(format, document)
     val expectedCompat = ScalaVersion.getExpected(compat, expected)

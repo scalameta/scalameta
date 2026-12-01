@@ -14,7 +14,9 @@ abstract class PrintSuiteBase extends FunSuite {
 
   val symtab = GlobalSymbolTable(Library.scalaLibrary.classpath(), includeJdk = true)
 
-  val compiler = InteractiveSemanticdb.newCompiler()
+  private val compiler = new CompilerFixture
+
+  override def munitFixtures: Seq[Fixture[?]] = List(compiler)
 
   val printerSymtab: PrinterSymtab = new PrinterSymtab {
     override def info(symbol: String): Option[SymbolInformation] = symtab.info(symbol)
@@ -28,7 +30,7 @@ $original
 }
 """.stripMargin
     val doc = InteractiveSemanticdb.toTextDocument(
-      compiler = compiler,
+      compiler = compiler(),
       code = wrapped,
       options = List("-P:semanticdb:synthetics:on", "-P:semanticdb:text:on"),
     )
