@@ -104,12 +104,16 @@ object ClasspathIndex {
 
     override protected def enter(mp: Entry, chain: List[Entry]): Boolean = {
       val dup = mp.find(chain)
-      if (null eq dup) enteredJars.add(mp.path)
+      if (null eq dup) enteredJars.add(mp.key)
       else {
         if (null ne reporter) { // cycle in manifest Class-Path references
-          val cycle = (mp :: chain.takeWhile(_ ne dup) ::: dup :: Nil).reverseIterator
-            .map(_.path.getFileName).mkString(" -> ")
-          reporter.err.println(s"warning: classpath cycle detected in manifest Class-Path: $cycle")
+          val sb = new StringBuilder()
+          sb.append("warning: classpath cycle detected in manifest Class-Path: ")
+            .append(mp.path.getFileName)
+          chain.iterator.takeWhile(_ ne dup)
+            .foreach(x => sb.append(" <- ").append(x.path.getFileName))
+          sb.append(" <- ").append(dup.path.getFileName)
+          reporter.err.println(sb.result())
         }
         false
       }

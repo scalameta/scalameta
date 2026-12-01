@@ -2,6 +2,7 @@ package scala.meta.internal.io
 
 import scala.meta.io.AbsolutePath
 
+import java.io.IOException
 import java.nio.file.Path
 import java.util.jar.Manifest
 
@@ -58,9 +59,18 @@ private[meta] object ManifestWalk {
 
   private[meta] class Entry(val path: Path) {
 
+    /**
+     * Returns the same path for every spelling of the jar's directory that the system can resolve.
+     * A symlink to a jar has a path of its own, because `ManifestLinks` resolves the links beside
+     * it.
+     */
+    private[meta] lazy val key: Path =
+      try path.getParent.toRealPath().resolve(path.getFileName)
+      catch { case _: IOException => path }
+
     @tailrec
     final def find(chain: List[Entry]): Entry = chain match {
-      case head :: rest => if (path != head.path) find(rest) else head
+      case head :: rest => if (key != head.key) find(rest) else head
       case _ => null
     }
 

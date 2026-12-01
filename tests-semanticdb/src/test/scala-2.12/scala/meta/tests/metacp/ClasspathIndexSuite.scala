@@ -81,7 +81,7 @@ class ClasspathIndexSuite extends FunSuite {
     val (index, err) = load()
     assert(index.getClassfile("A.class").isDefined)
     assert(err.startsWith("warning: classpath cycle detected"), err)
-    assert(err.endsWith("self-ref.jar -> self-ref.jar\n"), err)
+    assert(err.endsWith("self-ref.jar <- self-ref.jar\n"), err)
   }
 
   test("mutually-referencing jars") {
@@ -89,7 +89,7 @@ class ClasspathIndexSuite extends FunSuite {
     def load() = indexResource("/cycle-a.jar")
     val (_, err) = load()
     assert(err.startsWith("warning: classpath cycle detected"), err)
-    assert(err.endsWith("cycle-b.jar -> cycle-c.jar -> cycle-b.jar\n"), err)
+    assert(err.endsWith("cycle-b.jar <- cycle-c.jar <- cycle-b.jar\n"), err)
   }
 
   test("shared (diamond) Class-Path reference") {
@@ -158,7 +158,7 @@ class ClasspathIndexSuite extends FunSuite {
     jar(root.resolve("b.jar"), "c.jar")("B.class")
     jar(root.resolve("c.jar"), "a.jar")("C.class")
     val (_, err) = index(root, a)()
-    assertNoDiff(err, warning("a.jar -> b.jar -> c.jar -> a.jar"))
+    assertNoDiff(err, warning("a.jar <- c.jar <- b.jar <- a.jar"))
   }
 
   tmp.test("jar with two links that each close a cycle") { root =>
@@ -173,7 +173,7 @@ class ClasspathIndexSuite extends FunSuite {
          |C.class: c.jar
          |""".stripMargin,
     )
-    assertNoDiff(err, warning("a.jar -> b.jar -> a.jar") + warning("a.jar -> c.jar -> a.jar"))
+    assertNoDiff(err, warning("a.jar <- b.jar <- a.jar") + warning("a.jar <- c.jar <- a.jar"))
   }
 
   tmp.test("cycle of two jars spelled with `..`") { root =>
@@ -186,7 +186,7 @@ class ClasspathIndexSuite extends FunSuite {
           |B.class: lib$long/../app$long/b.jar
           |""".stripMargin,
     )
-    assertNoDiff(err, "")
+    assertNoDiff(err, warning("a.jar <- b.jar <- a.jar"))
   }
 
   tmp.test("links after the ones of a cycle spelled with `..`") { root =>
@@ -201,9 +201,9 @@ class ClasspathIndexSuite extends FunSuite {
      */
     val Array(c, d, x) = found.replaceAll(s"(lib$long/../app$long/../)+", "cycle/")
       .replaceAll("X.class: cycle/.*", "X.class: cycle/").split('\n')
-    assertEquals(c, s"C.class: cycle/lib$long/c.jar")
-    assertEquals(d, s"D.class: cycle/lib$long/../app$long/d.jar")
-    assertEquals(x, "X.class: cycle/")
+    assertEquals(c, s"C.class: lib$long/c.jar")
+    assertEquals(d, s"D.class: lib$long/../app$long/d.jar")
+    assertEquals(x, s"X.class: lib$long/../app$long/d.jar")
   }
 
   tmp.test("cycle of two jars spelled with `./`") { root =>
@@ -216,14 +216,14 @@ class ClasspathIndexSuite extends FunSuite {
           |B.class: ${dots}b.jar
           |""".stripMargin,
     )
-    assertNoDiff(err, "")
+    assertNoDiff(err, warning("a.jar <- b.jar <- a.jar"))
   }
 
   tmp.test("jar that links itself with `./`") { root =>
     val a = jar(root.resolve("a.jar"), s"${dots}a.jar")("A.class")
     val (found, err) = index(root, a)("A.class")
     assertNoDiff(found, "A.class: a.jar")
-    assertNoDiff(err, "")
+    assertNoDiff(err, warning("a.jar <- a.jar"))
   }
 
   tmp.test("two spellings of a link to a jar that links itself") { root =>
@@ -232,14 +232,14 @@ class ClasspathIndexSuite extends FunSuite {
     jar(root.resolve("lib/c.jar"), "c.jar")("C.class")
     val (found, err) = index(root, a)("C.class")
     assertNoDiff(found, "C.class: lib/c.jar")
-    assertNoDiff(err, warning("c.jar -> c.jar") * 2)
+    assertNoDiff(err, warning("c.jar <- c.jar"))
   }
 
   tmp.test("two spellings of a jar that links itself") { root =>
     val a = jar(root.resolve("lib/a.jar"), "a.jar")("A.class")
     val (found, err) = index(root, a, root.resolve("lib/../lib/a.jar"))("A.class")
     assertNoDiff(found, "A.class: lib/a.jar")
-    assertNoDiff(err, warning("a.jar -> a.jar") * 2)
+    assertNoDiff(err, warning("a.jar <- a.jar"))
   }
 
   tmp.test("jar listed twice") { root =>
@@ -252,7 +252,7 @@ class ClasspathIndexSuite extends FunSuite {
          |B.class: b.jar
          |""".stripMargin,
     )
-    assertNoDiff(err, warning("b.jar -> b.jar"))
+    assertNoDiff(err, warning("b.jar <- b.jar"))
   }
 
   tmp.test("symlink to a jar that links it") { root =>

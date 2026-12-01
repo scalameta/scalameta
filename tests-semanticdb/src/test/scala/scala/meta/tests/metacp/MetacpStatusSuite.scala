@@ -653,7 +653,7 @@ class MetacpStatusSuite extends FunSuite {
     assertNoDiff(stdout, status(in -> s"$out/a.jar"))
     assertNoDiff(
       stderr,
-      "warning: classpath cycle detected in manifest Class-Path: a.jar -> b.jar -> a.jar",
+      "warning: classpath cycle detected in manifest Class-Path: a.jar <- b.jar <- a.jar",
     )
     assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar")))
     assertEquals(classPath(out.resolve("b.jar")), Right(Some("a.jar")))
@@ -1445,7 +1445,7 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-cycle-updir")
     val (stdout, stderr) = metacp(parse(out, in))
     assertNoDiff(stdout, status(in -> s"$out/a.jar"))
-    assertNoDiff(stderr, "")
+    assertNoDiff(stderr, cycle("a.jar <- b.jar <- a.jar"))
     assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar")))
     assertEquals(classPath(out.resolve("b.jar")), Right(Some("a.jar")))
   }
@@ -1457,7 +1457,7 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-cycle-dots")
     val (stdout, stderr) = metacp(parse(out, in))
     assertNoDiff(stdout, status(in -> s"$out/a.jar"))
-    assertNoDiff(stderr, "")
+    assertNoDiff(stderr, cycle("a.jar <- b.jar <- a.jar"))
     assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar")))
     assertEquals(classPath(out.resolve("b.jar")), Right(Some("a.jar")))
   }
@@ -1470,7 +1470,7 @@ class MetacpStatusSuite extends FunSuite {
     val out = tmp.resolve("out-spellings")
     val (stdout, stderr) = metacp(parse(out, in))
     assertNoDiff(stdout, status(in -> s"$out/a.jar"))
-    assertNoDiff(stderr, cycle("c.jar -> c.jar") * 2)
+    assertNoDiff(stderr, cycle("c.jar <- c.jar"))
     assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar c.jar")))
     assertEquals(classPath(out.resolve("b.jar")), Right(Some("c.jar")))
     assertEquals(classPath(out.resolve("c.jar")), Right(Some("c.jar")))
