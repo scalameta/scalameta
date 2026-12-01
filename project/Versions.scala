@@ -54,7 +54,10 @@ object Versions {
   val PublishedScala212ForJS = releases(Scala212Versions).last
   val PublishedScala213ForJS = releases(Scala213Versions).last
   val PublishedScala212ForNative = releases(Scala212Versions).head
-  val PublishedScala213ForNative = releases(Scala213Versions).head
+
+  /** For SIP-51, the earliest release not older than the scala-library of nativelib. */
+  val PublishedScala213ForNative = releases(Scala213Versions)
+    .find(sbt.VersionNumber(_)._3.exists(_ >= 18)).get
 
   val AllScala2Versions = Scala213Versions ++ Scala212Versions
 

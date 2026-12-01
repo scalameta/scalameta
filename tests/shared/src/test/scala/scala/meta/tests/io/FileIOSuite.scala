@@ -383,7 +383,6 @@ class FileIOSuite extends FunSuite {
     val expected =
       if (isJS) "scala.scalajs.js.JavaScriptException: " +
         "Error: ENOENT: no such file or directory, mkdir '<root>/a/b'"
-      else if (isNative) "java.io.IOException"
       else "java.nio.file.NoSuchFileException: <root>/a/b"
     assertNoDiff(show(root)(FileIO.mkdir(root.resolve("a/b").toNIO)), PathIO.fromUnix(expected))
   }
@@ -393,7 +392,6 @@ class FileIOSuite extends FunSuite {
     val expected =
       if (isJS) "scala.scalajs.js.JavaScriptException: " +
         "Error: EEXIST: file already exists, mkdir '<root>/a'"
-      else if (isNative) "()"
       else "java.nio.file.FileAlreadyExistsException: <root>/a"
     assertNoDiff(show(root)(FileIO.mkdir(root.resolve("a").toNIO)), PathIO.fromUnix(expected))
   }
@@ -404,7 +402,6 @@ class FileIOSuite extends FunSuite {
     val expected =
       if (isJS) "scala.scalajs.js.JavaScriptException: " +
         "Error: EEXIST: file already exists, mkdir '<root>/a'"
-      else if (isNative) "java.nio.file.DirectoryNotEmptyException: <root>/a"
       else "java.nio.file.FileAlreadyExistsException: <root>/a"
     assertNoDiff(show(root)(FileIO.mkdir(root.resolve("a").toNIO)), PathIO.fromUnix(expected))
   }

@@ -574,7 +574,6 @@ def testsJsSettings = Def.settings( // JS for tests
 
 def testsNativeSettings = Def.settings( // Native for tests
   nativeConfig ~= { _.withMode(scalanative.build.Mode.debug).withLinkStubs(true) },
-  allowUnsafeScalaLibUpgrade := true, // Scala Native needs a newer scala-library
 )
 
 lazy val tests = projectMatrix.in(file("tests")).settings(testsSettings)
