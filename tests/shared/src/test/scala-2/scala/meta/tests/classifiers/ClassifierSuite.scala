@@ -17,6 +17,8 @@ object MyToken {
 
 class MyIdent extends MyToken
 
+class MyLit extends MyToken
+
 trait Manual
 
 object Manual {
@@ -38,6 +40,13 @@ object Auto1 {
 @classifier
 trait Auto2 {
   def unapply(x: MyToken): Boolean = x.isInstanceOf[MyIdent]
+}
+
+@classifier
+trait Lit
+
+object Lit {
+  def unapply(x: MyToken): Boolean = x.isInstanceOf[MyLit]
 }
 
 class ClassifierSuite extends FunSuite {
@@ -96,6 +105,34 @@ class ClassifierSuite extends FunSuite {
     assert(ident2.is[Manual])
     assert(ident2.is[Auto1])
     assert(ident2.is[Auto2])
+  }
+
+  test("classifiable option") {
+    import scala.meta.ClassifierImplicits.*
+
+    def check(
+        x: Option[MyToken],
+    )(is: Boolean, isOpt: Boolean, any: Boolean, anyOpt: Boolean)(implicit loc: Location): Unit = {
+      assertEquals(x.is[Manual], is)
+      assertEquals(x.isOpt[Manual], isOpt)
+      val manual = implicitly[Classifier[MyToken, Manual]]
+      val lit = implicitly[Classifier[MyToken, Lit]]
+      assertEquals(x.isAnyOf(), false)
+      assertEquals(x.isAnyOfOpt(), x.isEmpty)
+      assertEquals(x.isAnyOf(manual, lit), any)
+      assertEquals(x.isAnyOfOpt(manual, lit), anyOpt)
+      assertEquals(x.isAny[Manual, Lit], any)
+      assertEquals(x.isAnyOpt[Manual, Lit], anyOpt)
+      assertEquals(x.isAny[Manual, Auto1, Lit], any)
+      assertEquals(x.isAnyOpt[Manual, Auto1, Lit], anyOpt)
+      assertEquals(x.isAny[Manual, Auto1, Auto2, Lit], any)
+      assertEquals(x.isAnyOpt[Manual, Auto1, Auto2, Lit], anyOpt)
+    }
+
+    check(None)(is = false, isOpt = true, any = false, anyOpt = true)
+    check(Some(new MyIdent))(is = true, isOpt = true, any = true, anyOpt = true)
+    check(Some(new MyLit))(is = false, isOpt = false, any = true, anyOpt = true)
+    check(Some(new MyToken {}))(is = false, isOpt = false, any = false, anyOpt = false)
   }
 
 }
