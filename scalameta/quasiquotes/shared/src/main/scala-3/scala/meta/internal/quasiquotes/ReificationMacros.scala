@@ -94,22 +94,29 @@ object ReificationMacros {
   def unapplyImpl(using
       Quotes,
   )(scCallExpr: Expr[QuasiquoteUnapply], scrutineeExpr: Expr[Any]): Expr[Any] =
-    val (stringContext, quasiquoteType) = scCallExpr match
-      case '{ ($sc: StringContext).q } => (sc, QuasiquoteType.Stat)
-      case '{ ($sc: StringContext).param } => (sc, QuasiquoteType.TermParam)
-      case '{ ($sc: StringContext).t } => (sc, QuasiquoteType.Type)
-      case '{ ($sc: StringContext).tparam } => (sc, QuasiquoteType.TypeParam)
-      case '{ ($sc: StringContext).p } => (sc, QuasiquoteType.CaseOrPattern)
-      case '{ ($sc: StringContext).init } => (sc, QuasiquoteType.Init)
-      case '{ ($sc: StringContext).self } => (sc, QuasiquoteType.Self)
-      case '{ ($sc: StringContext).template } => (sc, QuasiquoteType.Template)
-      case '{ ($sc: StringContext).mod } => (sc, QuasiquoteType.Mod)
-      case '{ ($sc: StringContext).enumerator } => (sc, QuasiquoteType.Enumerator)
-      case '{ ($sc: StringContext).importer } => (sc, QuasiquoteType.Importer)
-      case '{ ($sc: StringContext).importee } => (sc, QuasiquoteType.Importee)
-      case '{ ($sc: StringContext).source } => (sc, QuasiquoteType.Source)
-      case _ => quotes.reflect.report.errorAndAbort("Expected call to quasiquote extension method. ")
+    import quotes.reflect._
+    // match by name: `quasiquotes.Api` and `QuasiquoteImplicits` each define these methods
+    val (stringContext, quasiquoteType) = scCallExpr.asTerm.underlyingArgument match
+      case Apply(fn, List(sc)) if UnapplyTypes.contains(fn.symbol.name) =>
+        (sc.asExprOf[StringContext], UnapplyTypes(fn.symbol.name))
+      case _ => report.errorAndAbort("Expected call to quasiquote extension method. ")
     new ReificationMacros().expandUnapply(stringContext, scrutineeExpr, quasiquoteType)
+
+  private val UnapplyTypes = Map(
+    "q" -> QuasiquoteType.Stat,
+    "param" -> QuasiquoteType.TermParam,
+    "t" -> QuasiquoteType.Type,
+    "tparam" -> QuasiquoteType.TypeParam,
+    "p" -> QuasiquoteType.CaseOrPattern,
+    "init" -> QuasiquoteType.Init,
+    "self" -> QuasiquoteType.Self,
+    "template" -> QuasiquoteType.Template,
+    "mod" -> QuasiquoteType.Mod,
+    "enumerator" -> QuasiquoteType.Enumerator,
+    "importer" -> QuasiquoteType.Importer,
+    "importee" -> QuasiquoteType.Importee,
+    "source" -> QuasiquoteType.Source,
+  )
 
   private def throwSourceFileError() = // should never be reached
     throw new Exception("Source file contents could not be read while expanding quasiquote")

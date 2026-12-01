@@ -8,7 +8,28 @@ import com.typesafe.tools.mima.core._
 // More details about Mima:
 // https://github.com/typesafehub/migration-manager/wiki/sbt-plugin#basic-usage
 object Mima {
-  val languageAgnosticCompatibilityPolicy: ProblemFilter = _.matchName.exists(isPublicAndNotExcluded)
+  val languageAgnosticCompatibilityPolicy: ProblemFilter =
+    problem => problem.matchName.exists(isPublicAndNotExcluded) || isImplicitHost(problem)
+
+  /** The internal classes that a client's code uses through implicits; mima checks them too. */
+  private val ImplicitHosts = Seq(
+    "trees.InternalTree$",
+    "tokens.InternalToken$",
+    "inputs.InternalInput$",
+    "NotGiven",
+    "CompanionClassifiable",
+    "CompanionStyle",
+    // TODO: drop with the deprecated implicits
+    "CompanionTokenize",
+  ).map("scala.meta.internal." + _)
+
+  private def isImplicitHost(problem: Problem): Boolean = {
+    val cls = problem match {
+      case p: TemplateProblem => p.ref
+      case p: MemberProblem => p.ref.owner
+    }
+    ImplicitHosts.exists(cls.fullName.startsWith)
+  }
 
   private def isPublicAndNotExcluded(fullName: String): Boolean = {
     def exclude(parts: Iterable[String]) = parts.exists {

@@ -1,7 +1,10 @@
 package scala
 
+import scala.annotation.nowarn
+import scala.language.implicitConversions
 import scala.reflect.ClassTag
 
+// TODO: drop the parent `quasiquotes.Api` on Scala 2 in a release that breaks binary compatibility
 package object meta
     extends classifiers.Api
     with parsers.Api
@@ -145,29 +148,52 @@ package object meta
 
   }
 
-  implicit class XtensionTree(private val tree: Tree) extends AnyVal {
+  // TODO: drop with its class in a release that breaks binary compatibility
+  @deprecated("import scala.meta.ParserImplicits._", ">4.17.4")
+  def XtensionTree(tree: Tree): XtensionTree = new XtensionTree(tree)
+
+  class XtensionTree(private val self: Tree) extends AnyVal {
+    private def ops = new ParserImplicits.XtensionTree(self)
 
     def maybeParseAs[A <: Tree: ClassTag](implicit
         dialect: Dialect,
         parse: parsers.Parse[A],
-    ): Parsed[A] = tree match {
-      case t: A => t.maybeParse
-      case _ => reparseAs[A]
-    }
+    ): Parsed[A] = ops.maybeParseAs[A]
 
-    def reparseAs[A <: Tree](implicit dialect: Dialect, parse: parsers.Parse[A]): Parsed[A] =
-      parse(tree.textAsInput, dialect)
+    def maybeParseAsWith[A <: Tree: ClassTag](dialect: Dialect)(implicit
+        parser: parsers.Parse[A],
+    ): Parsed[A] = ops.maybeParseAsWith[A](dialect)
+
+    def reparseAs[A <: Tree](implicit dialect: Dialect, parse: parsers.Parse[A]): Parsed[A] = ops
+      .reparseAs[A]
+
+    def reparseAsWith[A <: Tree](dialect: Dialect)(implicit parser: parsers.Parse[A]): Parsed[A] =
+      ops.reparseAsWith[A](dialect)
   }
 
-  implicit class XtensionTreeT[A <: Tree](private val tree: A) extends AnyVal {
+  // TODO: drop with its class in a release that breaks binary compatibility
+  @deprecated("import scala.meta.ParserImplicits._", ">4.17.4") @nowarn("msg=never used|unused")
+  implicit def XtensionTreeDeprecated(self: Tree)(implicit
+      notImported: internal.NotGiven[parsers.ParserImplicitsImport],
+  ): XtensionTree = new XtensionTree(self)
 
-    def maybeParse(implicit dialect: Dialect, parse: parsers.Parse[A]): Parsed[A] =
-      tree.origin match {
-        case o: trees.Origin.ParsedPartial if o.dialect.isEquivalentTo(dialect) =>
-          Parsed.Success(tree)
-        case _ => tree.reparseAs[A]
-      }
+  // TODO: drop with its class in a release that breaks binary compatibility
+  @deprecated("import scala.meta.ParserImplicits._", ">4.17.4")
+  def XtensionTreeT[A <: Tree](tree: A): XtensionTreeT[A] = new XtensionTreeT(tree)
 
+  class XtensionTreeT[A <: Tree](private val self: A) extends AnyVal {
+    private def ops = new ParserImplicits.XtensionTree(self)
+
+    def maybeParse(implicit dialect: Dialect, parse: parsers.Parse[A]): Parsed[A] = ops.maybeParse
+
+    def maybeParseWith(dialect: Dialect)(implicit parser: parsers.Parse[A]): Parsed[A] = ops
+      .maybeParseWith(dialect)
   }
+
+  // TODO: drop with its class in a release that breaks binary compatibility
+  @deprecated("import scala.meta.ParserImplicits._", ">4.17.4") @nowarn("msg=never used|unused")
+  implicit def XtensionTreeTDeprecated[A <: Tree](self: A)(implicit
+      notImported: internal.NotGiven[parsers.ParserImplicitsImport],
+  ): XtensionTreeT[A] = new XtensionTreeT(self)
 
 }

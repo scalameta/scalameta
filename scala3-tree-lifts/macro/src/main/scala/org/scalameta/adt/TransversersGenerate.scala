@@ -166,7 +166,6 @@ class TransversersGenerateMacros(val c: Context) extends GenerateHelper with Ast
     val footer =
       s"""|
           |  private def fail(field: String, from: scala.meta.Tree, to: scala.meta.Tree): Nothing = {
-          |    import scala.meta.prettyprinters._
           |    val errorPrefix = "Invalid transformation of " + field + ": "
           |    val errorHeader = errorPrefix + from.productPrefix + " -> " + to.productPrefix + ". "
           |    val errorDetails = "From: " + from.structure + ", to: " + to.structure

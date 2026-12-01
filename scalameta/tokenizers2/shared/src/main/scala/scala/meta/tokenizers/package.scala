@@ -1,3 +1,3 @@
 package scala.meta
 
-package object tokenizers extends tokenizers.Api
+package object tokenizers extends tokenizers.Api with tokenizers.DeprecatedApi

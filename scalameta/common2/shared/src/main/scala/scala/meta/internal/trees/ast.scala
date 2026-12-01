@@ -1118,11 +1118,7 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
 
     def newValDefn: ValDef = {
       def bodyForSingleOldDef(oldDef: ValOrDefDef) =
-        if (ctor eq null)
-          q"""
-            import scala.meta.trees._
-            ${oldDef.name}
-          """
+        if (ctor eq null) q"${oldDef.name}"
         else
           q"""
             $ctor(${oldDef.name})

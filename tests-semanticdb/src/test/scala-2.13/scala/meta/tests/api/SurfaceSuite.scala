@@ -78,6 +78,9 @@ class SurfaceSuite extends FunSuite {
       """|
          |scala.meta.AbsolutePath
          |scala.meta.AnyDecimal
+         |scala.meta.ClassifierImplicits
+         |scala.meta.ClassifierImplicits.XtensionClassifiable
+         |scala.meta.ClassifierImplicits.XtensionOptionClassifiable
          |scala.meta.Classpath
          |scala.meta.Dialect
          |scala.meta.Input
@@ -85,12 +88,27 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.Name.ImplicitName
          |scala.meta.ParseException
          |scala.meta.Parsed
+         |scala.meta.ParserImplicits
+         |scala.meta.ParserImplicits.XtensionParseInputLike
+         |scala.meta.ParserImplicits.XtensionTree
          |scala.meta.Position
+         |scala.meta.PrettyprinterImplicits
+         |scala.meta.PrettyprinterImplicits.XtensionReprint
+         |scala.meta.PrettyprinterImplicits.XtensionShow
+         |scala.meta.PrettyprinterImplicits.XtensionStructure
+         |scala.meta.PrettyprinterImplicits.XtensionSyntax
+         |scala.meta.QuasiquoteImplicits
          |scala.meta.RelativePath
          |scala.meta.Token
+         |scala.meta.TokenImplicits
+         |scala.meta.TokenImplicits.StringExtensions
          |scala.meta.TokenizeException
          |scala.meta.Tokenized
+         |scala.meta.TokenizerImplicits
+         |scala.meta.TokenizerImplicits.XtensionTokenizeInputLike
          |scala.meta.Tokens
+         |scala.meta.TransverserImplicits
+         |scala.meta.TransverserImplicits.XtensionCollectionLikeUI
          |scala.meta.Tree
          |scala.meta.Tree.ImplicitOptionTree
          |scala.meta.Tree.ImplicitTree
@@ -103,8 +121,11 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.XtensionTree
          |scala.meta.XtensionTreeT
          |scala.meta.classifiers
+         |scala.meta.classifiers.Api.XtensionClassifiable
+         |scala.meta.classifiers.Api.XtensionOptionClassifiable
          |scala.meta.classifiers.Classifiable *
          |scala.meta.classifiers.Classifier
+         |scala.meta.classifiers.ClassifierImplicitsImport *
          |scala.meta.cli
          |scala.meta.cli.Metac *
          |scala.meta.cli.Metacp *
@@ -180,13 +201,20 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.metap.Format.Proto *
          |scala.meta.metap.Settings *
          |scala.meta.parsers
+         |scala.meta.parsers.Api.XtensionParseInputLike
          |scala.meta.parsers.Parse *
          |scala.meta.parsers.ParseException
          |scala.meta.parsers.Parsed
          |scala.meta.parsers.Parsed.Error *
          |scala.meta.parsers.Parsed.Success *
+         |scala.meta.parsers.ParserImplicitsImport *
          |scala.meta.parsers.ParserOptions *
          |scala.meta.prettyprinters
+         |scala.meta.prettyprinters.Api.XtensionReprint
+         |scala.meta.prettyprinters.Api.XtensionShow
+         |scala.meta.prettyprinters.Api.XtensionStructure
+         |scala.meta.prettyprinters.Api.XtensionSyntax
+         |scala.meta.prettyprinters.PrettyprinterImplicitsImport *
          |scala.meta.prettyprinters.Reprint *
          |scala.meta.prettyprinters.Show *
          |scala.meta.prettyprinters.Structure
@@ -195,12 +223,14 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.quasiquotes.Lift
          |scala.meta.quasiquotes.Unlift
          |scala.meta.tokenizers
+         |scala.meta.tokenizers.Api.XtensionTokenizeInputLike
          |scala.meta.tokenizers.PlatformCompat *
          |scala.meta.tokenizers.Tokenize *
          |scala.meta.tokenizers.TokenizeException
          |scala.meta.tokenizers.Tokenized
          |scala.meta.tokenizers.Tokenized.Error *
          |scala.meta.tokenizers.Tokenized.Success *
+         |scala.meta.tokenizers.TokenizerImplicitsImport *
          |scala.meta.tokenizers.TokenizerOptions *
          |scala.meta.tokens
          |scala.meta.tokens.StringExtensions *
@@ -208,12 +238,56 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.tokens.Token.Interpolation *
          |scala.meta.tokens.Token.Xml *
          |scala.meta.tokens.TokenExtensions *
+         |scala.meta.tokens.TokenImplicitsImport *
          |scala.meta.tokens.Tokens
          |scala.meta.transversers
+         |scala.meta.transversers.Api.XtensionCollectionLikeUI
+         |scala.meta.transversers.Api.XtensionTreeLike
+         |scala.meta.transversers.Api.XtensionTreeTraversalOps
          |scala.meta.transversers.SimpleTraverser *
          |scala.meta.transversers.Transformer
+         |scala.meta.transversers.TransverserImplicitsImport *
          |scala.meta.transversers.Traverser
+         |scala.meta.transversers.VersionSpecificApis.XtensionTreeTransversers
          |scala.meta.trees
+         |scala.meta.trees.Api.XtensionTreesName
+         |scala.meta.trees.Api.caseValuesToCasesBlockWithDialect
+         |scala.meta.trees.Api.caseValuesToOptionCasesBlockWithDialect
+         |scala.meta.trees.Api.casesBlockToValues
+         |scala.meta.trees.Api.enumValuesToEnumsBlockWithDialect
+         |scala.meta.trees.Api.enumsBlockToValues
+         |scala.meta.trees.Api.importeesToClauseWithDialect
+         |scala.meta.trees.Api.patArgsToValues
+         |scala.meta.trees.Api.patListValuesToListArgClauseWithDialect
+         |scala.meta.trees.Api.patValuesToArgClauseWithDialect
+         |scala.meta.trees.Api.pkgBodyToValues
+         |scala.meta.trees.Api.statValuesToOptionStatBlockWithDialect
+         |scala.meta.trees.Api.statValuesToPkgBodyWithDialect
+         |scala.meta.trees.Api.statValuesToStatBlockWithDialect
+         |scala.meta.trees.Api.statsBlockToValues
+         |scala.meta.trees.Api.termArgsToValues
+         |scala.meta.trees.Api.termListValuesToListArgClauseWithDialect
+         |scala.meta.trees.Api.termListValuesToListParamClauseWithDialect
+         |scala.meta.trees.Api.termParamClauseToValues
+         |scala.meta.trees.Api.termValuesToArgClauseWithDialect
+         |scala.meta.trees.Api.termValuesToParamClauseWithDialect
+         |scala.meta.trees.Api.typeArgsToValues
+         |scala.meta.trees.Api.typeCaseValuesToCasesBlockWithDialect
+         |scala.meta.trees.Api.typeCasesBlockToValues
+         |scala.meta.trees.Api.typeFuncParamsToValues
+         |scala.meta.trees.Api.typeParamClauseToValues
+         |scala.meta.trees.Api.typeValuesToArgClauseWithDialect
+         |scala.meta.trees.Api.typeValuesToFuncParamClauseWithDialect
+         |scala.meta.trees.Api.typeValuesToParamClauseWithDialect
+         |scala.meta.trees.ApiLowPriority.patListValuesToListArgClause
+         |scala.meta.trees.ApiLowPriority.patValuesToArgClause
+         |scala.meta.trees.ApiLowPriority.termListValuesToListArgClause
+         |scala.meta.trees.ApiLowPriority.termListValuesToListParamClause
+         |scala.meta.trees.ApiLowPriority.termValuesToArgClause
+         |scala.meta.trees.ApiLowPriority.termValuesToParamClause
+         |scala.meta.trees.ApiLowPriority.typeValuesToArgClause
+         |scala.meta.trees.ApiLowPriority.typeValuesToFuncParamClause
+         |scala.meta.trees.ApiLowPriority.typeValuesToParamClause
          |scala.meta.trees.Error *
          |scala.meta.trees.Error.MissingDialectException *
          |scala.meta.trees.Origin *
@@ -262,44 +336,12 @@ class SurfaceSuite extends FunSuite {
          |* A.ancestorOrNull(Int): scala.meta.Tree
          |* A.equals(Any): Boolean
          |* A.hashCode(): Int
-         |* A.maybeParse(implicit scala.meta.Dialect, scala.meta.parsers.Parse[A]): scala.meta.package.Parsed[A]
          |* A.parentOrNoTree: scala.meta.Tree
          |* A.parentOrNull: scala.meta.Tree
          |* Option[A].ancestor(Int): Option[scala.meta.Tree]
          |* Option[A].equals(Any): Boolean
          |* Option[A].hashCode(): Int
          |* Option[A].parent: Option[scala.meta.Tree]
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).is(implicit XtensionOptionClassifiable.this.C[U]): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isAny(implicit XtensionOptionClassifiable.this.C[U1], XtensionOptionClassifiable.this.C[U2]): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isAny(implicit XtensionOptionClassifiable.this.C[U1], XtensionOptionClassifiable.this.C[U2], XtensionOptionClassifiable.this.C[U3]): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isAny(implicit XtensionOptionClassifiable.this.C[U1], XtensionOptionClassifiable.this.C[U2], XtensionOptionClassifiable.this.C[U3], XtensionOptionClassifiable.this.C[U4]): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isAnyOf(XtensionOptionClassifiable.this.C[_]*): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isAnyOfOpt(XtensionOptionClassifiable.this.C[_]*): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isAnyOpt(implicit XtensionOptionClassifiable.this.C[U1], XtensionOptionClassifiable.this.C[U2]): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isAnyOpt(implicit XtensionOptionClassifiable.this.C[U1], XtensionOptionClassifiable.this.C[U2], XtensionOptionClassifiable.this.C[U3]): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isAnyOpt(implicit XtensionOptionClassifiable.this.C[U1], XtensionOptionClassifiable.this.C[U2], XtensionOptionClassifiable.this.C[U3], XtensionOptionClassifiable.this.C[U4]): Boolean
-         |* Option[T](implicit scala.meta.classifiers.Classifiable[T]).isOpt(implicit XtensionOptionClassifiable.this.C[U]): Boolean
-         |* String.equals(Any): Boolean
-         |* String.hashCode(): Int
-         |* String.isBackquoted: Boolean
-         |* String.isIdentSymbolicInfixOperator: Boolean
-         |* String.isIdentSymbolicNonBackquotedInfixOperator: Boolean
-         |* String.isPatVar: Boolean
-         |* T(implicit scala.meta.classifiers.Classifiable[T]).is(implicit XtensionClassifiable.this.C[U]): Boolean
-         |* T(implicit scala.meta.classifiers.Classifiable[T]).isAny(implicit XtensionClassifiable.this.C[U1], XtensionClassifiable.this.C[U2]): Boolean
-         |* T(implicit scala.meta.classifiers.Classifiable[T]).isAny(implicit XtensionClassifiable.this.C[U1], XtensionClassifiable.this.C[U2], XtensionClassifiable.this.C[U3]): Boolean
-         |* T(implicit scala.meta.classifiers.Classifiable[T]).isAny(implicit XtensionClassifiable.this.C[U1], XtensionClassifiable.this.C[U2], XtensionClassifiable.this.C[U3], XtensionClassifiable.this.C[U4]): Boolean
-         |* T(implicit scala.meta.classifiers.Classifiable[T]).isAnyOf(XtensionClassifiable.this.C[_]*): Boolean
-         |* T(implicit scala.meta.classifiers.Classifiable[T]).isNot(implicit XtensionClassifiable.this.C[U]): Boolean
-         |* T(implicit scala.meta.prettyprinters.Reprint[T]).reprint(Boolean, Boolean): String
-         |* T(implicit scala.meta.prettyprinters.Structure[T]).structure: String
-         |* T(implicit scala.meta.prettyprinters.Syntax[T]).syntax: String
-         |* T.parse(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input], scala.meta.parsers.Parse[U], scala.meta.Dialect): scala.meta.parsers.Parsed[U]
-         |* T.parseWith(scala.meta.Dialect)(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input], scala.meta.parsers.Parse[U]): scala.meta.parsers.Parsed[U]
-         |* T.show(implicit Style[T]): String
-         |* T.tokenize(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input], scala.meta.tokenizers.Tokenize, scala.meta.Dialect): scala.meta.tokenizers.Tokenized
-         |* T.tokenizeWith(scala.meta.Dialect)(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input], scala.meta.tokenizers.Tokenize): scala.meta.tokenizers.Tokenized
-         |* T.withDialectIfRootAndNotSet(implicit scala.meta.Dialect): T
          |* scala.meta.Dialect.apply(T)(implicit scala.meta.common.Convert[T,scala.meta.inputs.Input]): (scala.meta.Dialect, scala.meta.inputs.Input)
          |* scala.meta.Dialect.apply(scala.meta.Tree): (scala.meta.Dialect, scala.meta.Tree)
          |* scala.meta.Dialect.apply(scala.meta.tokens.Token): (scala.meta.Dialect, scala.meta.tokens.Token)
@@ -309,42 +351,6 @@ class SurfaceSuite extends FunSuite {
          |* scala.meta.Name.equals(Any): Boolean
          |* scala.meta.Name.hashCode(): Int
          |* scala.meta.Name.isAnonymous: Boolean
-         |* scala.meta.Name.isDefinition: Boolean
-         |* scala.meta.Name.isReference: Boolean
-         |* scala.meta.Tree.bfs(scala.meta.Tree => Unit): Unit
-         |* scala.meta.Tree.bfsCollect(PartialFunction[scala.meta.Tree,A]): List[A]
-         |* scala.meta.Tree.bfsCollect(scala.meta.Tree => Option[A]): List[A]
-         |* scala.meta.Tree.bfsCollectEach(PartialFunction[scala.meta.Tree,Iterable[A]]): List[A]
-         |* scala.meta.Tree.bfsCollectEach(scala.meta.Tree => Iterable[A]): List[A]
-         |* scala.meta.Tree.bfsCollectFirst(PartialFunction[scala.meta.Tree,A]): Option[A]
-         |* scala.meta.Tree.bfsExists(scala.meta.Tree => Boolean): Boolean
-         |* scala.meta.Tree.bfsFind(scala.meta.Tree => Boolean): Option[scala.meta.Tree]
-         |* scala.meta.Tree.bfsForall(scala.meta.Tree => Boolean): Boolean
-         |* scala.meta.Tree.bfsIf(PartialFunction[scala.meta.Tree,Unit]): Unit
-         |* scala.meta.Tree.bfsIf(scala.meta.Tree => Boolean): Unit
-         |* scala.meta.Tree.collect(PartialFunction[scala.meta.Tree,A]): List[A]
-         |* scala.meta.Tree.dfs(scala.meta.Tree => Unit): Unit
-         |* scala.meta.Tree.dfsCollect(PartialFunction[scala.meta.Tree,A]): List[A]
-         |* scala.meta.Tree.dfsCollect(scala.meta.Tree => Option[A]): List[A]
-         |* scala.meta.Tree.dfsCollectEach(PartialFunction[scala.meta.Tree,Iterable[A]]): List[A]
-         |* scala.meta.Tree.dfsCollectEach(scala.meta.Tree => Iterable[A]): List[A]
-         |* scala.meta.Tree.dfsCollectFirst(PartialFunction[scala.meta.Tree,A]): Option[A]
-         |* scala.meta.Tree.dfsExists(scala.meta.Tree => Boolean): Boolean
-         |* scala.meta.Tree.dfsFind(scala.meta.Tree => Boolean): Option[scala.meta.Tree]
-         |* scala.meta.Tree.dfsForall(scala.meta.Tree => Boolean): Boolean
-         |* scala.meta.Tree.dfsIf(PartialFunction[scala.meta.Tree,Unit]): Unit
-         |* scala.meta.Tree.dfsIf(scala.meta.Tree => Boolean): Unit
-         |* scala.meta.Tree.equals(Any): Boolean
-         |* scala.meta.Tree.hashCode(): Int
-         |* scala.meta.Tree.maybeParseAs(implicit scala.reflect.ClassTag[A], scala.meta.Dialect, scala.meta.parsers.Parse[A]): scala.meta.package.Parsed[A]
-         |* scala.meta.Tree.reparseAs(implicit scala.meta.Dialect, scala.meta.parsers.Parse[A]): scala.meta.package.Parsed[A]
-         |* scala.meta.Tree.transform(PartialFunction[scala.meta.Tree,scala.meta.Tree]): scala.meta.Tree
-         |* scala.meta.Tree.traverse(PartialFunction[scala.meta.Tree,Unit]): Unit
-         |* scala.meta.tokens.Token.equals(Any): Boolean
-         |* scala.meta.tokens.Token.hashCode(): Int
-         |* scala.meta.tokens.Token.isBackquoted: Boolean
-         |* scala.meta.tokens.Token.isIdentSymbolicInfixOperator: Boolean
-         |* scala.meta.tokens.Token.isSymbolicInfixOperator: Boolean
          |""".stripMargin.lf2nl,
     )
   }

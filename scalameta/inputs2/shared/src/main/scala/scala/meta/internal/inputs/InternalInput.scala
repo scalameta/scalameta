@@ -1,11 +1,12 @@
 package scala.meta.internal
 package inputs
 
-import scala.meta.Dialect
 import scala.meta.inputs._
 import scala.meta.tokens.Tokens
+import scala.meta.{Dialect, TokenizerImplicits}
 
 import scala.collection.mutable
+import scala.language.implicitConversions
 
 trait InternalInput {
   self: Input =>
@@ -69,5 +70,17 @@ trait InternalInput {
     }
     Tokens.pack(offset - a(lo), lo)
   }
+
+}
+
+object InternalInput {
+
+  // TODO: drop with `CompanionTokenize`
+  implicit def companionTokenize[T <: Input]: CompanionTokenize[T] = CompanionTokenize()
+
+  implicit def XtensionTokenizeInputLike[T <: Input](
+      self: T,
+  ): TokenizerImplicits.XtensionTokenizeInputLike[T] =
+    new TokenizerImplicits.XtensionTokenizeInputLike(self)
 
 }

@@ -58,7 +58,7 @@ class PublicSuite extends FunSuite {
              1.parse[Term]
            """,
     ),
-    "don't know how to convert Int to scala.meta.inputs.Input",
+    "value parse is not a member of Int",
   ))
 
   test("InputLike.parse without parseability")(assertEquals(
@@ -172,7 +172,7 @@ class PublicSuite extends FunSuite {
              1.tokenize
            """,
     ),
-    "don't know how to convert Int to scala.meta.inputs.Input",
+    "value tokenize is not a member of Int",
   ))
 
   test("tokenize when everything's correct (static dialect)")(assertEquals(

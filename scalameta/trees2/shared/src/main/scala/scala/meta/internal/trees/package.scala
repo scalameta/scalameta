@@ -1,7 +1,6 @@
 package scala.meta
 package internal
 
-import scala.meta.classifiers._
 import scala.meta.internal.tokens.Chars
 
 import scala.annotation.{switch, tailrec}

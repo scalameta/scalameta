@@ -302,7 +302,7 @@ class PublicSuite extends TreeSuiteBase {
   }
 
   test("scala.meta.tokens.StringExtensions") {
-    import scala.meta.tokens.StringExtensions
+    import scala.meta.TokenImplicits._
     assert(!"foo".isBackquoted)
     assert(!"`foo".isBackquoted)
     assert(!"foo`".isBackquoted)

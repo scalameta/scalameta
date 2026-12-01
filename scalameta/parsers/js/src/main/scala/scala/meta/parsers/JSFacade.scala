@@ -9,7 +9,6 @@ import js.annotation._
 object JSFacade {
 
   import inputs._
-  import prettyprinters._
 
   // https://stackoverflow.com/a/36573183/846273
   private[this] def mergeJSObjects(objs: js.Dynamic*): js.Dynamic = {

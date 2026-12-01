@@ -112,8 +112,10 @@ class ExpansionSuite extends FunSuite {
     assertEquals((term ++ pattern).filter(_.contains("Latest")), Set.empty[String]),
   )
 
-  test("the deprecation of a quasiquote")(
-    assertEquals((term ++ pattern).filter(_.contains("Deprecation")), Set.empty[String]),
-  )
+  test("the deprecation of a quasiquote")(assertEquals(
+    (term ++ pattern).filter(_.contains("Deprecation")),
+    if (BuildInfo.scalaBinaryVersion == "3") Set.empty[String]
+    else Set("scala/meta/internal/quasiquotes/Deprecation$.quasiquoteWithoutImport"),
+  ))
 
 }
