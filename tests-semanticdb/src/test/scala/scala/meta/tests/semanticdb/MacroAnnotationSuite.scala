@@ -2453,4 +2453,475 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  occurrences(
+    "a class with several bounds and an implicit clause that a macro annotation keeps",
+    """|package ma73
+       |@example.KeepClass class B[T: Ordering: Numeric, U <% Int](t: T, u: U)(implicit i: Int)
+       |""".stripMargin,
+    """|[0:8..0:12): ma73 <= ma73/
+       |[1:1..1:8): example => example/
+       |[1:9..1:18): KeepClass => example/KeepClass#
+       |[1:25..1:26): B <= ma73/B#
+       |[1:27..1:28): T <= ma73/B#[T]
+       |[1:30..1:38): Ordering => scala/package.Ordering#
+       |[1:40..1:47): Numeric => scala/package.Numeric#
+       |[1:49..1:50): U <= ma73/B#[U]
+       |[1:54..1:57): Int => scala/Int#
+       |[1:58..1:58):  <= ma73/B#`<init>`().
+       |[1:59..1:60): t <= ma73/B#`<init>`().(t)
+       |[1:59..1:60): t <= ma73/B#t.
+       |[1:62..1:63): T => ma73/B#[T]
+       |[1:65..1:66): u <= ma73/B#`<init>`().(u)
+       |[1:65..1:66): u <= ma73/B#u.
+       |[1:68..1:69): U => ma73/B#[U]
+       |[1:80..1:81): i <= ma73/B#`<init>`().(i)
+       |[1:80..1:81): i <= ma73/B#i.
+       |[1:83..1:86): Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with an implicit clause and a context bound that a macro rebuilds in an object",
+    """|package ma74
+       |@example.RebuildDefs object O { def f[T: Ordering](x: T)(implicit i: Int) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma74 <= ma74/
+       |[1:1..1:8): example => example/
+       |[1:9..1:20): RebuildDefs => example/RebuildDefs#
+       |[1:28..1:29): O <= ma74/O.
+       |[1:36..1:37): f <= ma74/O.f().
+       |[1:38..1:39): T <= ma74/O.f().[T]
+       |[1:41..1:49): Ordering => scala/package.Ordering#
+       |[1:51..1:52): x <= ma74/O.f().(x)
+       |[1:54..1:55): T => ma74/O.f().[T]
+       |[1:66..1:67): i <= ma74/O.f().(i)
+       |[1:69..1:72): Int => scala/Int#
+       |[1:76..1:77): x => ma74/O.f().(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with a context bound that a macro annotation keeps beside an overload",
+    """|package ma75
+       |object O { @example.PrependMethodOverload def f[T: Ordering](x: T) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma75 <= ma75/
+       |[1:7..1:8): O <= ma75/O.
+       |[1:12..1:19): example => example/
+       |[1:20..1:41): PrependMethodOverload => example/PrependMethodOverload#
+       |[1:46..1:47): f <= ma75/O.f(+1).
+       |[1:48..1:49): T <= ma75/O.f(+1).[T]
+       |[1:51..1:59): Ordering => scala/package.Ordering#
+       |[1:61..1:62): x <= ma75/O.f(+1).(x)
+       |[1:64..1:65): T => ma75/O.f(+1).[T]
+       |[1:69..1:70): x => ma75/O.f(+1).(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a class with a context bound on a type parameter with a macro annotation",
+    """|package ma76
+       |class B[@example.KeepParamOwner T: Ordering](t: T)
+       |""".stripMargin,
+    """|[0:8..0:12): ma76 <= ma76/
+       |[1:6..1:7): B <= ma76/B#
+       |[1:9..1:16): example => example/
+       |[1:17..1:31): KeepParamOwner => example/KeepParamOwner#
+       |[1:32..1:33): T <= ma76/B#[T]
+       |[1:35..1:43): Ordering => scala/package.Ordering#
+       |[1:44..1:44):  <= ma76/B#`<init>`().
+       |[1:45..1:46): t <= ma76/B#`<init>`().(t)
+       |[1:45..1:46): t <= ma76/B#t.
+       |[1:48..1:49): T => ma76/B#[T]
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with a context bound on a type parameter with a macro annotation",
+    """|package ma77
+       |object O { def f[@example.KeepParamOwner X: Ordering](x: X) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma77 <= ma77/
+       |[1:7..1:8): O <= ma77/O.
+       |[1:15..1:16): f <= ma77/O.f().
+       |[1:18..1:25): example => example/
+       |[1:26..1:40): KeepParamOwner => example/KeepParamOwner#
+       |[1:41..1:42): X <= ma77/O.f().[X]
+       |[1:44..1:52): Ordering => scala/package.Ordering#
+       |[1:54..1:55): x <= ma77/O.f().(x)
+       |[1:57..1:58): X => ma77/O.f().[X]
+       |[1:62..1:63): x => ma77/O.f().(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with a context bound and no written clause that a macro annotation rebuilds",
+    """|package ma78
+       |object O { @example.RebuildDef def f[T: Ordering]: Int = 1 }
+       |""".stripMargin,
+    """|[0:8..0:12): ma78 <= ma78/
+       |[1:7..1:8): O <= ma78/O.
+       |[1:12..1:19): example => example/
+       |[1:20..1:30): RebuildDef => example/RebuildDef#
+       |[1:35..1:36): f <= ma78/O.f().
+       |[1:37..1:38): T <= ma78/O.f().[T]
+       |[1:40..1:48): Ordering => scala/package.Ordering#
+       |[1:51..1:54): Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a class with a context bound whose parameters a macro annotation copies to a companion method",
+    """|package ma79
+       |@example.CompanionApply class B[T: Ordering](t: T)
+       |""".stripMargin,
+    """|[0:8..0:12): ma79 <= ma79/
+       |[1:1..1:8): example => example/
+       |[1:9..1:23): CompanionApply => example/CompanionApply#
+       |[1:30..1:31): B <= ma79/B#
+       |[1:32..1:33): T <= ma79/B#[T]
+       |[1:32..1:33): T <= ma79/B.apply().[T]
+       |[1:35..1:43): Ordering => scala/package.Ordering#
+       |[1:44..1:44):  <= ma79/B#`<init>`().
+       |[1:45..1:46): t <= ma79/B#`<init>`().(t)
+       |[1:45..1:46): t <= ma79/B#t.
+       |[1:45..1:46): t <= ma79/B.apply().(t)
+       |[1:48..1:49): T => ma79/B#[T]
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with bounds whose parameters a macro annotation rebuilds",
+    """|package ma83
+       |object O { @example.RebuildParams def f[T: Ordering, U <% Map[Int, U]](x: T) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma83 <= ma83/
+       |[1:7..1:8): O <= ma83/O.
+       |[1:12..1:19): example => example/
+       |[1:20..1:33): RebuildParams => example/RebuildParams#
+       |[1:38..1:39): f <= ma83/O.f().
+       |[1:40..1:41): T <= ma83/O.f().[T]
+       |[1:43..1:51): Ordering => scala/package.Ordering#
+       |[1:53..1:54): U <= ma83/O.f().[U]
+       |[1:58..1:61): Map => scala/Predef.Map#
+       |[1:62..1:65): Int => scala/Int#
+       |[1:67..1:68): U => ma83/O.f().[U]
+       |[1:71..1:72): x <= ma83/O.f().(x)
+       |[1:74..1:75): T => ma83/O.f().[T]
+       |[1:79..1:80): x => ma83/O.f().(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a class with a context bound whose parameters a macro annotation rebuilds",
+    """|package ma84
+       |@example.RebuildParams class B[T: Ordering](t: T)
+       |""".stripMargin,
+    """|[0:8..0:12): ma84 <= ma84/
+       |[1:1..1:8): example => example/
+       |[1:9..1:22): RebuildParams => example/RebuildParams#
+       |[1:29..1:30): B <= ma84/B#
+       |[1:31..1:32): T <= ma84/B#[T]
+       |[1:34..1:42): Ordering => scala/package.Ordering#
+       |[1:43..1:43):  <= ma84/B#`<init>`().
+       |[1:44..1:45): t <= ma84/B#`<init>`().(t)
+       |[1:44..1:45): t <= ma84/B#t.
+       |[1:47..1:48): T => ma84/B#[T]
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a class with a context bound and @data",
+    """|package ma85
+       |@org.scalameta.data.data class A[T: Ordering](a: T)
+       |""".stripMargin,
+    """|[0:8..0:12): ma85 <= ma85/
+       |[1:1..1:4): org => org/
+       |[1:5..1:14): scalameta => org/scalameta/
+       |[1:15..1:19): data => org/scalameta/data/
+       |[1:20..1:24): data => org/scalameta/data/data#
+       |[1:31..1:32): A <= ma85/A#
+       |[1:33..1:34): T <= ma85/A#[T]
+       |[1:36..1:44): Ordering => scala/package.Ordering#
+       |[1:45..1:45):  <= ma85/A#`<init>`().
+       |[1:46..1:47): a <= ma85/A#`<init>`().(a)
+       |[1:46..1:47): a <= ma85/A#a.
+       |[1:49..1:50): T => ma85/A#[T]
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with a context bound, beside another one that a macro annotation adds",
+    """|package ma86
+       |object O { @example.AppendBoundedMethod def f[T: Ordering](x: T) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma86 <= ma86/
+       |[1:7..1:8): O <= ma86/O.
+       |[1:12..1:19): example => example/
+       |[1:20..1:39): AppendBoundedMethod => example/AppendBoundedMethod#
+       |[1:44..1:45): f <= ma86/O.f().
+       |[1:46..1:47): T <= ma86/O.f().[T]
+       |[1:49..1:57): Ordering => scala/package.Ordering#
+       |[1:59..1:60): x <= ma86/O.f().(x)
+       |[1:62..1:63): T => ma86/O.f().[T]
+       |[1:67..1:68): x => ma86/O.f().(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a class with a context bound, and a method with one that a macro annotation rebuilds",
+    """|package ma87
+       |@example.RebuildDefs class C[T: Ordering] { def f[U: Numeric](u: U) = u }
+       |""".stripMargin,
+    """|[0:8..0:12): ma87 <= ma87/
+       |[1:1..1:8): example => example/
+       |[1:9..1:20): RebuildDefs => example/RebuildDefs#
+       |[1:27..1:28): C <= ma87/C#
+       |[1:29..1:30): T <= ma87/C#[T]
+       |[1:32..1:40): Ordering => scala/package.Ordering#
+       |[1:42..1:42):  <= ma87/C#`<init>`().
+       |[1:48..1:49): f <= ma87/C#f().
+       |[1:50..1:51): U <= ma87/C#f().[U]
+       |[1:53..1:60): Numeric => scala/package.Numeric#
+       |[1:62..1:63): u <= ma87/C#f().(u)
+       |[1:65..1:66): U => ma87/C#f().[U]
+       |[1:70..1:71): u => ma87/C#f().(u)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a local method with a context bound that a macro annotation rebuilds",
+    """|package ma88
+       |object O { def g = { @example.RebuildDef def f[T: Ordering](x: T) = x; f(1) } }
+       |""".stripMargin,
+    """|[0:8..0:12): ma88 <= ma88/
+       |[1:7..1:8): O <= ma88/O.
+       |[1:15..1:16): g <= ma88/O.g().
+       |[1:22..1:29): example => example/
+       |[1:30..1:40): RebuildDef => example/RebuildDef#
+       |[1:45..1:46): f <= local0
+       |[1:47..1:48): T <= local3
+       |[1:50..1:58): Ordering => scala/package.Ordering#
+       |[1:60..1:61): x <= local1
+       |[1:63..1:64): T => local3
+       |[1:68..1:69): x => local1
+       |[1:71..1:72): f => local0
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a class with a context bound that a macro annotation rebuilds",
+    """|package ma89
+       |@example.MacroAnnotation class A[T: Ordering](t: T)
+       |object A
+       |""".stripMargin,
+    """|[0:8..0:12): ma89 <= ma89/
+       |[1:1..1:8): example => example/
+       |[1:9..1:24): MacroAnnotation => example/MacroAnnotation#
+       |[1:31..1:32): A <= ma89/A#
+       |[1:33..1:34): T <= ma89/A#[T]
+       |[1:36..1:44): Ordering => scala/package.Ordering#
+       |[1:45..1:45):  <= ma89/A#`<init>`().
+       |[1:46..1:47): t <= ma89/A#`<init>`().(t)
+       |[1:46..1:47): t <= ma89/A#t.
+       |[1:49..1:50): T => ma89/A#[T]
+       |[2:7..2:8): A <= ma89/A.
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with a context bound in a class that a macro annotation keeps",
+    """|package ma90
+       |@example.PrependOverloads class B { def f[U: Ordering](x: U) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma90 <= ma90/
+       |[1:1..1:8): example => example/
+       |[1:9..1:25): PrependOverloads => example/PrependOverloads#
+       |[1:32..1:33): B <= ma90/B#
+       |[1:34..1:34):  <= ma90/B#`<init>`().
+       |[1:40..1:41): f <= ma90/B#f(+1).
+       |[1:42..1:43): U <= ma90/B#f(+1).[U]
+       |[1:45..1:45):  <= ma90/B#f(+1).(evidence$1)
+       |[1:45..1:53): Ordering => scala/package.Ordering#
+       |[1:55..1:56): x <= ma90/B#f(+1).(x)
+       |[1:58..1:59): U => ma90/B#f(+1).[U]
+       |[1:63..1:64): x => ma90/B#f(+1).(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with a context bound in a class, a macro annotation renames it",
+    """|package ma91
+       |@example.RenameGenericDefs class C { def f[T: Ordering](x: T) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma91 <= ma91/
+       |[1:1..1:8): example => example/
+       |[1:9..1:26): RenameGenericDefs => example/RenameGenericDefs#
+       |[1:33..1:34): C <= ma91/C#
+       |[1:35..1:35):  <= ma91/C#`<init>`().
+       |[1:41..1:42): f <= ma91/C#f().
+       |[1:43..1:44): T <= ma91/C#f$impl().[T]
+       |[1:43..1:44): T <= ma91/C#f().[T]
+       |[1:46..1:46):  <= ma91/C#f$impl().(evidence$1)
+       |[1:46..1:54): Ordering => scala/package.Ordering#
+       |[1:56..1:57): x <= ma91/C#f$impl().(x)
+       |[1:56..1:57): x <= ma91/C#f().(x)
+       |[1:59..1:60): T => ma91/C#f().[T]
+       |[1:64..1:65): x => ma91/C#f$impl().(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a method with a context bound in a class, a macro annotation puts the copy first",
+    """|package ma92
+       |@example.RenameGenericDefsCopyFirst class C { def f[T: Ordering](x: T) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma92 <= ma92/
+       |[1:1..1:8): example => example/
+       |[1:9..1:35): RenameGenericDefsCopyFirst => example/RenameGenericDefsCopyFirst#
+       |[1:42..1:43): C <= ma92/C#
+       |[1:44..1:44):  <= ma92/C#`<init>`().
+       |[1:50..1:51): f <= ma92/C#f().
+       |[1:52..1:53): T <= ma92/C#f$impl().[T]
+       |[1:52..1:53): T <= ma92/C#f().[T]
+       |[1:55..1:55):  <= ma92/C#f$impl().(evidence$1)
+       |[1:55..1:63): Ordering => scala/package.Ordering#
+       |[1:65..1:66): x <= ma92/C#f$impl().(x)
+       |[1:65..1:66): x <= ma92/C#f().(x)
+       |[1:68..1:69): T => ma92/C#f$impl().[T]
+       |[1:73..1:74): x => ma92/C#f$impl().(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a class with a method with a context bound, a macro annotation adds a copy of the method",
+    """|package ma93
+       |@example.AppendGenericForwarders class C { def f[T: Ordering](x: T) = x }
+       |""".stripMargin,
+    """|[0:8..0:12): ma93 <= ma93/
+       |[1:1..1:8): example => example/
+       |[1:9..1:32): AppendGenericForwarders => example/AppendGenericForwarders#
+       |[1:39..1:40): C <= ma93/C#
+       |[1:41..1:41):  <= ma93/C#`<init>`().
+       |[1:47..1:48): f <= ma93/C#f().
+       |[1:49..1:50): T <= ma93/C#f$fwd().[T]
+       |[1:49..1:50): T <= ma93/C#f().[T]
+       |[1:52..1:52):  <= ma93/C#f$fwd().(evidence$1)
+       |[1:52..1:60): Ordering => scala/package.Ordering#
+       |[1:62..1:63): x <= ma93/C#f$fwd().(x)
+       |[1:62..1:63): x <= ma93/C#f().(x)
+       |[1:65..1:66): T => ma93/C#f().[T]
+       |[1:70..1:71): x => ma93/C#f().(x)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "an implicit class with a context bound that a macro annotation keeps",
+    """|package ma98
+       |object O { @example.RebuildDefs implicit class B[T: Ordering](t: T) { def g = t } }
+       |""".stripMargin,
+    """|[0:8..0:12): ma98 <= ma98/
+       |[1:7..1:8): O <= ma98/O.
+       |[1:12..1:19): example => example/
+       |[1:20..1:31): RebuildDefs => example/RebuildDefs#
+       |[1:47..1:48): B <= ma98/O.B#
+       |[1:49..1:50): T <= ma98/O.B#[T]
+       |[1:52..1:60): Ordering => scala/package.Ordering#
+       |[1:61..1:61):  <= ma98/O.B#`<init>`().
+       |[1:62..1:63): t <= ma98/O.B#`<init>`().(t)
+       |[1:62..1:63): t <= ma98/O.B#t.
+       |[1:65..1:66): T => ma98/O.B#[T]
+       |[1:74..1:75): g <= ma98/O.B#g().
+       |[1:78..1:79): t => ma98/O.B#t.
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a local class with a context bound that a macro annotation keeps",
+    """|package ma99
+       |object O { def g = { @example.RebuildDefs class B[T: Ordering](t: T); 1 } }
+       |""".stripMargin,
+    """|[0:8..0:12): ma99 <= ma99/
+       |[1:7..1:8): O <= ma99/O.
+       |[1:15..1:16): g <= ma99/O.g().
+       |[1:22..1:29): example => example/
+       |[1:30..1:41): RebuildDefs => example/RebuildDefs#
+       |[1:48..1:49): B <= local0
+       |[1:50..1:51): T <= local4
+       |[1:53..1:61): Ordering => scala/package.Ordering#
+       |[1:62..1:62):  <= local3
+       |[1:63..1:64): t <= local1
+       |[1:66..1:67): T => local4
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "an abstract method with a context bound on a type parameter with a macro annotation",
+    """|package ma100
+       |trait B { def f[@example.KeepParamOwner X: Ordering](x: X): X }
+       |""".stripMargin,
+    """|[0:8..0:13): ma100 <= ma100/
+       |[1:6..1:7): B <= ma100/B#
+       |[1:14..1:15): f <= ma100/B#f().
+       |[1:17..1:24): example => example/
+       |[1:25..1:39): KeepParamOwner => example/KeepParamOwner#
+       |[1:40..1:41): X <= ma100/B#f().[X]
+       |[1:43..1:51): Ordering => scala/package.Ordering#
+       |[1:53..1:54): x <= ma100/B#f().(x)
+       |[1:56..1:57): X => ma100/B#f().[X]
+       |[1:60..1:61): X => ma100/B#f().[X]
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a class with a context bound and a secondary constructor that a macro annotation keeps",
+    """|package ma102
+       |@example.RebuildDefs class C[T: Ordering](t: T) { def this(t: T, n: Int) = this(t) }
+       |""".stripMargin,
+    """|[0:8..0:13): ma102 <= ma102/
+       |[1:1..1:8): example => example/
+       |[1:9..1:20): RebuildDefs => example/RebuildDefs#
+       |[1:27..1:28): C <= ma102/C#
+       |[1:29..1:30): T <= ma102/C#[T]
+       |[1:32..1:40): Ordering => scala/package.Ordering#
+       |[1:41..1:41):  <= ma102/C#`<init>`().
+       |[1:42..1:43): t <= ma102/C#`<init>`().(t)
+       |[1:42..1:43): t <= ma102/C#t.
+       |[1:45..1:46): T => ma102/C#[T]
+       |[1:59..1:60): t <= ma102/C#`<init>`(+1).(t)
+       |[1:62..1:63): T => ma102/C#[T]
+       |[1:65..1:66): n <= ma102/C#`<init>`(+1).(n)
+       |[1:68..1:71): Int => scala/Int#
+       |[1:79..1:79):  => ma102/C#`<init>`().
+       |[1:80..1:81): t => ma102/C#`<init>`(+1).(t)
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "overloads with a context bound that a macro annotation rebuilds",
+    """|package ma103
+       |@example.RebuildDefs class C { def f[T: Ordering](x: T) = x; def f[T: Numeric](x: T, y: Int) = y }
+       |""".stripMargin,
+    """|[0:8..0:13): ma103 <= ma103/
+       |[1:1..1:8): example => example/
+       |[1:9..1:20): RebuildDefs => example/RebuildDefs#
+       |[1:27..1:28): C <= ma103/C#
+       |[1:29..1:29):  <= ma103/C#`<init>`().
+       |[1:35..1:36): f <= ma103/C#f().
+       |[1:37..1:38): T <= ma103/C#f().[T]
+       |[1:40..1:48): Ordering => scala/package.Ordering#
+       |[1:50..1:51): x <= ma103/C#f().(x)
+       |[1:53..1:54): T => ma103/C#f().[T]
+       |[1:58..1:59): x => ma103/C#f().(x)
+       |[1:65..1:66): f <= ma103/C#f(+1).
+       |[1:67..1:68): T <= ma103/C#f(+1).[T]
+       |[1:70..1:77): Numeric => scala/package.Numeric#
+       |[1:79..1:80): x <= ma103/C#f(+1).(x)
+       |[1:82..1:83): T => ma103/C#f(+1).[T]
+       |[1:85..1:86): y <= ma103/C#f(+1).(y)
+       |[1:88..1:91): Int => scala/Int#
+       |[1:95..1:96): y => ma103/C#f(+1).(y)
+       |""".stripMargin,
+  )
+
 }
