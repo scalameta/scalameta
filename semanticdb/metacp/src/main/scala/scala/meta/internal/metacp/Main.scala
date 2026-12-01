@@ -240,8 +240,8 @@ object Main {
       settings: Settings,
   ): AbsolutePath = {
     val name = entry.toNIO.normalize().getFileName.toString
-    val base = name.stripSuffix(JarExtension)
-    val ext = if (name ne base) JarExtension else ""
+    val base = name.stripSuffix(PathIO.JarExtension)
+    val ext = if (name ne base) PathIO.JarExtension else ""
     val pred: AbsolutePath => Boolean = if (name ne base) !_.isFile else !_.isDirectory
     Iterator.from(0).map(i => settings.out.resolve(if (i == 0) name else s"$base-$i$ext"))
       .filter(x => pred(x) && reserve(x)).next()
@@ -273,9 +273,8 @@ object Main {
 
   }
 
-  private val JarExtension = ".jar"
   private def isJar(entry: AbsolutePath): Boolean = PathIO.fileExtension(entry.toNIO) ==
-    JarExtension
+    PathIO.JarExtension
 
   private case class OutputEntry(output: AbsolutePath, root: AbsolutePath)
 

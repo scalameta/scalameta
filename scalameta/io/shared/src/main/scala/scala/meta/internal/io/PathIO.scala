@@ -9,6 +9,8 @@ object PathIO {
 
   def workingDirectory: AbsolutePath = AbsolutePath.workingDirectory
 
+  private[meta] val JarExtension = ".jar"
+
   val isWindows: Boolean =
     // NOTE: org.scalameta:io implements java.io.File for Node.js so this will work correctly
     // on Node.js + Window and also in the browser.

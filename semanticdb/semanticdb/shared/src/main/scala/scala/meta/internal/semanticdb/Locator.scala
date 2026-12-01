@@ -1,14 +1,15 @@
 package scala.meta.internal.semanticdb
 
 import org.scalameta.collections.Conversions.*
-import scala.meta.internal.io.FileIO
+import scala.meta.internal.io.{FileIO, ManifestLinks, PathIO}
 import scala.meta.io.AbsolutePath
 
 import java.io.InputStream
 import java.nio.file.*
 import java.util.jar.*
 
-import scala.util.{Success, Try}
+import scala.util.Try
+import scala.util.control.NonFatal
 
 class Locator(private val fn: Locator.Visitor) extends AnyVal {
   def apply(paths: List[Path]): Unit = paths.foreach(path => apply(path))
@@ -23,30 +24,30 @@ class Locator(private val fn: Locator.Visitor) extends AnyVal {
     if (attrs.isDirectory) visitIter( // walk all files
       FileIO.listAllFilesRecursively(AbsolutePath(path)).iterator,
     )(_.toNIO, e => Files.newInputStream(e.toNIO))
-    else if (path.toString.endsWith(".jar")) Try(new JarFile(path.toFile))
-      .foreach(visitJar(path, _, jars))
+    else if (path.toString.endsWith(PathIO.JarExtension)) visitJar(path, jars)
     else if (Locator.isSemantic(path)) visit(path, Files.newInputStream(path)),
   )
 
-  private def visitJar(path: Path, jar: JarFile, jars: Set[Path]): Unit =
-    try {
-      visitIter(jar.entries().toScala)(x => Paths.get(x.getName), jar.getInputStream)
-      Try(jar.getManifest) match {
-        case Success(manifest) if manifest ne null =>
-          val classPath = manifest.getMainAttributes.getValue("Class-Path")
-          if (classPath ne null) {
-            val parent = path.toAbsolutePath.getParent
-            val ancestors = jars + path.toAbsolutePath.normalize
-            classPath.split(" ").foreach(cp =>
-              if (cp.nonEmpty) {
-                val resolved = parent.resolve(cp).normalize
-                if (!ancestors.contains(resolved)) apply(resolved, ancestors)
-              },
-            )
-          }
-        case _ =>
+  private def visitJar(path: Path, jars: Set[Path]): Unit = {
+    val jar =
+      try new JarFile(path.toFile)
+      catch { case ex if NonFatal(ex) => return }
+    val manifest =
+      try {
+        visitIter(jar.entries().toScala)(x => Paths.get(x.getName), jar.getInputStream)
+        try jar.getManifest
+        catch { case ex if NonFatal(ex) => null }
+      } finally jar.close()
+    val jarPath = path.toAbsolutePath
+    val links = ManifestLinks(jarPath, manifest)
+    if (links.nonEmpty) {
+      val ancestors = jars + jarPath.normalize
+      links.foreach { link =>
+        val resolved = link.normalize
+        if (!ancestors.contains(resolved)) apply(resolved, ancestors)
       }
-    } finally jar.close()
+    }
+  }
 
   private def visit(path: Path, stream: => InputStream): Unit = {
     val parse = () => {
