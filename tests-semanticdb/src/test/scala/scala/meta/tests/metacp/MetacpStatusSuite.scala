@@ -1485,8 +1485,8 @@ class MetacpStatusSuite extends FunSuite {
     val (stdout, stderr) = metacp(parse(out, in))
     assertNoDiff(stdout, status(in -> s"$out/a.jar"))
     assertNoDiff(stderr, "")
-    assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar spaces-between c.jar")))
-    assertEquals(Files.exists(out.resolve("spaces-between")), true)
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar c.jar")))
+    assertEquals(Files.exists(out.resolve("spaces-between")), false)
   }
 
   test("manifest with an empty Class-Path") {
@@ -1496,8 +1496,8 @@ class MetacpStatusSuite extends FunSuite {
     val (stdout, stderr) = metacp(parse(out, in))
     assertNoDiff(stdout, status(in -> s"$out/a.jar"))
     assertNoDiff(stderr, "")
-    assertEquals(classPath(out.resolve("a.jar")), Right(Some("spaces-empty")))
-    assertEquals(Files.exists(out.resolve("spaces-empty")), true)
+    assertEquals(classPath(out.resolve("a.jar")), Right(None))
+    assertEquals(Files.exists(out.resolve("spaces-empty")), false)
   }
 
   test("manifest with two spaces before a link") {
@@ -1508,9 +1508,9 @@ class MetacpStatusSuite extends FunSuite {
     val (stdout, stderr) = metacp(parse(out, in))
     assertNoDiff(stdout, status(in -> s"$out/a.jar"))
     assertNoDiff(stderr, "")
-    val links = "spaces-before spaces-before b.jar"
+    val links = "b.jar"
     assertEquals(classPath(out.resolve("a.jar")), Right(Some(links)))
-    assertEquals(Files.exists(out.resolve("spaces-before")), true)
+    assertEquals(Files.exists(out.resolve("spaces-before")), false)
   }
 
   test("manifest with links `./` and `.`") {

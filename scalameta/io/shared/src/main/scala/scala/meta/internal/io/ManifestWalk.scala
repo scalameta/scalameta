@@ -44,11 +44,10 @@ private[meta] abstract class ManifestWalk[A] {
     if (path.isFile) {
       val walked = new Entry(path.toNIO)
       if (enter(walked, chain)) visitJar(path, from) { (manifest, jar) =>
-        val classPath =
-          if (null eq manifest) null else manifest.getMainAttributes.getValue("Class-Path")
-        if (null ne classPath) {
+        val links = ManifestLinks(path.toNIO, manifest)
+        if (links.nonEmpty) {
           val linkChain = walked :: chain
-          classPath.split(" ").foreach(x => walk(path.resolveSibling(_ => x), jar, linkChain))
+          links.foreach(x => walk(AbsolutePath(x), jar, linkChain))
         }
       }
     } else if (path.isDirectory) visitDir(path, from)
