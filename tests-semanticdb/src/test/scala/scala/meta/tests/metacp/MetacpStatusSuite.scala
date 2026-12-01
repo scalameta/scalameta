@@ -1,6 +1,7 @@
 package scala.meta.tests.metacp
 
 import scala.meta.cli.*
+import scala.meta.internal.cli.devnull
 import scala.meta.internal.io.{InputStreamIO, PathIO}
 import scala.meta.io.*
 import scala.meta.metacp.{Result, Settings}
@@ -8,12 +9,12 @@ import scala.meta.tests.*
 import scala.meta.tests.cli.CliTestUtils
 
 import java.io.File.pathSeparator
-import java.io.{ByteArrayOutputStream, IOException, OutputStream, PrintStream}
+import java.io.{ByteArrayOutputStream, IOException, PrintStream}
 import java.net.URI
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.*
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.{ConcurrentHashMap, CountDownLatch, TimeUnit}
 import java.util.jar.*
 import java.util.zip.{ZipException, ZipFile}
 
@@ -173,23 +174,33 @@ class MetacpStatusSuite extends FunSuite {
     threads.filter(_.isAlive).map(_.getName).toList
   }
 
-  /** The sorted names of the pool threads that write to stderr in a run. */
-  private def stderrThreads(implicit settings: Settings): List[String] = {
+  /**
+   * The sorted names of the pool threads that write to stderr in a run.
+   *
+   * @param pool
+   *   how many pool threads must write, 0 for no pool
+   */
+  private def stderrThreads(pool: Int)(implicit settings: Settings): List[String] = {
     val names = ConcurrentHashMap.newKeySet[String]()
-    val err = new OutputStream {
-      override def write(b: Int): Unit = names.add(Thread.currentThread.getName)
+    val writers = new CountDownLatch(pool)
+    val err = new PrintStream(devnull) {
+      override def println(line: String): Unit = {
+        if (names.add(Thread.currentThread.getName)) writers.countDown()
+        // otherwise, one thread may convert every input
+        writers.await(5, TimeUnit.SECONDS)
+      }
     }
-    Metacp.process(Reporter().withSilentOut().withErr(new PrintStream(err, true, "UTF-8")))
+    Metacp.process(Reporter().withSilentOut().withErr(err))
     names.toArray(new Array[String](0)).filter(_.startsWith("metacp-")).sorted.toList
   }
 
   /** `stderrThreads` of three directories with a broken classfile after `--par limit`. */
-  private def threads(name: String, limit: String): Option[List[String]] = {
+  private def threads(name: String, limit: String, pool: Int): Option[List[String]] = {
     val bad = "Bad.class" -> Array[Byte](1, 2, 3)
     val classpath = (0 until 3).map(i => dir(s"$name-$i", bad)).mkString(pathSeparator)
     val out = tmp.resolve(s"out-$name")
     Settings.parse(List("--out", out.toString, "--par", limit, classpath), Reporter().withSilentErr())
-      .map(stderrThreads(_))
+      .map(stderrThreads(pool)(_))
   }
 
   private def verbose(stderr: String): List[String] = stderr.linesIterator
@@ -1108,15 +1119,13 @@ class MetacpStatusSuite extends FunSuite {
   }
 
   test("--par 1 before three directories with a broken classfile")(
-    assertEquals(threads("par1", "1"), Some(Nil)),
+    assertEquals(threads("par1", "1", 0), Some(Nil)),
   )
 
   test("--par 2 before three directories with a broken classfile") {
-    val names = threads("par2", "2")
-    assertEquals(
-      names,
-      Some(if (Runtime.getRuntime.availableProcessors >= 2) List("metacp-1", "metacp-2") else Nil),
-    )
+    val pool = if (Runtime.getRuntime.availableProcessors >= 2) 2 else 0
+    val names = threads("par2", "2", pool)
+    assertEquals(names, Some(if (pool == 2) List("metacp-1", "metacp-2") else Nil))
   }
 
   test("output directory of an earlier run") {
