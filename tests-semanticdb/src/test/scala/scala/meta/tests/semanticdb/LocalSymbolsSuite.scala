@@ -2053,6 +2053,52 @@ class LocalSymbolsSuite extends FunSuite {
          |""".stripMargin,
   )
 
+  private val questionMarkA = Map(
+    "E.scala" ->
+      """|package a
+         |object E {
+         |  class W[T](val t: T) { def self: W[T] = this }
+         |  val w: W[?] = ???
+         |}
+         |""".stripMargin,
+  )
+
+  private val questionMarkE = Map(
+    "E.scala" ->
+      """|package a
+         |object E {
+         |  class W[T](val t: T) { def self: W[T] = this }
+         |  val w: W[?] = ???
+         |  val s = w.self
+         |  def m = w match { case v: W[t] => v.t }
+         |}
+         |""".stripMargin,
+  )
+
+  private val questionMarkPatternThenTypeE = Map(
+    "E.scala" ->
+      """|package a
+         |object E {
+         |  class W[T](val t: T) { def self: W[T] = this }
+         |  val w: W[?] = ???
+         |  def m = w match { case v: W[t] => v.t }
+         |  val s = w.self
+         |}
+         |""".stripMargin,
+  )
+
+  private val questionMarkTwoPatternsE = Map(
+    "E.scala" ->
+      """|package a
+         |object E {
+         |  class W[T](val t: T) { def self: W[T] = this }
+         |  val w: W[?] = ???
+         |  def m = w match { case v: W[t] => v.t }
+         |  def n = w match { case u: W[r] => u.t }
+         |}
+         |""".stripMargin,
+  )
+
   private val patternThenTypeE = Map(
     "E.scala" ->
       """|package a
@@ -2298,6 +2344,407 @@ class LocalSymbolsSuite extends FunSuite {
          |----
          |collisions List()
          |dangling List()
+         |""".stripMargin
+    }
+  }
+
+  test("a `?` existential of the same file, in a type, then in a pattern") {
+    assertSummary(document(compile(questionMarkE), "E.scala")) {
+      """|a/E. => final object E extends AnyRef { +4 decls }
+         |  AnyRef => scala/AnyRef#
+         |a/E.W# => class W[T] extends AnyRef { +3 decls }
+         |  T => a/E.W#[T]
+         |  AnyRef => scala/AnyRef#
+         |a/E.W#[T] => typeparam T
+         |a/E.W#`<init>`(). => primary ctor <init>(val t: T)
+         |  t => a/E.W#`<init>`().(t)
+         |  T => a/E.W#[T]
+         |a/E.W#`<init>`().(t) => val param t: T
+         |  T => a/E.W#[T]
+         |a/E.W#self(). => method self: W[T]
+         |  W => a/E.W#
+         |  T => a/E.W#[T]
+         |a/E.W#t. => val method t: T
+         |  T => a/E.W#[T]
+         |a/E.m(). => method m: Any
+         |  Any => scala/Any#
+         |a/E.s. => val method s: W[?$1] forSome { type ?$1 }
+         |  W => a/E.W#
+         |  ?$1 => local0
+         |a/E.w. => val method w: W[?$1] forSome { type ?$1 }
+         |  W => a/E.W#
+         |  ?$1 => local0
+         |local0 => synthetic abstract type ?$1
+         |local1 => val local v: W[?$1]
+         |  W => a/E.W#
+         |  ?$1 => local2
+         |local2 => abstract type ?$1
+         |local3 => abstract type t
+         |----
+         |[0:8..0:9): a <= a/
+         |[1:7..1:8): E <= a/E.
+         |[2:8..2:9): W <= a/E.W#
+         |[2:10..2:11): T <= a/E.W#[T]
+         |[2:12..2:12):  <= a/E.W#`<init>`().
+         |[2:17..2:18): t <= a/E.W#`<init>`().(t)
+         |[2:17..2:18): t <= a/E.W#t.
+         |[2:20..2:21): T => a/E.W#[T]
+         |[2:29..2:33): self <= a/E.W#self().
+         |[2:35..2:36): W => a/E.W#
+         |[2:37..2:38): T => a/E.W#[T]
+         |[3:6..3:7): w <= a/E.w.
+         |[3:9..3:10): W => a/E.W#
+         |[3:11..3:12): ? <= local0
+         |[3:16..3:19): ??? => scala/Predef.`???`().
+         |[4:6..4:7): s <= a/E.s.
+         |[4:10..4:11): w => a/E.w.
+         |[4:12..4:16): self => a/E.W#self().
+         |[5:6..5:7): m <= a/E.m().
+         |[5:10..5:11): w => a/E.w.
+         |[5:25..5:26): v <= local1
+         |[5:28..5:29): W => a/E.W#
+         |[5:30..5:31): t <= local3
+         |[5:36..5:37): v => local1
+         |[5:38..5:39): t => a/E.W#t.
+         |----
+         |collisions List()
+         |dangling List()
+         |""".stripMargin
+    }
+  }
+
+  test("a `?` existential of the same file, in a pattern, then in a type") {
+    assertSummary(document(compile(questionMarkPatternThenTypeE), "E.scala")) {
+      """|a/E. => final object E extends AnyRef { +4 decls }
+         |  AnyRef => scala/AnyRef#
+         |a/E.W# => class W[T] extends AnyRef { +3 decls }
+         |  T => a/E.W#[T]
+         |  AnyRef => scala/AnyRef#
+         |a/E.W#[T] => typeparam T
+         |a/E.W#`<init>`(). => primary ctor <init>(val t: T)
+         |  t => a/E.W#`<init>`().(t)
+         |  T => a/E.W#[T]
+         |a/E.W#`<init>`().(t) => val param t: T
+         |  T => a/E.W#[T]
+         |a/E.W#self(). => method self: W[T]
+         |  W => a/E.W#
+         |  T => a/E.W#[T]
+         |a/E.W#t. => val method t: T
+         |  T => a/E.W#[T]
+         |a/E.m(). => method m: Any
+         |  Any => scala/Any#
+         |a/E.s. => val method s: W[?$1] forSome { type ?$1 }
+         |  W => a/E.W#
+         |  ?$1 => local0
+         |a/E.w. => val method w: W[?$1] forSome { type ?$1 }
+         |  W => a/E.W#
+         |  ?$1 => local0
+         |local0 => synthetic abstract type ?$1
+         |local1 => val local v: W[?$1]
+         |  W => a/E.W#
+         |  ?$1 => local2
+         |local2 => abstract type ?$1
+         |local3 => abstract type t
+         |----
+         |[0:8..0:9): a <= a/
+         |[1:7..1:8): E <= a/E.
+         |[2:8..2:9): W <= a/E.W#
+         |[2:10..2:11): T <= a/E.W#[T]
+         |[2:12..2:12):  <= a/E.W#`<init>`().
+         |[2:17..2:18): t <= a/E.W#`<init>`().(t)
+         |[2:17..2:18): t <= a/E.W#t.
+         |[2:20..2:21): T => a/E.W#[T]
+         |[2:29..2:33): self <= a/E.W#self().
+         |[2:35..2:36): W => a/E.W#
+         |[2:37..2:38): T => a/E.W#[T]
+         |[3:6..3:7): w <= a/E.w.
+         |[3:9..3:10): W => a/E.W#
+         |[3:11..3:12): ? <= local0
+         |[3:16..3:19): ??? => scala/Predef.`???`().
+         |[4:6..4:7): m <= a/E.m().
+         |[4:10..4:11): w => a/E.w.
+         |[4:25..4:26): v <= local1
+         |[4:28..4:29): W => a/E.W#
+         |[4:30..4:31): t <= local3
+         |[4:36..4:37): v => local1
+         |[4:38..4:39): t => a/E.W#t.
+         |[5:6..5:7): s <= a/E.s.
+         |[5:10..5:11): w => a/E.w.
+         |[5:12..5:16): self => a/E.W#self().
+         |----
+         |collisions List()
+         |dangling List()
+         |""".stripMargin
+    }
+  }
+
+  test("a `?` existential of the same file, in two patterns") {
+    assertSummary(document(compile(questionMarkTwoPatternsE), "E.scala")) {
+      """|a/E. => final object E extends AnyRef { +4 decls }
+         |  AnyRef => scala/AnyRef#
+         |a/E.W# => class W[T] extends AnyRef { +3 decls }
+         |  T => a/E.W#[T]
+         |  AnyRef => scala/AnyRef#
+         |a/E.W#[T] => typeparam T
+         |a/E.W#`<init>`(). => primary ctor <init>(val t: T)
+         |  t => a/E.W#`<init>`().(t)
+         |  T => a/E.W#[T]
+         |a/E.W#`<init>`().(t) => val param t: T
+         |  T => a/E.W#[T]
+         |a/E.W#self(). => method self: W[T]
+         |  W => a/E.W#
+         |  T => a/E.W#[T]
+         |a/E.W#t. => val method t: T
+         |  T => a/E.W#[T]
+         |a/E.m(). => method m: Any
+         |  Any => scala/Any#
+         |a/E.n(). => method n: Any
+         |  Any => scala/Any#
+         |a/E.w. => val method w: W[?$1] forSome { type ?$1 }
+         |  W => a/E.W#
+         |  ?$1 => local0
+         |local0 => synthetic abstract type ?$1
+         |local1 => val local v: W[?$1]
+         |  W => a/E.W#
+         |  ?$1 => local2
+         |local2 => abstract type ?$1
+         |local3 => abstract type t
+         |local4 => val local u: W[?$1]
+         |  W => a/E.W#
+         |  ?$1 => local5
+         |local5 => abstract type ?$1
+         |local6 => abstract type r
+         |----
+         |[0:8..0:9): a <= a/
+         |[1:7..1:8): E <= a/E.
+         |[2:8..2:9): W <= a/E.W#
+         |[2:10..2:11): T <= a/E.W#[T]
+         |[2:12..2:12):  <= a/E.W#`<init>`().
+         |[2:17..2:18): t <= a/E.W#`<init>`().(t)
+         |[2:17..2:18): t <= a/E.W#t.
+         |[2:20..2:21): T => a/E.W#[T]
+         |[2:29..2:33): self <= a/E.W#self().
+         |[2:35..2:36): W => a/E.W#
+         |[2:37..2:38): T => a/E.W#[T]
+         |[3:6..3:7): w <= a/E.w.
+         |[3:9..3:10): W => a/E.W#
+         |[3:11..3:12): ? <= local0
+         |[3:16..3:19): ??? => scala/Predef.`???`().
+         |[4:6..4:7): m <= a/E.m().
+         |[4:10..4:11): w => a/E.w.
+         |[4:25..4:26): v <= local1
+         |[4:28..4:29): W => a/E.W#
+         |[4:30..4:31): t <= local3
+         |[4:36..4:37): v => local1
+         |[4:38..4:39): t => a/E.W#t.
+         |[5:6..5:7): n <= a/E.n().
+         |[5:10..5:11): w => a/E.w.
+         |[5:25..5:26): u <= local4
+         |[5:28..5:29): W => a/E.W#
+         |[5:30..5:31): r <= local6
+         |[5:36..5:37): u => local4
+         |[5:38..5:39): t => a/E.W#t.
+         |----
+         |collisions List()
+         |dangling List()
+         |""".stripMargin
+    }
+  }
+
+  test("a `?` existential of another file of the run, in a type, then in a pattern") {
+    assertSummary(inOneRun(questionMarkA, typeThenPatternB, "UseE.scala")) {
+      """|b/UseE. => final object UseE extends AnyRef { +2 decls }
+         |  AnyRef => scala/AnyRef#
+         |b/UseE.m(). => method m: Any
+         |  Any => scala/Any#
+         |b/UseE.s. => val method s: W[?$1] forSome { type ?$1 }
+         |  W => a/E.W#
+         |  ?$1 => local0
+         |local1 => val local v: W[?$1]
+         |  W => a/E.W#
+         |  ?$1 => local2
+         |local2 => abstract type ?$1
+         |local3 => abstract type t
+         |----
+         |[0:8..0:9): b <= b/
+         |[1:7..1:11): UseE <= b/UseE.
+         |[2:6..2:7): s <= b/UseE.s.
+         |[2:10..2:11): a => a/
+         |[2:12..2:13): E => a/E.
+         |[2:14..2:15): w => a/E.w.
+         |[2:16..2:20): self => a/E.W#self().
+         |[3:6..3:7): m <= b/UseE.m().
+         |[3:10..3:11): a => a/
+         |[3:12..3:13): E => a/E.
+         |[3:14..3:15): w => a/E.w.
+         |[3:29..3:30): v <= local1
+         |[3:32..3:33): a => a/
+         |[3:34..3:35): E => a/E.
+         |[3:36..3:37): W => a/E.W#
+         |[3:38..3:39): t <= local3
+         |[3:44..3:45): v => local1
+         |[3:46..3:47): t => a/E.W#t.
+         |----
+         |collisions List()
+         |dangling List(local0)
+         |""".stripMargin
+    }
+  }
+
+  test("a `?` existential from a classfile, in a type, then in a pattern") {
+    assertSummary(fromClassfile(questionMarkA, typeThenPatternB, "UseE.scala")) {
+      """|b/UseE. => final object UseE extends AnyRef { +2 decls }
+         |  AnyRef => scala/AnyRef#
+         |b/UseE.m(). => method m: Any
+         |  Any => scala/Any#
+         |b/UseE.s. => val method s: W[?$1] forSome { type ?$1 }
+         |  W => a/E.W#
+         |  ?$1 => local0
+         |local1 => val local v: W[?$1]
+         |  W => a/E.W#
+         |  ?$1 => local2
+         |local2 => abstract type ?$1
+         |local3 => abstract type t
+         |----
+         |[0:8..0:9): b <= b/
+         |[1:7..1:11): UseE <= b/UseE.
+         |[2:6..2:7): s <= b/UseE.s.
+         |[2:10..2:11): a => a/
+         |[2:12..2:13): E => a/E.
+         |[2:14..2:15): w => a/E.w.
+         |[2:16..2:20): self => a/E.W#self().
+         |[3:6..3:7): m <= b/UseE.m().
+         |[3:10..3:11): a => a/
+         |[3:12..3:13): E => a/E.
+         |[3:14..3:15): w => a/E.w.
+         |[3:29..3:30): v <= local1
+         |[3:32..3:33): a => a/
+         |[3:34..3:35): E => a/E.
+         |[3:36..3:37): W => a/E.W#
+         |[3:38..3:39): t <= local3
+         |[3:44..3:45): v => local1
+         |[3:46..3:47): t => a/E.W#t.
+         |----
+         |collisions List()
+         |dangling List(local0)
+         |""".stripMargin
+    }
+  }
+
+  private val javaWildcardA = Map(
+    "J.java" ->
+      """|package a;
+         |public class J {
+         |  public static class W<T> { public T t; }
+         |  public static W<?> w() { return null; }
+         |}
+         |""".stripMargin,
+  )
+
+  private val javaWildcardB = Map(
+    "UseJ.scala" ->
+      """|package b
+         |object UseJ {
+         |  val s = a.J.w
+         |  def m = a.J.w match { case v: a.J.W[t] => 1 }
+         |}
+         |""".stripMargin,
+  )
+
+  test("a wildcard of a Java file of the run, in a type, then in a pattern") {
+    assertSummary(inOneRun(javaWildcardA, javaWildcardB, "UseJ.scala")) {
+      """|b/UseJ. => final object UseJ extends AnyRef { +2 decls }
+         |  AnyRef => scala/AnyRef#
+         |b/UseJ.m(). => method m: Int
+         |  Int => scala/Int#
+         |b/UseJ.s. => val method s: W[_] forSome { type _ }
+         |  W => a/J#W#
+         |  _ => local0
+         |local0 => type _
+         |local1 => val local v: W[_]
+         |  W => a/J#W#
+         |  _ => local0
+         |local2 => abstract type t
+         |----
+         |[0:8..0:9): b <= b/
+         |[1:7..1:11): UseJ <= b/UseJ.
+         |[2:6..2:7): s <= b/UseJ.s.
+         |[2:10..2:11): a => a/
+         |[2:12..2:13): J => a/J#
+         |[2:14..2:15): w => a/J#w().
+         |[3:6..3:7): m <= b/UseJ.m().
+         |[3:10..3:11): a => a/
+         |[3:12..3:13): J => a/J#
+         |[3:14..3:15): w => a/J#w().
+         |[3:29..3:30): v <= local1
+         |[3:32..3:33): a => a/
+         |[3:34..3:35): J => a/J#
+         |[3:36..3:37): W => a/J#W#
+         |[3:38..3:39): t <= local2
+         |----
+         |collisions List()
+         |dangling List()
+         |""".stripMargin
+    }
+  }
+
+  // scalac copies the type of two fields of one declaration
+  private val javaFieldsA = Map(
+    "J.java" ->
+      """|package a;
+         |public class J {
+         |  public static class W<T> { public T t; }
+         |  public W<?> x, y;
+         |}
+         |""".stripMargin,
+  )
+
+  private val javaFieldsB = Map(
+    "UseJ.scala" ->
+      """|package b
+         |object UseJ {
+         |  def f(j: a.J) = j.x
+         |  def g(j: a.J) = j.y
+         |}
+         |""".stripMargin,
+  )
+
+  test("a wildcard of a Java file of the run, in two fields of one declaration") {
+    assertSummary(inOneRun(javaFieldsA, javaFieldsB, "UseJ.scala")) {
+      """|b/UseJ. => final object UseJ extends AnyRef { +2 decls }
+         |  AnyRef => scala/AnyRef#
+         |b/UseJ.f(). => method f(j: J): W[_] forSome { type _ }
+         |  j => b/UseJ.f().(j)
+         |  J => a/J#
+         |  W => a/J#W#
+         |  _ => local0
+         |b/UseJ.f().(j) => param j: J
+         |  J => a/J#
+         |b/UseJ.g(). => method g(j: J): W[_] forSome { type _ }
+         |  j => b/UseJ.g().(j)
+         |  J => a/J#
+         |  W => a/J#W#
+         |  _ => local1
+         |b/UseJ.g().(j) => param j: J
+         |  J => a/J#
+         |----
+         |[0:8..0:9): b <= b/
+         |[1:7..1:11): UseJ <= b/UseJ.
+         |[2:6..2:7): f <= b/UseJ.f().
+         |[2:8..2:9): j <= b/UseJ.f().(j)
+         |[2:11..2:12): a => a/
+         |[2:13..2:14): J => a/J#
+         |[2:18..2:19): j => b/UseJ.f().(j)
+         |[2:20..2:21): x => a/J#x.
+         |[3:6..3:7): g <= b/UseJ.g().
+         |[3:8..3:9): j <= b/UseJ.g().(j)
+         |[3:11..3:12): a => a/
+         |[3:13..3:14): J => a/J#
+         |[3:18..3:19): j => b/UseJ.g().(j)
+         |[3:20..3:21): y => a/J#y.
+         |----
+         |collisions List()
+         |dangling List(local0, local1)
          |""".stripMargin
     }
   }

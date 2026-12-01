@@ -269,4 +269,52 @@ class Source3Suite extends FunSuite {
        |""".stripMargin,
   )
 
+  check(
+    """|package b
+       |trait t { def f(x: List[?], y: List[_]): Any }
+       |""".stripMargin,
+    """|interactive.scala
+       |-----------------
+       |
+       |Summary:
+       |Schema => SemanticDB v4
+       |Uri => interactive.scala
+       |Text => non-empty
+       |Language => Scala
+       |Symbols => 6 entries
+       |Occurrences => 10 entries
+       |
+       |Symbols:
+       |b/t# => trait t extends AnyRef { +1 decls }
+       |  AnyRef => scala/AnyRef#
+       |b/t#f(). => abstract method f(x: List[?$1] forSome { type ?$1 }, y: List[_] forSome { type _ }): Any
+       |  x => b/t#f().(x)
+       |  List => scala/package.List#
+       |  ?$1 => local0
+       |  y => b/t#f().(y)
+       |  _ => local1
+       |  Any => scala/Any#
+       |b/t#f().(x) => param x: List[?$1] forSome { type ?$1 }
+       |  List => scala/package.List#
+       |  ?$1 => local0
+       |b/t#f().(y) => param y: List[_] forSome { type _ }
+       |  List => scala/package.List#
+       |  _ => local1
+       |local0 => synthetic abstract type ?$1
+       |local1 => synthetic abstract type _
+       |
+       |Occurrences:
+       |[0:8..0:9): b <= b/
+       |[1:6..1:7): t <= b/t#
+       |[1:14..1:15): f <= b/t#f().
+       |[1:16..1:17): x <= b/t#f().(x)
+       |[1:19..1:23): List => scala/package.List#
+       |[1:24..1:25): ? <= local0
+       |[1:28..1:29): y <= b/t#f().(y)
+       |[1:31..1:35): List => scala/package.List#
+       |[1:36..1:37): _ <= local1
+       |[1:41..1:44): Any => scala/Any#
+       |""".stripMargin,
+  )
+
 }
