@@ -64,10 +64,10 @@ trait SemanticdbPipeline extends SemanticdbOps {
   object SemanticdbTyperComponent extends PluginComponent {
     val global: SemanticdbPipeline.this.global.type = SemanticdbPipeline.this.global
     val runsAfter = List("typer")
-    override val runsRightAfter = Some("typer")
+    override val runsRightAfter: Some[String] = Some("typer")
     val phaseName = "semanticdb-typer"
     override val description = "compute and persist SemanticDB after typer"
-    def newPhase(_prev: Phase) = new ComputeSemanticdbPhase(_prev)
+    def newPhase(_prev: Phase): ComputeSemanticdbPhase = new ComputeSemanticdbPhase(_prev)
 
     class ComputeSemanticdbPhase(prev: Phase) extends StdPhase(prev) {
 
@@ -101,11 +101,11 @@ trait SemanticdbPipeline extends SemanticdbOps {
   object SemanticdbJvmComponent extends PluginComponent {
     val global: SemanticdbPipeline.this.global.type = SemanticdbPipeline.this.global
     val runsAfter = List("jvm")
-    override val runsRightAfter = Some("jvm")
+    override val runsRightAfter: Some[String] = Some("jvm")
     val phaseName = "semanticdb-jvm"
     override val description =
       "compute and persist additional SemanticDB messages created after typer"
-    def newPhase(_prev: Phase) = new PersistSemanticdbPhase(_prev)
+    def newPhase(_prev: Phase): PersistSemanticdbPhase = new PersistSemanticdbPhase(_prev)
 
     class PersistSemanticdbPhase(prev: Phase) extends StdPhase(prev) {
 

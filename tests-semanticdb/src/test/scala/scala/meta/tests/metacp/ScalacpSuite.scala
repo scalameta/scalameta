@@ -76,7 +76,7 @@ class ScalacpSuite extends FunSuite with MetacpSnippets {
 
   test("primary constructor") {
     val infos = symtab(convert(classes))
-    val printerSymtab: PrinterSymtab = infos.get
+    val printerSymtab: PrinterSymtab = infos.get(_)
     val obtained = infos.values.filter(_.symbol.startsWith("a/C#`<init>`"))
       .map(Print.info(Format.Compact, _, printerSymtab)).toSeq.sorted.mkString("\n")
     assertNoDiff(

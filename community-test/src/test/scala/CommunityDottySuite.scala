@@ -11,7 +11,8 @@ import sys.process._
 
 class CommunityDottySuite extends FunSuite {
 
-  override val munitTimeout = new duration.FiniteDuration(3, duration.MINUTES)
+  override val munitTimeout: duration.FiniteDuration =
+    new duration.FiniteDuration(3, duration.MINUTES)
 
   val communityDirectory = Paths.get("community-projects")
 

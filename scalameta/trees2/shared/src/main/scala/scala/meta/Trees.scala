@@ -380,7 +380,7 @@ object Lit {
   // See https://www.scala-js.org/doc/semantics.html#tostring-of-float-double-and-unit
   @ast
   class Double(format: JString) extends Lit {
-    val value = format.toDouble
+    val value: scala.Double = format.toDouble
   }
 
   object Double {
@@ -395,7 +395,7 @@ object Lit {
 
   @ast
   class Float(format: JString) extends Lit {
-    val value = format.toFloat
+    val value: scala.Float = format.toFloat
   }
 
   object Float {
@@ -410,7 +410,7 @@ object Lit {
 
   @ast
   class IntXL(private val value36: JString) extends Lit {
-    val value = IntXL.fromBase36(value36)
+    val value: BigInt = IntXL.fromBase36(value36)
   }
 
   object IntXL {
@@ -423,7 +423,7 @@ object Lit {
 
   @ast
   class FloatXL(digits: JString, exponent: JString) extends Lit {
-    val value = AnyDecimal(digits, exponent)
+    val value: AnyDecimal = AnyDecimal(digits, exponent)
   }
 
   object FloatXL {
@@ -433,7 +433,7 @@ object Lit {
 
   @ast
   class WithUnary(op: Term.Name, arg: Lit) extends Lit {
-    def value = (op.value, arg.value)
+    def value: (JString, Any) = (op.value, arg.value)
   }
 
   @ast
@@ -586,7 +586,7 @@ object Term {
 
   @ast
   class QuotedMacroType(tpe: Type) extends QuotedMacroLike {
-    final def body = tpe
+    final def body: Type = tpe
   }
 
   @ast
@@ -594,7 +594,7 @@ object Term {
 
   @ast
   class SplicedMacroPat(pat: Pat) extends SplicedMacroLike {
-    final def body = pat
+    final def body: Pat = pat
   }
 
   @branch
@@ -645,7 +645,7 @@ object Term {
 
   @ast
   class TryWithHandler(expr: Term, catchp: Term, finallyp: Option[Term]) extends TryClause {
-    final def catchClause = Some(catchp)
+    final def catchClause: Some[Term] = Some(catchp)
   }
 
   @branch
@@ -1235,6 +1235,7 @@ object Member {
 
   @branch
   trait Infix extends Tree {
+    import scala.meta.internal.trees._
     def lhs: Tree
     def op: Name
     def arg: Tree

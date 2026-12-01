@@ -181,7 +181,7 @@ object ScaladocParser {
   private def tagParser[$: P](indent: Int): P[Tag] = P {
     def label = P((nl ~ !nextPartParser(indent)).? ~ hspaces0 ~ wordParser)
     // special case: @usecase takes a single code line, on the same line
-    def labelInline = P(hspaces0 ~ (!nl ~ AnyChar).rep(1).!.map(Word))
+    def labelInline = P(hspaces0 ~ (!nl ~ AnyChar).rep(1).!.map(Word(_)))
     /* embeddedTermsParser requires a preceding newline, so a code block
      * opening on the tag's own line has to be taken here */
     def desc = P((textParser(indent).? ~ codeBlockParser.? ~ embeddedTermsParser()).map {
