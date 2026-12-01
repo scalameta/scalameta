@@ -388,6 +388,36 @@ class FileIOSuite extends FunSuite {
     assertNoDiff(show(root)(FileIO.mkdir(root.resolve("a/b").toNIO)), PathIO.fromUnix(expected))
   }
 
+  tmp.test("FileIO.mkdir of an empty directory") { root =>
+    TestTree.mkdir(root.resolve("a"))
+    val expected =
+      if (isJS) "scala.scalajs.js.JavaScriptException: " +
+        "Error: EEXIST: file already exists, mkdir '<root>/a'"
+      else if (isNative) "()"
+      else "java.nio.file.FileAlreadyExistsException: <root>/a"
+    assertNoDiff(show(root)(FileIO.mkdir(root.resolve("a").toNIO)), PathIO.fromUnix(expected))
+  }
+
+  tmp.test("FileIO.mkdir of a directory with a file") { root =>
+    TestTree.mkdir(root.resolve("a"))
+    TestTree.writeBytes(root.resolve("a/b"), Array[Byte]('b'))
+    val expected =
+      if (isJS) "scala.scalajs.js.JavaScriptException: " +
+        "Error: EEXIST: file already exists, mkdir '<root>/a'"
+      else if (isNative) "java.nio.file.DirectoryNotEmptyException: <root>/a"
+      else "java.nio.file.FileAlreadyExistsException: <root>/a"
+    assertNoDiff(show(root)(FileIO.mkdir(root.resolve("a").toNIO)), PathIO.fromUnix(expected))
+  }
+
+  tmp.test("FileIO.mkdir of a file") { root =>
+    TestTree.writeBytes(root.resolve("a"), Array[Byte]('a'))
+    val expected =
+      if (isJS) "scala.scalajs.js.JavaScriptException: " +
+        "Error: EEXIST: file already exists, mkdir '<root>/a'"
+      else "java.nio.file.FileAlreadyExistsException: <root>/a"
+    assertNoDiff(show(root)(FileIO.mkdir(root.resolve("a").toNIO)), PathIO.fromUnix(expected))
+  }
+
   tmp.test("FileIO.mkdirs") { root =>
     FileIO.mkdirs(root.resolve("a/b").toNIO)
     assertEquals(root.resolve("a/b").isDirectory, true)
