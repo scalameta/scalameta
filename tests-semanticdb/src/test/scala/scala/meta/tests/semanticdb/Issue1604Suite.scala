@@ -1,6 +1,7 @@
 package scala.meta.tests.semanticdb
 
 import scala.meta.internal.semanticdb.*
+import scala.meta.tests.BuildInfo
 
 import java.nio.file.*
 import java.nio.file.attribute.PosixFilePermissions
@@ -203,6 +204,87 @@ class Issue1604Suite extends FunSuite {
       locate(root, path),
       List("a.semanticdb: A.scala", "b.semanticdb: A.scala", "b.semanticdb: A.scala"),
     )
+  }
+
+  dir.test("jar with Class-Path naming itself and another jar") { root =>
+    jar(root.resolve("b.jar"))("b.semanticdb")
+    val path = jar(root.resolve("a.jar"), Some("a.jar b.jar"))("a.semanticdb")
+    assertEquals(locate(root, path), List("a.semanticdb: A.scala", "b.semanticdb: A.scala"))
+  }
+
+  dir.test("jars whose Class-Path names each other with `..`") { root =>
+    List("lib", "app").foreach(x => Files.createDirectory(root.resolve(x)))
+    jar(root.resolve("app/b.jar"), Some("../lib/a.jar"))("b.semanticdb")
+    val path = jar(root.resolve("lib/a.jar"), Some("../app/b.jar"))("a.semanticdb")
+    assertEquals(locate(root, path), List("a.semanticdb: A.scala", "b.semanticdb: A.scala"))
+  }
+
+  dir.test("jar that two jars link") { root =>
+    jar(root.resolve("d.jar"))("d.semanticdb")
+    jar(root.resolve("c.jar"), Some("d.jar"))("c.semanticdb")
+    jar(root.resolve("b.jar"), Some("d.jar"))("b.semanticdb")
+    val path = jar(root.resolve("a.jar"), Some("b.jar c.jar"))("a.semanticdb")
+    assertEquals(
+      locate(root, path),
+      List(
+        "a.semanticdb: A.scala",
+        "b.semanticdb: A.scala",
+        "d.semanticdb: A.scala",
+        "c.semanticdb: A.scala",
+        "d.semanticdb: A.scala",
+      ),
+    )
+  }
+
+  dir.test("jar with Class-Path through a symlinked directory and `..`") { root =>
+    assumePosix()
+    List("app/lib", "share/lib", "share/bin").foreach(x => Files.createDirectories(root.resolve(x)))
+    jar(root.resolve("share/lib/x.jar"))("y.semanticdb")
+    jar(root.resolve("share/bin/a.jar"), Some("../lib/x.jar"))("a.semanticdb")
+    Files.createSymbolicLink(root.resolve("app/bin"), root.resolve("share/bin"))
+    val linked = jar(root.resolve("app/lib/x.jar"))("x.semanticdb")
+    assertEquals(
+      locate(root, root.resolve("app/bin/a.jar")),
+      List("a.semanticdb: A.scala", "x.semanticdb: A.scala"),
+    )
+    // now the normalized path is the first jar
+    jar(linked, Some("../bin/a.jar"))("x.semanticdb")
+    assertEquals(locate(root, linked), List("x.semanticdb: A.scala", "a.semanticdb: A.scala"))
+  }
+
+  dir.test("jar with Class-Path of an absolute path") { root =>
+    val linked = jar(root.resolve("b.jar"))("b.semanticdb")
+    val path = jar(root.resolve("a.jar"), Some(linked.toString))("a.semanticdb")
+    assertEquals(locate(root, path), List("a.semanticdb: A.scala", "b.semanticdb: A.scala"))
+  }
+
+  // inside the checkout, so that a relative path to it exists on Windows too
+  private val targetDir = FunFixture[Path](
+    _ => Files.createTempDirectory(Paths.get(BuildInfo.targetDirectory).toAbsolutePath, "1604_"),
+    delete,
+  )
+
+  targetDir.test("relative jar with Class-Path to a .semanticdb file") { root =>
+    write(root.resolve("b.semanticdb"), payload)
+    val path = jar(root.resolve("a.jar"), Some("./b.semanticdb"))("a.semanticdb")
+    assertEquals(
+      locate(root, Paths.get("").toAbsolutePath.relativize(path)),
+      List("a.semanticdb: A.scala", "b.semanticdb: A.scala"),
+    )
+  }
+
+  dir.test("visitor that throws in a linked jar") { root =>
+    jar(root.resolve("b.jar"))("b.semanticdb")
+    val path = jar(root.resolve("a.jar"), Some("b.jar"))("a.semanticdb")
+    val thrown = new Exception
+    val visited = List.newBuilder[() => TextDocuments]
+    val caught = intercept[Exception](Locator(path) { (entry, docs) =>
+      visited += docs
+      if (entry.toString == "b.semanticdb") throw thrown
+    })
+    assert(caught eq thrown)
+    visited.result().foreach(docs => intercept[IllegalStateException](docs()))
+    assertEquals(visited.result().length, 2)
   }
 
 }

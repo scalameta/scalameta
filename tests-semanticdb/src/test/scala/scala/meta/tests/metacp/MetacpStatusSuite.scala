@@ -1430,4 +1430,123 @@ class MetacpStatusSuite extends FunSuite {
     } finally if (fs.isOpen) fs.close()
   }
 
+  private def cycle(jars: String): String =
+    s"warning: classpath cycle detected in manifest Class-Path: $jars\n"
+
+  // if each turn of a cycle adds one of these to a path, that path soon exceeds the system limit
+  private val long = "x" * 200
+  private val dots = "./" * 100
+
+  test("manifest cycle of two jars spelled with `..`") {
+    dir(s"cycle-lib$long")
+    dir(s"cycle-app$long")
+    val in = jar(s"cycle-lib$long/a.jar", manifest(s"../cycle-app$long/b.jar")).toString
+    jar(s"cycle-app$long/b.jar", manifest(s"../cycle-lib$long/a.jar"))
+    val out = tmp.resolve("out-cycle-updir")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> s"$out/a.jar"))
+    assertNoDiff(stderr, "")
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar")))
+    assertEquals(classPath(out.resolve("b.jar")), Right(Some("a.jar")))
+  }
+
+  test("manifest cycle of two jars spelled with `./`") {
+    dir("cycle-dots")
+    val in = jar("cycle-dots/a.jar", manifest(s"${dots}b.jar")).toString
+    jar("cycle-dots/b.jar", manifest(s"${dots}a.jar"))
+    val out = tmp.resolve("out-cycle-dots")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> s"$out/a.jar"))
+    assertNoDiff(stderr, "")
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar")))
+    assertEquals(classPath(out.resolve("b.jar")), Right(Some("a.jar")))
+  }
+
+  test("two spellings of a link to a jar whose manifest links itself") {
+    dir("spellings")
+    val in = jar("spellings/a.jar", manifest("b.jar ../spellings/c.jar")).toString
+    jar("spellings/b.jar", manifest("c.jar"))
+    jar("spellings/c.jar", manifest("c.jar"))
+    val out = tmp.resolve("out-spellings")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> s"$out/a.jar"))
+    assertNoDiff(stderr, cycle("c.jar -> c.jar") * 2)
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar c.jar")))
+    assertEquals(classPath(out.resolve("b.jar")), Right(Some("c.jar")))
+    assertEquals(classPath(out.resolve("c.jar")), Right(Some("c.jar")))
+  }
+
+  test("manifest with two spaces between two links") {
+    dir("spaces-between")
+    val in = jar("spaces-between/a.jar", manifest("b.jar  c.jar")).toString
+    jar("spaces-between/b.jar")
+    jar("spaces-between/c.jar")
+    val out = tmp.resolve("out-spaces-between")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> s"$out/a.jar"))
+    assertNoDiff(stderr, "")
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar spaces-between c.jar")))
+    assertEquals(Files.exists(out.resolve("spaces-between")), true)
+  }
+
+  test("manifest with an empty Class-Path") {
+    dir("spaces-empty")
+    val in = jar("spaces-empty/a.jar", manifest("")).toString
+    val out = tmp.resolve("out-spaces-empty")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> s"$out/a.jar"))
+    assertNoDiff(stderr, "")
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("spaces-empty")))
+    assertEquals(Files.exists(out.resolve("spaces-empty")), true)
+  }
+
+  test("manifest with two spaces before a link") {
+    dir("spaces-before")
+    val in = jar("spaces-before/a.jar", manifest("  b.jar")).toString
+    jar("spaces-before/b.jar")
+    val out = tmp.resolve("out-spaces-before")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> s"$out/a.jar"))
+    assertNoDiff(stderr, "")
+    val links = "spaces-before spaces-before b.jar"
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some(links)))
+    assertEquals(Files.exists(out.resolve("spaces-before")), true)
+  }
+
+  test("manifest with links `./` and `.`") {
+    dir("dots")
+    val in = jar("dots/a.jar", manifest("./ .")).toString
+    val out = tmp.resolve("out-dots")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> s"$out/a.jar"))
+    assertNoDiff(stderr, "")
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("dots dots")))
+    assertEquals(Files.exists(out.resolve("dots")), true)
+  }
+
+  test("manifest that links a zip file with a link") {
+    dir("zip")
+    val in = jar("zip/a.jar", manifest("b.zip")).toString
+    val zip = jar("zip/b.zip", manifest("c.jar"))
+    jar("zip/c.jar")
+    val out = tmp.resolve("out-zip")
+    val (thrown, stderr) = failing(parse(out, in))
+    assertEquals(thrown.getClass.getName, "java.lang.RuntimeException")
+    assertEquals(thrown.getMessage, s"Expected jar file, obtained $zip")
+    assertNoDiff(stderr, "")
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.zip")))
+  }
+
+  test("manifest that links an absolute path") {
+    dir("absolute-lib")
+    dir("absolute-app")
+    val linked = jar("absolute-lib/b.jar").toAbsolutePath
+    val in = jar("absolute-app/a.jar", manifest(linked.toString)).toString
+    val out = tmp.resolve("out-absolute")
+    val (stdout, stderr) = metacp(parse(out, in))
+    assertNoDiff(stdout, status(in -> s"$out/a.jar"))
+    assertNoDiff(stderr, "")
+    assertEquals(classPath(out.resolve("a.jar")), Right(Some("b.jar")))
+  }
+
 }
