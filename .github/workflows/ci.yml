@@ -37,7 +37,8 @@ jobs:
         with:
           java-version: ${{ matrix.java || '17' }}
           distribution: 'temurin'
-          cache: 'sbt'
+      - &cache
+        uses: coursier/cache-action@v9
       - &sbt
         uses: sbt/setup-sbt@v1
         with:
@@ -79,6 +80,7 @@ jobs:
     steps:
       - *checkout
       - *jdk
+      - *cache
       - *sbt
       - *sbt_bootup
       - *testjvm212
@@ -98,6 +100,7 @@ jobs:
     steps:
       - *checkout
       - *jdk
+      - *cache
       - *sbt
       - *sbt_bootup
       - *testjvm213
@@ -129,6 +132,7 @@ jobs:
     steps:
       - *checkout
       - *jdk
+      - *cache
       - *sbt
       - *sbt_bootup
       - *testjvm3lts
@@ -157,6 +161,7 @@ jobs:
     steps:
       - *checkout
       - *jdk
+      - *cache
       - *sbt
       - *sbt_bootup
       - *testjvm3next
@@ -180,6 +185,7 @@ jobs:
     steps:
       - *checkout
       - *jdk
+      - *cache
       - *sbt
       - *sbt_bootup
       - if: ${{ !cancelled() }}
@@ -204,6 +210,7 @@ jobs:
     steps:
       - *checkout
       - *jdk
+      - *cache
       - *sbt
       - *sbt_bootup
       - if: ${{ !cancelled() }}
@@ -242,6 +249,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - *jdk
+      - *cache
       - *sbt
       - *sbt_bootup
       - if: ${{ !cancelled() }}
