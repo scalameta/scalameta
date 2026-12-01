@@ -1,11 +1,13 @@
 package scala.meta.tests
 package tokens
 
+import scala.annotation.nowarn
 import scala.reflect.runtime.universe._
 import scala.reflect.runtime.{universe => ru}
 
 class ReflectionSuite extends TreeSuiteBase {
 
+  @nowarn("msg=early initializers are deprecated")
   object TokenReflection
       extends {
         val u: ru.type = ru

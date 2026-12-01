@@ -9,7 +9,7 @@ import scala.concurrent.duration
 
 class EqualProps extends munit.FunSuite {
 
-  override def munitTimeout = duration.FiniteDuration(2, duration.MINUTES)
+  override def munitTimeout: duration.FiniteDuration = duration.FiniteDuration(2, duration.MINUTES)
 
   test("isEqual > referential") {
     val errors = SyntaxAnalysis.onParsed[Tree](ContribSuite.corpus) { ast =>

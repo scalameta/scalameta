@@ -113,19 +113,10 @@ class PublicSuite extends FunSuite {
     )
   }
 
-  // NOTE: this works because implicit scope for Scala211 includes meta.`package`
-  test("Dialect.parse without import")(assertEquals(
-    typecheckError(
-      """
-             scala.meta.dialects.Scala211("").parse[scala.meta.Term]
-           """,
-    ),
-    "",
-  ))
-
   test("Dialect.parse without input-likeness")(assertEquals(
     typecheckError(
       """
+             import scala.meta._
              scala.meta.dialects.Scala211(1).parse[scala.meta.Term]
            """,
     ),
@@ -135,6 +126,7 @@ class PublicSuite extends FunSuite {
   test("Dialect.parse without parseability")(assertEquals(
     typecheckError(
       """
+             import scala.meta._
              scala.meta.dialects.Scala211("").parse[Int]
            """,
     ),
@@ -145,6 +137,7 @@ class PublicSuite extends FunSuite {
     assertEquals(
       typecheckError {
         """
+             import scala.meta._
              scala.meta.dialects.Scala211(??? : scala.meta.Input).parse[scala.meta.Term]
              scala.meta.dialects.Scala211(??? : String).parse[scala.meta.Term]
              scala.meta.dialects.Scala211(??? : java.io.File).parse[scala.meta.Term]
@@ -214,19 +207,10 @@ class PublicSuite extends FunSuite {
     )
   }
 
-  // NOTE: this works because implicit scope for Scala211 includes meta.`package`
-  test("Dialect.tokenize without import")(assertEquals(
-    typecheckError(
-      """
-             scala.meta.dialects.Scala211("").tokenize
-           """,
-    ),
-    "",
-  ))
-
   test("Dialect.tokenize without input-likeness")(assertEquals(
     typecheckError(
       """
+             import scala.meta._
              scala.meta.dialects.Scala211(1).tokenize
            """,
     ),
@@ -236,6 +220,7 @@ class PublicSuite extends FunSuite {
   test("Dialect.tokenize when everything's correct")(assertEquals(
     typecheckError(
       """
+             import scala.meta._
              scala.meta.dialects.Scala211("").tokenize
            """,
     ),
@@ -246,6 +231,7 @@ class PublicSuite extends FunSuite {
     assertEquals(
       typecheckError {
         """
+             import scala.meta._
              scala.meta.dialects.Scala211(??? : scala.meta.Input).tokenize
              scala.meta.dialects.Scala211(??? : String).tokenize
              scala.meta.dialects.Scala211(??? : java.io.File).tokenize

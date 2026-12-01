@@ -10,6 +10,8 @@ import java.net.URI
 import java.nio.charset.{Charset, StandardCharsets}
 import java.nio.{file => nio}
 
+import scala.annotation.nowarn
+
 sealed trait Input extends Product with Serializable with inputs.InternalInput {
   def chars: Array[Char]
   def text: String = new String(chars)
@@ -192,6 +194,7 @@ object Input {
 
   }
 
+  @nowarn("msg=copied from the case class constructor")
   final case class WithTokenizerOptions private[meta] (input: Input, options: TokenizerOptions)
       extends Proxy {
     override def toString = input.toString
@@ -205,7 +208,7 @@ object Input {
 
   implicit val charsToInput: Convert[Array[Char], Input] =
     Convert(chars => Input.String(new Predef.String(chars)))
-  implicit val stringToInput: Convert[Predef.String, Input] = Convert(Input.String)
+  implicit val stringToInput: Convert[Predef.String, Input] = Convert(Input.String(_))
   implicit def streamToInput[T <: java.io.InputStream]: Convert[T, Input] =
     Convert(is => Input.Stream(is, StandardCharsets.UTF_8))
   // NOTE: fileToInput is lazy to avoid linking errors in Scala.js

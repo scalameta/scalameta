@@ -17,7 +17,8 @@ import munit.FunSuite
 
 class MetacScalaLibrary extends FunSuite {
 
-  override val munitTimeout = new duration.FiniteDuration(3, duration.MINUTES)
+  override val munitTimeout: duration.FiniteDuration =
+    new duration.FiniteDuration(3, duration.MINUTES)
 
   test("compile scala-library") {
     assume(!Properties.isWin, "Test is not checked on windows")

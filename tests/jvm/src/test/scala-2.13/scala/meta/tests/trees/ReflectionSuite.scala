@@ -1,12 +1,14 @@
 package scala.meta.tests
 package trees
 
+import scala.annotation.nowarn
 import scala.collection.mutable.ListBuffer
 import scala.reflect.runtime.universe._
 import scala.reflect.runtime.{universe => ru}
 
 class ReflectionSuite extends TreeSuiteBase {
 
+  @nowarn("msg=early initializers are deprecated")
   object TreeReflection
       extends {
         val u: ru.type = ru

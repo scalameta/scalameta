@@ -1,11 +1,14 @@
 package scala.meta.tests
 package api
 
+import scala.annotation.nowarn
+
 import munit._
 
 class NameclashSuite extends FunSuite {
   import scala.reflect.runtime.{universe => ru}
 
+  @nowarn("msg=early initializers are deprecated")
   object TreeReflection
       extends {
         val u: ru.type = ru
@@ -13,6 +16,7 @@ class NameclashSuite extends FunSuite {
       }
       with scala.meta.internal.trees.Reflection
 
+  @nowarn("msg=early initializers are deprecated")
   object TokenReflection
       extends {
         val u: ru.type = ru

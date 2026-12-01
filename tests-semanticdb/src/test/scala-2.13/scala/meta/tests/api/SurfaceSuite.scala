@@ -4,6 +4,7 @@ package api
 import org.scalameta.explore
 import scala.meta.internal.trees.AstNamerMacros
 
+import scala.annotation.nowarn
 import scala.reflect.runtime.universe._
 import scala.reflect.runtime.{universe => ru}
 
@@ -11,6 +12,7 @@ import munit.FunSuite
 
 class SurfaceSuite extends FunSuite {
 
+  @nowarn("msg=early initializers are deprecated")
   object CoreReflection
       extends {
         val u: ru.type = ru

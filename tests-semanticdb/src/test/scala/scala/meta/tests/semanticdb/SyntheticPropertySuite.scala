@@ -34,7 +34,7 @@ class SyntheticPropertySuite extends SemanticdbSuite with MetacpSnippets {
   )(implicit loc: munit.Location): Unit = test(name) {
     val classes = compile(code)
     def show(infos: Map[String, s.SymbolInformation]) = {
-      val printerSymtab: PrinterSymtab = infos.get
+      val printerSymtab: PrinterSymtab = infos.get(_)
       infos.values.filter(select).map(Print.info(Format.Compact, _, printerSymtab)).toSeq.sorted
         .mkString("\n")
     }

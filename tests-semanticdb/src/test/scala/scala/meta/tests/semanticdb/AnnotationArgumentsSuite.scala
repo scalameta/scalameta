@@ -12,6 +12,7 @@ import scala.meta.tests.metacp.Library
 
 import java.nio.file.{Files, Paths}
 
+import scala.annotation.nowarn
 import scala.tools.nsc.reporters.StoreReporter
 import scala.tools.nsc.{Global, Settings}
 
@@ -35,6 +36,7 @@ class AnnotationArgumentsSuite extends FunSuite {
     )
     val reporter = new StoreReporter(settings)
     val g = new Global(settings, reporter)
+    @nowarn("msg=Unicode escapes in triple quoted strings")
     val code =
       """|package p
          |import scala.annotation.meta.field
