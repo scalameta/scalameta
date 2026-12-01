@@ -112,10 +112,6 @@ class ClasspathSuite extends FunSuite {
       visits(root, a),
       """|lib/a.jar
          |lib/../app/b.jar
-         |lib/../app/../lib/a.jar
-         |lib/../app/../lib/../app/b.jar
-         |lib/../app/../lib/../app/../lib/a.jar
-         |throws too many visits
          |""".stripMargin,
     )
   }
@@ -127,10 +123,6 @@ class ClasspathSuite extends FunSuite {
       visits(root, a),
       """|a.jar
          |./b.jar
-         |././a.jar
-         |./././b.jar
-         |././././a.jar
-         |throws too many visits
          |""".stripMargin,
     )
   }
@@ -140,11 +132,6 @@ class ClasspathSuite extends FunSuite {
     assertNoDiff(
       visits(root, a),
       """|a.jar
-         |./a.jar
-         |././a.jar
-         |./././a.jar
-         |././././a.jar
-         |throws too many visits
          |""".stripMargin,
     )
   }
