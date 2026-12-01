@@ -131,7 +131,7 @@ trait CommonNamerMacros extends MacroHelpers {
     val ctor = if (isQuasiName(name)) q"$termName" else q"$termName.${quasiTypeName.toTermName}"
     q"""
       implicit def astInfo: $AstInfoClass[$name] = new $AstInfoClass[$name] {
-        def quasi(rank: $IntClass, tree: $TreeClass): $name with $QuasiClass = $ctor.apply(rank, tree)
+        def quasi(rank: $IntClass, tree: $TreeClass): $name & $QuasiClass = $ctor.apply(rank, tree)
       }
     """
   }

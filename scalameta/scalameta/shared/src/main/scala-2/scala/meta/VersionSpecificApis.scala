@@ -7,5 +7,5 @@ private[meta] trait VersionSpecificApis
     with prettyprinters.DeprecatedApi
     with tokenizers.DeprecatedApi
     with transversers.DeprecatedApi {
-  this: classifiers.Api with parsers.Api with prettyprinters.Api with transversers.Api =>
+  this: classifiers.Api & parsers.Api & prettyprinters.Api & transversers.Api =>
 }
