@@ -7,8 +7,16 @@ import sbt._
 /** How the build runs ScalaPB on the SemanticDB schema. */
 object ScalaPB {
 
-  // for SIP-51, the newest ScalaPB built against the earliest Scala 2.13.x we support
-  def scalapbVersion = Def.setting(if (scalaVersion.value == "2.13.15") "0.11.17" else "0.11.20")
+  /**
+   * Returns a ScalaPB version whose runtime works with Scala `ver`. SIP-51 forbids a runtime that
+   * needs a newer scala-library than a 2.13 `ver`.
+   */
+  def getScalapbVersion(ver: String) = VersionNumber(ver).numbers match {
+    case Seq(2, 13, patch, _*) if patch < 16 => "0.11.17"
+    case _ => "0.11.20"
+  }
+
+  def scalapbVersion = Def.setting(getScalapbVersion(scalaVersion.value))
 
   def scalapbTarget(version: Def.Initialize[String], outputPath: Def.Initialize[File]) = Def.setting {
     /* sbt-protoc loads the generator in a classloader of its own, so the meta-build needs no
