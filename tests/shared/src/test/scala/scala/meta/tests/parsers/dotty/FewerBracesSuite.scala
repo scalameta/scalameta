@@ -5016,6 +5016,2847 @@ class FewerBracesSuite extends BaseDottySuite {
     runTestAssert[Source](code, layout)(tree)
   }
 
+  test("leading infix after a colon argument: the argument in a `then` body in an indented `def` body, `&&` between the columns of the `if` and the argument") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if c then a && foo:
+         |        z
+         |      && w
+         |    else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = if (c) a && foo {
+         |    z
+         |  } && w else d
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tif(
+            tname("c"),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tname("d"),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: the argument in a `try` body in an indented `def` body, `&&` between the columns of the `try` and the argument") {
+    val code =
+      """|object A:
+         |  def f =
+         |    try a && foo:
+         |        z
+         |      && w
+         |    finally d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = try a && foo {
+         |    z
+         |  } && w finally d
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          Term.Try(
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            Nil,
+            Some(tname("d")),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: the argument in a `then` body in a `case` body, `&&` between the columns of the `if` and the argument") {
+    val code =
+      """|object A:
+         |  def f = x match
+         |    case 1 =>
+         |      if c then a && foo:
+         |          z
+         |         && w
+         |      else d
+         |    case 2 => 0
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = x match {
+         |    case 1 =>
+         |      if (c) a && foo {
+         |        z
+         |      } && w else d
+         |    case 2 =>
+         |      0
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tmatch(
+          tname("x"),
+          Case(
+            int(1),
+            None,
+            tif(
+              tname("c"),
+              tinfix(
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                "&&",
+                tname("w"),
+              ),
+              tname("d"),
+            ),
+          ),
+          Case(int(2), None, int(0)),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: the argument in a `try` body in a colon lambda, `&&` between the columns of the `try` and the argument") {
+    val code =
+      """|object A:
+         |  def f = xs.map: x =>
+         |    try a && foo:
+         |        z
+         |       && w
+         |    finally d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = xs.map {
+         |    x => try a && foo {
+         |      z
+         |    } && w finally d
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tapply(
+            tselect(tname("xs"), "map"),
+            blk(tfunc(tparam("x"))(Term.Try(
+              tinfix(
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                "&&",
+                tname("w"),
+              ),
+              Nil,
+              Some(tname("d")),
+            ))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: an indented first line, the argument in a `then` body, `&&` between the columns of the `if` and the argument") {
+    val code =
+      """|  def r = if c then a && foo:
+         |      z
+         |    && w
+         |  else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|def r = if (c) a && foo {
+         |  z
+         |} && w else d
+         |def g = 1
+         |""".stripMargin
+    val tree = Source(List(
+      Defn.Def(
+        Nil,
+        tname("r"),
+        Nil,
+        None,
+        tif(
+          tname("c"),
+          tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+          tname("d"),
+        ),
+      ),
+      Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+    ))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `val` with a colon lambda, the argument in a `then` body in the next statement, `&&` at the column of the lambda body") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = xs.map: x =>
+         |      x
+         |    if c then a && foo:
+         |        z
+         |      && w
+         |    else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = xs.map {
+         |      x => x
+         |    }
+         |    if (c) a && foo {
+         |      z
+         |    } && w else d
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(
+              Nil,
+              List(patvar("v")),
+              None,
+              tapply(tselect(tname("xs"), "map"), blk(tfunc(tparam("x"))(tname("x")))),
+            ),
+            tif(
+              tname("c"),
+              tinfix(
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                "&&",
+                tname("w"),
+              ),
+              tname("d"),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in braces, the argument in a `then` body in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = {
+         |    val v = a
+         |      + b
+         |    if c then a && foo:
+         |        z
+         |      && w
+         |    else d
+         |  }
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = a + b
+         |    if (c) a && foo {
+         |      z
+         |    } && w else d
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+          tif(
+            tname("c"),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tname("d"),
+          ),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val`, the argument in a `then` body in the next `def`, `&&` between the columns of the continuation and the argument") {
+    val code =
+      """|object A:
+         |  val v = a
+         |    + b
+         |  if c then a && foo:
+         |      z
+         |     && w
+         |  else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  val v = a + b
+         |  if (c) a && foo {
+         |    z
+         |  } && w else d
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+        tif(
+          tname("c"),
+          tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+          tname("d"),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in an indented `def` body, the argument in a `then` body in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = a
+         |      + b
+         |    if c then a && foo:
+         |        z
+         |      && w
+         |    else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = a + b
+         |    if (c) a && foo {
+         |      z
+         |    } && w else d
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+            tif(
+              tname("c"),
+              tinfix(
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                "&&",
+                tname("w"),
+              ),
+              tname("d"),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: the argument in a `then` body in an indented `def` body, `&&` at the column of the `if`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if c then a && foo:
+         |        z
+         |    && w
+         |    else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = if (c) a && foo {
+         |    z
+         |  } && w else d
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tif(
+            tname("c"),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tname("d"),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `val` with a `.` line in an indented `def` body, the argument in the next statement, `&&` at the column of the `.` line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = a
+         |      .b
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = a.b
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(Nil, List(patvar("v")), None, tselect(tname("a"), "b")),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `val` with an argument line in an indented `def` body, the argument in the next statement, `&&` at the column of the argument line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = foo
+         |      (b)
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = foo(b)
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(Nil, List(patvar("v")), None, tapply(tname("foo"), tname("b"))),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in a `case` body, a colon lambda in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = x match
+         |    case 1 =>
+         |      val v = a
+         |        + b
+         |      a && xs.map: y =>
+         |          y
+         |        && w
+         |    case 2 => 0
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = x match {
+         |    case 1 =>
+         |      val v = a + b
+         |      a && xs.map {
+         |        y => y && w
+         |      }
+         |    case 2 =>
+         |      0
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tmatch(
+          tname("x"),
+          Case(
+            int(1),
+            None,
+            blk(
+              Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+              tinfix(
+                tname("a"),
+                "&&",
+                tapply(
+                  tselect(tname("xs"), "map"),
+                  blk(tfunc(tparam("y"))(tinfix(tname("y"), "&&", tname("w")))),
+                ),
+              ),
+            ),
+          ),
+          Case(int(2), None, int(0)),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in a colon lambda, the argument in a `do` body in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = xs.map: x =>
+         |    val v = a
+         |      + b
+         |    while c do a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = xs.map { x =>
+         |    val v = a + b
+         |    while (c) a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tapply(
+            tselect(tname("xs"), "map"),
+            blk(tfunc(tparam("x"))(blk(
+              Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+              Term.While(
+                tname("c"),
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+              ),
+            ))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in a `then` block, the argument in an `else` body in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = if c then
+         |    val v = a
+         |      + b
+         |    if c then b else a && foo:
+         |        z
+         |      && w
+         |  else 0
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = if (c) {
+         |    val v = a + b
+         |    if (c) b else a && foo {
+         |      z && w
+         |    }
+         |  } else 0
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tif(
+          tname("c"),
+          blk(
+            Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+            tif(
+              tname("c"),
+              tname("b"),
+              tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            ),
+          ),
+          int(0),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in a condition, the argument in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if
+         |      val v = a
+         |        + b
+         |      a && foo:
+         |          z
+         |        && w
+         |    then 1 else 2
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = if ({
+         |    val v = a + b
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }) 1 else 2
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tif(
+          blk(
+            Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+          int(1),
+          int(2),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `val` with a colon lambda in an indented `def` body, the argument in the next statement, `&&` at the column of the lambda body") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = xs.map: x =>
+         |      x
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = xs.map {
+         |      x => x
+         |    }
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(
+              Nil,
+              List(patvar("v")),
+              None,
+              tapply(tselect(tname("xs"), "map"), blk(tfunc(tparam("x"))(tname("x")))),
+            ),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in braces, the argument in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = {
+         |    val v = a
+         |      + b
+         |    a && foo:
+         |        z
+         |      && w
+         |  }
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = a + b
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+          tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in an indented `def` body, the argument in the next statement, `&&` between the columns of the continuation and the argument") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = a
+         |      + b
+         |    a && foo:
+         |        z
+         |       && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = a + b
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: the argument in a `then` body in a `then` block, `&&` at the column of the block, inner `else` on the next line") {
+    val code =
+      """|object A:
+         |  def f = if c then
+         |    if c then a && foo:
+         |        z
+         |    && w
+         |    else d
+         |  else 0
+         |""".stripMargin
+    val error =
+      """|<input>:7: error: `;` expected but `else` found
+         |  else 0
+         |  ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in a `case` body in braces, the arrow at the end of its line, the argument in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = xs.map {
+         |    case 1 =>
+         |      val v = a
+         |        + b
+         |      a && foo:
+         |          z
+         |        && w
+         |  }
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = xs.map {
+         |    case 1 =>
+         |      val v = a + b
+         |      a && foo {
+         |        z && w
+         |      }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source {
+      List {
+        Defn.Object(
+          Nil,
+          tname("A"),
+          tpl {
+            Defn.Def(
+              Nil,
+              tname("f"),
+              Nil,
+              None,
+              tapply(
+                tselect(tname("xs"), "map"),
+                Term.PartialFunction {
+                  List {
+                    Case(
+                      Lit.Int(1),
+                      None,
+                      Term.Block {
+                        List(
+                          Defn.Val(
+                            Nil,
+                            List(Pat.Var(Term.Name("v"))),
+                            None,
+                            Term.ApplyInfix(
+                              Term.Name("a"),
+                              Term.Name("+"),
+                              Type.ArgClause(Nil),
+                              Term.ArgClause(List(Term.Name("b"))),
+                            ),
+                          ),
+                          Term.ApplyInfix(
+                            Term.Name("a"),
+                            Term.Name("&&"),
+                            Type.ArgClause(Nil),
+                            Term.ArgClause(List(Term.Apply(
+                              Term.Name("foo"),
+                              Term.ArgClause(List(Term.Block(List(Term.ApplyInfix(
+                                Term.Name("z"),
+                                Term.Name("&&"),
+                                Type.ArgClause(Nil),
+                                Term.ArgClause(List(Term.Name("w"))),
+                              ))))),
+                            ))),
+                          ),
+                        )
+                      },
+                    )
+                  }
+                },
+              ),
+            )
+          },
+        )
+      }
+    }
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: the argument in a `then` body in a `case` body in braces, the arrow at the end of its line, `&&` between the columns of the `if` and the argument") {
+    val code =
+      """|object A:
+         |  def f = xs.map {
+         |    case 1 =>
+         |      if c then a && foo:
+         |          z
+         |        && w
+         |      else d
+         |  }
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = xs.map {
+         |    case 1 =>
+         |      if (c) a && foo {
+         |        z
+         |      } && w else d
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source {
+      List {
+        Defn.Object(
+          Nil,
+          tname("A"),
+          tpl {
+            Defn.Def(
+              Nil,
+              tname("f"),
+              Nil,
+              None,
+              tapply(
+                tselect(tname("xs"), "map"),
+                Term.PartialFunction(List(Case(
+                  Lit.Int(1),
+                  None,
+                  Term.If(
+                    Term.Name("c"),
+                    Term.ApplyInfix(
+                      Term.ApplyInfix(
+                        Term.Name("a"),
+                        Term.Name("&&"),
+                        Type.ArgClause(Nil),
+                        Term.ArgClause(List(Term.Apply(
+                          Term.Name("foo"),
+                          Term.ArgClause(List(Term.Block(List(Term.Name("z"))))),
+                        ))),
+                      ),
+                      Term.Name("&&"),
+                      Type.ArgClause(Nil),
+                      Term.ArgClause(List(Term.Name("w"))),
+                    ),
+                    Term.Name("d"),
+                    Nil,
+                  ),
+                ))),
+              ),
+            )
+          },
+        )
+      }
+    }
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in a `case` body on the line of the brace, the argument in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = xs.map { case 1 =>
+         |    val v = a
+         |      + b
+         |    a && foo:
+         |        z
+         |      && w
+         |  }
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = xs.map {
+         |    case 1 =>
+         |      val v = a + b
+         |      a && foo {
+         |        z && w
+         |      }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source {
+      List {
+        Defn.Object(
+          Nil,
+          tname("A"),
+          tpl {
+            Defn.Def(
+              Nil,
+              tname("f"),
+              Nil,
+              None,
+              tapply(
+                tselect(tname("xs"), "map"),
+                Term.PartialFunction {
+                  List {
+                    Case(
+                      Lit.Int(1),
+                      None,
+                      Term.Block {
+                        List(
+                          Defn.Val(
+                            Nil,
+                            List(Pat.Var(Term.Name("v"))),
+                            None,
+                            Term.ApplyInfix(
+                              Term.Name("a"),
+                              Term.Name("+"),
+                              Type.ArgClause(Nil),
+                              Term.ArgClause(List(Term.Name("b"))),
+                            ),
+                          ),
+                          Term.ApplyInfix(
+                            Term.Name("a"),
+                            Term.Name("&&"),
+                            Type.ArgClause(Nil),
+                            Term.ArgClause(List(Term.Apply(
+                              Term.Name("foo"),
+                              Term.ArgClause(List(Term.Block(List(Term.ApplyInfix(
+                                Term.Name("z"),
+                                Term.Name("&&"),
+                                Type.ArgClause(Nil),
+                                Term.ArgClause(List(Term.Name("w"))),
+                              ))))),
+                            ))),
+                          ),
+                        )
+                      },
+                    )
+                  }
+                },
+              ),
+            )
+          },
+        )
+      }
+    }
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued `val` in a lambda in braces, the arrow on a line of its own, the argument in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = xs.map {
+         |    x =>
+         |      val v = a
+         |        + b
+         |      a && foo:
+         |          z
+         |        && w
+         |  }
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = xs.map { x =>
+         |    val v = a + b
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tapply(
+          tselect(tname("xs"), "map"),
+          blk(tfunc(tparam("x"))(blk(
+            Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ))),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a deeper first line, a continued `val`, the argument in the next `def`, `&&` at the column of the continuation") {
+    val code =
+      """|    val u = 1
+         |  val v = a
+         |    + b
+         |  def r = a && foo:
+         |      z
+         |    && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|val u = 1
+         |val v = a + b
+         |def r = a && foo {
+         |  z && w
+         |}
+         |def g = 1
+         |""".stripMargin
+    val tree = Source(List(
+      Defn.Val(Nil, List(patvar("u")), None, int(1)),
+      Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+      Defn.Def(
+        Nil,
+        tname("r"),
+        Nil,
+        None,
+        tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+      ),
+      Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+    ))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a continued same-line `catch` case in braces, the argument in a `then` body in the next statement, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f = {
+         |    val r = try a catch case _ => b
+         |      + c
+         |    if c then a && foo:
+         |        z
+         |      && w
+         |    else d
+         |  }
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val r = try a catch {
+         |      case _ =>
+         |        b + c
+         |    }
+         |    if (c) a && foo {
+         |      z
+         |    } && w else d
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source {
+      List {
+        Defn.Object(
+          Nil,
+          tname("A"),
+          tpl(Defn.Def(
+            Nil,
+            tname("f"),
+            Nil,
+            None,
+            blk(
+              Defn.Val(
+                Nil,
+                List(patvar("r")),
+                None,
+                Term.Try(
+                  Term.Name("a"),
+                  Some(Term.CasesBlock(List(Case(
+                    Pat.Wildcard(),
+                    None,
+                    Term.ApplyInfix(
+                      Term.Name("b"),
+                      Term.Name("+"),
+                      Type.ArgClause(Nil),
+                      Term.ArgClause(List(Term.Name("c"))),
+                    ),
+                  )))),
+                  None,
+                ),
+              ),
+              tif(
+                tname("c"),
+                tinfix(
+                  tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                  "&&",
+                  tname("w"),
+                ),
+                tname("d"),
+              ),
+            ),
+          )),
+        )
+      }
+    }
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `case` at the column of its `match` with a `.` line, the argument in the next statement, `&&` at the column of the `.` line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |    case 1 => b
+         |      .c
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    x match {
+         |      case 1 =>
+         |        b.c
+         |    }
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            tmatch(tname("x"), Case(int(1), None, tselect(tname("b"), "c"))),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `case` at the column of its `catch` with a `.` line, the argument in the next `def`, `&&` at the column of the `.` line") {
+    val code =
+      """|object A:
+         |  try b catch
+         |  case _ => b
+         |    .c
+         |  a && foo:
+         |      z
+         |    && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  try b catch {
+         |    case _ =>
+         |      b.c
+         |  }
+         |  a && foo {
+         |    z && w
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Term.Try(
+          Term.Name("b"),
+          Some(
+            Term
+              .CasesBlock(List(Case(Pat.Wildcard(), None, Term.Select(Term.Name("b"), Term.Name("c"))))),
+          ),
+          None,
+        ),
+        tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `val` with a `.` line, the argument in a `case` at the column of its `match`, `&&` at the column of the `.` line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = a
+         |      .b
+         |    x match
+         |    case 1 => a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = a.b
+         |    x match {
+         |      case 1 =>
+         |        a && foo {
+         |          z && w
+         |        }
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(Nil, List(patvar("v")), None, tselect(tname("a"), "b")),
+            tmatch(
+              tname("x"),
+              Case(
+                int(1),
+                None,
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+              ),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: the argument in a `case` at the column of its `match`, `&&` at the column of the `case`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |    case 1 => a && foo:
+         |        z
+         |    && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = (x match {
+         |    case 1 =>
+         |      a && foo {
+         |        z
+         |      }
+         |  }) && w
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tinfix(
+            tmatch(
+              tname("x"),
+              Case(int(1), None, tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z"))))),
+            ),
+            "&&",
+            tname("w"),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `for` with a generator on a deeper line, the argument in the next statement, `&&` at the column of the generator") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for x <- xs
+         |      y <- ys
+         |    do g(x, y)
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    for (x <- xs; y <- ys) g(x, y)
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source {
+      List {
+        Defn.Object(
+          Nil,
+          tname("A"),
+          tpl(
+            Defn.Def(
+              Nil,
+              tname("f"),
+              Nil,
+              None,
+              blk(
+                Term.For(
+                  Term.EnumeratorsBlock(List(
+                    Enumerator.Generator(Pat.Var(Term.Name("x")), Term.Name("xs")),
+                    Enumerator.Generator(Pat.Var(Term.Name("y")), Term.Name("ys")),
+                  )),
+                  Term.Apply(Term.Name("g"), Term.ArgClause(List(Term.Name("x"), Term.Name("y")))),
+                ),
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+              ),
+            ),
+            Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+          ),
+        )
+      }
+    }
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: an `if` with a leading `&&` in its condition, the argument in the next statement, `&&` at the column of the condition's `&&`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if a
+         |      && b
+         |    then c else d
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    if (a && b) c else d
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            tif(tinfix(tname("a"), "&&", tname("b")), tname("c"), tname("d")),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `val` with an argument on the next line in parentheses, the argument in the next statement, `&&` at the column of that argument") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = foo(a,
+         |      b)
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = foo(a, b)
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(Nil, List(patvar("v")), None, tapply(tname("foo"), tname("a"), tname("b"))),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `then` block of two statements in an indented `def` body, `&&` between the columns of the `if` and the block") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if c then
+         |        val q = 1
+         |        q
+         |      && w
+         |    else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = if (c) {
+         |    val q = 1
+         |    q
+         |  } && w else d
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tif(
+            tname("c"),
+            tinfix(blk(Defn.Val(Nil, List(patvar("q")), None, int(1)), tname("q")), "&&", tname("w")),
+            tname("d"),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `try` block of two statements in an indented `def` body, `&&` between the columns of the `try` and the block") {
+    val code =
+      """|object A:
+         |  def f =
+         |    try
+         |        val q = 1
+         |        q
+         |       && w
+         |    finally d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = try {
+         |    val q = 1
+         |    q
+         |  } && w finally d
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          Term.Try(
+            tinfix(blk(Defn.Val(Nil, List(patvar("q")), None, int(1)), tname("q")), "&&", tname("w")),
+            Nil,
+            Some(tname("d")),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `then` block of one statement in an indented `def` body, `&&` between the columns of the `if` and the block") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if c then
+         |        q
+         |      && w
+         |    else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = if (c) q && w else d
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tif(tname("c"), tinfix(tname("q"), "&&", tname("w")), tname("d")),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: cases deeper than their `match` in an indented `def` body, `&&` between the columns of the `match` and the cases") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |        case 1 => a
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = (x match {
+         |    case 1 => a
+         |  }) && w
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tinfix(tmatch(tname("x"), Case(int(1), None, tname("a"))), "&&", tname("w")),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `catch` at the line end, its cases deeper, `&&` between the columns of the `try` and the cases") {
+    val code =
+      """|object A:
+         |  def f =
+         |    try a catch
+         |        case _ => b
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    try a catch {
+         |      case _ => b
+         |    }
+         |    &&w
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Term.Try(
+              Term.Name("a"),
+              Some(Term.CasesBlock(List(Case(Pat.Wildcard(), None, Term.Name("b"))))),
+              None,
+            ),
+            Term.SelectPostfix(Term.Name("&&"), Term.Name("w")),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    parseAndCheckTree[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: the argument in a case deeper than its `match`, `&&` between the columns of the `match` and the cases") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |        case 1 => a && foo:
+         |            z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = (x match {
+         |    case 1 =>
+         |      a && foo {
+         |        z
+         |      }
+         |  }) && w
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tinfix(
+            tmatch(
+              tname("x"),
+              Case(int(1), None, tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z"))))),
+            ),
+            "&&",
+            tname("w"),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: two cases deeper than their `match`, `&&` between the columns of the `match` and the cases after the first case") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |        case 1 => a
+         |      && w
+         |        case 2 => b
+         |  def g = 1
+         |""".stripMargin
+    val error =
+      """|<input>:6: error: `outdent` expected but `case` found
+         |        case 2 => b
+         |        ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("leading infix after a colon argument: cases deeper than their `match`, a case body on the next line, `&&` between the columns of the `match` and the cases") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |        case 1 =>
+         |          a
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = (x match {
+         |    case 1 => a
+         |  }) && w
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tinfix(tmatch(tname("x"), Case(int(1), None, tname("a"))), "&&", tname("w")),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: an `if` with a leading `&&` after its parentheses, the argument in the next statement, `&&` at the column of the condition's `&&`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if (a)
+         |      && b
+         |    then c else d
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    if (a && b) c else d
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            tif(tinfix(tname("a"), "&&", tname("b")), tname("c"), tname("d")),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `for` in braces with a generator on a deeper line, the argument in the next statement, `&&` at the column of the generator") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for {
+         |      x <- xs
+         |    } yield x
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    for (x <- xs) yield x
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Term.ForYield(List(Enumerator.Generator(patvar("x"), tname("xs"))), tname("x")),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `case` at the column of its `match` at the top level with a `.` line, the argument in the next `def`, `&&` at the column of the `.` line") {
+    val code =
+      """|def p = x match
+         |case 1 => b
+         |  .c
+         |def r = a && foo:
+         |    z
+         |  && w
+         |def g = 1
+         |""".stripMargin
+    val layout =
+      """|def p = x match {
+         |  case 1 =>
+         |    b.c
+         |}
+         |def r = a && foo {
+         |  z && w
+         |}
+         |def g = 1
+         |""".stripMargin
+    val tree = Source(List(
+      Defn.Def(
+        Nil,
+        tname("p"),
+        Nil,
+        None,
+        tmatch(tname("x"), Case(int(1), None, tselect(tname("b"), "c"))),
+      ),
+      Defn.Def(
+        Nil,
+        tname("r"),
+        Nil,
+        None,
+        tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+      ),
+      Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+    ))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `for` in parentheses with `yield` on the next line, the argument in the next statement, `&&` at the column of the `yield`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val ys = for (x <- xs)
+         |      yield x
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val ys = for (x <- xs) yield x
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(
+              Nil,
+              List(patvar("ys")),
+              None,
+              Term.ForYield(List(Enumerator.Generator(patvar("x"), tname("xs"))), tname("x")),
+            ),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `for` in braces with `yield` on the next line, the argument in the next statement, `&&` at the column of the `yield`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val ys = for { x <- xs }
+         |      yield x
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val ys = for (x <- xs) yield x
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(
+              Nil,
+              List(patvar("ys")),
+              None,
+              Term.ForYield(List(Enumerator.Generator(patvar("x"), tname("xs"))), tname("x")),
+            ),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: an `if` in parentheses with `then` on the next line, the argument in the next statement, `&&` at the column of the `then`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val r = if (a)
+         |      then b else c
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val r = if (a) b else c
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(Nil, List(patvar("r")), None, tif(tname("a"), tname("b"), tname("c"))),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `for` in parentheses with `yield` on the next line, the argument in a `then` body in the next statement, `&&` at the column of the `yield`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val ys = for (x <- xs)
+         |      yield x
+         |    if c then a && foo:
+         |        z
+         |      && w
+         |    else d
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val ys = for (x <- xs) yield x
+         |    if (c) a && foo {
+         |      z
+         |    } && w else d
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(
+              Nil,
+              List(patvar("ys")),
+              None,
+              Term.ForYield(List(Enumerator.Generator(patvar("x"), tname("xs"))), tname("x")),
+            ),
+            tif(
+              tname("c"),
+              tinfix(
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                "&&",
+                tname("w"),
+              ),
+              tname("d"),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: cases deeper than their `catch`, a case body on the next line, `&&` between the columns of the `try` and the cases") {
+    val code =
+      """|object A:
+         |  def f =
+         |    try a catch
+         |        case _ =>
+         |          b
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    try a catch {
+         |      case _ => b
+         |    }
+         |    &&w
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Term.Try(
+              Term.Name("a"),
+              Some(Term.CasesBlock(List(Case(Pat.Wildcard(), None, Term.Name("b"))))),
+              None,
+            ),
+            Term.SelectPostfix(Term.Name("&&"), Term.Name("w")),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    parseAndCheckTree[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a case with a `.` line, a case body on the next line, `&&` at the column of the `.` line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |      case 0 => a
+         |        .b
+         |      case 1 =>
+         |          c
+         |        && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = x match {
+         |    case 0 =>
+         |      a.b
+         |    case 1 =>
+         |      c && w
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tmatch(
+            tname("x"),
+            Case(int(0), None, tselect(tname("a"), "b")),
+            Case(int(1), None, tinfix(tname("c"), "&&", tname("w"))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a case pattern with an alternative on the next line, the argument in its body, `&&` at the column of the alternative") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |      case A
+         |        | B => a && foo:
+         |            z
+         |        && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = x match {
+         |    case A | B =>
+         |      a && foo {
+         |        z && w
+         |      }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tmatch(
+            tname("x"),
+            Case(
+              Pat.Alternative(Term.Name("A"), Term.Name("B")),
+              None,
+              tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a case with a guard on the next line, the argument in its body, `&&` at the column of the guard") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |      case A
+         |        if c => a && foo:
+         |            z
+         |        && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = x match {
+         |    case A if c =>
+         |      a && foo {
+         |        z && w
+         |      }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tmatch(
+            tname("x"),
+            Case(
+              tname("A"),
+              Some(tname("c")),
+              tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: cases deeper than their `match`, a case body of two statements on the next lines, `&&` between the columns of the `match` and the cases") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |        case 1 =>
+         |          val v = a
+         |          v
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = (x match {
+         |    case 1 =>
+         |      val v = a
+         |      v
+         |  }) && w
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tinfix(
+            tmatch(
+              tname("x"),
+              Case(int(1), None, blk(Defn.Val(Nil, List(patvar("v")), None, tname("a")), tname("v"))),
+            ),
+            "&&",
+            tname("w"),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: cases of a colon argument deeper than its line, a case body on the next line, `&&` between the columns of the line and the cases") {
+    val code =
+      """|object A:
+         |  def f =
+         |    xs.map:
+         |        case 1 =>
+         |          a
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = xs.map {
+         |    case 1 => a
+         |  } && w
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tinfix(
+            tapply(
+              tselect(tname("xs"), "map"),
+              Term.PartialFunction(List(Case(Lit.Int(1), None, Term.Name("a")))),
+            ),
+            "&&",
+            tname("w"),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a case with a guard, a case body on the next line, `&&` at the column of the case") {
+    val code =
+      """|object A:
+         |  def f =
+         |    x match
+         |        case 1 if c =>
+         |          a
+         |        && w
+         |  def g = 1
+         |""".stripMargin
+    val error =
+      """|<input>:6: error: `outdent` expected but `identifier` found
+         |        && w
+         |        ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("leading infix after a colon argument: a `while` in parentheses with `do` on the next line, the argument in the next statement, `&&` at the column of the `do`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    while (a)
+         |      do g
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    while (a) g
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Term.While(tname("a"), tname("g")),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `for` in parentheses with `do` on the next line, the argument in the next statement, `&&` at the column of the `do`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs)
+         |      do g(x)
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    for (x <- xs) g(x)
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Term.For(
+              Term
+                .EnumeratorsBlock(List(Enumerator.Generator(Pat.Var(Term.Name("x")), Term.Name("xs")))),
+              Term.Apply(Term.Name("g"), Term.ArgClause(List(Term.Name("x")))),
+            ),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `for` in braces with `do` on the next line, the argument in the next statement, `&&` at the column of the `do`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for { x <- xs }
+         |      do g(x)
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    for (x <- xs) g(x)
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Term.For(
+              Term
+                .EnumeratorsBlock(List(Enumerator.Generator(Pat.Var(Term.Name("x")), Term.Name("xs")))),
+              Term.Apply(Term.Name("g"), Term.ArgClause(List(Term.Name("x")))),
+            ),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: an `if` without parentheses with `then` on the next line, the argument in the next statement, `&&` at the column of the `then`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val r = if a
+         |      then b else c
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val r = if (a) b else c
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(Nil, List(patvar("r")), None, tif(tname("a"), tname("b"), tname("c"))),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a `for` without parentheses with `yield` on the next line, the argument in the next statement, `&&` at the column of the `yield`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val ys = for x <- xs
+         |      yield x
+         |    a && foo:
+         |        z
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val ys = for (x <- xs) yield x
+         |    a && foo {
+         |      z && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          blk(
+            Defn.Val(
+              Nil,
+              List(patvar("ys")),
+              None,
+              Term.ForYield(List(Enumerator.Generator(patvar("x"), tname("xs"))), tname("x")),
+            ),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a same-line `catch` case with its body on the next line, `&&` between the columns of the `try` and the body") {
+    val code =
+      """|object A:
+         |  def f =
+         |    try a catch case _ =>
+         |        b
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = try a catch {
+         |    case _ =>
+         |      b && w
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          Term.Try(
+            Term.Name("a"),
+            Some(Term.CasesBlock(List(Case(
+              Pat.Wildcard(),
+              None,
+              Term.ApplyInfix(
+                Term.Name("b"),
+                Term.Name("&&"),
+                Type.ArgClause(Nil),
+                Term.ArgClause(List(Term.Name("w"))),
+              ),
+            )))),
+            None,
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a same-line `catch` case with its body on the next line, `&&` at the column of the `try`") {
+    val code =
+      """|object A:
+         |  def f =
+         |    try a catch case _ =>
+         |        b
+         |    && w
+         |  def g = 1
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `outdent` expected but `identifier` found
+         |    && w
+         |    ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("leading infix after a colon argument: a continued `val`, a same-line `catch` case with a body of two statements on the next lines, `&&` at the column of the continuation") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = a
+         |      + c
+         |    try a catch case _ =>
+         |        val q = b
+         |        q
+         |      && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = a + c
+         |    try a catch {
+         |      case _ =>
+         |        val q = b
+         |        q && w
+         |    }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source {
+      List {
+        Defn.Object(
+          Nil,
+          tname("A"),
+          tpl(
+            Defn.Def(
+              Nil,
+              tname("f"),
+              Nil,
+              None,
+              blk(
+                Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("c"))),
+                Term.Try(
+                  Term.Name("a"),
+                  Some(Term.CasesBlock(List(Case(
+                    Pat.Wildcard(),
+                    None,
+                    Term.Block(List(
+                      Defn.Val(Nil, List(Pat.Var(Term.Name("q"))), None, Term.Name("b")),
+                      Term.ApplyInfix(
+                        Term.Name("q"),
+                        Term.Name("&&"),
+                        Type.ArgClause(Nil),
+                        Term.ArgClause(List(Term.Name("w"))),
+                      ),
+                    )),
+                  )))),
+                  None,
+                ),
+              ),
+            ),
+            Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+          ),
+        )
+      }
+    }
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("leading infix after a colon argument: a case at the column of its `match` with its body on the next line, `&&` at the column of the case") {
+    val code =
+      """|object A:
+         |  def f =
+         |    y match
+         |    case 1 =>
+         |      a
+         |    && w
+         |  def g = 1
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = (y match {
+         |    case 1 => a
+         |  }) && w
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tinfix(tmatch(tname("y"), Case(int(1), None, tname("a"))), "&&", tname("w")),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
   test("colon lambda with a parameter on the next line and a deeper next line, a shallower next statement") {
     val code =
       """|object O:

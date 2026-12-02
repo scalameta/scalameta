@@ -3525,6 +3525,59 @@ class SignificantIndentationSuite extends BaseDottySuite {
     runTestError[Source](code, error)
   }
 
+  test("match: a `case` body on the next line, leading infix at the column of the `case`, an ascription after it") {
+    val code =
+      """|object A:
+         |  def f =
+         |    y match
+         |      case 1 =>
+         |        a
+         |      + b: Int
+         |  def g = 1
+         |""".stripMargin
+    val error =
+      """|<input>:6: error: `outdent` expected but `identifier` found
+         |      + b: Int
+         |      ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("match: a `case` body on the next line, leading infix at the column of the `case`, its operand with a colon argument") {
+    val code =
+      """|object A:
+         |  def f =
+         |    y match
+         |      case 1 =>
+         |        a
+         |      + xs.map:
+         |          x => x
+         |  def g = 1
+         |""".stripMargin
+    val error =
+      """|<input>:6: error: `outdent` expected but `identifier` found
+         |      + xs.map:
+         |      ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("match: a `case` body on the next line, leading infix at the column of the `case`, a `match` after it") {
+    val code =
+      """|object A:
+         |  def f =
+         |    y match
+         |      case 1 =>
+         |        a
+         |      + b match
+         |        case 2 => c
+         |  def g = 1
+         |""".stripMargin
+    val error =
+      """|<input>:6: error: `outdent` expected but `identifier` found
+         |      + b match
+         |      ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
   test("lambda in braces with a parameter on the line after the brace and a deeper next line, a shallower next statement") {
     val code =
       """|object O:
