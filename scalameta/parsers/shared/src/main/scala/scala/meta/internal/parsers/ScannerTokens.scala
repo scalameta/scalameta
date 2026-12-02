@@ -1012,8 +1012,10 @@ private[meta] final class ScannerTokens(
           // spec: keep `r` open at a leading infix deeper than the region of the condition
           def isLeadingInfixInCond(rc: RegionControlCond, xs: List[SepRegion]): Boolean = {
             val indent = rc.lineIndent
-            indent >= 0 && nextIndent > indent && canBeLeadingInfix == LeadingInfix.Yes &&
-            xs.forall(nextIndent > _.indent)
+            indent >= 0 && nextIndent > findCondWidth(indent, xs) &&
+            canBeLeadingInfix == LeadingInfix.Yes &&
+            // spec: a continuation line does not open a region
+            xs.forall(x => x.isInstanceOf[RegionLine] || nextIndent > x.indent)
           }
 
           /** dotc: whether a line end inside `region` keeps the lambda open */
@@ -1719,6 +1721,21 @@ private[meta] object ScannerTokens {
 
   private def findWidth(sepRegions: List[SepRegion]): Int = sepRegions.findOrNull(_.width >= 0)
     .nnFold(0)(_.width)
+
+  /**
+   * Returns the width that the indent of a leading infix line inside a condition must exceed
+   * @param lineIndent
+   *   the indent of the condition's first line
+   * @param regions
+   *   the regions outside the condition
+   */
+  private def findCondWidth(lineIndent: Int, regions: List[SepRegion]): Int = regions match {
+    // spec: a region in parentheses takes the enclosing width, unless `(` ends its line
+    // spec: a continuation line does not open a region
+    case (r: RegionParen) :: rs if r.indent < 0 =>
+      rs.findOrNull(x => x.width >= 0 && !x.isInstanceOf[RegionLine]).nnFold(0)(_.width)
+    case _ => lineIndent
+  }
 
   @inline
   private def exceedsWidth(sepRegions: List[SepRegion], curIndent: Int): Boolean =

@@ -4255,8 +4255,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = bar(a, if (c && foo {
-         |    z
-         |  } && w) 1 else 2)
+         |    z && w
+         |  }) 1 else 2)
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4271,7 +4271,7 @@ class ControlConditionSuite extends BaseDottySuite {
           tname("bar"),
           tname("a"),
           tif(
-            tinfix(tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
             int(1),
             int(2),
           ),
@@ -4293,8 +4293,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = bar(a, if (c && foo {
-         |    z
-         |  } && w) 1 else 2)
+         |    z && w
+         |  }) 1 else 2)
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4309,7 +4309,7 @@ class ControlConditionSuite extends BaseDottySuite {
           tname("bar"),
           tname("a"),
           tif(
-            tinfix(tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
             int(1),
             int(2),
           ),
@@ -4334,8 +4334,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    val v = a + (if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    v
          |  }
          |}
@@ -4357,11 +4357,7 @@ class ControlConditionSuite extends BaseDottySuite {
               tname("a"),
               "+",
               tif(
-                tinfix(
-                  tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                  "&&",
-                  tname("w"),
-                ),
+                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
                 int(1),
                 int(2),
               ),
@@ -4389,8 +4385,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    val v = a + (if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    v
          |  }
          |}
@@ -4412,11 +4408,7 @@ class ControlConditionSuite extends BaseDottySuite {
               tname("a"),
               "+",
               tif(
-                tinfix(
-                  tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                  "&&",
-                  tname("w"),
-                ),
+                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
                 int(1),
                 int(2),
               ),
@@ -4489,8 +4481,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    h
          |  }
          |}
@@ -4507,11 +4499,7 @@ class ControlConditionSuite extends BaseDottySuite {
           tapply(
             tselect(tname("foo"), "bar"),
             tif(
-              tinfix(
-                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               int(1),
               int(2),
             ),
@@ -4538,8 +4526,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    h
          |  }
          |}
@@ -4556,11 +4544,7 @@ class ControlConditionSuite extends BaseDottySuite {
           tapply(
             tselect(tname("foo"), "bar"),
             tif(
-              tinfix(
-                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               int(1),
               int(2),
             ),
@@ -4680,8 +4664,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(a, if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    h
          |  }
          |}
@@ -4699,11 +4683,7 @@ class ControlConditionSuite extends BaseDottySuite {
             tselect(tname("foo"), "bar"),
             tname("a"),
             tif(
-              tinfix(
-                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               int(1),
               int(2),
             ),
@@ -4731,8 +4711,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(a, if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    h
          |  }
          |}
@@ -4750,11 +4730,7 @@ class ControlConditionSuite extends BaseDottySuite {
             tselect(tname("foo"), "bar"),
             tname("a"),
             tif(
-              tinfix(
-                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               int(1),
               int(2),
             ),
@@ -4782,8 +4758,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(a, if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    h
          |  }
          |}
@@ -4801,11 +4777,7 @@ class ControlConditionSuite extends BaseDottySuite {
             tselect(tname("foo"), "bar"),
             tname("a"),
             tif(
-              tinfix(
-                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               int(1),
               int(2),
             ),
@@ -4833,8 +4805,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    val v = a + bar(a, if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    v
          |  }
          |}
@@ -4860,9 +4832,9 @@ class ControlConditionSuite extends BaseDottySuite {
                 tname("a"),
                 tif(
                   tinfix(
-                    tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                    tname("c"),
                     "&&",
-                    tname("w"),
+                    tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))),
                   ),
                   int(1),
                   int(2),
