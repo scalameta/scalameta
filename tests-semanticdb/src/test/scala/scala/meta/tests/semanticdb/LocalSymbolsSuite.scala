@@ -2368,18 +2368,17 @@ class LocalSymbolsSuite extends FunSuite {
          |  T => a/E.W#[T]
          |a/E.m(). => method m: Any
          |  Any => scala/Any#
-         |a/E.s. => val method s: W[?$1] forSome { type ?$1 }
+         |a/E.s. => val method s: W[?] forSome { type ? }
          |  W => a/E.W#
-         |  ?$1 => local0
-         |a/E.w. => val method w: W[?$1] forSome { type ?$1 }
+         |  ? => local0
+         |a/E.w. => val method w: W[?] forSome { type ? }
          |  W => a/E.W#
-         |  ?$1 => local0
-         |local0 => synthetic abstract type ?$1
-         |local1 => val local v: W[?$1]
+         |  ? => local0
+         |local0 => synthetic abstract type ?
+         |local1 => val local v: W[?]
          |  W => a/E.W#
-         |  ?$1 => local2
-         |local2 => abstract type ?$1
-         |local3 => abstract type t
+         |  ? => local0
+         |local2 => abstract type t
          |----
          |[0:8..0:9): a <= a/
          |[1:7..1:8): E <= a/E.
@@ -2403,7 +2402,7 @@ class LocalSymbolsSuite extends FunSuite {
          |[5:10..5:11): w => a/E.w.
          |[5:25..5:26): v <= local1
          |[5:28..5:29): W => a/E.W#
-         |[5:30..5:31): t <= local3
+         |[5:30..5:31): t <= local2
          |[5:36..5:37): v => local1
          |[5:38..5:39): t => a/E.W#t.
          |----
@@ -2433,18 +2432,17 @@ class LocalSymbolsSuite extends FunSuite {
          |  T => a/E.W#[T]
          |a/E.m(). => method m: Any
          |  Any => scala/Any#
-         |a/E.s. => val method s: W[?$1] forSome { type ?$1 }
+         |a/E.s. => val method s: W[?] forSome { type ? }
          |  W => a/E.W#
-         |  ?$1 => local0
-         |a/E.w. => val method w: W[?$1] forSome { type ?$1 }
+         |  ? => local0
+         |a/E.w. => val method w: W[?] forSome { type ? }
          |  W => a/E.W#
-         |  ?$1 => local0
-         |local0 => synthetic abstract type ?$1
-         |local1 => val local v: W[?$1]
+         |  ? => local0
+         |local0 => synthetic abstract type ?
+         |local1 => val local v: W[?]
          |  W => a/E.W#
-         |  ?$1 => local2
-         |local2 => abstract type ?$1
-         |local3 => abstract type t
+         |  ? => local0
+         |local2 => abstract type t
          |----
          |[0:8..0:9): a <= a/
          |[1:7..1:8): E <= a/E.
@@ -2465,7 +2463,7 @@ class LocalSymbolsSuite extends FunSuite {
          |[4:10..4:11): w => a/E.w.
          |[4:25..4:26): v <= local1
          |[4:28..4:29): W => a/E.W#
-         |[4:30..4:31): t <= local3
+         |[4:30..4:31): t <= local2
          |[4:36..4:37): v => local1
          |[4:38..4:39): t => a/E.W#t.
          |[5:6..5:7): s <= a/E.s.
@@ -2500,20 +2498,18 @@ class LocalSymbolsSuite extends FunSuite {
          |  Any => scala/Any#
          |a/E.n(). => method n: Any
          |  Any => scala/Any#
-         |a/E.w. => val method w: W[?$1] forSome { type ?$1 }
+         |a/E.w. => val method w: W[?] forSome { type ? }
          |  W => a/E.W#
-         |  ?$1 => local0
-         |local0 => synthetic abstract type ?$1
-         |local1 => val local v: W[?$1]
+         |  ? => local0
+         |local0 => synthetic abstract type ?
+         |local1 => val local v: W[?]
          |  W => a/E.W#
-         |  ?$1 => local2
-         |local2 => abstract type ?$1
-         |local3 => abstract type t
-         |local4 => val local u: W[?$1]
+         |  ? => local0
+         |local2 => abstract type t
+         |local3 => val local u: W[?]
          |  W => a/E.W#
-         |  ?$1 => local5
-         |local5 => abstract type ?$1
-         |local6 => abstract type r
+         |  ? => local0
+         |local4 => abstract type r
          |----
          |[0:8..0:9): a <= a/
          |[1:7..1:8): E <= a/E.
@@ -2534,15 +2530,15 @@ class LocalSymbolsSuite extends FunSuite {
          |[4:10..4:11): w => a/E.w.
          |[4:25..4:26): v <= local1
          |[4:28..4:29): W => a/E.W#
-         |[4:30..4:31): t <= local3
+         |[4:30..4:31): t <= local2
          |[4:36..4:37): v => local1
          |[4:38..4:39): t => a/E.W#t.
          |[5:6..5:7): n <= a/E.n().
          |[5:10..5:11): w => a/E.w.
-         |[5:25..5:26): u <= local4
+         |[5:25..5:26): u <= local3
          |[5:28..5:29): W => a/E.W#
-         |[5:30..5:31): r <= local6
-         |[5:36..5:37): u => local4
+         |[5:30..5:31): r <= local4
+         |[5:36..5:37): u => local3
          |[5:38..5:39): t => a/E.W#t.
          |----
          |collisions List()
@@ -2557,14 +2553,14 @@ class LocalSymbolsSuite extends FunSuite {
          |  AnyRef => scala/AnyRef#
          |b/UseE.m(). => method m: Any
          |  Any => scala/Any#
-         |b/UseE.s. => val method s: W[?$1] forSome { type ?$1 }
+         |b/UseE.s. => val method s: W[?] forSome { type ? }
          |  W => a/E.W#
-         |  ?$1 => local0
-         |local1 => val local v: W[?$1]
+         |  ? => local0
+         |local0 => synthetic abstract type ?
+         |local1 => val local v: W[?]
          |  W => a/E.W#
-         |  ?$1 => local2
-         |local2 => abstract type ?$1
-         |local3 => abstract type t
+         |  ? => local0
+         |local2 => abstract type t
          |----
          |[0:8..0:9): b <= b/
          |[1:7..1:11): UseE <= b/UseE.
@@ -2581,12 +2577,12 @@ class LocalSymbolsSuite extends FunSuite {
          |[3:32..3:33): a => a/
          |[3:34..3:35): E => a/E.
          |[3:36..3:37): W => a/E.W#
-         |[3:38..3:39): t <= local3
+         |[3:38..3:39): t <= local2
          |[3:44..3:45): v => local1
          |[3:46..3:47): t => a/E.W#t.
          |----
          |collisions List()
-         |dangling List(local0)
+         |dangling List()
          |""".stripMargin
     }
   }
@@ -2597,13 +2593,13 @@ class LocalSymbolsSuite extends FunSuite {
          |  AnyRef => scala/AnyRef#
          |b/UseE.m(). => method m: Any
          |  Any => scala/Any#
-         |b/UseE.s. => val method s: W[?$1] forSome { type ?$1 }
+         |b/UseE.s. => val method s: W[?] forSome { type ? }
          |  W => a/E.W#
-         |  ?$1 => local0
-         |local1 => val local v: W[?$1]
+         |  ? => local0
+         |local1 => val local v: W[?]
          |  W => a/E.W#
-         |  ?$1 => local2
-         |local2 => abstract type ?$1
+         |  ? => local2
+         |local2 => abstract type ?
          |local3 => abstract type t
          |----
          |[0:8..0:9): b <= b/

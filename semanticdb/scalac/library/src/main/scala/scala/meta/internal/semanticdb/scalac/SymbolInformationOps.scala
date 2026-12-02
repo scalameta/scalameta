@@ -130,9 +130,13 @@ trait SymbolInformationOps {
       if (gsym.isRootPackage) dn.RootPackage
       else if (gsym.isEmptyPackage) dn.EmptyPackage
       else if (gsym.isConstructor) dn.Constructor
-      else if (gsym.decodedName.startsWith("_$")) dn.Anonymous
-      else if (gsym.isPackageObject || gsym.isPackageObjectClass) gsym.owner.symbolName
-      else gsym.symbolName
+      else {
+        val name = gsym.decodedName
+        if (name.startsWith("_$")) dn.Anonymous
+        else if (gsym.isType && name.startsWith("?$")) dn.QuestionMark
+        else if (gsym.isPackageObject || gsym.isPackageObjectClass) gsym.owner.symbolName
+        else gsym.symbolName
+      }
 
     private def sig(linkMode: LinkMode): s.Signature =
       if (gsym.hasPackageFlag) s.NoSignature

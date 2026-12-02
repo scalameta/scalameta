@@ -287,20 +287,20 @@ class Source3Suite extends FunSuite {
        |Symbols:
        |b/t# => trait t extends AnyRef { +1 decls }
        |  AnyRef => scala/AnyRef#
-       |b/t#f(). => abstract method f(x: List[?$1] forSome { type ?$1 }, y: List[_] forSome { type _ }): Any
+       |b/t#f(). => abstract method f(x: List[?] forSome { type ? }, y: List[_] forSome { type _ }): Any
        |  x => b/t#f().(x)
        |  List => scala/package.List#
-       |  ?$1 => local0
+       |  ? => local0
        |  y => b/t#f().(y)
        |  _ => local1
        |  Any => scala/Any#
-       |b/t#f().(x) => param x: List[?$1] forSome { type ?$1 }
+       |b/t#f().(x) => param x: List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$1 => local0
+       |  ? => local0
        |b/t#f().(y) => param y: List[_] forSome { type _ }
        |  List => scala/package.List#
        |  _ => local1
-       |local0 => synthetic abstract type ?$1
+       |local0 => synthetic abstract type ?
        |local1 => synthetic abstract type _
        |
        |Occurrences:

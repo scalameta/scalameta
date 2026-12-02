@@ -776,16 +776,32 @@ trait SymbolOps {
 
   }
 
+  private final val `Placeholder_` = 1 << 0
+  private final val `Placeholder?` = 1 << 1
+
   private def isNameWritten(sym: g.Symbol): Boolean = {
     val pos = sym.pos
     val text = pos.source.content
     // an existential value `v` has the name `v.type`, and the setter of a `var v` the name `v_=`
     val decoded = sym.decodedName.stripSuffix(g.nme.LOCAL_SUFFIX_STRING).stripSuffix(".type")
     val name = if (sym.isSetter) decoded.stripSuffix("_=") else decoded
-    // scalac gives a placeholder `_` a fresh name
-    val isFresh = name.startsWith("_$") || name.startsWith(g.nme.FRESH_TERM_NAME_PREFIX)
-    def isPlaceholderAt(at: Int) = isFresh && at < text.length && text(at) == '_'
-    isWrittenAt(pos, name) || isPlaceholderAt(pos.start) || isPlaceholderAt(pos.point)
+    def getPlaceholderMask(at: Int): Int =
+      if (at < text.length) text(at) match {
+        case '_' => `Placeholder_`
+        case '?' => `Placeholder?`
+        case _ => 0
+      }
+      else 0
+    isWrittenAt(pos, name) || {
+      val mask = getPlaceholderMask(pos.start) | getPlaceholderMask(pos.point)
+      // scalac gives a placeholder `_` a fresh name
+      (mask & `Placeholder_`) != 0 &&
+      (name.startsWith("_$") || name.startsWith(g.nme.FRESH_TERM_NAME_PREFIX)) ||
+      // an unbounded `?` in a pattern has the name `_`, not a fresh one
+      (mask & `Placeholder?`) != 0 &&
+      (sym.isType && (sym.name == g.tpnme.WILDCARD || name.startsWith("?$")))
+
+    }
   }
 
   // scalac before 2.13.17 puts the value of `val (a: Int) = 1` at the colon

@@ -203,6 +203,7 @@ object Scala {
     val PackageObject: String = "package"
     val Constructor: String = "<init>"
     val Anonymous: String = "_"
+    private[meta] val QuestionMark: String = "?"
   }
 
   private class DescriptorParser(s: String) {
