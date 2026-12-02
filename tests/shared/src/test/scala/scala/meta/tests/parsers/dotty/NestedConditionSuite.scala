@@ -12799,4 +12799,54 @@ class NestedConditionSuite extends BaseDottySuite {
     runTestAssert[Source](code, layout)(tree)
   }
 
+  test("nested condition: an `if` with a colon argument in its `then` body inside an indented condition, the argument on the next line, leading `&&` between the columns of the inner `if` and the argument, inner `else` and outer `then` on the next lines, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    e
+         |    if
+         |      if c then foo:
+         |          z
+         |        && w
+         |      else d
+         |    then 1 else 2
+         |    g
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    e
+         |    if (if (c) foo {
+         |      z
+         |    } && w else d) 1 else 2
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tname("e"),
+          tif(
+            tif(
+              tname("c"),
+              tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")),
+              tname("d"),
+            ),
+            int(1),
+            int(2),
+          ),
+          tname("g"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
 }
