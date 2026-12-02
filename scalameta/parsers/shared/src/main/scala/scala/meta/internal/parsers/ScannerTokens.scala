@@ -987,23 +987,20 @@ private[meta] final class ScannerTokens(
               ctrlOnly: Boolean,
           ): OutdentInfo = dropRegionLine(nextIndent + 1, rs) match {
             case ts @ (x: RegionTry.type) :: xs =>
-              if (nextIndent < r.indent || nextIndent == r.indent && x.isTerminatingToken(next)) {
+              if (nextIndent < r.indent && !isLeadingInfixInCond(xs) ||
+                nextIndent == r.indent && x.isTerminatingToken(next)) {
                 // spec: dotty has no region for `try`, so the enclosing region can end here
                 val done = noOutdent(xs) && (getOutdentAtBodyEnd(ts) eq null)
                 OutdentInfo(r, if (done) rs else xs, done)
               } else null
             case _ if nextIndent >= r.indent => null // we stop here
+            case xs if isLeadingInfixInCond(xs) => null
             // a condition continues to its `then` or `do`
-            case (rc: RegionControlCond) :: xs =>
-              if (isLeadingInfixInCond(rc, xs)) null else OutdentInfo(r, rs)
+            case (_: RegionControlCond) :: _ => OutdentInfo(r, rs)
             case (rc: RegionControl) :: xs =>
               OutdentInfo(r, if (rc.isTerminatingToken(next)) rs else xs)
             case _ if ctrlOnly => null // we stop here
             case (_: RegionTemplateBody) :: xs => OutdentInfo(r, xs)
-            case (_: RegionLine) :: xs if (dropRegionLine(xs) match {
-                  case (c: RegionControlCond) :: xs => isLeadingInfixInCond(c, xs)
-                  case _ => false
-                }) => null
             case xs if (prev match {
                   // then  [else]  [do]  catch  [finally]  [yield]  match
                   case _: KwElse | _: KwDo | _: KwFinally | _: KwYield => false
@@ -1014,13 +1011,15 @@ private[meta] final class ScannerTokens(
             case _ => null
           }
 
-          // spec: keep `r` open at a leading infix deeper than the region of the condition
-          def isLeadingInfixInCond(rc: RegionControlCond, xs: List[SepRegion]): Boolean = {
-            val indent = rc.lineIndent
-            indent >= 0 && nextIndent > findCondWidth(indent, xs) &&
-            canBeLeadingInfix == LeadingInfix.Yes &&
-            // spec: a continuation line does not open a region
-            xs.forall(x => x.isInstanceOf[RegionLine] || nextIndent > x.indent)
+          def isLeadingInfixInCond(rs: List[SepRegion]): Boolean = dropDeferringRegions(rs) match {
+            case (rc: RegionControlCond) :: xs =>
+              // spec: keep `r` open at a leading infix deeper than the region of the condition
+              val indent = rc.lineIndent
+              indent >= 0 && nextIndent > findCondWidth(indent, xs) &&
+              canBeLeadingInfix == LeadingInfix.Yes &&
+              // spec: a continuation line does not open a region
+              xs.forall(x => x.isInstanceOf[RegionLine] || nextIndent > x.indent)
+            case _ => false
           }
 
           /** dotc: whether a line end inside `region` keeps the lambda open */

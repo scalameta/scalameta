@@ -9714,8 +9714,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    e
          |    if (try foo {
-         |      z
-         |    } && w) 1 else 2
+         |      z && w
+         |    }) 1 else 2
          |    g
          |  }
          |}
@@ -9731,7 +9731,7 @@ class NestedConditionSuite extends BaseDottySuite {
         blk(
           tname("e"),
           tif(
-            Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+            Term.Try(tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))), Nil, None),
             int(1),
             int(2),
           ),
@@ -11035,8 +11035,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    e
          |    if (if (c) foo {
-         |      z
-         |    } && w else d) 1 else 2
+         |      z && w
+         |    } else d) 1 else 2
          |    g
          |  }
          |}
@@ -11054,7 +11054,7 @@ class NestedConditionSuite extends BaseDottySuite {
           tif(
             tif(
               tname("c"),
-              tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")),
+              tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))),
               tname("d"),
             ),
             int(1),
@@ -11131,8 +11131,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    val v = a + b
          |    if (try foo {
-         |      z
-         |    } && w) c else d
+         |      z && w
+         |    }) c else d
          |  }
          |}
          |""".stripMargin
@@ -11147,7 +11147,7 @@ class NestedConditionSuite extends BaseDottySuite {
         blk(
           Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
           tif(
-            Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+            Term.Try(tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))), Nil, None),
             tname("c"),
             tname("d"),
           ),
@@ -11677,8 +11677,8 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    run(if (try foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    h
          |  }
          |}
@@ -11695,7 +11695,7 @@ class NestedConditionSuite extends BaseDottySuite {
           tapply(
             tname("run"),
             tif(
-              Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+              Term.Try(tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))), Nil, None),
               int(1),
               int(2),
             ),
@@ -11721,8 +11721,8 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    run(if (try foo {
-         |      z
-         |    } && w) 1 else 2)
+         |      z && w
+         |    }) 1 else 2)
          |    h
          |  }
          |}
@@ -11739,7 +11739,7 @@ class NestedConditionSuite extends BaseDottySuite {
           tapply(
             tname("run"),
             tif(
-              Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+              Term.Try(tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))), Nil, None),
               int(1),
               int(2),
             ),
@@ -11861,8 +11861,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = x match {
          |    case 1 =>
          |      if (try foo {
-         |        z
-         |      } && w) 1 else 2
+         |        z && w
+         |      }) 1 else 2
          |    case _ =>
          |      3
          |  }
@@ -11882,7 +11882,7 @@ class NestedConditionSuite extends BaseDottySuite {
             int(1),
             None,
             tif(
-              Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+              Term.Try(tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))), Nil, None),
               int(1),
               int(2),
             ),
