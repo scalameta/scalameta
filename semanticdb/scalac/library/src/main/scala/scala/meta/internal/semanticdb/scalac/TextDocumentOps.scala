@@ -2264,8 +2264,58 @@ trait TextDocumentOps {
               if (!t.qualifier.pos.isRange) isVisited += t.qualifier
               tryFindMtree(t)
             } else if (isSyntheticForName(t) || isSyntheticOtherName(t)) tryFindSynthetic(t)
-            else tryFindMtree(t)
+            else {
+              if (config.synthetics.isOn && t.pos.isOffset) tryOpAssignOperator(t)
+              tryFindMtree(t)
+            }
           case _ => tryFindMtree(t)
+        }
+
+        /**
+         * records the synthetics of `a.op`, the select that scalac builds with focused positions
+         * for `a op= b` on a setter or a local `var`, on the written `a` and `a op=`
+         */
+        private def tryOpAssignOperator(gsel: g.Select): Unit = mnameAt(gsel.pos.point) match {
+          case mop: m.Term.Name if mop.value.isAssignmentOp =>
+            val mlhs = mop.parentOrNull match {
+              case p: m.Term.ApplyInfix if p.op eq mop => p.lhs
+              case p: m.Term.Select if p.name eq mop => p.qual
+              case _ => null
+            }
+            if (null ne mlhs) {
+              val name = gsel.name.decoded
+              val mvalue = mop.value
+              if (mvalue.length == name.length + 1 && mvalue.startsWith(name)) {
+                genclosing match {
+                  case _ :: (p: g.TypeApply) :: _ if p.fun eq gsel =>
+                    Synth.opAssignTypeApply(p, mlhs, mop)
+                  case _ =>
+                }
+                Synth.opAssignQualifier(namedApplyQualifier(gsel.qualifier), mlhs)
+              }
+            }
+          case _ =>
+        }
+
+        /**
+         * the view that NamesDefaults moved from an operator's qualifier into `val qual$1` of its
+         * block, if `gqual` refers to that value; else `gqual`
+         */
+        private def namedApplyQualifier(gqual: g.Tree): g.Tree = gqual match {
+          case q: g.Ident if (q.symbol ne null) && q.symbol.isArtifact =>
+            @tailrec
+            def loop(gtrees: List[g.Tree]): g.Tree = gtrees match {
+              case (b: g.Block) :: _ => b.stats match {
+                  case (v: g.ValDef) :: _
+                      if (v.symbol eq q.symbol) &&
+                        b.attachments.contains[g.analyzer.NamedApplyInfo] => v.rhs
+                  case _ => gqual
+                }
+              case _ :: rest => loop(rest)
+              case _ => gqual
+            }
+            loop(genclosing)
+          case _ => gqual
         }
 
         private def processBlock(t: g.Block): Unit =
@@ -2482,6 +2532,18 @@ trait TextDocumentOps {
 
         private def typeApplyTree(gt: g.TypeApply, fun: s.Tree): s.TypeApplyTree = s
           .TypeApplyTree(fun, gt.args.map(_.tpe.toSemanticTpe))
+
+        def opAssignTypeApply(gt: g.TypeApply, mlhs: m.Tree, mop: m.Name): Unit =
+          if (hasInferredArgs(gt)) cached(gt) {
+            val mpos = m.Position.Range(mop.pos.input, mlhs.pos.start, mop.pos.end)
+            typeApplyAt(gt, mpos.toRange)
+          }
+
+        def opAssignQualifier(gt: g.Tree, mlhs: m.Tree): Unit = gt match {
+          case t: g.ApplyImplicitView => cached(t)(synApplyImplicitView(t, mlhs.pos.toRange))
+          case t: g.ApplyToImplicitArgs => cached(t)(synApplyToImplicitArgs(t, mlhs.pos.toRange))
+          case _ =>
+        }
 
         private def getApplyImplicitView(gt: g.ApplyImplicitView, range: s.Range): s.ApplyTree =
           getApplyImplicitView(gt, range.toSemanticOriginal)
