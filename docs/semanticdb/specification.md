@@ -2290,8 +2290,10 @@ Notes:
   by the definition [\[70\]][70].
 - If present, type parameters of methods are represented as described above in
   order of their appearance in source code.
-- If present, parameters of methods are represented as described above in order
-  of their appearance in source code.
+- If present, parameters of methods are represented as described above in the
+  order of the method's definition after desugaring: the order of their
+  appearance in source code, except where the language rearranges them, as for
+  a right-associative extension method [\[107\]][107].
 - For procedures [\[49\]][49], the return type is assumed to be `Unit`.
   Corresponding signature is computed using the assumed return type as explained
   in [Type](#scala-type).
@@ -4960,3 +4962,5 @@ We may improve on this in the future.
 [105]:
   https://docs.scala-lang.org/scala3/reference/other-new-features/generalized-method-syntax.html
 [106]: https://docs.scala-lang.org/scala3/reference/contextual/extension-methods.html
+[107]:
+  https://docs.scala-lang.org/scala3/reference/contextual/right-associative-extension-methods.html
