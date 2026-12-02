@@ -9698,6 +9698,189 @@ class NestedConditionSuite extends BaseDottySuite {
     runTestAssert[Source](code, layout)(tree)
   }
 
+  test("nested condition: `if` with `try` and a colon argument after a statement in an indented block, the argument on the next line, leading `&&` deeper than the `if` on the next line, `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    e
+         |    if try foo:
+         |          z
+         |      && w
+         |    then 1 else 2
+         |    g
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    e
+         |    if (try foo {
+         |      z
+         |    } && w) 1 else 2
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tname("e"),
+          tif(
+            Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+            int(1),
+            int(2),
+          ),
+          tname("g"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with `try` and a colon argument after a statement in an indented block, the argument on the next line, leading `&&` at the column of the `if` on the next line, `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    e
+         |    if try foo:
+         |          z
+         |    && w
+         |    then 1 else 2
+         |    g
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    e
+         |    if (try foo {
+         |      z
+         |    } && w) 1 else 2
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tname("e"),
+          tif(
+            Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+            int(1),
+            int(2),
+          ),
+          tname("g"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` at the line end after a statement in an indented block, `&&` and a colon argument on the next line, the argument on the line after, leading `&&` between the columns of the condition and the argument, `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    e
+         |    if
+         |      x && foo:
+         |          z
+         |        && w
+         |    then 1 else 2
+         |    g
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    e
+         |    if (x && foo {
+         |      z && w
+         |    }) 1 else 2
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tname("e"),
+          tif(
+            tinfix(tname("x"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            int(1),
+            int(2),
+          ),
+          tname("g"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: an `if` with a colon argument in its `then` body inside an indented condition, the argument on the next line, leading `&&` at the column of the inner `if`, inner `else` and outer `then` on the next lines, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    e
+         |    if
+         |      if c then foo:
+         |          z
+         |      && w
+         |      else d
+         |    then 1 else 2
+         |    g
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    e
+         |    if (if (c) foo {
+         |      z
+         |    } && w else d) 1 else 2
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tname("e"),
+          tif(
+            tif(
+              tname("c"),
+              tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")),
+              tname("d"),
+            ),
+            int(1),
+            int(2),
+          ),
+          tname("g"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
   test("nested condition: `while` with `try` and a colon argument, the argument on the next line, a blank line, leading `&&` at the column of the `while`, `do` on the next line, next statement") {
     val code =
       """|object A:
@@ -10833,6 +11016,898 @@ class NestedConditionSuite extends BaseDottySuite {
          |      for x <- xs if (a) == b
          |                             ^""".stripMargin
     runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with an `if` and a colon argument in its `then` body after a statement in an indented block, the argument on the next line, leading `&&` between the columns of the inner `if` and the argument, inner `else` and outer `then` on the next lines, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    e
+         |    if if c then foo:
+         |          z
+         |        && w
+         |      else d
+         |    then 1 else 2
+         |    g
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    e
+         |    if (if (c) foo {
+         |      z
+         |    } && w else d) 1 else 2
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tname("e"),
+          tif(
+            tif(
+              tname("c"),
+              tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")),
+              tname("d"),
+            ),
+            int(1),
+            int(2),
+          ),
+          tname("g"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` without parentheses with an argument list at the line end in an indented `val` body, `then` and `else` on the next line at the column of the `val`, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val r =
+         |      if f(a)
+         |    then 1 else 2
+         |    r
+         |""".stripMargin
+    val error =
+      """|<input>:4: error: `then` expected but `outdent` found
+         |      if f(a)
+         |             ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in the second generator of a `for`, an argument in parentheses with `then` and `else` on the next line, `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for x <- xs
+         |        y <- if (a)
+         |          (x) then 1 else 2
+         |    yield y
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: illegal start of simple expression
+         |          (x) then 1 else 2
+         |              ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in an indented `val` body, an argument in parentheses with `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val r =
+         |      if (a)
+         |        (x) then 1 else 2
+         |    r
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `outdent` expected but `then` found
+         |        (x) then 1 else 2
+         |            ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with `try` and a colon argument after a `val` with a continuation line in an indented block, the argument on the next line, leading `&&` at the column of the continuation, `then` and `else` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val v = a
+         |      + b
+         |    if try foo:
+         |          z
+         |      && w
+         |    then c else d
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val v = a + b
+         |    if (try foo {
+         |      z
+         |    } && w) c else d
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
+          tif(
+            Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+            tname("c"),
+            tname("d"),
+          ),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in an indented `then` body, an argument in parentheses with `then` and `else` on the next line, outer `else` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if c then
+         |      if (a)
+         |        (x) then 1 else 2
+         |    else d
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `outdent` expected but `then` found
+         |        (x) then 1 else 2
+         |            ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with `==` after the parentheses in an indented `then` body, `then` and `else` on the next line at the column of the outer `if`, outer `else` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    if c then
+         |      if (a) == b
+         |    then 1 else 2
+         |    else d
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `outdent` expected but `then` found
+         |    then 1 else 2
+         |    ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with `==` after the parentheses in an indented `val` body, `then` and `else` on the next line at the column of the `if`, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val r =
+         |      if (a) == b
+         |      then 1 else 2
+         |    r
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    val r = if (a == b) 1 else 2
+         |    r
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          Defn.Val(
+            Nil,
+            List(patvar("r")),
+            None,
+            tif(tinfix(tname("a"), "==", tname("b")), int(1), int(2)),
+          ),
+          tname("r"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses and a comment at the line end after a statement in an indented block, an argument in parentheses with `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    e
+         |    if (a) // c
+         |      (x) then 1 else 2
+         |    g
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `outdent` expected but `then` found
+         |      (x) then 1 else 2
+         |          ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` without parentheses with `&&` and a colon argument in an indented `val` body, the argument on the next line, `then` and `else` on the line after it at the column of the `val`, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    val r =
+         |      if a && foo:
+         |          z
+         |    then 1 else 2
+         |    r
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `then` expected but `outdent` found
+         |          z
+         |           ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with `==` after the parentheses in an indented `case` body, `then` and `else` on the next line at the column of the `case`, next case") {
+    val code =
+      """|object A:
+         |  def f = x match
+         |    case 1 =>
+         |      if (a) == b
+         |    then 1 else 2
+         |    case _ => 3
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `outdent` expected but `then` found
+         |    then 1 else 2
+         |    ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with an `if` and a colon argument in its `then` body after a statement in an indented block, the argument on the next line, leading `&&` at the column of the outer `if`, inner `else` and outer `then` on the next lines, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    e
+         |    if if c then foo:
+         |          z
+         |    && w
+         |      else d
+         |    then 1 else 2
+         |    g
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    e
+         |    if (if (c) foo {
+         |      z
+         |    } && w else d) 1 else 2
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tname("e"),
+          tif(
+            tif(
+              tname("c"),
+              tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")),
+              tname("d"),
+            ),
+            int(1),
+            int(2),
+          ),
+          tname("g"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in the second generator of a `for` in parentheses, the first one on the line of the parenthesis, a deeper argument in parentheses with `then` and `else` on the next line, `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs;
+         |         y <- if (a)
+         |           (x) then 1 else 2)
+         |    yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(patvar("y"), tif(tapply(tname("a"), tname("x")), int(1), int(2))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in the second generator of a `for` in parentheses, the first one on the line of the parenthesis, an argument in parentheses with `then` and `else` on the next line at the column of the generator, `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs;
+         |         y <- if (a)
+         |         (x) then 1 else 2)
+         |    yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(patvar("y"), tif(tapply(tname("a"), tname("x")), int(1), int(2))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in the second generator of a `for` in parentheses, the first one on the line of the parenthesis, an argument in parentheses with `then` and `else` on the next line between the columns of the `for` and the generator, `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs;
+         |         y <- if (a)
+         |      (x) then 1 else 2)
+         |    yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(patvar("y"), tif(tapply(tname("a"), tname("x")), int(1), int(2))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in the second generator of a `for` in parentheses, the first one on the line of the parenthesis, a deeper argument in braces with `then` and `else` on the next line, `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs;
+         |         y <- if (a)
+         |           { x } then 1 else 2)
+         |    yield y
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a {
+         |    x
+         |  }) 1 else 2) yield y
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(patvar("y"), tif(tapply(tname("a"), blk(tname("x"))), int(1), int(2))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test {
+    "nested condition: `if` with parentheses at the line end in the second generator of a `for` in parentheses, the first one on the line of the parenthesis, a deeper argument in parentheses on the next line, `then` and `else` on the line after it at the column of the generator, `yield` on the next line"
+  } {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs;
+         |         y <- if (a)
+         |           (x)
+         |         then 1 else 2)
+         |    yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(patvar("y"), tif(tapply(tname("a"), tname("x")), int(1), int(2))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in the second generator of a `for` in parentheses, the first one on the line of the parenthesis, a deeper body in parentheses on the next line, `else` on the line after it at the column of the generator, `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs;
+         |         y <- if (a)
+         |           (x)
+         |         else y)
+         |    yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (a) x else y) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(patvar("y"), tif(tname("a"), tname("x"), tname("y"))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in a value definition of a `for` in parentheses, a generator on the line of the parenthesis, a deeper argument in parentheses with `then` and `else` on the next line, `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs;
+         |         y = if (a)
+         |           (x) then 1 else 2)
+         |    yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y = if (a(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Val(
+              Pat.Var(Term.Name("y")),
+              Term.If(
+                Term.Apply(Term.Name("a"), Term.ArgClause(List(Term.Name("x")))),
+                Lit.Int(1),
+                Lit.Int(2),
+                Nil,
+              ),
+            ),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in the second generator of a `for` whose parenthesis ends its line, a deeper argument in parentheses with `then` and `else` on the next line, the closing parenthesis and `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (
+         |      x <- xs;
+         |      y <- if (a)
+         |        (x) then 1 else 2
+         |    ) yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(patvar("y"), tif(tapply(tname("a"), tname("x")), int(1), int(2))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in the second generator of a `for` in braces, the first one on the line of the brace, a deeper argument in parentheses with `then` and `else` on the next line, the closing brace and `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for { x <- xs
+         |          y <- if (a)
+         |            (x) then 1 else 2
+         |    } yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(patvar("y"), tif(tapply(tname("a"), tname("x")), int(1), int(2))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with `==` after the parentheses in the second generator of a `for` in parentheses, the first one on the line of the parenthesis, `then` and `else` on the next line between the columns of the `for` and the generator, `yield` on the next line") {
+    val code =
+      """|object A:
+         |  def f =
+         |    for (x <- xs;
+         |         y <- if (a) == b
+         |      then 1 else 2)
+         |    yield y
+         |""".stripMargin
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (a == b) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator
+              .Generator(patvar("y"), tif(tinfix(tname("a"), "==", tname("b")), int(1), int(2))),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end in an argument list, a deeper argument in parentheses with `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    run(if (a)
+         |          (x) then 1 else 2)
+         |    h
+         |""".stripMargin
+    val error =
+      """|<input>:4: error: `outdent` expected but `then` found
+         |          (x) then 1 else 2)
+         |              ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with `try` and a colon argument in an argument list, the argument on the next line, leading `&&` deeper than the `if` on the next line, `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    run(if try foo:
+         |              z
+         |          && w
+         |        then 1 else 2)
+         |    h
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    run(if (try foo {
+         |      z
+         |    } && w) 1 else 2)
+         |    h
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tapply(
+            tname("run"),
+            tif(
+              Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+              int(1),
+              int(2),
+            ),
+          ),
+          tname("h"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with `try` and a colon argument in an argument list, the argument on the next line, leading `&&` at the column of the `if` on the next line, `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    run(if try foo:
+         |              z
+         |        && w
+         |        then 1 else 2)
+         |    h
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    run(if (try foo {
+         |      z
+         |    } && w) 1 else 2)
+         |    h
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tapply(
+            tname("run"),
+            tif(
+              Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+              int(1),
+              int(2),
+            ),
+          ),
+          tname("h"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with `&&` and a colon argument in an argument list, the argument on the next line, leading `&&` at the column of the `if` on the next line, `then` and `else` on the next line, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    run(if c && foo:
+         |              z
+         |        && w
+         |        then 1 else 2)
+         |    h
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    run(if (c && foo {
+         |      z && w
+         |    }) 1 else 2)
+         |    h
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tapply(
+            tname("run"),
+            tif(
+              tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+              int(1),
+              int(2),
+            ),
+          ),
+          tname("h"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with parentheses at the line end on the line of a case arrow in a `match` in braces, an argument in parentheses with `then` and `else` on the next line between the columns of the `case` and the `if`, next case") {
+    val code =
+      """|object A:
+         |  def f = x match {
+         |    case 1 => if (a)
+         |      (x) then 1 else 2
+         |    case _ => 3
+         |  }
+         |""".stripMargin
+    val error =
+      """|<input>:4: error: `outdent` expected but `then` found
+         |      (x) then 1 else 2
+         |          ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("nested condition: `if` with parentheses at the line end on the line of the parenthesis of a call on a leading `.` line, an argument in parentheses with `then` and `else` on the next line at the column of the `.`, next statement") {
+    val code =
+      """|object A:
+         |  def f =
+         |    foo
+         |      .bar(if (a)
+         |      (x) then 1 else 2)
+         |    h
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    foo.bar(if (a(x)) 1 else 2)
+         |    h
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        blk(
+          tapply(tselect(tname("foo"), "bar"), tif(tapply(tname("a"), tname("x")), int(1), int(2))),
+          tname("h"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("nested condition: `if` with `try` and a colon argument on the line of a case arrow in a `match` in braces, the argument on the next line, leading `&&` between the columns of the `case` and the `if` on the next line, `then` and `else` on the next line, next case") {
+    val code =
+      """|object A:
+         |  def f = x match {
+         |    case 1 => if try foo:
+         |                    z
+         |      && w
+         |      then 1 else 2
+         |    case _ => 3
+         |  }
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = x match {
+         |    case 1 =>
+         |      if (try foo {
+         |        z
+         |      } && w) 1 else 2
+         |    case _ =>
+         |      3
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tmatch(
+          tname("x"),
+          Case(
+            int(1),
+            None,
+            tif(
+              Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+              int(1),
+              int(2),
+            ),
+          ),
+          Case(patwildcard, None, int(3)),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("nested condition: `if` on a deeper statement line, the condition on the next line at the column of the `if`, a continuation line, a colon argument, leading `&&` at the column of the continuation") {
