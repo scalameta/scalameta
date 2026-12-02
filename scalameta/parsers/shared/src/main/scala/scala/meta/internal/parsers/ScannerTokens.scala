@@ -719,16 +719,21 @@ private[meta] final class ScannerTokens(
       case _: KwWhile if dialect.allowQuietSyntax && !isPrevEndMarker() =>
         currRef(RegionWhile(next, getLineIndent) :: sepRegions)
       case _: KwIf if dialect.allowQuietSyntax && !isPrevEndMarker() =>
-        currRef(dropRegionLine(sepRegions) match {
+        val regions = dropRegionLine(sepRegions) match {
           // spec: as in dotty 3.3, a guard on a line of its own takes the indent of that line
           case (r: RegionCaseExprPat) :: rs =>
             new RegionCaseGuard(math.max(r.indent, countIndent(currPos))) :: rs
-          case rs @ (_: RegionFor) :: _ => rs
-          case rs @ (_: RegionDelim) :: (_: RegionFor) :: _ => rs
+          // spec: no indentation tokens inside parentheses, so we do not open a region there
+          case rs @ (_: RegionParen) :: (_: RegionFor) :: _ => rs
+          // spec: an `if` right after `<-` or `=` starts an expression, so we open its region
+          // without significant indentation, that region would drop the condition's LF tokens
+          case rs @ ((_: RegionFor) :: _ | (_: RegionDelim) :: (_: RegionFor) :: _) =>
+            if (dialect.allowSignificantIndentation && prev.isAny[LeftArrow, Equals]) null else rs
           // a guard after a generator that left a region, such as that of `new` or `try`
           case rs if canEndStat(prev) && (getRegionFor(rs) ne null) => rs
-          case _ => RegionIf(next, getLineIndent) :: sepRegions
-        })
+          case _ => null
+        }
+        currRef(if (null ne regions) regions else RegionIf(next, getLineIndent) :: sepRegions)
       case _: KwThen => afterControlRef(sepRegions, RegionThen :: _)
       case _: KwElse if dialect.allowQuietSyntax => afterControlRef(sepRegions, beforeComment = true)
       case _: KwDo | _: KwYield => afterControlRef(sepRegions)

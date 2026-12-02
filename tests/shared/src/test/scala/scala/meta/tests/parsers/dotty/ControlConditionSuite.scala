@@ -3677,11 +3677,30 @@ class ControlConditionSuite extends BaseDottySuite {
          |          (x) then 1 else 2
          |    yield y
          |""".stripMargin
-    val error =
-      """|<input>:5: error: `then` expected but `(` found
-         |          (x) then 1 else 2
-         |          ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (f(a)(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(
+              patvar("y"),
+              tif(tapply(tapply(tname("f"), tname("a")), tname("x")), int(1), int(2)),
+            ),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("unparenthesized condition: `for` with an `if` in its second generator, a deeper leading `&&` on the next line, `then` and `else` on the line after it, `yield` on the next line") {
@@ -3727,11 +3746,30 @@ class ControlConditionSuite extends BaseDottySuite {
          |        (x) then 1 else 2
          |    yield y
          |""".stripMargin
-    val error =
-      """|<input>:5: error: `then` expected but `(` found
-         |        (x) then 1 else 2
-         |        ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (f(a)(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(
+              patvar("y"),
+              tif(tapply(tapply(tname("f"), tname("a")), tname("x")), int(1), int(2)),
+            ),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("unparenthesized condition: `for` with an `if` in its second generator, an application in parentheses, `&&` and a colon argument, the argument on the next line, leading `&&` between the columns of the generator and the argument, `then` and `else` on the next line, `yield` on the next line") {
@@ -3748,8 +3786,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c(y) && foo {
-         |    z
-         |  } && w) 1 else 2) yield y
+         |    z && w
+         |  }) 1 else 2) yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3767,9 +3805,9 @@ class ControlConditionSuite extends BaseDottySuite {
               patvar("y"),
               tif(
                 tinfix(
-                  tinfix(tapply(tname("c"), tname("y")), "&&", tapply(tname("foo"), blk(tname("z")))),
+                  tapply(tname("c"), tname("y")),
                   "&&",
-                  tname("w"),
+                  tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))),
                 ),
                 int(1),
                 int(2),
@@ -3798,8 +3836,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (x && foo {
-         |    z
-         |  } && w) 1 else 2) yield y
+         |    z && w
+         |  }) 1 else 2) yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3816,11 +3854,7 @@ class ControlConditionSuite extends BaseDottySuite {
             Enumerator.Generator(
               patvar("y"),
               tif(
-                tinfix(
-                  tinfix(tname("x"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                  "&&",
-                  tname("w"),
-                ),
+                tinfix(tname("x"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
                 int(1),
                 int(2),
               ),
@@ -3847,8 +3881,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y = if (c && foo {
-         |    z
-         |  } && w) a else b) yield y
+         |    z && w
+         |  }) a else b) yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3865,11 +3899,7 @@ class ControlConditionSuite extends BaseDottySuite {
             Enumerator.Val(
               patvar("y"),
               tif(
-                tinfix(
-                  tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                  "&&",
-                  tname("w"),
-                ),
+                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
                 tname("a"),
                 tname("b"),
               ),
@@ -3938,11 +3968,30 @@ class ControlConditionSuite extends BaseDottySuite {
          |      (x) then 1 else 2
          |    yield y
          |""".stripMargin
-    val error =
-      """|<input>:6: error: `then` expected but `(` found
-         |      (x) then 1 else 2
-         |      ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (f(a)(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(
+              patvar("y"),
+              tif(tapply(tapply(tname("f"), tname("a")), tname("x")), int(1), int(2)),
+            ),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("unparenthesized condition: `for` in parentheses with an `if` in its second generator, `&&` and a colon argument, the argument on the next line, leading `&&` at the column of the generator, `then` and `else` on the next line, `yield` on the next line") {
@@ -5005,11 +5054,30 @@ class ControlConditionSuite extends BaseDottySuite {
          |          (x) then 1 else 2
          |    } yield y
          |""".stripMargin
-    val error =
-      """|<input>:5: error: `then` expected but `(` found
-         |          (x) then 1 else 2
-         |          ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A { def f = for (x <- xs; y <- if (f(a)(x)) 1 else 2) yield y }
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(
+              patvar("y"),
+              tif(tapply(tapply(tname("f"), tname("a")), tname("x")), int(1), int(2)),
+            ),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("unparenthesized condition: `for` in braces with an `if` in its second generator, `try` and a colon argument, the argument on the next line, leading `&&` deeper than the generator, `then` and `else` on the next line, the closing brace and `yield` on the next line") {
@@ -13121,8 +13189,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c && foo {
-         |    z
-         |  } && w) a else b) yield y
+         |    z && w
+         |  }) a else b) yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -13139,11 +13207,7 @@ class ControlConditionSuite extends BaseDottySuite {
             Enumerator.Generator(
               patvar("y"),
               tif(
-                tinfix(
-                  tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                  "&&",
-                  tname("w"),
-                ),
+                tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
                 tname("a"),
                 tname("b"),
               ),
