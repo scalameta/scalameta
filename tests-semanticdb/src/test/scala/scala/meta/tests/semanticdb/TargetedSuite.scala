@@ -6649,6 +6649,154 @@ class TargetedSuite extends SemanticdbSuite {
          |""".stripMargin,
   )
 
+  checkSection(
+    "an assignment operator with a polymorphic operator on other setters",
+    """|package zn
+       |class X {
+       |  var l = List(1)
+       |  def w: List[Int] = Nil
+       |  def w_=(v: List[Int]): Unit = ()
+       |  def f = l ++= List(2)
+       |}
+       |object O {
+       |  val x = new X
+       |  x.l.++=(List(2))
+       |  x.w ++= List(2)
+       |  x.l :+= 2
+       |  def g = {
+       |    var a = Array(1)
+       |    a ++= Array(2)
+       |  }
+       |}
+       |class Y { var r = Array(1) }
+       |object P {
+       |  val y = new Y
+       |  y.r ++= Array(2)
+       |}
+       |object Q {
+       |  var s = "ab"
+       |  s *= 2
+       |}
+       |object R {
+       |  implicit class Num[T](t: T)(implicit num: Numeric[T]) { def |+|(u: T): T = num.plus(t, u) }
+       |  var n = 1
+       |  n |+|= 2
+       |  def mk = new X
+       |  mk.l ++= List(2)
+       |  implicit class Sep(s: String) { def +++(t: String, sep: String = ","): String = s + sep + t }
+       |  var s = "a"
+       |  s +++= "b"
+       |}
+       |object S {
+       |  var acc = List(1)
+       |  acc ::= 0
+       |  implicit class Gl(s: String) { def +|+[B](xs: List[B], sep: String = ","): String = s }
+       |  var g = "a"
+       |  g +|+= List(1)
+       |}
+       |""".stripMargin,
+    """|[2:10..2:14): List => *.apply[Int]
+       |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[5:16..5:20): List => *.apply[Int]
+       |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[9:10..9:14): List => *.apply[Int]
+       |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[10:10..10:14): List => *.apply[Int]
+       |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[13:12..13:17): Array => *.apply
+       |  apply => scala/Array.apply(+5).
+       |[14:4..14:18): a ++= Array(2) => *((`macro-expandee` : ClassTag[Int]))
+       |  ClassTag => scala/reflect/ClassTag#
+       |  Int => scala/Int#
+       |[14:10..14:15): Array => *.apply
+       |  apply => scala/Array.apply(+5).
+       |[17:18..17:23): Array => *.apply
+       |  apply => scala/Array.apply(+5).
+       |[20:2..20:18): y.r ++= Array(2) => *((`macro-expandee` : ClassTag[Int]))
+       |  ClassTag => scala/reflect/ClassTag#
+       |  Int => scala/Int#
+       |[20:10..20:15): Array => *.apply
+       |  apply => scala/Array.apply(+5).
+       |[31:11..31:15): List => *.apply[Int]
+       |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[37:12..37:16): List => *.apply[Int]
+       |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[41:9..41:13): List => *.apply[Int]
+       |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |""".stripMargin,
+    "Synthetics",
+    ScalaVersion.Scala212 ->
+      """|[2:10..2:14): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[5:10..5:23): l ++= List(2) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[5:16..5:20): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[9:2..9:18): x.l.++=(List(2)) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[9:10..9:14): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[10:2..10:17): x.w ++= List(2) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[10:10..10:14): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[11:2..11:11): x.l :+= 2 => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[13:12..13:17): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[14:4..14:18): a ++= Array(2) => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+         |  canBuildFrom => scala/Array.canBuildFrom().
+         |  ClassTag => scala/reflect/ClassTag#
+         |  Int => scala/Int#
+         |[14:10..14:15): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[14:10..14:18): Array(2) => intArrayOps(*)
+         |  intArrayOps => scala/Predef.intArrayOps().
+         |[17:18..17:23): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[20:2..20:18): y.r ++= Array(2) => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+         |  canBuildFrom => scala/Array.canBuildFrom().
+         |  ClassTag => scala/reflect/ClassTag#
+         |  Int => scala/Int#
+         |[20:10..20:15): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[20:10..20:18): Array(2) => intArrayOps(*)
+         |  intArrayOps => scala/Predef.intArrayOps().
+         |[31:2..31:18): mk.l ++= List(2) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[31:11..31:15): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[37:12..37:16): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[41:9..41:13): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
   private val viewToUpdateWithPositionalIndex =
     """|package xt
        |import scala.language.implicitConversions
