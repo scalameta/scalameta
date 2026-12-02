@@ -3321,6 +3321,114 @@ class ControlSyntaxSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  test("scalafmt #3941 no significant indentation with quiet syntax: `if` with parentheses at the line end in braces, a deeper body in braces on the next line") {
+    implicit val dialect = dialects.Scala3.withAllowSignificantIndentation(false)
+    val code =
+      """|object A {
+         |  def f = {
+         |    if (a)
+         |      { x }
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  def f = {
+         |    if (a) {
+         |      x
+         |    }
+         |    g
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(Nil, tname("f"), Nil, None, blk(tif(tname("a"), blk(tname("x"))), tname("g")))),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
+  test("scalafmt #3941 no significant indentation with quiet syntax: `for` in braces with an `if` in its second generator, an argument list at the line end, an argument in braces with `then` and `else` on the next line at the column of the generator") {
+    implicit val dialect = dialects.Scala3.withAllowSignificantIndentation(false)
+    val code =
+      """|object A {
+         |  def f = for {
+         |    x <- xs
+         |    y <- if f(a)
+         |    { x } then 1 else 2
+         |  } yield y
+         |}
+         |""".stripMargin
+    val struct =
+      """|BOF [0..0)
+         |KwObject [0..6)
+         |Ident(A) [7..8)
+         |LeftBrace [9..10)
+         |KwDef [13..16)
+         |Ident(f) [17..18)
+         |Equals [19..20)
+         |KwFor [21..24)
+         |LeftBrace [25..26)
+         |Ident(x) [31..32)
+         |LeftArrow [33..35)
+         |Ident(xs) [36..38)
+         |LF [38..39)
+         |Ident(y) [43..44)
+         |LeftArrow [45..47)
+         |KwIf [48..50)
+         |Ident(f) [51..52)
+         |LeftParen [52..53)
+         |Ident(a) [53..54)
+         |RightParen [54..55)
+         |LF [55..56)
+         |LeftBrace [60..61)
+         |Ident(x) [62..63)
+         |RightBrace [64..65)
+         |KwThen [66..70)
+         |Constant.Int(1) [71..72)
+         |KwElse [73..77)
+         |Constant.Int(2) [78..79)
+         |LF [79..80)
+         |RightBrace [82..83)
+         |KwYield [84..89)
+         |Ident(y) [90..91)
+         |LF [91..92)
+         |RightBrace [92..93)
+         |EOF [94..94)
+         |""".stripMargin.nl2lf
+    assertTokenizedAsStructureLines(code, struct, classOf[Source])
+    val layout =
+      """|object A {
+         |  def f = for (x <- xs; y <- if (f(a) {
+         |    x
+         |  }) 1 else 2) yield y
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        Term.ForYield(
+          List(
+            Enumerator.Generator(patvar("x"), tname("xs")),
+            Enumerator.Generator(
+              patvar("y"),
+              tif(tapply(tapply(tname("f"), tname("a")), blk(tname("x"))), int(1), int(2)),
+            ),
+          ),
+          tname("y"),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
+  }
+
   test("indent in enumerator") {
     val code =
       """|object a:
