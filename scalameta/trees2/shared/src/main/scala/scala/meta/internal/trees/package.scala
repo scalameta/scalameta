@@ -46,10 +46,11 @@ package object trees {
 
     def precedence: Int = {
       @inline
-      def assignOr(p: Int) = if (value.last == '=') 0 else p
+      def assignOr(p: Int) = if (value.charAt(value.length - 1) == '=') 0 else p
       @inline
-      def assignIfPredOr(p: Int, pred: => Boolean) = if (value.last == '=' && pred) 0 else p
-      (value.head: @switch) match {
+      def assignIfPredOr(p: Int, pred: => Boolean) =
+        if (value.charAt(value.length - 1) == '=' && pred) 0 else p
+      (value.charAt(0): @switch) match {
         case '$' | '_' => assignOr(1) // also see more under default
         case '|' => assignOr(2)
         case '^' => assignOr(3)
