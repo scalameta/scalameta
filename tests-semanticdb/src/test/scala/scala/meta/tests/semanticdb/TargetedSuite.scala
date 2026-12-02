@@ -6549,6 +6549,8 @@ class TargetedSuite extends SemanticdbSuite {
        |[7:19..7:23): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
+       |[8:2..8:9): x.l ++= => *[Int]
+       |  Int => scala/Int#
        |[8:10..8:14): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
@@ -6559,6 +6561,8 @@ class TargetedSuite extends SemanticdbSuite {
        |  Int => scala/Int#
        |[11:12..11:16): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[12:4..12:9): k ++= => *[Int]
        |  Int => scala/Int#
        |[12:10..12:14): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
@@ -6619,6 +6623,9 @@ class TargetedSuite extends SemanticdbSuite {
          |[7:19..7:23): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[8:2..8:9): x.l ++= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
          |[8:2..8:17): x.l ++= List(2) => *(List.canBuildFrom[Int])
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
@@ -6639,6 +6646,9 @@ class TargetedSuite extends SemanticdbSuite {
          |[11:12..11:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[12:4..12:9): k ++= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
          |[12:4..12:17): k ++= List(2) => *(List.canBuildFrom[Int])
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
@@ -6698,17 +6708,29 @@ class TargetedSuite extends SemanticdbSuite {
     """|[2:10..2:14): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
+       |[5:10..5:15): l ++= => *[Int]
+       |  Int => scala/Int#
        |[5:16..5:20): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[9:2..9:9): x.l.++= => *[Int]
        |  Int => scala/Int#
        |[9:10..9:14): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
+       |[10:2..10:9): x.w ++= => *[Int]
+       |  Int => scala/Int#
        |[10:10..10:14): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
+       |[11:2..11:9): x.l :+= => *[Int]
+       |  Int => scala/Int#
        |[13:12..13:17): Array => *.apply
        |  apply => scala/Array.apply(+5).
+       |[14:4..14:5): a => intArrayOps(*)
+       |  intArrayOps => scala/Predef.intArrayOps().
+       |[14:4..14:9): a ++= => *[Int]
+       |  Int => scala/Int#
        |[14:4..14:18): a ++= Array(2) => *((`macro-expandee` : ClassTag[Int]))
        |  ClassTag => scala/reflect/ClassTag#
        |  Int => scala/Int#
@@ -6716,16 +6738,36 @@ class TargetedSuite extends SemanticdbSuite {
        |  apply => scala/Array.apply(+5).
        |[17:18..17:23): Array => *.apply
        |  apply => scala/Array.apply(+5).
+       |[20:2..20:5): y.r => intArrayOps(*)
+       |  intArrayOps => scala/Predef.intArrayOps().
+       |[20:2..20:9): y.r ++= => *[Int]
+       |  Int => scala/Int#
        |[20:2..20:18): y.r ++= Array(2) => *((`macro-expandee` : ClassTag[Int]))
        |  ClassTag => scala/reflect/ClassTag#
        |  Int => scala/Int#
        |[20:10..20:15): Array => *.apply
        |  apply => scala/Array.apply(+5).
+       |[24:2..24:3): s => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[29:2..29:3): n => Num[Int](*)(IntIsIntegral)
+       |  Num => zn/R.Num().
+       |  Int => scala/Int#
+       |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+       |[31:2..31:10): mk.l ++= => *[Int]
+       |  Int => scala/Int#
        |[31:11..31:15): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
+       |[34:2..34:3): s => Sep(*)
+       |  Sep => zn/R.Sep().
        |[37:12..37:16): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
+       |  Int => scala/Int#
+       |[38:2..38:9): acc ::= => *[Int]
+       |  Int => scala/Int#
+       |[41:2..41:3): g => Gl(*)
+       |  Gl => zn/S.Gl().
+       |[41:2..41:8): g +|+= => *[Int]
        |  Int => scala/Int#
        |[41:9..41:13): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
@@ -6736,6 +6778,9 @@ class TargetedSuite extends SemanticdbSuite {
       """|[2:10..2:14): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[5:10..5:15): l ++= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
          |[5:10..5:23): l ++= List(2) => *(List.canBuildFrom[Int])
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
@@ -6743,6 +6788,9 @@ class TargetedSuite extends SemanticdbSuite {
          |[5:16..5:20): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[9:2..9:9): x.l.++= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
          |[9:2..9:18): x.l.++=(List(2)) => *(List.canBuildFrom[Int])
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
@@ -6750,6 +6798,9 @@ class TargetedSuite extends SemanticdbSuite {
          |[9:10..9:14): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[10:2..10:9): x.w ++= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/package.List#
          |[10:2..10:17): x.w ++= List(2) => *(List.canBuildFrom[Int])
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
@@ -6757,12 +6808,20 @@ class TargetedSuite extends SemanticdbSuite {
          |[10:10..10:14): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[11:2..11:9): x.l :+= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
          |[11:2..11:11): x.l :+= 2 => *(List.canBuildFrom[Int])
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
          |  Int => scala/Int#
          |[13:12..13:17): Array => *.apply
          |  apply => scala/Array.apply(+5).
+         |[14:4..14:5): a => intArrayOps(*)
+         |  intArrayOps => scala/Predef.intArrayOps().
+         |[14:4..14:9): a ++= => *[Int, Array[Int]]
+         |  Int => scala/Int#
+         |  Array => scala/Array#
          |[14:4..14:18): a ++= Array(2) => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
          |  canBuildFrom => scala/Array.canBuildFrom().
          |  ClassTag => scala/reflect/ClassTag#
@@ -6773,6 +6832,11 @@ class TargetedSuite extends SemanticdbSuite {
          |  intArrayOps => scala/Predef.intArrayOps().
          |[17:18..17:23): Array => *.apply
          |  apply => scala/Array.apply(+5).
+         |[20:2..20:5): y.r => intArrayOps(*)
+         |  intArrayOps => scala/Predef.intArrayOps().
+         |[20:2..20:9): y.r ++= => *[Int, Array[Int]]
+         |  Int => scala/Int#
+         |  Array => scala/Array#
          |[20:2..20:18): y.r ++= Array(2) => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
          |  canBuildFrom => scala/Array.canBuildFrom().
          |  ClassTag => scala/reflect/ClassTag#
@@ -6781,6 +6845,15 @@ class TargetedSuite extends SemanticdbSuite {
          |  apply => scala/Array.apply(+5).
          |[20:10..20:18): Array(2) => intArrayOps(*)
          |  intArrayOps => scala/Predef.intArrayOps().
+         |[24:2..24:3): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[29:2..29:3): n => Num[Int](*)(IntIsIntegral)
+         |  Num => zn/R.Num().
+         |  Int => scala/Int#
+         |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+         |[31:2..31:10): mk.l ++= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
          |[31:2..31:18): mk.l ++= List(2) => *(List.canBuildFrom[Int])
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
@@ -6788,8 +6861,16 @@ class TargetedSuite extends SemanticdbSuite {
          |[31:11..31:15): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[34:2..34:3): s => Sep(*)
+         |  Sep => zn/R.Sep().
          |[37:12..37:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[38:2..38:9): acc ::= => *[Int]
+         |  Int => scala/Int#
+         |[41:2..41:3): g => Gl(*)
+         |  Gl => zn/S.Gl().
+         |[41:2..41:8): g +|+= => *[Int]
          |  Int => scala/Int#
          |[41:9..41:13): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
@@ -8127,6 +8208,10 @@ class TargetedSuite extends SemanticdbSuite {
     operatorWithViewOnVarValue,
     """|[1:20..1:25): Array => *.apply
        |  apply => scala/Array.apply(+5).
+       |[4:2..4:7): x.arr => intArrayOps(*)
+       |  intArrayOps => scala/Predef.intArrayOps().
+       |[4:2..4:11): x.arr :+= => *[Int]
+       |  Int => scala/Int#
        |[4:2..4:13): x.arr :+= 2 => *((`macro-expandee` : ClassTag[Int]))
        |  ClassTag => scala/reflect/ClassTag#
        |  Int => scala/Int#
@@ -8437,12 +8522,21 @@ class TargetedSuite extends SemanticdbSuite {
     """|[2:10..2:14): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
+       |[3:2..3:7): l ::= => *[Int]
+       |  Int => scala/Int#
+       |[4:2..4:7): l +:= => *[Int]
+       |  Int => scala/Int#
        |""".stripMargin,
     "Synthetics",
     ScalaVersion.Scala212 ->
       """|[2:10..2:14): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[3:2..3:7): l ::= => *[Int]
+         |  Int => scala/Int#
+         |[4:2..4:7): l +:= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
          |[4:2..4:9): l +:= 1 => *(List.canBuildFrom[Int])
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
