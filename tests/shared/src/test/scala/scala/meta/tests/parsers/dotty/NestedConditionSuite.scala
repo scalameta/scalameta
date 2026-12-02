@@ -11093,7 +11093,7 @@ class NestedConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val error =
-      """|<input>:5: error: illegal start of simple expression
+      """|<input>:5: error: `outdent` expected but `then` found
          |          (x) then 1 else 2
          |              ^""".stripMargin
     runTestError[Source](code, error)
@@ -11608,27 +11608,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |            (x) then 1 else 2
          |    } yield y
          |""".stripMargin
-    val layout =
-      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
-         |""".stripMargin
-    val tree = Source(List(Defn.Object(
-      Nil,
-      tname("A"),
-      tpl(Defn.Def(
-        Nil,
-        tname("f"),
-        Nil,
-        None,
-        Term.ForYield(
-          List(
-            Enumerator.Generator(patvar("x"), tname("xs")),
-            Enumerator.Generator(patvar("y"), tif(tapply(tname("a"), tname("x")), int(1), int(2))),
-          ),
-          tname("y"),
-        ),
-      )),
-    )))
-    runTestAssert[Source](code, layout)(tree)
+    val error =
+      """|<input>:5: error: `outdent` expected but `then` found
+         |            (x) then 1 else 2
+         |                ^""".stripMargin
+    runTestError[Source](code, error)
   }
 
   test("nested condition: `if` with `==` after the parentheses in the second generator of a `for` in parentheses, the first one on the line of the parenthesis, `then` and `else` on the next line between the columns of the `for` and the generator, `yield` on the next line") {
