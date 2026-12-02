@@ -1985,7 +1985,8 @@ Notes:
 - Type variable symbols are always `ABSTRACT`.a
 - Display name for type variable symbols is equal to:
   - The name of the binding introduced by the definition [\[70\]][70].
-  - Except, in case of anonymous type variables via the `_` syntax, `_`.
+  - Except, in case of anonymous type variables, `_` or `?` as written. An
+    anonymous one in a pattern is always `_`.
 - We leave the mapping between type syntax written in source code and `Type`
   entities deliberately unspecified. For example, a producer may represent the
   signature of `t` as `TypeSignature(List(), <Nothing>, <Any>)`. See

@@ -7305,19 +7305,19 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |  AnyRef => scala/AnyRef#
        |_empty_/e97#[A] => typeparam A
        |_empty_/e97#`<init>`(). => primary ctor <init>()
-       |_empty_/e97#c. => val method c: Class[List[?$1] forSome { type ?$1 <: A }]
+       |_empty_/e97#c. => val method c: Class[List[?] forSome { type ? <: A }]
        |  Class => java/lang/Class#
        |  List => scala/package.List#
-       |  ?$1 => local0
+       |  ? => local0
        |  A => _empty_/e97#[A]
        |_empty_/e97o. => final object e97o extends AnyRef { +1 decls }
        |  AnyRef => scala/AnyRef#
-       |_empty_/e97o.d. => val method d: Class[List[?$1] forSome { type ?$1 <: A }]
+       |_empty_/e97o.d. => val method d: Class[List[?] forSome { type ? <: A }]
        |  Class => java/lang/Class#
        |  List => scala/package.List#
-       |  ?$1 => local0
+       |  ? => local0
        |  A => _empty_/e97#[A]
-       |local0 => abstract type ?$1 <: A
+       |local0 => abstract type ? <: A
        |  A => _empty_/e97#[A]
        |""".stripMargin,
   )
@@ -7380,19 +7380,19 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |""".stripMargin,
     "_empty_/e99#f().",
     metac =
-      """|_empty_/e99#f(). => abstract method f(x: List[?$1] forSome { type ?$1 }, y: List[_] forSome { type _ }): Any
+      """|_empty_/e99#f(). => abstract method f(x: List[?] forSome { type ? }, y: List[_] forSome { type _ }): Any
          |  x => _empty_/e99#f().(x)
          |  List => scala/package.List#
-         |  ?$1 => local0
+         |  ? => local0
          |  y => _empty_/e99#f().(y)
          |  _ => local1
          |  Any => scala/Any#
          |""".stripMargin,
     metacp =
-      """|_empty_/e99#f(). => abstract method f(x: List[?$1] forSome { type ?$1 }, y: List[_] forSome { type _ }): Any
+      """|_empty_/e99#f(). => abstract method f(x: List[?] forSome { type ? }, y: List[_] forSome { type _ }): Any
          |  x => _empty_/e99#f().(x)
          |  List => scala/package.List#
-         |  ?$1 => local0
+         |  ? => local0
          |  y => _empty_/e99#f().(y)
          |  _ => local1
          |  Any => scala/Any#
@@ -7425,16 +7425,16 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
          |  AnyRef => scala/AnyRef#
          |  Product => scala/Product#
          |  Serializable => scala/Serializable#
-         |_empty_/e101#`<init>`(). => primary ctor <init>(val a: List[?$1] forSome { type ?$1 })
+         |_empty_/e101#`<init>`(). => primary ctor <init>(val a: List[?] forSome { type ? })
          |  a => _empty_/e101#`<init>`().(a)
          |  List => scala/package.List#
-         |  ?$1 => local0
-         |_empty_/e101#`<init>`().(a) => val param a: List[?$1] forSome { type ?$1 }
+         |  ? => local0
+         |_empty_/e101#`<init>`().(a) => val param a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local0
-         |_empty_/e101#a. => val method a: List[?$1] forSome { type ?$1 }
+         |  ? => local0
+         |_empty_/e101#a. => val method a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local1
+         |  ? => local0
          |_empty_/e101#canEqual(). => synthetic method canEqual(x$1: Any): Boolean <: scala/Equals#canEqual().
          |  x$1 => _empty_/e101#canEqual().(x$1)
          |  Any => scala/Any#
@@ -7445,14 +7445,14 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
          |  List => scala/collection/immutable/List#
          |  Any => scala/Any#
          |  uncheckedVariance => scala/annotation/unchecked/uncheckedVariance#
-         |_empty_/e101#copy(). => synthetic method copy(a: List[?$1] forSome { type ?$1 }): e101
+         |_empty_/e101#copy(). => synthetic method copy(a: List[?] forSome { type ? }): e101
          |  a => _empty_/e101#copy().(a)
          |  List => scala/package.List#
-         |  ?$1 => local0
+         |  ? => local0
          |  e101 => _empty_/e101#
-         |_empty_/e101#copy().(a) => default param a: List[?$1] forSome { type ?$1 }
+         |_empty_/e101#copy().(a) => default param a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local0
+         |  ? => local0
          |_empty_/e101#equals(). => synthetic override method equals(x$1: Any): Boolean <: scala/Equals#equals()., java/lang/Object#equals()., scala/Any#equals().
          |  x$1 => _empty_/e101#equals().(x$1)
          |  Any => scala/Any#
@@ -7476,49 +7476,49 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
          |  String => java/lang/String#
          |_empty_/e101#toString(). => synthetic override method toString(): String <: java/lang/Object#toString()., scala/Any#toString().
          |  String => java/lang/String#
-         |_empty_/e101. => synthetic final object e101 extends AbstractFunction1[List[?$1] forSome { type ?$1 }, e101] with Serializable { +4 decls }
+         |_empty_/e101. => synthetic final object e101 extends AbstractFunction1[List[?] forSome { type ? }, e101] with Serializable { +4 decls }
          |  AbstractFunction1 => scala/runtime/AbstractFunction1#
          |  List => scala/package.List#
-         |  ?$1 => local2
+         |  ? => local0
          |  e101 => _empty_/e101#
          |  Serializable => scala/Serializable#
-         |_empty_/e101.apply(). => synthetic method apply(a: List[?$1] forSome { type ?$1 }): e101 <: scala/Function1#apply().
+         |_empty_/e101.apply(). => synthetic method apply(a: List[?] forSome { type ? }): e101 <: scala/Function1#apply().
          |  a => _empty_/e101.apply().(a)
          |  List => scala/package.List#
-         |  ?$1 => local3
+         |  ? => local0
          |  e101 => _empty_/e101#
-         |_empty_/e101.apply().(a) => param a: List[?$1] forSome { type ?$1 }
+         |_empty_/e101.apply().(a) => param a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local3
+         |  ? => local0
          |_empty_/e101.readResolve(). => private synthetic method readResolve(): Object
          |  Object => java/lang/Object#
          |_empty_/e101.toString(). => synthetic final override method toString(): String <: scala/Function1#toString()., java/lang/Object#toString()., scala/Any#toString().
          |  String => java/lang/String#
-         |_empty_/e101.unapply(). => synthetic method unapply(x$0: e101): Option[List[?$1] forSome { type ?$1 }]
+         |_empty_/e101.unapply(). => synthetic method unapply(x$0: e101): Option[List[?] forSome { type ? }]
          |  x$0 => _empty_/e101.unapply().(x$0)
          |  e101 => _empty_/e101#
          |  Option => scala/Option#
          |  List => scala/package.List#
-         |  ?$1 => local4
+         |  ? => local0
          |_empty_/e101.unapply().(x$0) => synthetic param x$0: e101
          |  e101 => _empty_/e101#
-         |local1 => synthetic abstract type ?$1
+         |local0 => synthetic abstract type ?
          |""".stripMargin
     else
       """|_empty_/e101# => case class e101 extends AnyRef with Product with Serializable { +13 decls }
          |  AnyRef => scala/AnyRef#
          |  Product => scala/Product#
          |  Serializable => scala/package.Serializable#
-         |_empty_/e101#`<init>`(). => primary ctor <init>(val a: List[?$1] forSome { type ?$1 })
+         |_empty_/e101#`<init>`(). => primary ctor <init>(val a: List[?] forSome { type ? })
          |  a => _empty_/e101#`<init>`().(a)
          |  List => scala/package.List#
-         |  ?$1 => local0
-         |_empty_/e101#`<init>`().(a) => val param a: List[?$1] forSome { type ?$1 }
+         |  ? => local0
+         |_empty_/e101#`<init>`().(a) => val param a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local0
-         |_empty_/e101#a. => val method a: List[?$1] forSome { type ?$1 }
+         |  ? => local0
+         |_empty_/e101#a. => val method a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local1
+         |  ? => local0
          |_empty_/e101#canEqual(). => synthetic method canEqual(x$1: Any): Boolean <: scala/Equals#canEqual().
          |  x$1 => _empty_/e101#canEqual().(x$1)
          |  Any => scala/Any#
@@ -7529,14 +7529,14 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
          |  List => scala/collection/immutable/List#
          |  Any => scala/Any#
          |  uncheckedVariance => scala/annotation/unchecked/uncheckedVariance#
-         |_empty_/e101#copy(). => synthetic method copy(a: List[?$1] forSome { type ?$1 }): e101
+         |_empty_/e101#copy(). => synthetic method copy(a: List[?] forSome { type ? }): e101
          |  a => _empty_/e101#copy().(a)
          |  List => scala/package.List#
-         |  ?$1 => local0
+         |  ? => local0
          |  e101 => _empty_/e101#
-         |_empty_/e101#copy().(a) => default param a: List[?$1] forSome { type ?$1 }
+         |_empty_/e101#copy().(a) => default param a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local0
+         |  ? => local0
          |_empty_/e101#equals(). => synthetic override method equals(x$1: Any): Boolean <: scala/Equals#equals()., java/lang/Object#equals()., scala/Any#equals().
          |  x$1 => _empty_/e101#equals().(x$1)
          |  Any => scala/Any#
@@ -7566,33 +7566,33 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
          |  String => java/lang/String#
          |_empty_/e101#toString(). => synthetic override method toString(): String <: java/lang/Object#toString()., scala/Any#toString().
          |  String => java/lang/String#
-         |_empty_/e101. => synthetic final object e101 extends AbstractFunction1[List[?$1] forSome { type ?$1 }, e101] with Serializable { +4 decls }
+         |_empty_/e101. => synthetic final object e101 extends AbstractFunction1[List[?] forSome { type ? }, e101] with Serializable { +4 decls }
          |  AbstractFunction1 => scala/runtime/AbstractFunction1#
          |  List => scala/package.List#
-         |  ?$1 => local2
+         |  ? => local0
          |  e101 => _empty_/e101#
          |  Serializable => java/io/Serializable#
-         |_empty_/e101.apply(). => synthetic method apply(a: List[?$1] forSome { type ?$1 }): e101 <: scala/Function1#apply().
+         |_empty_/e101.apply(). => synthetic method apply(a: List[?] forSome { type ? }): e101 <: scala/Function1#apply().
          |  a => _empty_/e101.apply().(a)
          |  List => scala/package.List#
-         |  ?$1 => local3
+         |  ? => local0
          |  e101 => _empty_/e101#
-         |_empty_/e101.apply().(a) => param a: List[?$1] forSome { type ?$1 }
+         |_empty_/e101.apply().(a) => param a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local3
+         |  ? => local0
          |_empty_/e101.toString(). => synthetic final override method toString(): String <: scala/Function1#toString()., java/lang/Object#toString()., scala/Any#toString().
          |  String => java/lang/String#
-         |_empty_/e101.unapply(). => synthetic method unapply(x$0: e101): Option[List[?$1] forSome { type ?$1 }]
+         |_empty_/e101.unapply(). => synthetic method unapply(x$0: e101): Option[List[?] forSome { type ? }]
          |  x$0 => _empty_/e101.unapply().(x$0)
          |  e101 => _empty_/e101#
          |  Option => scala/Option#
          |  List => scala/package.List#
-         |  ?$1 => local4
+         |  ? => local0
          |_empty_/e101.unapply().(x$0) => synthetic param x$0: e101
          |  e101 => _empty_/e101#
          |_empty_/e101.writeReplace(). => private synthetic method writeReplace(): Object
          |  Object => java/lang/Object#
-         |local1 => synthetic abstract type ?$1
+         |local0 => synthetic abstract type ?
          |""".stripMargin,
   )
 
@@ -7605,7 +7605,7 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[0:16..0:17): a <= _empty_/e101#`<init>`().(a)
        |[0:16..0:17): a <= _empty_/e101#a.
        |[0:19..0:23): List => scala/package.List#
-       |[0:24..0:25): ? <= local1
+       |[0:24..0:25): ? <= local0
        |""".stripMargin,
   )
 
@@ -7618,42 +7618,42 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |""".stripMargin,
     """|_empty_/e102# => class e102 extends AnyRef { +6 decls }
        |  AnyRef => scala/AnyRef#
-       |_empty_/e102#`<init>`(). => primary ctor <init>(a: List[?$1] forSome { type ?$1 }, val b: List[?$2] forSome { type ?$2 })
+       |_empty_/e102#`<init>`(). => primary ctor <init>(a: List[?] forSome { type ? }, val b: List[?] forSome { type ? })
        |  a => _empty_/e102#`<init>`().(a)
        |  List => scala/package.List#
-       |  ?$1 => local0
+       |  ? => local0
        |  b => _empty_/e102#`<init>`().(b)
-       |  ?$2 => local1
-       |_empty_/e102#`<init>`().(a) => param a: List[?$1] forSome { type ?$1 }
+       |  ? => local1
+       |_empty_/e102#`<init>`().(a) => param a: List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$1 => local0
-       |_empty_/e102#`<init>`().(b) => val param b: List[?$2] forSome { type ?$2 }
+       |  ? => local0
+       |_empty_/e102#`<init>`().(b) => val param b: List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$2 => local1
-       |_empty_/e102#`c_=`(). => var method c_=(x$1: List[?$3] forSome { type ?$3 }): Unit
+       |  ? => local1
+       |_empty_/e102#`c_=`(). => var method c_=(x$1: List[?] forSome { type ? }): Unit
        |  x$1 => _empty_/e102#`c_=`().(x$1)
        |  List => scala/package.List#
-       |  ?$3 => local5
+       |  ? => local2
        |  Unit => scala/Unit#
-       |_empty_/e102#`c_=`().(x$1) => synthetic param x$1: List[?$3] forSome { type ?$3 }
+       |_empty_/e102#`c_=`().(x$1) => synthetic param x$1: List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$3 => local5
-       |_empty_/e102#a. => private[this] val method a: List[?$1] forSome { type ?$1 }
+       |  ? => local2
+       |_empty_/e102#a. => private[this] val method a: List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$1 => local2
-       |_empty_/e102#b. => val method b: List[?$2] forSome { type ?$2 }
+       |  ? => local0
+       |_empty_/e102#b. => val method b: List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$2 => local3
-       |_empty_/e102#c(). => var method c: List[?$3] forSome { type ?$3 }
+       |  ? => local1
+       |_empty_/e102#c(). => var method c: List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$3 => local4
-       |_empty_/e102#d. => lazy val method d: List[?$4] forSome { type ?$4 }
+       |  ? => local2
+       |_empty_/e102#d. => lazy val method d: List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$4 => local6
-       |local2 => synthetic abstract type ?$1
-       |local3 => synthetic abstract type ?$2
-       |local4 => synthetic abstract type ?$3
-       |local6 => synthetic abstract type ?$4
+       |  ? => local3
+       |local0 => synthetic abstract type ?
+       |local1 => synthetic abstract type ?
+       |local2 => synthetic abstract type ?
+       |local3 => synthetic abstract type ?
        |""".stripMargin,
   )
 
@@ -7670,18 +7670,18 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
          |[0:11..0:12): a <= _empty_/e102#`<init>`().(a)
          |[0:11..0:12): a <= _empty_/e102#a.
          |[0:14..0:18): List => scala/package.List#
-         |[0:19..0:20): ? <= local2
+         |[0:19..0:20): ? <= local0
          |[0:27..0:28): b <= _empty_/e102#`<init>`().(b)
          |[0:27..0:28): b <= _empty_/e102#b.
          |[0:30..0:34): List => scala/package.List#
-         |[0:35..0:36): ? <= local3
+         |[0:35..0:36): ? <= local1
          |[1:6..1:7): c <= _empty_/e102#c().
          |[1:9..1:13): List => scala/package.List#
-         |[1:14..1:15): ? <= local4
+         |[1:14..1:15): ? <= local2
          |[1:19..1:22): Nil => scala/collection/immutable/Nil.
          |[2:11..2:12): d <= _empty_/e102#d.
          |[2:14..2:18): List => scala/package.List#
-         |[2:19..2:20): ? <= local6
+         |[2:19..2:20): ? <= local3
          |[2:24..2:27): Nil => scala/collection/immutable/Nil.
          |""".stripMargin
     else
@@ -7690,18 +7690,18 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
          |[0:11..0:12): a <= _empty_/e102#`<init>`().(a)
          |[0:11..0:12): a <= _empty_/e102#a.
          |[0:14..0:18): List => scala/package.List#
-         |[0:19..0:20): ? <= local2
+         |[0:19..0:20): ? <= local0
          |[0:27..0:28): b <= _empty_/e102#`<init>`().(b)
          |[0:27..0:28): b <= _empty_/e102#b.
          |[0:30..0:34): List => scala/package.List#
-         |[0:35..0:36): ? <= local3
+         |[0:35..0:36): ? <= local1
          |[1:6..1:7): c <= _empty_/e102#c().
          |[1:9..1:13): List => scala/package.List#
-         |[1:14..1:15): ? <= local4
+         |[1:14..1:15): ? <= local2
          |[1:19..1:22): Nil => scala/package.Nil.
          |[2:11..2:12): d <= _empty_/e102#d.
          |[2:14..2:18): List => scala/package.List#
-         |[2:19..2:20): ? <= local6
+         |[2:19..2:20): ? <= local3
          |[2:24..2:27): Nil => scala/package.Nil.
          |""".stripMargin,
   )
@@ -7719,23 +7719,23 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
       """|_empty_/e103# => class e103 extends AnyRef { +3 decls }
          |  AnyRef => scala/AnyRef#
          |_empty_/e103#`<init>`(). => primary ctor <init>()
-         |_empty_/e103#f$default$1(). => synthetic method f$default$1: List[?$1] forSome { type ?$1 }
+         |_empty_/e103#f$default$1(). => synthetic method f$default$1: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local3
-         |_empty_/e103#f(). => method f(a: List[?$1] forSome { type ?$1 }): List[Any]
+         |  ? => local0
+         |_empty_/e103#f(). => method f(a: List[?] forSome { type ? }): List[Any]
          |  a => _empty_/e103#f().(a)
          |  List => scala/package.List#
-         |  ?$1 => local0
+         |  ? => local0
          |  List => scala/collection/immutable/List#
          |  Any => scala/Any#
-         |_empty_/e103#f().(a) => default param a: List[?$1] forSome { type ?$1 }
+         |_empty_/e103#f().(a) => default param a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local0
-         |local0 => synthetic abstract type ?$1
-         |local1 => lazy val local b: List[?$2] forSome { type ?$2 }
+         |  ? => local0
+         |local0 => synthetic abstract type ?
+         |local1 => lazy val local b: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$2 => local2
-         |local2 => synthetic abstract type ?$2
+         |  ? => local2
+         |local2 => synthetic abstract type ?
          |""".stripMargin
     else
       """|_empty_/e103# => class e103 extends AnyRef { +3 decls }
@@ -7745,20 +7745,20 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
          |  List => scala/collection/immutable/List#
          |  Any => scala/Any#
          |  uncheckedVariance => scala/annotation/unchecked/uncheckedVariance#
-         |_empty_/e103#f(). => method f(a: List[?$1] forSome { type ?$1 }): List[Any]
+         |_empty_/e103#f(). => method f(a: List[?] forSome { type ? }): List[Any]
          |  a => _empty_/e103#f().(a)
          |  List => scala/package.List#
-         |  ?$1 => local0
+         |  ? => local0
          |  List => scala/collection/immutable/List#
          |  Any => scala/Any#
-         |_empty_/e103#f().(a) => default param a: List[?$1] forSome { type ?$1 }
+         |_empty_/e103#f().(a) => default param a: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$1 => local0
-         |local0 => synthetic abstract type ?$1
-         |local1 => lazy val local b: List[?$2] forSome { type ?$2 }
+         |  ? => local0
+         |local0 => synthetic abstract type ?
+         |local1 => lazy val local b: List[?] forSome { type ? }
          |  List => scala/package.List#
-         |  ?$2 => local2
-         |local2 => synthetic abstract type ?$2
+         |  ? => local2
+         |local2 => synthetic abstract type ?
          |""".stripMargin,
   )
 
@@ -7834,10 +7834,8 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |  List => scala/package.List#
        |  _ => local3
        |local3 => abstract type _
-       |local4 => abstract type _
-       |local5 => val local z: Int
+       |local4 => val local z: Int
        |  Int => scala/Int#
-       |local6 => abstract type _
        |""".stripMargin,
   )
 
@@ -7856,12 +7854,12 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[1:22..1:25): Int => scala/Int#
        |[1:37..1:38): y <= local2
        |[1:40..1:44): List => scala/package.List#
-       |[1:45..1:46): ? <= local4
-       |[1:49..1:50): z <= local5
+       |[1:45..1:46): ? <= local3
+       |[1:49..1:50): z <= local4
        |[1:55..1:56): x => _empty_/e104#f().(x)
-       |[1:60..1:61): z => local5
+       |[1:60..1:61): z => local4
        |[1:62..1:63): > => scala/Int#`>`(+3).
-       |[1:73..1:74): z => local5
+       |[1:73..1:74): z => local4
        |""".stripMargin,
   )
 
@@ -8000,7 +7998,6 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
         |local8 => abstract type _
         |local9 => synthetic param x1: Any
         |  Any => scala/Any#
-        |local10 => abstract type _
         |""".stripMargin,
   )
 
@@ -8133,37 +8130,37 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |  def c: List[? >: String]
        |}
        |""".stripMargin,
-    """|_empty_/e107# => class e107 extends ArrayList[List[?$1] forSome { type ?$1 }] { +1 decls }
+    """|_empty_/e107# => class e107 extends ArrayList[List[?] forSome { type ? }] { +1 decls }
        |  ArrayList => java/util/ArrayList#
        |  List => scala/package.List#
-       |  ?$1 => local0
+       |  ? => local0
        |_empty_/e107#`<init>`(). => primary ctor <init>()
-       |_empty_/e107t# => trait e107t extends AnyRef { self: Map[?$2, Int] forSome { type ?$2 } => +4 decls }
+       |_empty_/e107t# => trait e107t extends AnyRef { self: Map[?, Int] forSome { type ? } => +4 decls }
        |  AnyRef => scala/AnyRef#
        |  Map => scala/Predef.Map#
-       |  ?$2 => local1
+       |  ? => local1
        |  Int => scala/Int#
-       |_empty_/e107t#A# => type A = List[?$3] forSome { type ?$3 }
+       |_empty_/e107t#A# => type A = List[?] forSome { type ? }
        |  List => scala/package.List#
-       |  ?$3 => local2
-       |_empty_/e107t#a(). => abstract method a: List[List[?$4] forSome { type ?$4 }]
+       |  ? => local2
+       |_empty_/e107t#a(). => abstract method a: List[List[?] forSome { type ? }]
        |  List => scala/package.List#
-       |  ?$4 => local3
-       |_empty_/e107t#b(). => abstract method b: Map[?$5, _] forSome { type ?$5; type _ }
+       |  ? => local3
+       |_empty_/e107t#b(). => abstract method b: Map[?, _] forSome { type ?; type _ }
        |  Map => scala/Predef.Map#
-       |  ?$5 => local4
+       |  ? => local4
        |  _ => local5
-       |_empty_/e107t#c(). => abstract method c: List[?$6] forSome { type ?$6 >: String }
+       |_empty_/e107t#c(). => abstract method c: List[?] forSome { type ? >: String }
        |  List => scala/package.List#
-       |  ?$6 => local6
+       |  ? => local6
        |  String => scala/Predef.String#
-       |local0 => synthetic abstract type ?$1
-       |local1 => synthetic abstract type ?$2
-       |local2 => synthetic abstract type ?$3
-       |local3 => synthetic abstract type ?$4
-       |local4 => synthetic abstract type ?$5
+       |local0 => synthetic abstract type ?
+       |local1 => synthetic abstract type ?
+       |local2 => synthetic abstract type ?
+       |local3 => synthetic abstract type ?
+       |local4 => synthetic abstract type ?
        |local5 => synthetic abstract type _
-       |local6 => synthetic abstract type ?$6 >: String
+       |local6 => synthetic abstract type ? >: String
        |  String => scala/Predef.String#
        |""".stripMargin,
   )
@@ -8214,10 +8211,10 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |  val b = Option(a)
        |}
        |""".stripMargin,
-    """|[2:10..2:16): Option => *.apply[List[List[?$1] forSome { type ?$1 }]]
+    """|[2:10..2:16): Option => *.apply[List[List[?] forSome { type ? }]]
        |  apply => scala/Option.apply().
        |  List => scala/package.List#
-       |  ?$1 => local0
+       |  ? => local0
        |""".stripMargin,
   )
 
