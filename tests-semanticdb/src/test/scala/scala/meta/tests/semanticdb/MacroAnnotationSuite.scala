@@ -1984,6 +1984,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:41..1:42): f <= ma65/O.f().
        |[1:43..1:44): T <= ma65/O.f$impl().[T]
        |[1:43..1:44): T <= ma65/O.f().[T]
+       |[1:46..1:46):  <= ma65/O.f().(evidence$1)
        |[1:46..1:54): Ordering => scala/package.Ordering#
        |[1:56..1:57): x <= ma65/O.f$impl().(x)
        |[1:56..1:57): x <= ma65/O.f().(x)
@@ -2313,6 +2314,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:9..1:18): KeepClass => example/KeepClass#
        |[1:30..1:31): B <= ma44/B#
        |[1:32..1:33): T <= ma44/B#[T]
+       |[1:35..1:35):  <= ma44/B#`<init>`().(evidence$1)
+       |[1:35..1:35):  <= ma44/B#evidence$1.
        |[1:35..1:43): Ordering => scala/package.Ordering#
        |[1:44..1:44):  <= ma44/B#`<init>`().
        |[1:45..1:46): t <= ma44/B#`<init>`().(t)
@@ -2348,6 +2351,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:20..1:30): RebuildDef => example/RebuildDef#
        |[1:35..1:36): f <= ma46/O.f().
        |[1:37..1:38): T <= ma46/O.f().[T]
+       |[1:40..1:40):  <= ma46/O.f().(evidence$1)
        |[1:40..1:48): Ordering => scala/package.Ordering#
        |[1:50..1:51): x <= ma46/O.f().(x)
        |[1:53..1:54): T => ma46/O.f().[T]
@@ -2463,9 +2467,15 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:9..1:18): KeepClass => example/KeepClass#
        |[1:25..1:26): B <= ma73/B#
        |[1:27..1:28): T <= ma73/B#[T]
+       |[1:30..1:30):  <= ma73/B#`<init>`().(evidence$1)
+       |[1:30..1:30):  <= ma73/B#evidence$1.
        |[1:30..1:38): Ordering => scala/package.Ordering#
+       |[1:40..1:40):  <= ma73/B#`<init>`().(evidence$2)
+       |[1:40..1:40):  <= ma73/B#evidence$2.
        |[1:40..1:47): Numeric => scala/package.Numeric#
        |[1:49..1:50): U <= ma73/B#[U]
+       |[1:54..1:54):  <= ma73/B#`<init>`().(evidence$3)
+       |[1:54..1:54):  <= ma73/B#evidence$3.
        |[1:54..1:57): Int => scala/Int#
        |[1:58..1:58):  <= ma73/B#`<init>`().
        |[1:59..1:60): t <= ma73/B#`<init>`().(t)
@@ -2491,6 +2501,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:28..1:29): O <= ma74/O.
        |[1:36..1:37): f <= ma74/O.f().
        |[1:38..1:39): T <= ma74/O.f().[T]
+       |[1:41..1:41):  <= ma74/O.f().(evidence$1)
        |[1:41..1:49): Ordering => scala/package.Ordering#
        |[1:51..1:52): x <= ma74/O.f().(x)
        |[1:54..1:55): T => ma74/O.f().[T]
@@ -2511,6 +2522,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:20..1:41): PrependMethodOverload => example/PrependMethodOverload#
        |[1:46..1:47): f <= ma75/O.f(+1).
        |[1:48..1:49): T <= ma75/O.f(+1).[T]
+       |[1:51..1:51):  <= ma75/O.f(+1).(evidence$1)
        |[1:51..1:59): Ordering => scala/package.Ordering#
        |[1:61..1:62): x <= ma75/O.f(+1).(x)
        |[1:64..1:65): T => ma75/O.f(+1).[T]
@@ -2528,6 +2540,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:9..1:16): example => example/
        |[1:17..1:31): KeepParamOwner => example/KeepParamOwner#
        |[1:32..1:33): T <= ma76/B#[T]
+       |[1:35..1:35):  <= ma76/B#`<init>`().(evidence$1)
+       |[1:35..1:35):  <= ma76/B#evidence$1.
        |[1:35..1:43): Ordering => scala/package.Ordering#
        |[1:44..1:44):  <= ma76/B#`<init>`().
        |[1:45..1:46): t <= ma76/B#`<init>`().(t)
@@ -2547,6 +2561,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:18..1:25): example => example/
        |[1:26..1:40): KeepParamOwner => example/KeepParamOwner#
        |[1:41..1:42): X <= ma77/O.f().[X]
+       |[1:44..1:44):  <= ma77/O.f().(evidence$1)
        |[1:44..1:52): Ordering => scala/package.Ordering#
        |[1:54..1:55): x <= ma77/O.f().(x)
        |[1:57..1:58): X => ma77/O.f().[X]
@@ -2565,6 +2580,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:20..1:30): RebuildDef => example/RebuildDef#
        |[1:35..1:36): f <= ma78/O.f().
        |[1:37..1:38): T <= ma78/O.f().[T]
+       |[1:40..1:40):  <= ma78/O.f().(evidence$1)
        |[1:40..1:48): Ordering => scala/package.Ordering#
        |[1:51..1:54): Int => scala/Int#
        |""".stripMargin,
@@ -2581,6 +2597,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:30..1:31): B <= ma79/B#
        |[1:32..1:33): T <= ma79/B#[T]
        |[1:32..1:33): T <= ma79/B.apply().[T]
+       |[1:35..1:35):  <= ma79/B#`<init>`().(evidence$1)
+       |[1:35..1:35):  <= ma79/B#evidence$1.
        |[1:35..1:43): Ordering => scala/package.Ordering#
        |[1:44..1:44):  <= ma79/B#`<init>`().
        |[1:45..1:46): t <= ma79/B#`<init>`().(t)
@@ -2601,8 +2619,10 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:20..1:33): RebuildParams => example/RebuildParams#
        |[1:38..1:39): f <= ma83/O.f().
        |[1:40..1:41): T <= ma83/O.f().[T]
+       |[1:43..1:43):  <= ma83/O.f().(evidence$1)
        |[1:43..1:51): Ordering => scala/package.Ordering#
        |[1:53..1:54): U <= ma83/O.f().[U]
+       |[1:58..1:58):  <= ma83/O.f().(evidence$2)
        |[1:58..1:61): Map => scala/Predef.Map#
        |[1:62..1:65): Int => scala/Int#
        |[1:67..1:68): U => ma83/O.f().[U]
@@ -2622,6 +2642,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:9..1:22): RebuildParams => example/RebuildParams#
        |[1:29..1:30): B <= ma84/B#
        |[1:31..1:32): T <= ma84/B#[T]
+       |[1:34..1:34):  <= ma84/B#`<init>`().(evidence$1)
+       |[1:34..1:34):  <= ma84/B#evidence$1.
        |[1:34..1:42): Ordering => scala/package.Ordering#
        |[1:43..1:43):  <= ma84/B#`<init>`().
        |[1:44..1:45): t <= ma84/B#`<init>`().(t)
@@ -2642,6 +2664,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:20..1:24): data => org/scalameta/data/data#
        |[1:31..1:32): A <= ma85/A#
        |[1:33..1:34): T <= ma85/A#[T]
+       |[1:36..1:36):  <= ma85/A#`<init>`().(evidence$1)
+       |[1:36..1:36):  <= ma85/A#evidence$1.
        |[1:36..1:44): Ordering => scala/package.Ordering#
        |[1:45..1:45):  <= ma85/A#`<init>`().
        |[1:46..1:47): a <= ma85/A#`<init>`().(a)
@@ -2661,6 +2685,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:20..1:39): AppendBoundedMethod => example/AppendBoundedMethod#
        |[1:44..1:45): f <= ma86/O.f().
        |[1:46..1:47): T <= ma86/O.f().[T]
+       |[1:49..1:49):  <= ma86/O.f().(evidence$1)
        |[1:49..1:57): Ordering => scala/package.Ordering#
        |[1:59..1:60): x <= ma86/O.f().(x)
        |[1:62..1:63): T => ma86/O.f().[T]
@@ -2678,10 +2703,13 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:9..1:20): RebuildDefs => example/RebuildDefs#
        |[1:27..1:28): C <= ma87/C#
        |[1:29..1:30): T <= ma87/C#[T]
+       |[1:32..1:32):  <= ma87/C#`<init>`().(evidence$1)
+       |[1:32..1:32):  <= ma87/C#evidence$1.
        |[1:32..1:40): Ordering => scala/package.Ordering#
        |[1:42..1:42):  <= ma87/C#`<init>`().
        |[1:48..1:49): f <= ma87/C#f().
        |[1:50..1:51): U <= ma87/C#f().[U]
+       |[1:53..1:53):  <= ma87/C#f().(evidence$2)
        |[1:53..1:60): Numeric => scala/package.Numeric#
        |[1:62..1:63): u <= ma87/C#f().(u)
        |[1:65..1:66): U => ma87/C#f().[U]
@@ -2701,6 +2729,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:30..1:40): RebuildDef => example/RebuildDef#
        |[1:45..1:46): f <= local0
        |[1:47..1:48): T <= local3
+       |[1:50..1:50):  <= local2
        |[1:50..1:58): Ordering => scala/package.Ordering#
        |[1:60..1:61): x <= local1
        |[1:63..1:64): T => local3
@@ -2720,6 +2749,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:9..1:24): MacroAnnotation => example/MacroAnnotation#
        |[1:31..1:32): A <= ma89/A#
        |[1:33..1:34): T <= ma89/A#[T]
+       |[1:36..1:36):  <= ma89/A#`<init>`().(evidence$1)
+       |[1:36..1:36):  <= ma89/A#evidence$1.
        |[1:36..1:44): Ordering => scala/package.Ordering#
        |[1:45..1:45):  <= ma89/A#`<init>`().
        |[1:46..1:47): t <= ma89/A#`<init>`().(t)
@@ -2763,6 +2794,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:43..1:44): T <= ma91/C#f$impl().[T]
        |[1:43..1:44): T <= ma91/C#f().[T]
        |[1:46..1:46):  <= ma91/C#f$impl().(evidence$1)
+       |[1:46..1:46):  <= ma91/C#f().(evidence$1)
        |[1:46..1:54): Ordering => scala/package.Ordering#
        |[1:56..1:57): x <= ma91/C#f$impl().(x)
        |[1:56..1:57): x <= ma91/C#f().(x)
@@ -2785,6 +2817,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:52..1:53): T <= ma92/C#f$impl().[T]
        |[1:52..1:53): T <= ma92/C#f().[T]
        |[1:55..1:55):  <= ma92/C#f$impl().(evidence$1)
+       |[1:55..1:55):  <= ma92/C#f().(evidence$1)
        |[1:55..1:63): Ordering => scala/package.Ordering#
        |[1:65..1:66): x <= ma92/C#f$impl().(x)
        |[1:65..1:66): x <= ma92/C#f().(x)
@@ -2807,6 +2840,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:49..1:50): T <= ma93/C#f$fwd().[T]
        |[1:49..1:50): T <= ma93/C#f().[T]
        |[1:52..1:52):  <= ma93/C#f$fwd().(evidence$1)
+       |[1:52..1:52):  <= ma93/C#f().(evidence$1)
        |[1:52..1:60): Ordering => scala/package.Ordering#
        |[1:62..1:63): x <= ma93/C#f$fwd().(x)
        |[1:62..1:63): x <= ma93/C#f().(x)
@@ -2826,6 +2860,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:20..1:31): RebuildDefs => example/RebuildDefs#
        |[1:47..1:48): B <= ma98/O.B#
        |[1:49..1:50): T <= ma98/O.B#[T]
+       |[1:52..1:52):  <= ma98/O.B#`<init>`().(evidence$1)
+       |[1:52..1:52):  <= ma98/O.B#evidence$1.
        |[1:52..1:60): Ordering => scala/package.Ordering#
        |[1:61..1:61):  <= ma98/O.B#`<init>`().
        |[1:62..1:63): t <= ma98/O.B#`<init>`().(t)
@@ -2848,6 +2884,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:30..1:41): RebuildDefs => example/RebuildDefs#
        |[1:48..1:49): B <= local0
        |[1:50..1:51): T <= local4
+       |[1:53..1:53):  <= local2
        |[1:53..1:61): Ordering => scala/package.Ordering#
        |[1:62..1:62):  <= local3
        |[1:63..1:64): t <= local1
@@ -2866,6 +2903,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:17..1:24): example => example/
        |[1:25..1:39): KeepParamOwner => example/KeepParamOwner#
        |[1:40..1:41): X <= ma100/B#f().[X]
+       |[1:43..1:43):  <= ma100/B#f().(evidence$1)
        |[1:43..1:51): Ordering => scala/package.Ordering#
        |[1:53..1:54): x <= ma100/B#f().(x)
        |[1:56..1:57): X => ma100/B#f().[X]
@@ -2883,6 +2921,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:9..1:20): RebuildDefs => example/RebuildDefs#
        |[1:27..1:28): C <= ma102/C#
        |[1:29..1:30): T <= ma102/C#[T]
+       |[1:32..1:32):  <= ma102/C#`<init>`().(evidence$1)
+       |[1:32..1:32):  <= ma102/C#evidence$1.
        |[1:32..1:40): Ordering => scala/package.Ordering#
        |[1:41..1:41):  <= ma102/C#`<init>`().
        |[1:42..1:43): t <= ma102/C#`<init>`().(t)
@@ -2909,12 +2949,14 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:29..1:29):  <= ma103/C#`<init>`().
        |[1:35..1:36): f <= ma103/C#f().
        |[1:37..1:38): T <= ma103/C#f().[T]
+       |[1:40..1:40):  <= ma103/C#f().(evidence$1)
        |[1:40..1:48): Ordering => scala/package.Ordering#
        |[1:50..1:51): x <= ma103/C#f().(x)
        |[1:53..1:54): T => ma103/C#f().[T]
        |[1:58..1:59): x => ma103/C#f().(x)
        |[1:65..1:66): f <= ma103/C#f(+1).
        |[1:67..1:68): T <= ma103/C#f(+1).[T]
+       |[1:70..1:70):  <= ma103/C#f(+1).(evidence$2)
        |[1:70..1:77): Numeric => scala/package.Numeric#
        |[1:79..1:80): x <= ma103/C#f(+1).(x)
        |[1:82..1:83): T => ma103/C#f(+1).[T]

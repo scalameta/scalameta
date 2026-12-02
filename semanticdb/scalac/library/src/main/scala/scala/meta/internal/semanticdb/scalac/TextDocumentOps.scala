@@ -839,7 +839,7 @@ trait TextDocumentOps {
 
           // in a macro expansion, bind a definition only to the written one that it stands for
           val mannottee = if (gpos.isRange) null else mexpansions.getOrNull(gpoint)
-          val checkEvidence = isAddedEvidence
+          val checkEvidence = if (null ne mannottee) isBuiltEvidence else isAddedEvidence
 
           def defineEvidences(mpoint: Int): Unit = gtree match {
             case _: g.ClassDef => defineEvidence(gsym.primaryConstructor, mpoint, checkEvidence)
@@ -858,6 +858,7 @@ trait TextDocumentOps {
                   case t: m.Defn.Class => success(t.ctor.name, gsym.primaryConstructor)
                   case _ =>
                 }
+                defineEvidences(mname.pos.start)
               }
             }
             return
@@ -1473,6 +1474,11 @@ trait TextDocumentOps {
           }
         private final val isAddedEvidence: g.Symbol => Boolean =
           x => x.isImplicit && (x.isSynthetic || x.owner.isConstructor)
+        // a macro can copy the evidence as a plain parameter; only the name is left
+        private final val hasEvidenceName: g.Symbol => Boolean =
+          _.name.startsWith(g.nme.EVIDENCE_PARAM_PREFIX)
+        private final val isBuiltEvidence: g.Symbol => Boolean =
+          x => isAddedEvidence(x) || hasEvidenceName(x)
         // the evidence comes first in the last parameter list of `gmethod`, defined at `mpoint`
         private def defineEvidence(gmethod: g.Symbol, mpoint: Int, f: g.Symbol => Boolean): Unit = {
           val mtparams = mnameAt(mpoint).parentOrNull match {
@@ -1517,7 +1523,7 @@ trait TextDocumentOps {
             case gpo if gpo.isPrimaryConstructor =>
               val res = List.newBuilder[String]
               gpo.owner.info.decl(gparam.name).alternatives.foreach(x =>
-                if (x.isParamAccessor && !x.isMethod && !x.isUselessOccurrence) {
+                if (x.isParamAccessor && !x.isUselessOccurrence) {
                   val field = x.toSemantic
                   if (field != Symbols.None && field != ssym) res += field
                 },
@@ -1526,7 +1532,10 @@ trait TextDocumentOps {
             case _ => Nil
           }
           val mpos = mtpe.pos.trunc(0)
-          val sdef = if (fields.isEmpty) ssym else Symbols.Multi(ssym :: fields)
+          // keep the evidence of another method at this bound
+          val prev = occurrences.getOrElse(mpos, null)
+          val others = if (prev eq null) fields else prev.symbol.asMulti(fields)
+          val sdef = if (others.isEmpty) ssym else Symbols.Multi(ssym :: others)
           addOccurrenceFromSemantic(mpos, sdef, Role.DEFINITION)
         }
         private def tryFindTermDecl(mname: m.Name, mtpe: m.Type, gsym: g.Symbol): Unit = {

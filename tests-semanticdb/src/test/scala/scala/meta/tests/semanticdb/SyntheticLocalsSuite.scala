@@ -4991,6 +4991,7 @@ class SyntheticLocalsSuite extends SemanticdbSuite {
        |[1:11..1:14): Any => scala/Any#
        |[1:25..1:26): c <= local0
        |[1:27..1:28): T <= local5
+       |[1:30..1:30):  <= local2
        |[1:30..1:30):  <= local7
        |[1:30..1:38): Ordering => scala/package.Ordering#
        |[1:40..1:41): t <= local1
