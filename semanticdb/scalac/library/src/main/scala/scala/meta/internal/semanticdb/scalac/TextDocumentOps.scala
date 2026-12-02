@@ -2458,21 +2458,30 @@ trait TextDocumentOps {
         }
 
         private def getTypeApply(gt: g.TypeApply, isWithinFor: Boolean): s.Synthetic = {
-          def res(fun: s.Tree) = s.TypeApplyTree(fun, gt.args.map(_.tpe.toSemanticTpe))
           val fun = if (isWithinFor) cachedForApplyFun(gt.fun) else null
-          if (null ne fun) syn(res(fun.tree))
-          else if (gt.args.headOption.exists(!_.pos.isRange)) {
-            val pos = srange(gt.fun)
-            val noApply = gt.fun match {
-              case f: g.Apply =>
-                cached(f)(null)
-                f.fun
-              case f => f
-            }
-            val x = cachedIfSelect(noApply, usePos = false)
-            syn(pos, res(if (null ne x) x.tree else pos.toSemanticOriginal))
-          } else null
+          if (null ne fun) syn(typeApplyTree(gt, fun.tree))
+          else if (hasInferredArgs(gt)) typeApplyAt(gt, srange(gt.fun))
+          else null
         }
+
+        private def hasInferredArgs(gt: g.TypeApply): Boolean = gt.args match {
+          case arg :: _ => !arg.pos.isRange
+          case _ => false
+        }
+
+        private def typeApplyAt(gt: g.TypeApply, pos: s.Range): s.Synthetic = {
+          val noApply = gt.fun match {
+            case f: g.Apply =>
+              cached(f)(null)
+              f.fun
+            case f => f
+          }
+          val x = cachedIfSelect(noApply, usePos = false)
+          syn(pos, typeApplyTree(gt, if (null ne x) x.tree else pos.toSemanticOriginal))
+        }
+
+        private def typeApplyTree(gt: g.TypeApply, fun: s.Tree): s.TypeApplyTree = s
+          .TypeApplyTree(fun, gt.args.map(_.tpe.toSemanticTpe))
 
         private def getApplyImplicitView(gt: g.ApplyImplicitView, range: s.Range): s.ApplyTree =
           getApplyImplicitView(gt, range.toSemanticOriginal)
