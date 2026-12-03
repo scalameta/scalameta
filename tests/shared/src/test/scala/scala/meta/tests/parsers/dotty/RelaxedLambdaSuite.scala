@@ -630,6 +630,29 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  test("SIP-75 single-line lambda: parenthesized placeholder operand of an infix operator") {
+    val code =
+      """|def f = a + (_ + 1): x => x
+         |""".stripMargin
+    val layout =
+      """|def f = a + (_ + 1) {
+         |  x => x
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      None,
+      Term.AnonymousFunction(tinfix(
+        tname("a"),
+        "+",
+        tapply(tinfix(Term.Placeholder(), "+", lit(1)), blk(tfunc(tparam("x"))(tname("x")))),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
   test("SIP-75 colon: parenthesized placeholder operand of an infix operator, type ascription") {
     val code =
       """|def f = a + (_ + 1): Int
