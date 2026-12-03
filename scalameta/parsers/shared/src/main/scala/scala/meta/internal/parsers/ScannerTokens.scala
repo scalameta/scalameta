@@ -863,8 +863,8 @@ private[meta] final class ScannerTokens(
         })
 
       val hasLF = indentPos > prevPos // includes indentPos = -1
-      if (hasLF && nextIndent >= 0 && dialect.allowSignificantIndentation)
-        setBraceWidth(sepRegionsOrig, prev, nextIndent)
+      val hasSignificantIndent = hasLF && nextIndent >= 0 && dialect.allowSignificantIndentation
+      if (hasSignificantIndent) setBraceWidth(sepRegionsOrig, prev, nextIndent)
       val eolPos = if (hasLF) findFirstEOL(prevPos + 1) else -1
       val multiEOL = eolPos >= 0 && (hasBlank(eolPos) || hasCommentBlankBefore(eolPos - 1))
 
@@ -1005,11 +1005,15 @@ private[meta] final class ScannerTokens(
                   // then  [else]  [do]  catch  [finally]  [yield]  match
                   case _: KwElse | _: KwDo | _: KwFinally | _: KwYield => false
                   // exclude leading infix op
-                  case _ => canBeLeadingInfix != LeadingInfix.Yes ||
-                    !exceedsWidthOrIndent(xs, nextIndent, r.isInstanceOf[RegionArrowIndent])
+                  case _ => !continuesInfix(r, xs)
                 }) => OutdentInfo(r, xs)
             case _ => null
           }
+
+          // true if a leading infix line keeps `r`, the innermost region, open
+          def continuesInfix(r: SepRegionIndented, rs: List[SepRegion]): Boolean =
+            canBeLeadingInfix == LeadingInfix.Yes &&
+              exceedsWidthOrIndent(rs, nextIndent, r.isInstanceOf[RegionArrowIndent])
 
           def isLeadingInfixInCond(rs: List[SepRegion]): Boolean = dropDeferringRegions(rs) match {
             case (rc: RegionControlCond) :: xs =>
