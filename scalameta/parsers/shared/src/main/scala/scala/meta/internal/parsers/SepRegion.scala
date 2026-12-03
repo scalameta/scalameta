@@ -31,7 +31,44 @@ sealed trait RegionDelimIndented extends SepRegionIndented with RegionDelim
 // this describes non-delimiters which are also non-indented (likely all of them)
 sealed trait RegionNonDelimNonIndented extends SepRegionNonIndented
 
-class RegionIndent(override val indent: Int) extends RegionDelimIndented
+/** A region that can hold the lines of an indentation region of the reference */
+sealed trait RegionLines extends SepRegion {
+
+  /**
+   * The indents of the region's lines that do not open a region, one bit each; the set is complete
+   * only if the scanner adds each line before it reads a later one
+   */
+  private[parsers] var lines: Long = 0L
+
+  // an indent more than 64 columns deeper than the region's has no bit
+  private def bit(lineIndent: Int): Long = {
+    val offset = lineIndent - indent - 1
+    if (offset < 0 || offset >= 64) 0L else 1L << offset
+  }
+
+  private[parsers] def add(lineIndent: Int): Unit = lines |= bit(lineIndent)
+
+  /** Returns true if `lineIndent` is at most the region's indent or the indent of an added line */
+  private[parsers] def matches(lineIndent: Int): Boolean = lineIndent <= indent ||
+    (lines & bit(lineIndent)) != 0
+
+}
+
+private[parsers] class RegionTopLevelIndent(private var indentValue: Int = 0)
+    extends RegionLines with SepRegionNonIndented {
+  override def indent: Int = indentValue
+
+  private[parsers] def setIndent(indent: Int): Unit = {
+    lines = 0L
+    indentValue = indent
+  }
+
+  // spec: reset the top level at a shallower line, as dotty does
+  override private[parsers] def add(lineIndent: Int): Unit =
+    if (lineIndent < indentValue) setIndent(lineIndent) else super.add(lineIndent)
+}
+
+class RegionIndent(override val indent: Int) extends RegionDelimIndented with RegionLines
 
 /** The indented region of a `case` on the line of its `catch`. As in dotty, it holds one case. */
 final class RegionCatchSameLine(override val indent: Int) extends RegionDelimIndented
@@ -58,7 +95,7 @@ sealed trait RegionCaseExpr extends RegionNonDelimNonIndented
 final class RegionCaseExprPat(override val indent: Int) extends RegionCaseExpr
 final class RegionCaseGuard(override val indent: Int) extends RegionCaseExpr
 final class RegionCaseBody(override val indent: Int, val arrow: Token)
-    extends SepRegionNonIndented with CanProduceLF with RegionDeferring
+    extends SepRegionNonIndented with CanProduceLF with RegionDeferring with RegionLines
 // indented region within a case guard, such as a colon argument
 final class RegionCaseGuardIndent(indent: Int) extends RegionIndent(indent)
 

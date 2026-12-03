@@ -298,6 +298,44 @@ private[meta] final class ScannerTokens(
   def isStatEolAfter(idx: Int): Boolean = statEolAfter.contains(idx)
   def unmarkStatEolAfter(idx: Int): Unit = statEolAfter -= idx
 
+  private val topLevelIndent = new RegionTopLevelIndent(0)
+
+  private def addLine(regions: List[SepRegion], indent: Int, next: Token): Unit = {
+    val rl = lineHolder(regions, next)
+    if (rl ne null) rl.add(indent)
+  }
+
+  private def matchesLine(regions: List[SepRegion], indent: Int, next: Token): Boolean = {
+    val rl = lineHolder(regions, next)
+    (null ne rl) && rl.matches(indent)
+  }
+
+  /**
+   * Returns the line's indentation region of the reference in `regions`: `topLevelIndent` at the
+   * top level, or null if the line has none
+   * @param next
+   *   the first token of the line
+   */
+  @tailrec
+  private def lineHolder(regions: List[SepRegion], next: Token): RegionLines = regions match {
+    case Nil => topLevelIndent
+    // spec: after `match` or `catch`, a region opens also for cases at the width of the `match`
+    case (_: RegionCaseBody) :: (ri: RegionIndent) :: _ => ri
+    // spec: otherwise, a region opens only deeper than the region around it
+    case (ri: RegionLines) :: rs =>
+      val outer = rs.findOr(_.width >= 0, topLevelIndent)
+      if (ri.indent > outer.width) ri else lineHolder(rs, next)
+    // spec: an inline body does not open a region, since a region opens only at a line end
+    case (_: RegionCatchSameLine | RegionThen | RegionTry) :: rs => lineHolder(rs, next)
+    // spec: a header holds no line; its `then`, `do` or `yield` line after `)` or `}` is outside it
+    case (r: RegionControl) :: rs =>
+      if (r.isTerminatingTokenRequired() || !r.isTerminatingToken(next)) null
+      else lineHolder(rs, next)
+    // spec: no region holds a line in delimiters, a lambda, a pattern or a guard
+    case (_: SepRegionIndented | _: RegionDelimNonIndented | _: RegionCaseExpr) :: _ => null
+    case _ :: rs => lineHolder(rs, next)
+  }
+
   def mkIndentToken(pointPos: Int): Token = {
     val token = tokens(pointPos)
     indentAt += pointPos
@@ -338,6 +376,7 @@ private[meta] final class ScannerTokens(
   def nextToken(ref: TokenRef): TokenRef = ref.next match {
     case null =>
       val pos = ref.nextPos
+      if (ref.token.is[BOF]) topLevelIndent.setIndent(countIndent(nextNonTriviaAt(ref.pos)))
       val next =
         if (pos < tokens.length) nextToken(ref.token, ref.pos, ref.pointPos, pos, ref.regions)
         else {
@@ -987,7 +1026,7 @@ private[meta] final class ScannerTokens(
               ctrlOnly: Boolean,
           ): OutdentInfo = dropRegionLine(nextIndent + 1, rs) match {
             case ts @ (x: RegionTry.type) :: xs =>
-              if (nextIndent < r.indent && !isLeadingInfixInCond(xs) ||
+              if (nextIndent < r.indent && !isLeadingInfixInCond(xs) && !continuesInfix(r, ts) ||
                 nextIndent == r.indent && x.isTerminatingToken(next)) {
                 // spec: dotty has no region for `try`, so the enclosing region can end here
                 val done = noOutdent(xs) && (getOutdentAtBodyEnd(ts) eq null)
@@ -997,6 +1036,9 @@ private[meta] final class ScannerTokens(
             case xs if isLeadingInfixInCond(xs) => null
             // a condition continues to its `then` or `do`
             case (_: RegionControlCond) :: _ => OutdentInfo(r, rs)
+            // spec: in a `then` body, `r` closes only where the reference inserts an `<outdent>`
+            case RegionThen :: _ if canBeLeadingInfix == LeadingInfix.Yes =>
+              if (continuesInfix(r, rs)) null else OutdentInfo(r, rs)
             case (rc: RegionControl) :: xs =>
               OutdentInfo(r, if (rc.isTerminatingToken(next)) rs else xs)
             case _ if ctrlOnly => null // we stop here
@@ -1012,8 +1054,12 @@ private[meta] final class ScannerTokens(
 
           // true if a leading infix line keeps `r`, the innermost region, open
           def continuesInfix(r: SepRegionIndented, rs: List[SepRegion]): Boolean =
-            canBeLeadingInfix == LeadingInfix.Yes &&
-              exceedsWidthOrIndent(rs, nextIndent, r.isInstanceOf[RegionArrowIndent])
+            canBeLeadingInfix == LeadingInfix.Yes && {
+              // spec: the enclosing region's earlier lines provide previous widths
+              val es = dropRegionLine(nextIndent + 1, rs)
+              exceedsWidthOrIndent(es, nextIndent, r.isInstanceOf[RegionArrowIndent]) &&
+              !matchesLine(es, nextIndent, next)
+            }
 
           def isLeadingInfixInCond(rs: List[SepRegion]): Boolean = dropDeferringRegions(rs) match {
             case (rc: RegionControlCond) :: xs =>
@@ -1045,7 +1091,7 @@ private[meta] final class ScannerTokens(
           def getCaseBodyOutdent(rc: RegionCaseBody, r: RegionDelimIndented, rs: List[SepRegion]) =
             if (nextIndent > r.indent) null
             else if (next.is[KwFinally]) OutdentInfo(r, rs, noOutdent(rs))
-            else if (nextIndent < r.indent ||
+            else if (nextIndent < r.indent && !continuesInfix(r, rs) ||
               // only if outer is at the same indentation level
               findWidth(rs) == nextIndent &&
               // https://docs.scala-lang.org/scala3/reference/other-new-features/indentation.html#special-treatment-of-case-clauses
@@ -1246,10 +1292,19 @@ private[meta] final class ScannerTokens(
           iter(sepRegionsOrig)
         }
       result match {
-        case x: Right[?, TokenRef] => x.value
+        case x: Right[?, TokenRef] =>
+          if (hasSignificantIndent) {
+            val last = lastRef(x.value)
+            // skip a line that opens a region; after an outdent, the next read records the line
+            if (!last.token.is[Indentation]) addLine(last.regions, nextIndent, next)
+          }
+          x.value
         case x: Left[List[SepRegion], ?] =>
+          if (hasSignificantIndent) addLine(x.value, nextIndent, next)
           nextToken(prevToken, prevPos, prevPointPos, nextPos, x.value)
-        case null => nextToken(prevToken, prevPos, prevPointPos, nextPos, sepRegionsOrig)
+        case null =>
+          if (hasSignificantIndent) addLine(sepRegionsOrig, nextIndent, next)
+          nextToken(prevToken, prevPos, prevPointPos, nextPos, sepRegionsOrig)
       }
     }
   }
@@ -1653,6 +1708,10 @@ private[meta] object ScannerTokens {
     case (r: RegionLine) :: rs if r.indent >= indent => dropRegionLine(indent, rs)
     case _ => regions
   }
+
+  /** Returns the last token of a chain that ends with a null `next` */
+  @tailrec
+  private def lastRef(ref: TokenRef): TokenRef = if (ref.next eq null) ref else lastRef(ref.next)
 
   /**
    * Returns the regions from the enclosing case body if every region inside it is deferring and
