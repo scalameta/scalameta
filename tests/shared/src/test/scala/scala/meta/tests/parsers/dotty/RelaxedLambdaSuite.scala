@@ -644,11 +644,14 @@ class RelaxedLambdaSuite extends BaseDottySuite {
       tname("f"),
       Nil,
       None,
-      Term.AnonymousFunction(tinfix(
+      tinfix(
         tname("a"),
         "+",
-        tapply(tinfix(Term.Placeholder(), "+", lit(1)), blk(tfunc(tparam("x"))(tname("x")))),
-      )),
+        tapply(
+          Term.AnonymousFunction(tinfix(Term.Placeholder(), "+", lit(1))),
+          blk(tfunc(tparam("x"))(tname("x"))),
+        ),
+      ),
     )
     runTestAssert[Stat](code, layout)(tree)
   }

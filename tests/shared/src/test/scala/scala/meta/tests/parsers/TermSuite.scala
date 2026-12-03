@@ -862,14 +862,14 @@ class TermSuite extends ParseSuite {
   test("anonymous-function-infix-paren-operand-select") {
     val code = "a + (_ + 1).foo"
     val tree =
-      AnonymousFunction(tinfix(tname("a"), "+", tselect(tinfix(Placeholder(), "+", int(1)), "foo")))
+      tinfix(tname("a"), "+", tselect(AnonymousFunction(tinfix(Placeholder(), "+", int(1))), "foo"))
     assertTerm(code)(tree)
   }
 
   test("anonymous-function-infix-paren-operand-apply") {
     val code = "a + (_ + 1)(2)"
     val tree =
-      AnonymousFunction(tinfix(tname("a"), "+", tapply(tinfix(Placeholder(), "+", int(1)), int(2))))
+      tinfix(tname("a"), "+", tapply(AnonymousFunction(tinfix(Placeholder(), "+", int(1))), int(2)))
     assertTerm(code)(tree)
   }
 

@@ -3169,8 +3169,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       val args =
         if (isBrace) checkNoTripleDot(blockExprOnBrace(allowRepeated = true)) :: Nil
         else inParensOnOpenOr(argumentExprsInParens(PostfixStat))(Nil)
+      def single = if (isBrace) tupleSingle else tupleSingleInParens
       def getRest() =
-        simpleExprRest(makeTupleTerm(lpPos, args)(tupleSingle), canApply = true, startPos = lpPos)
+        simpleExprRest(makeTupleTerm(lpPos, args)(single), canApply = true, startPos = lpPos)
       currToken match {
         case _: Dot | _: OpenDelim | _: Underscore => getRest()
         // see ArgumentExprs in:
@@ -3180,7 +3181,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         case tok =>
           // spec: a colon argument applies to the expression in parentheses
           val app =
-            if (tok.is[Colon]) getFewerBracesApplyOnOperandColon(lpPos, args)(tupleSingle) else null
+            if (tok.is[Colon]) getFewerBracesApplyOnOperandColon(lpPos, args)(single) else null
           if (app ne null) app
           else makeTupleTerm(lpPos, args) { arg =>
             val res = arg match {
