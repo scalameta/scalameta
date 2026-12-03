@@ -4802,8 +4802,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|object A {
          |  val v = a + b
          |  def f = a && foo {
-         |    z && w
-         |  }
+         |    z
+         |  } && w
          |  def g = 1
          |}
          |""".stripMargin
@@ -4817,7 +4817,7 @@ class FewerBracesSuite extends BaseDottySuite {
           tname("f"),
           Nil,
           None,
-          tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
       ),
@@ -4863,15 +4863,15 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = a && foo {
-         |  z && w
-         |}
+         |  z
+         |} && w
          |""".stripMargin
     val tree = Source(List(Defn.Def(
       Nil,
       tname("f"),
       Nil,
       None,
-      tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+      tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
     )))
     runTestAssert[Source](code, layout)(tree)
   }
@@ -4934,8 +4934,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = xs.map { x =>
          |    val v = a + b
          |    if (c) a && foo {
-         |      z
-         |    } && w else d
+         |      z && w
+         |    } else d
          |  }
          |}
          |""".stripMargin
@@ -4953,11 +4953,7 @@ class FewerBracesSuite extends BaseDottySuite {
             Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
             tif(
               tname("c"),
-              tinfix(
-                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               tname("d"),
             ),
           ))),
@@ -4985,8 +4981,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |        b + c
          |    }
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |}
          |""".stripMargin
@@ -5009,7 +5005,7 @@ class FewerBracesSuite extends BaseDottySuite {
               None,
             ),
           ),
-          tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+          tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
         ),
       )),
     )))
@@ -5029,8 +5025,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) a && foo {
-         |    z
-         |  } && w else d
+         |    z && w
+         |  } else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5045,7 +5041,7 @@ class FewerBracesSuite extends BaseDottySuite {
           None,
           tif(
             tname("c"),
-            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
             tname("d"),
           ),
         ),
@@ -5068,8 +5064,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = try a && foo {
-         |    z
-         |  } && w finally d
+         |    z && w
+         |  } finally d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5083,7 +5079,7 @@ class FewerBracesSuite extends BaseDottySuite {
           Nil,
           None,
           Term.Try(
-            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
             Nil,
             Some(tname("d")),
           ),
@@ -5110,8 +5106,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = x match {
          |    case 1 =>
          |      if (c) a && foo {
-         |        z
-         |      } && w else d
+         |        z && w
+         |      } else d
          |    case 2 =>
          |      0
          |  }
@@ -5132,11 +5128,7 @@ class FewerBracesSuite extends BaseDottySuite {
             None,
             tif(
               tname("c"),
-              tinfix(
-                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               tname("d"),
             ),
           ),
@@ -5161,8 +5153,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|object A {
          |  def f = xs.map {
          |    x => try a && foo {
-         |      z
-         |    } && w finally d
+         |      z && w
+         |    } finally d
          |  }
          |  def g = 1
          |}
@@ -5179,11 +5171,7 @@ class FewerBracesSuite extends BaseDottySuite {
           tapply(
             tselect(tname("xs"), "map"),
             blk(tfunc(tparam("x"))(Term.Try(
-              tinfix(
-                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               Nil,
               Some(tname("d")),
             ))),
@@ -5205,8 +5193,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def r = if (c) a && foo {
-         |  z
-         |} && w else d
+         |  z && w
+         |} else d
          |def g = 1
          |""".stripMargin
     val tree = Source(List(
@@ -5217,7 +5205,7 @@ class FewerBracesSuite extends BaseDottySuite {
         None,
         tif(
           tname("c"),
-          tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+          tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
           tname("d"),
         ),
       ),
@@ -5245,8 +5233,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |      x => x
          |    }
          |    if (c) a && foo {
-         |      z
-         |    } && w else d
+         |      z && w
+         |    } else d
          |  }
          |  def g = 1
          |}
@@ -5269,11 +5257,7 @@ class FewerBracesSuite extends BaseDottySuite {
             ),
             tif(
               tname("c"),
-              tinfix(
-                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                "&&",
-                tname("w"),
-              ),
+              tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
               tname("d"),
             ),
           ),
@@ -5301,8 +5285,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    val v = a + b
          |    if (c) a && foo {
-         |      z
-         |    } && w else d
+         |      z && w
+         |    } else d
          |  }
          |}
          |""".stripMargin
@@ -5318,7 +5302,7 @@ class FewerBracesSuite extends BaseDottySuite {
           Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
           tif(
             tname("c"),
-            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
             tname("d"),
           ),
         ),
@@ -5342,8 +5326,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|object A {
          |  val v = a + b
          |  if (c) a && foo {
-         |    z
-         |  } && w else d
+         |    z && w
+         |  } else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5354,7 +5338,7 @@ class FewerBracesSuite extends BaseDottySuite {
         Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
         tif(
           tname("c"),
-          tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+          tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
           tname("d"),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -5469,8 +5453,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    val v = a.b
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -5486,7 +5470,7 @@ class FewerBracesSuite extends BaseDottySuite {
           None,
           blk(
             Defn.Val(Nil, List(patvar("v")), None, tselect(tname("a"), "b")),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -5511,8 +5495,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    val v = foo(b)
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -5528,7 +5512,7 @@ class FewerBracesSuite extends BaseDottySuite {
           None,
           blk(
             Defn.Val(Nil, List(patvar("v")), None, tapply(tname("foo"), tname("b"))),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -5555,8 +5539,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    case 1 =>
          |      val v = a + b
          |      a && xs.map {
-         |        y => y && w
-         |      }
+         |        y => y
+         |      } && w
          |    case 2 =>
          |      0
          |  }
@@ -5578,12 +5562,13 @@ class FewerBracesSuite extends BaseDottySuite {
             blk(
               Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
               tinfix(
-                tname("a"),
-                "&&",
-                tapply(
-                  tselect(tname("xs"), "map"),
-                  blk(tfunc(tparam("y"))(tinfix(tname("y"), "&&", tname("w")))),
+                tinfix(
+                  tname("a"),
+                  "&&",
+                  tapply(tselect(tname("xs"), "map"), blk(tfunc(tparam("y"))(tname("y")))),
                 ),
+                "&&",
+                tname("w"),
               ),
             ),
           ),
@@ -5610,8 +5595,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = xs.map { x =>
          |    val v = a + b
          |    while (c) a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -5631,7 +5616,11 @@ class FewerBracesSuite extends BaseDottySuite {
               Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
               Term.While(
                 tname("c"),
-                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+                tinfix(
+                  tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                  "&&",
+                  tname("w"),
+                ),
               ),
             ))),
           ),
@@ -5658,8 +5647,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = if (c) {
          |    val v = a + b
          |    if (c) b else a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  } else 0
          |}
          |""".stripMargin
@@ -5678,7 +5667,11 @@ class FewerBracesSuite extends BaseDottySuite {
             tif(
               tname("c"),
               tname("b"),
-              tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+              tinfix(
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                "&&",
+                tname("w"),
+              ),
             ),
           ),
           int(0),
@@ -5705,8 +5698,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = if ({
          |    val v = a + b
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }) 1 else 2
          |}
          |""".stripMargin
@@ -5721,7 +5714,7 @@ class FewerBracesSuite extends BaseDottySuite {
         tif(
           blk(
             Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
           int(1),
           int(2),
@@ -5870,11 +5863,33 @@ class FewerBracesSuite extends BaseDottySuite {
          |    else d
          |  else 0
          |""".stripMargin
-    val error =
-      """|<input>:7: error: `;` expected but `else` found
-         |  else 0
-         |  ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A {
+         |  def f = if (c) if (c) a && foo {
+         |    z
+         |  } && w else d else 0
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tif(
+          tname("c"),
+          tif(
+            tname("c"),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
+            tname("d"),
+          ),
+          int(0),
+        ),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("leading infix after a colon argument: a continued `val` in a `case` body in braces, the arrow at the end of its line, the argument in the next statement, `&&` at the column of the continuation") {
@@ -5895,8 +5910,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    case 1 =>
          |      val v = a + b
          |      a && foo {
-         |        z && w
-         |      }
+         |        z
+         |      } && w
          |  }
          |}
          |""".stripMargin
@@ -5932,18 +5947,18 @@ class FewerBracesSuite extends BaseDottySuite {
                             ),
                           ),
                           Term.ApplyInfix(
-                            Term.Name("a"),
+                            Term.ApplyInfix(
+                              Term.Name("a"),
+                              Term.Name("&&"),
+                              Type.ArgClause(Nil),
+                              Term.ArgClause(List(Term.Apply(
+                                Term.Name("foo"),
+                                Term.ArgClause(List(Term.Block(List(Term.Name("z"))))),
+                              ))),
+                            ),
                             Term.Name("&&"),
                             Type.ArgClause(Nil),
-                            Term.ArgClause(List(Term.Apply(
-                              Term.Name("foo"),
-                              Term.ArgClause(List(Term.Block(List(Term.ApplyInfix(
-                                Term.Name("z"),
-                                Term.Name("&&"),
-                                Type.ArgClause(Nil),
-                                Term.ArgClause(List(Term.Name("w"))),
-                              ))))),
-                            ))),
+                            Term.ArgClause(List(Term.Name("w"))),
                           ),
                         )
                       },
@@ -5975,8 +5990,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = xs.map {
          |    case 1 =>
          |      if (c) a && foo {
-         |        z
-         |      } && w else d
+         |        z && w
+         |      } else d
          |  }
          |}
          |""".stripMargin
@@ -5999,18 +6014,18 @@ class FewerBracesSuite extends BaseDottySuite {
                   Term.If(
                     Term.Name("c"),
                     Term.ApplyInfix(
-                      Term.ApplyInfix(
-                        Term.Name("a"),
-                        Term.Name("&&"),
-                        Type.ArgClause(Nil),
-                        Term.ArgClause(List(Term.Apply(
-                          Term.Name("foo"),
-                          Term.ArgClause(List(Term.Block(List(Term.Name("z"))))),
-                        ))),
-                      ),
+                      Term.Name("a"),
                       Term.Name("&&"),
                       Type.ArgClause(Nil),
-                      Term.ArgClause(List(Term.Name("w"))),
+                      Term.ArgClause(List(Term.Apply(
+                        Term.Name("foo"),
+                        Term.ArgClause(List(Term.Block(List(Term.ApplyInfix(
+                          Term.Name("z"),
+                          Term.Name("&&"),
+                          Type.ArgClause(Nil),
+                          Term.ArgClause(List(Term.Name("w"))),
+                        ))))),
+                      ))),
                     ),
                     Term.Name("d"),
                     Nil,
@@ -6123,8 +6138,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = xs.map { x =>
          |    val v = a + b
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |}
          |""".stripMargin
@@ -6140,7 +6155,7 @@ class FewerBracesSuite extends BaseDottySuite {
           tselect(tname("xs"), "map"),
           blk(tfunc(tparam("x"))(blk(
             Defn.Val(Nil, List(patvar("v")), None, tinfix(tname("a"), "+", tname("b"))),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ))),
         ),
       )),
@@ -6162,8 +6177,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|val u = 1
          |val v = a + b
          |def r = a && foo {
-         |  z && w
-         |}
+         |  z
+         |} && w
          |def g = 1
          |""".stripMargin
     val tree = Source(List(
@@ -6174,7 +6189,7 @@ class FewerBracesSuite extends BaseDottySuite {
         tname("r"),
         Nil,
         None,
-        tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+        tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
       ),
       Defn.Def(Nil, tname("g"), Nil, None, int(1)),
     ))
@@ -6201,8 +6216,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |        b + c
          |    }
          |    if (c) a && foo {
-         |      z
-         |    } && w else d
+         |      z && w
+         |    } else d
          |  }
          |}
          |""".stripMargin
@@ -6238,11 +6253,7 @@ class FewerBracesSuite extends BaseDottySuite {
               ),
               tif(
                 tname("c"),
-                tinfix(
-                  tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
-                  "&&",
-                  tname("w"),
-                ),
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
                 tname("d"),
               ),
             ),
@@ -6592,8 +6603,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|object A {
          |  def f = if (c) {
          |    val q = 1
-         |    q
-         |  } && w else d
+         |    q && w
+         |  } else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -6608,7 +6619,7 @@ class FewerBracesSuite extends BaseDottySuite {
           None,
           tif(
             tname("c"),
-            tinfix(blk(Defn.Val(Nil, List(patvar("q")), None, int(1)), tname("q")), "&&", tname("w")),
+            blk(Defn.Val(Nil, List(patvar("q")), None, int(1)), tinfix(tname("q"), "&&", tname("w"))),
             tname("d"),
           ),
         ),
@@ -6633,8 +6644,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|object A {
          |  def f = try {
          |    val q = 1
-         |    q
-         |  } && w finally d
+         |    q && w
+         |  } finally d
          |  def g = 1
          |}
          |""".stripMargin
@@ -6648,7 +6659,7 @@ class FewerBracesSuite extends BaseDottySuite {
           Nil,
           None,
           Term.Try(
-            tinfix(blk(Defn.Val(Nil, List(patvar("q")), None, int(1)), tname("q")), "&&", tname("w")),
+            blk(Defn.Val(Nil, List(patvar("q")), None, int(1)), tinfix(tname("q"), "&&", tname("w"))),
             Nil,
             Some(tname("d")),
           ),
@@ -6703,9 +6714,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = (x match {
-         |    case 1 => a
-         |  }) && w
+         |  def f = x match {
+         |    case 1 =>
+         |      a && w
+         |  }
          |  def g = 1
          |}
          |""".stripMargin
@@ -6718,7 +6730,7 @@ class FewerBracesSuite extends BaseDottySuite {
           tname("f"),
           Nil,
           None,
-          tinfix(tmatch(tname("x"), Case(int(1), None, tname("a"))), "&&", tname("w")),
+          tmatch(tname("x"), Case(int(1), None, tinfix(tname("a"), "&&", tname("w")))),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
       ),
@@ -6737,11 +6749,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = {
-         |    try a catch {
-         |      case _ => b
-         |    }
-         |    &&w
+         |  def f = try a catch {
+         |    case _ =>
+         |      b && w
          |  }
          |  def g = 1
          |}
@@ -6755,19 +6765,25 @@ class FewerBracesSuite extends BaseDottySuite {
           tname("f"),
           Nil,
           None,
-          blk(
-            Term.Try(
-              Term.Name("a"),
-              Some(Term.CasesBlock(List(Case(Pat.Wildcard(), None, Term.Name("b"))))),
+          Term.Try(
+            Term.Name("a"),
+            Some(Term.CasesBlock(List(Case(
+              Pat.Wildcard(),
               None,
-            ),
-            Term.SelectPostfix(Term.Name("&&"), Term.Name("w")),
+              Term.ApplyInfix(
+                Term.Name("b"),
+                Term.Name("&&"),
+                Type.ArgClause(Nil),
+                Term.ArgClause(List(Term.Name("w"))),
+              ),
+            )))),
+            None,
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
       ),
     )))
-    parseAndCheckTree[Source](code, layout)(tree)
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("leading infix after a colon argument: the argument in a case deeper than its `match`, `&&` between the columns of the `match` and the cases") {
@@ -6782,12 +6798,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = (x match {
+         |  def f = x match {
          |    case 1 =>
          |      a && foo {
          |        z
-         |      }
-         |  }) && w
+         |      } && w
+         |  }
          |  def g = 1
          |}
          |""".stripMargin
@@ -6800,13 +6816,17 @@ class FewerBracesSuite extends BaseDottySuite {
           tname("f"),
           Nil,
           None,
-          tinfix(
-            tmatch(
-              tname("x"),
-              Case(int(1), None, tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z"))))),
+          tmatch(
+            tname("x"),
+            Case(
+              int(1),
+              None,
+              tinfix(
+                tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))),
+                "&&",
+                tname("w"),
+              ),
             ),
-            "&&",
-            tname("w"),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -6825,11 +6845,36 @@ class FewerBracesSuite extends BaseDottySuite {
          |        case 2 => b
          |  def g = 1
          |""".stripMargin
-    val error =
-      """|<input>:6: error: `outdent` expected but `case` found
-         |        case 2 => b
-         |        ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A {
+         |  def f = x match {
+         |    case 1 =>
+         |      a && w
+         |    case 2 =>
+         |      b
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tmatch(
+            tname("x"),
+            Case(int(1), None, tinfix(tname("a"), "&&", tname("w"))),
+            Case(int(2), None, tname("b")),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("leading infix after a colon argument: cases deeper than their `match`, a case body on the next line, `&&` between the columns of the `match` and the cases") {
@@ -6844,9 +6889,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = (x match {
-         |    case 1 => a
-         |  }) && w
+         |  def f = x match {
+         |    case 1 =>
+         |      a && w
+         |  }
          |  def g = 1
          |}
          |""".stripMargin
@@ -6859,7 +6905,7 @@ class FewerBracesSuite extends BaseDottySuite {
           tname("f"),
           Nil,
           None,
-          tinfix(tmatch(tname("x"), Case(int(1), None, tname("a"))), "&&", tname("w")),
+          tmatch(tname("x"), Case(int(1), None, tinfix(tname("a"), "&&", tname("w")))),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
       ),
@@ -7009,8 +7055,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    val ys = for (x <- xs) yield x
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -7031,7 +7077,7 @@ class FewerBracesSuite extends BaseDottySuite {
               None,
               Term.ForYield(List(Enumerator.Generator(patvar("x"), tname("xs"))), tname("x")),
             ),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -7056,8 +7102,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    val ys = for (x <- xs) yield x
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -7078,7 +7124,7 @@ class FewerBracesSuite extends BaseDottySuite {
               None,
               Term.ForYield(List(Enumerator.Generator(patvar("x"), tname("xs"))), tname("x")),
             ),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -7103,8 +7149,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    val r = if (a) b else c
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -7120,7 +7166,7 @@ class FewerBracesSuite extends BaseDottySuite {
           None,
           blk(
             Defn.Val(Nil, List(patvar("r")), None, tif(tname("a"), tname("b"), tname("c"))),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -7197,11 +7243,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = {
-         |    try a catch {
-         |      case _ => b
-         |    }
-         |    &&w
+         |  def f = try a catch {
+         |    case _ =>
+         |      b && w
          |  }
          |  def g = 1
          |}
@@ -7215,19 +7259,25 @@ class FewerBracesSuite extends BaseDottySuite {
           tname("f"),
           Nil,
           None,
-          blk(
-            Term.Try(
-              Term.Name("a"),
-              Some(Term.CasesBlock(List(Case(Pat.Wildcard(), None, Term.Name("b"))))),
+          Term.Try(
+            Term.Name("a"),
+            Some(Term.CasesBlock(List(Case(
+              Pat.Wildcard(),
               None,
-            ),
-            Term.SelectPostfix(Term.Name("&&"), Term.Name("w")),
+              Term.ApplyInfix(
+                Term.Name("b"),
+                Term.Name("&&"),
+                Type.ArgClause(Nil),
+                Term.ArgClause(List(Term.Name("w"))),
+              ),
+            )))),
+            None,
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
       ),
     )))
-    parseAndCheckTree[Source](code, layout)(tree)
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("leading infix after a colon argument: a case with a `.` line, a case body on the next line, `&&` at the column of the `.` line") {
@@ -7379,11 +7429,13 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = (x match {
+         |  def f = x match {
          |    case 1 =>
-         |      val v = a
-         |      v
-         |  }) && w
+         |      {
+         |        val v = a
+         |        v
+         |      } && w
+         |  }
          |  def g = 1
          |}
          |""".stripMargin
@@ -7396,13 +7448,17 @@ class FewerBracesSuite extends BaseDottySuite {
           tname("f"),
           Nil,
           None,
-          tinfix(
-            tmatch(
-              tname("x"),
-              Case(int(1), None, blk(Defn.Val(Nil, List(patvar("v")), None, tname("a")), tname("v"))),
+          tmatch(
+            tname("x"),
+            Case(
+              int(1),
+              None,
+              tinfix(
+                blk(Defn.Val(Nil, List(patvar("v")), None, tname("a")), tname("v")),
+                "&&",
+                tname("w"),
+              ),
             ),
-            "&&",
-            tname("w"),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -7424,8 +7480,9 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    case 1 => a
-         |  } && w
+         |    case 1 =>
+         |      a && w
+         |  }
          |  def g = 1
          |}
          |""".stripMargin
@@ -7438,13 +7495,18 @@ class FewerBracesSuite extends BaseDottySuite {
           tname("f"),
           Nil,
           None,
-          tinfix(
-            tapply(
-              tselect(tname("xs"), "map"),
-              Term.PartialFunction(List(Case(Lit.Int(1), None, Term.Name("a")))),
-            ),
-            "&&",
-            tname("w"),
+          tapply(
+            tselect(tname("xs"), "map"),
+            Term.PartialFunction(List(Case(
+              Lit.Int(1),
+              None,
+              Term.ApplyInfix(
+                Term.Name("a"),
+                Term.Name("&&"),
+                Type.ArgClause(Nil),
+                Term.ArgClause(List(Term.Name("w"))),
+              ),
+            ))),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -7463,11 +7525,30 @@ class FewerBracesSuite extends BaseDottySuite {
          |        && w
          |  def g = 1
          |""".stripMargin
-    val error =
-      """|<input>:6: error: `outdent` expected but `identifier` found
-         |        && w
-         |        ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A {
+         |  def f = x match {
+         |    case 1 if c =>
+         |      a && w
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tmatch(tname("x"), Case(int(1), Some(tname("c")), tinfix(tname("a"), "&&", tname("w")))),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("leading infix after a colon argument: a `while` in parentheses with `do` on the next line, the argument in the next statement, `&&` at the column of the `do`") {
@@ -7486,8 +7567,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    while (a) g
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -7503,7 +7584,7 @@ class FewerBracesSuite extends BaseDottySuite {
           None,
           blk(
             Term.While(tname("a"), tname("g")),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -7528,8 +7609,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    for (x <- xs) g(x)
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -7549,7 +7630,7 @@ class FewerBracesSuite extends BaseDottySuite {
                 .EnumeratorsBlock(List(Enumerator.Generator(Pat.Var(Term.Name("x")), Term.Name("xs")))),
               Term.Apply(Term.Name("g"), Term.ArgClause(List(Term.Name("x")))),
             ),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -7574,8 +7655,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    for (x <- xs) g(x)
          |    a && foo {
-         |      z && w
-         |    }
+         |      z
+         |    } && w
          |  }
          |  def g = 1
          |}
@@ -7595,7 +7676,7 @@ class FewerBracesSuite extends BaseDottySuite {
                 .EnumeratorsBlock(List(Enumerator.Generator(Pat.Var(Term.Name("x")), Term.Name("xs")))),
               Term.Apply(Term.Name("g"), Term.ArgClause(List(Term.Name("x")))),
             ),
-            tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            tinfix(tinfix(tname("a"), "&&", tapply(tname("foo"), blk(tname("z")))), "&&", tname("w")),
           ),
         ),
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
@@ -7750,11 +7831,43 @@ class FewerBracesSuite extends BaseDottySuite {
          |    && w
          |  def g = 1
          |""".stripMargin
-    val error =
-      """|<input>:5: error: `outdent` expected but `identifier` found
-         |    && w
-         |    ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A {
+         |  def f = try a catch {
+         |    case _ =>
+         |      b && w
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          Term.Try(
+            Term.Name("a"),
+            Some(Term.CasesBlock(List(Case(
+              Pat.Wildcard(),
+              None,
+              Term.ApplyInfix(
+                Term.Name("b"),
+                Term.Name("&&"),
+                Type.ArgClause(Nil),
+                Term.ArgClause(List(Term.Name("w"))),
+              ),
+            )))),
+            None,
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("leading infix after a colon argument: a continued `val`, a same-line `catch` case with a body of two statements on the next lines, `&&` at the column of the continuation") {
@@ -7775,8 +7888,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |    val v = a + c
          |    try a catch {
          |      case _ =>
-         |        val q = b
-         |        q && w
+         |        {
+         |          val q = b
+         |          q
+         |        } && w
          |    }
          |  }
          |  def g = 1
@@ -7800,15 +7915,15 @@ class FewerBracesSuite extends BaseDottySuite {
                   Some(Term.CasesBlock(List(Case(
                     Pat.Wildcard(),
                     None,
-                    Term.Block(List(
-                      Defn.Val(Nil, List(Pat.Var(Term.Name("q"))), None, Term.Name("b")),
-                      Term.ApplyInfix(
+                    Term.ApplyInfix(
+                      Term.Block(List(
+                        Defn.Val(Nil, List(Pat.Var(Term.Name("q"))), None, Term.Name("b")),
                         Term.Name("q"),
-                        Term.Name("&&"),
-                        Type.ArgClause(Nil),
-                        Term.ArgClause(List(Term.Name("w"))),
-                      ),
-                    )),
+                      )),
+                      Term.Name("&&"),
+                      Type.ArgClause(Nil),
+                      Term.ArgClause(List(Term.Name("w"))),
+                    ),
                   )))),
                   None,
                 ),

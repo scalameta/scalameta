@@ -12669,10 +12669,10 @@ class NestedConditionSuite extends BaseDottySuite {
          |Underscore [71..72)
          |RightArrow [73..75)
          |KwFalse [76..81)
-         |Indentation.Outdent [81..81)
          |InfixLF [81..82)
          |Ident(&&) [88..90)
          |Ident(w) [91..92)
+         |Indentation.Outdent [92..92)
          |KwThen [97..101)
          |Ident(c) [102..103)
          |KwElse [104..108)
@@ -12687,10 +12687,12 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if ((x match {
-         |      case 1 => true
-         |      case _ => false
-         |    }) && w) c else d
+         |    if (x match {
+         |      case 1 =>
+         |        true
+         |      case _ =>
+         |        false && w
+         |    }) c else d
          |    g
          |  }
          |}
@@ -12705,10 +12707,10 @@ class NestedConditionSuite extends BaseDottySuite {
         None,
         blk(
           tif(
-            tinfix(
-              tmatch(tname("x"), Case(int(1), None, bool(true)), Case(patwildcard, None, bool(false))),
-              "&&",
-              tname("w"),
+            tmatch(
+              tname("x"),
+              Case(int(1), None, bool(true)),
+              Case(patwildcard, None, tinfix(bool(false), "&&", tname("w"))),
             ),
             tname("c"),
             tname("d"),
@@ -12817,8 +12819,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    e
          |    if (if (c) foo {
-         |      z
-         |    } && w else d) 1 else 2
+         |      z && w
+         |    } else d) 1 else 2
          |    g
          |  }
          |}
@@ -12836,7 +12838,7 @@ class NestedConditionSuite extends BaseDottySuite {
           tif(
             tif(
               tname("c"),
-              tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")),
+              tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))),
               tname("d"),
             ),
             int(1),

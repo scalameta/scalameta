@@ -3518,11 +3518,26 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |        a
          |      + b
          |""".stripMargin
-    val error =
-      """|<input>:6: error: `outdent` expected but `identifier` found
-         |      + b
-         |      ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A {
+         |  def f = y match {
+         |    case 1 =>
+         |      a + b
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tmatch(tname("y"), Case(int(1), None, tinfix(tname("a"), "+", tname("b")))),
+      )),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("match: a `case` body on the next line, leading infix at the column of the `case`, an ascription after it") {
@@ -3535,11 +3550,45 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |      + b: Int
          |  def g = 1
          |""".stripMargin
-    val error =
-      """|<input>:6: error: `outdent` expected but `identifier` found
-         |      + b: Int
-         |      ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A {
+         |  def f = y match {
+         |    case 1 =>
+         |      a + b: Int
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tmatch(
+            tname("y"),
+            Case(
+              int(1),
+              None,
+              Term.Ascribe(
+                Term.ApplyInfix(
+                  Term.Name("a"),
+                  Term.Name("+"),
+                  Type.ArgClause(Nil),
+                  Term.ArgClause(List(Term.Name("b"))),
+                ),
+                Type.Name("Int"),
+              ),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("match: a `case` body on the next line, leading infix at the column of the `case`, its operand with a colon argument") {
@@ -3553,11 +3602,43 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |          x => x
          |  def g = 1
          |""".stripMargin
-    val error =
-      """|<input>:6: error: `outdent` expected but `identifier` found
-         |      + xs.map:
-         |      ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A {
+         |  def f = y match {
+         |    case 1 =>
+         |      a + xs.map {
+         |        x => x
+         |      }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tmatch(
+            tname("y"),
+            Case(
+              int(1),
+              None,
+              tinfix(
+                tname("a"),
+                "+",
+                tapply(tselect(tname("xs"), "map"), blk(tfunc(tparam("x"))(tname("x")))),
+              ),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("match: a `case` body on the next line, leading infix at the column of the `case`, a `match` after it") {
@@ -3571,11 +3652,39 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |        case 2 => c
          |  def g = 1
          |""".stripMargin
-    val error =
-      """|<input>:6: error: `outdent` expected but `identifier` found
-         |      + b match
-         |      ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object A {
+         |  def f = y match {
+         |    case 1 =>
+         |      a + b match {
+         |        case 2 => c
+         |      }
+         |  }
+         |  def g = 1
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("A"),
+      tpl(
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tmatch(
+            tname("y"),
+            Case(
+              int(1),
+              None,
+              tmatch(tinfix(tname("a"), "+", tname("b")), Case(int(2), None, tname("c"))),
+            ),
+          ),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("lambda in braces with a parameter on the line after the brace and a deeper next line, a shallower next statement") {

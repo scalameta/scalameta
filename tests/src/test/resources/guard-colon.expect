@@ -92,7 +92,7 @@ f6_colon_cases_comment_line Scala3: def f = x match {\n  case 1 =>\n    try a ca
 f6_colon_cases_comment_line Scala32: error 3:7: `identifier` expected but `case` found
 f6_colon_cases_dot_line Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        xs.map {\n          case X => 1\n        }.sum\n    }\n  case 2 =>\n    c\n}
 f6_colon_cases_dot_line Scala32: error 3:7: `identifier` expected but `case` found
-f6_colon_cases_infix_line Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        xs.map {\n          case X => 1\n        } ++ ys\n    }\n  case 2 =>\n    c\n}
+f6_colon_cases_infix_line Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        xs.map {\n          case X =>\n            1 ++ ys\n        }\n    }\n  case 2 =>\n    c\n}
 f6_colon_cases_infix_line Scala32: error 3:7: `identifier` expected but `case` found
 f6_colon_lam_brace_close Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        xs.map {\n          y => g(y) {\n            y\n          }\n        }\n    }\n  case 2 =>\n    c\n}
 f6_colon_lam_brace_close Scala32: error 2:45: `outdent` expected but `=>` found
@@ -254,8 +254,8 @@ p8_inner_match_arrow_eol_body Scala3: def f = x match {\n  case 1 =>\n    try a 
 p8_inner_match_arrow_eol_body Scala32: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        e match {\n          case X =>\n            g()\n        }\n    }\n  case 2 =>\n    c\n}
 p8_inner_match_then_case_same_line_semi Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        e match {\n          case X =>\n            g()\n          case _ =>\n        }\n    }\n  case 2 =>\n    c\n}
 p8_inner_match_then_case_same_line_semi Scala32: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        e match {\n          case X =>\n            g()\n          case _ =>\n        }\n    }\n  case 2 =>\n    c\n}
-p8_inner_match_then_infix Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        (e match {\n          case X => 1\n          case _ => 2\n        }) + 3\n    }\n  case 2 =>\n    c\n}
-p8_inner_match_then_infix Scala32: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        (e match {\n          case X => 1\n          case _ => 2\n        }) + 3\n    }\n  case 2 =>\n    c\n}
+p8_inner_match_then_infix Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        e match {\n          case X =>\n            1\n          case _ =>\n            2 + 3\n        }\n    }\n  case 2 =>\n    c\n}
+p8_inner_match_then_infix Scala32: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        e match {\n          case X =>\n            1\n          case _ =>\n            2 + 3\n        }\n    }\n  case 2 =>\n    c\n}
 p8_inner_then_else_sameline Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        if (p) g() else h()\n    }\n  case 2 =>\n    c\n}
 p8_inner_then_else_sameline Scala32: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        if (p) g() else h()\n    }\n  case 2 =>\n    c\n}
 p8_inner_try_body_match Scala3: def f = x match {\n  case 1 =>\n    try a catch {\n      case e =>\n        try e match {\n          case X =>\n            g()\n        }\n    }\n  case 2 =>\n    c\n}
@@ -1748,8 +1748,8 @@ e10_cont_guard_then_infix Scala3: def f = x match {\n  case y if xs.exists {\n  
 e10_cont_guard_then_infix Scala32: error 2:22: `=>` expected but `:` found
 e10_cont_guard_then_dot Scala3: def f = x match {\n  case y if xs.exists {\n    z => try g(z) catch {\n      case e =>\n        if (p) b.h\n    }\n  } => 1\n}
 e10_cont_guard_then_dot Scala32: error 2:22: `=>` expected but `:` found
-e10_cont_then_match_infix_deeper Scala3: def g = try a catch {\n  case e =>\n    if (p) (e match {\n      case X => 1\n    }) + c\n}
-e10_cont_then_match_infix_deeper Scala32: def g = try a catch {\n  case e =>\n    if (p) (e match {\n      case X => 1\n    }) + c\n}
+e10_cont_then_match_infix_deeper Scala3: def g = try a catch {\n  case e =>\n    if (p) e match {\n      case X =>\n        1 + c\n    }\n}
+e10_cont_then_match_infix_deeper Scala32: def g = try a catch {\n  case e =>\n    if (p) e match {\n      case X =>\n        1 + c\n    }\n}
 e10_cont_then_trailing_infix Scala3: def g = try a catch {\n  case e =>\n    if (p) b + c\n}
 e10_cont_then_trailing_infix Scala32: def g = try a catch {\n  case e =>\n    if (p) b + c\n}
 e10_guard_lam_then_match_empty_last Scala3: def f = x match {\n  case y if xs.exists {\n    z => try g(z) catch {\n      case e =>\n        if (p) e match {\n          case X =>\n            g()\n          case _ =>\n        }\n    }\n  } => 1\n}

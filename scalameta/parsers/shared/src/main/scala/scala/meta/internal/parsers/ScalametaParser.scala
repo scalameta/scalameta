@@ -3304,8 +3304,12 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     autoEndPos(prevIndex) {
       def caseBody() = {
         accept[RightArrow]
-        if (at[Indentation.Indent]) blockExprOnIndent()
-        else if (catchSameLine && isCaseIntro()) autoPos(Term.PartialFunction(caseClauses()))
+        if (at[Indentation.Indent]) {
+          val body = blockExprOnIndent()
+          // spec: a leading infix line after the block continues the body
+          if (!at[InfixLF]) body
+          else exprAfterSimple(body, body.begIndex, allowRepeated = false)(BlockStat)
+        } else if (catchSameLine && isCaseIntro()) autoPos(Term.PartialFunction(caseClauses()))
         else if (forceSingleExpr) expr(location = BlockStat, allowRepeated = false)
         else blockOnOther()
       }

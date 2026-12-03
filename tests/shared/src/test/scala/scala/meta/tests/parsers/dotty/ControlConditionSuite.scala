@@ -4147,8 +4147,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (try foo {
-         |    z
-         |  } && w) 1 else 2) yield y
+         |    z && w
+         |  }) 1 else 2) yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4165,7 +4165,7 @@ class ControlConditionSuite extends BaseDottySuite {
             Enumerator.Generator(
               patvar("y"),
               tif(
-                Term.Try(tinfix(tapply(tname("foo"), blk(tname("z"))), "&&", tname("w")), Nil, None),
+                Term.Try(tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w")))), Nil, None),
                 int(1),
                 int(2),
               ),

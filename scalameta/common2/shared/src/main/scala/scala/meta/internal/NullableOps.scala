@@ -44,10 +44,13 @@ object NullableOps {
     @inline
     def ?::(elem: A): List[A] = if (elem eq null) obj else elem :: obj
 
+    @inline
+    final def findOrNull(pred: A => Boolean): A = findOr(pred, null)
+
     @inline @tailrec
-    final def findOrNull(pred: A => Boolean): A = obj match {
-      case head :: tail => if (pred(head)) head else tail.findOrNull(pred)
-      case _ => null
+    final def findOr(pred: A => Boolean, or: A): A = obj match {
+      case head :: tail => if (pred(head)) head else tail.findOr(pred, or)
+      case _ => or
     }
 
   }
