@@ -2672,7 +2672,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
 
   private def implicitClosure(location: Location): Term.Function = {
     val implicitPos = prevIndex
-    val paramName = termName()
+    val paramName = if (at[Underscore]) namePlaceholder() else termName()
     val paramTpt = getDeclTpeOpt(fullTypeOK = false)
     val mod = atPos(implicitPos)(Mod.Implicit())
     val param = autoEndPos(implicitPos)(Term.Param(mod :: Nil, paramName, paramTpt, None))
@@ -5182,7 +5182,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       case _: KwImplicit =>
         val implicitPos = currIndex
         next()
-        if (at[Ident] && !isSoftModifier(currIndex)) implicitClosure(BlockStat)
+        if (at[Underscore] || at[Ident] && !isSoftModifier(currIndex)) implicitClosure(BlockStat)
         else localDef(atPos(implicitPos)(Mod.Implicit()))
       case t if !isNonlocalModifier(t) && isDefIntro(currIndex) => localDef(null)
       case _ if isAtEndMarker() => endMarker()
