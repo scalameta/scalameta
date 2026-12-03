@@ -1340,13 +1340,15 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     if (force) Left(single :: Nil) else Right(single)
   }
 
-  private def makeTupleTerm(
-      single: Term => Either[List[Term], Term],
-  )(lpPos: Int, body: List[Term], rpPos: Int = prevIndex): Term =
-    makeTuple(lpPos, body, Lit.Unit(), Term.Tuple.apply, rpPos)(single)
+  private val tupleSingle: Term => Either[List[Term], Term] = getTupleSingleTerm(_)
 
-  private def makeTupleTerm(lpPos: Int, body: List[Term]): Term =
-    makeTupleTerm(getTupleSingleTerm(_))(lpPos, body)
+  /** parentheses bind a placeholder that they enclose */
+  private val tupleSingleInParens: Term => Either[List[Term], Term] =
+    x => getTupleSingleTerm(maybeAnonymousFunction(x))
+
+  private def makeTupleTerm(lpPos: Int, body: List[Term], rpPos: Int = prevIndex)(
+      single: Term => Either[List[Term], Term],
+  ): Term = makeTuple(lpPos, body, Lit.Unit(), Term.Tuple.apply, rpPos)(single)
 
   private def keepTupleType(single: Type): Boolean = single match {
     case _: Type.TypedParam => dialect.allowNamedTuples
@@ -1370,7 +1372,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     val maybeTupleArgs = inParensOnOpenOr(
       commaSeparated(expr(location = PostfixStat, allowRepeated = allowRepeated)),
     )(Nil)
-    makeTupleTerm(x => getTupleSingleTerm(maybeAnonymousFunction(x)))(lpPos, maybeTupleArgs)
+    makeTupleTerm(lpPos, maybeTupleArgs)(tupleSingleInParens)
   }
 
   /* -------- IDENTIFIERS AND LITERALS ------------------------------------------- */
@@ -3137,15 +3139,15 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   }
 
   /** only with a colon argument, `(a)` becomes `a`, with the comments around its parentheses */
-  private def getFewerBracesApplyOnOperandColon(lpPos: Int, args: List[Term])(implicit
-      location: Location,
-  ): Term = {
+  private def getFewerBracesApplyOnOperandColon(lpPos: Int, args: List[Term])(
+      single: Term => Either[List[Term], Term],
+  )(implicit location: Location): Term = {
     val rpPos = prevIndex
     val colonPos = currIndex
     val arg = getFewerBracesArgOnColon(okSingleLineLambda = true, location)
     if (arg eq null) null
     else {
-      val fun = makeTupleTerm(getTupleSingleTerm(_))(lpPos, args, rpPos)
+      val fun = makeTupleTerm(lpPos, args, rpPos)(single)
       getApplyOnColonArg(fun, lpPos, colonPos, arg)
     }
   }
@@ -3167,7 +3169,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       val args =
         if (isBrace) checkNoTripleDot(blockExprOnBrace(allowRepeated = true)) :: Nil
         else inParensOnOpenOr(argumentExprsInParens(PostfixStat))(Nil)
-      def getRest() = simpleExprRest(makeTupleTerm(lpPos, args), canApply = true, startPos = lpPos)
+      def getRest() =
+        simpleExprRest(makeTupleTerm(lpPos, args)(tupleSingle), canApply = true, startPos = lpPos)
       currToken match {
         case _: Dot | _: OpenDelim | _: Underscore => getRest()
         // see ArgumentExprs in:
@@ -3176,15 +3179,16 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
           getRest()
         case tok =>
           // spec: a colon argument applies to the expression in parentheses
-          val app = if (tok.is[Colon]) getFewerBracesApplyOnOperandColon(lpPos, args) else null
+          val app =
+            if (tok.is[Colon]) getFewerBracesApplyOnOperandColon(lpPos, args)(tupleSingle) else null
           if (app ne null) app
-          else makeTupleTerm { arg =>
+          else makeTupleTerm(lpPos, args) { arg =>
             val res = arg match {
               case _: Term.PartialFunction if isBrace => arg // leave `_` in `{ case … }` to the caller
               case _ => maybeAnonymousFunction(arg)
             }
             getTupleSingleTerm(res, !isBrace)
-          }(lpPos, args)
+          }
       }
     }
   }
