@@ -855,6 +855,24 @@ class TermSuite extends ParseSuite {
     ApplyInfix(Placeholder(), tname("fun"), Nil, List(tselect(Placeholder(), "bar"))),
   )))
 
+  test("anonymous-function-infix-paren-operand")(assertTerm("a + (_ + 1)")(
+    ApplyInfix(tname("a"), tname("+"), Nil, List(AnonymousFunction(tinfix(Placeholder(), "+", int(1))))),
+  ))
+
+  test("anonymous-function-infix-paren-operand-select") {
+    val code = "a + (_ + 1).foo"
+    val tree =
+      AnonymousFunction(tinfix(tname("a"), "+", tselect(tinfix(Placeholder(), "+", int(1)), "foo")))
+    assertTerm(code)(tree)
+  }
+
+  test("anonymous-function-infix-paren-operand-apply") {
+    val code = "a + (_ + 1)(2)"
+    val tree =
+      AnonymousFunction(tinfix(tname("a"), "+", tapply(tinfix(Placeholder(), "+", int(1)), int(2))))
+    assertTerm(code)(tree)
+  }
+
   // https://scala-lang.org/files/archive/spec/2.13/06-expressions.html#placeholder-syntax-for-anonymous-functions
   test("anonymous-function-spec-1")(
     assertTerm("_ + 1")(AnonymousFunction(ApplyInfix(Placeholder(), tname("+"), Nil, List(int(1))))),
