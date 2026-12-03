@@ -281,20 +281,19 @@ class TermSuite extends ParseSuite {
 
   test("{ implicit _ => () }") {
     val code = "{ implicit _ => () }"
-    val intercepted = intercept[ParseException](term(code))
-    assertNoDiff(intercepted.shortMessage, "expected start of definition")
+    assertTerm(code)(Block(Function(tparam(Mod.Implicit() :: Nil, "_") :: Nil, Lit.Unit()) :: Nil))
   }
 
   test("{ implicit _: Int => () }") {
     val code = "{ implicit _: Int => () }"
-    val intercepted = intercept[ParseException](term(code))
-    assertNoDiff(intercepted.shortMessage, "expected start of definition")
+    assertTerm(code)(Block(
+      Function(tparam(Mod.Implicit() :: Nil, "_", "Int") :: Nil, Lit.Unit()) :: Nil,
+    ))
   }
 
   test("f(implicit _ => ())") {
     val code = "f(implicit _ => ())"
-    val intercepted = intercept[ParseException](term(code))
-    assertNoDiff(intercepted.shortMessage, "`identifier` expected but `_` found")
+    assertTerm(code)(tapply(tname("f"), Function(tparam(Mod.Implicit() :: Nil, "_") :: Nil, Lit.Unit())))
   }
 
   test("1 match { case 1 => true }")(
