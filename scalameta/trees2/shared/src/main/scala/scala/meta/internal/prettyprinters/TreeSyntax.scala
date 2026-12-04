@@ -78,10 +78,9 @@ object TreeSyntax {
     def p(og: TreeSyntacticGroup, t: Tree, force: Boolean = false) = parens(og, s(t), force)
 
     // the expression goes on after the tree, so a comment that ends its line needs the parens
-    private def pContinued(og: TreeSyntacticGroup, t: Tree) = {
-      val commentHasNewlines = ownEndComments(t).nnHas(c => c.hasNewlinesAfter || c.hasNewlines)
-      p(og, t, force = commentHasNewlines && sameInParens(t))
-    }
+    private def pContinued(og: TreeSyntacticGroup, t: Tree) = p(og, t, force = forcesParens(t))
+    private def forcesParens(t: Tree) = ownEndComments(t)
+      .nnHas(c => c.hasNewlinesAfter || c.hasNewlines) && sameInParens(t)
 
     // in scala 3, the type must start on the same line as the colon
     private def pAfterColon(og: TreeSyntacticGroup, t: Tree) =
@@ -506,7 +505,14 @@ object TreeSyntax {
       case t: Type.Or => s(Type.ApplyInfix(t.lhs, Type.Name("|"), t.rhs))
       case t: Type.Refine =>
         val res = s(t.tpe.map(tpe => s(p(WithTyp, tpe), " ")).getOrElse(s("")), t.body)
-        val blank = hasBlankBegComment(t.body) || t.tpe.isDefined && hasBlankEndComment(t.tpe.get)
+        // a blank line between the type and the body would end the refinement
+        val blank = t.tpe match {
+          // in delimiters, or if parens split comments, only a blank line in a comment counts
+          case Some(tpe) => (hasBlankAroundBegComment(t.body) || hasBlankAmongEndComment(tpe)) &&
+            (nlEndsStatIn(t) && !splitsComments(t) || hasBlankBegComment(t.body) ||
+              hasBlankEndComment(tpe))
+          case None => hasBlankBegComment(t.body)
+        }
         val out = ownParens(t, t.tpe.getOrElse(t.body), res, blank)
         m(RefineTyp, out)
       case t: Type.Existential => m(Typ, s(p(AnyInfixTyp, t.tpe), " ", kw("forSome"), " ", t.body))
@@ -1151,26 +1157,37 @@ object TreeSyntax {
       }
     }
 
+    /** @param textOnly count only a blank line inside a comment's text */
     private def printInfix(
         t: Member.Infix,
         sg: TreeSyntacticGroup,
         enclosed: TreeSyntacticGroup,
         rest: Show.Result,
+        textOnly: Boolean = false,
     ): Show.Result = {
+      val hasBlank: Tree.Comments => Boolean = if (textOnly) hasBlankLine else hasBlankAmong
       val opBeg = ownBegComments(t.op)
-      val opBlank = opBeg.nnHas(hasBlankLine) || hasBlankEndComment(t.op) ||
-        hasBlankBegComment(t.arg)
+      val opBlank = opBeg.nnHas(hasBlank) || ownEndComments(t.op).nnHas(hasBlank) ||
+        ownBegComments(t.arg).nnHas(hasBlank)
       // an operator may start a line after the lhs, so its comments need no parens
       if (dialect.allowInfixOperatorAfterNL && !opBlank &&
         (t.op.is[Quasi] || t.op.value.isIdentSymbolicNonBackquotedInfixOperator) &&
-        !hasBlankEndComment(t.lhs)) m(sg, s(p(sg, t.lhs), rest))
+        !ownEndComments(t.lhs).nnHas(hasBlank)) m(sg, s(p(sg, t.lhs), rest))
       else {
-        // without leading operators, only the parens continue the infix at the operator
-        val res = s(pContinued(sg, t.lhs), rest)
         val needParens = (opBlank || opBeg.nnHas(_.hasNewlinesBeforeOrAfter)) &&
           (opBlank && t.parent.is[Term.AnonymousFunction] || sameInParens(t))
-        val out = ownParens(t, t.lhs, res, needParens)
-        m(if (needParens) enclosed else sg, out)
+        val forceLhs = forcesParens(t.lhs)
+        // if parens split comments, or in a parent's delimiters, only a comment's text counts
+        if (!textOnly &&
+          (needParens && splitsComments(t) || forceLhs && splitsBegComments(t.lhs) ||
+            (needParens || forceLhs) && !nlEndsStatIn(t)))
+          printInfix(t, sg, enclosed, rest, textOnly = true)
+        else {
+          // without leading operators, only the parens continue the infix at the operator
+          val res = s(p(sg, t.lhs, force = forceLhs), rest)
+          val out = ownParens(t, t.lhs, res, needParens)
+          m(if (needParens) enclosed else sg, out)
+        }
       }
     }
 
@@ -1349,10 +1366,14 @@ object TreeSyntax {
     def hasBreaksAroundEndComments(tree: Tree): Boolean = ownEndComments(tree)
       .nnHas(_.hasNewlinesBeforeOrAfter)
     def hasBlankBegComment(tree: Tree): Boolean = ownBegComments(tree).nnHas(hasBlankLine)
+    def hasBlankAroundBegComment(tree: Tree): Boolean = ownBegComments(tree).nnHas(hasBlankAround)
     def hasBlankEndComment(tree: Tree): Boolean = ownEndComments(tree).nnHas(hasBlankLine)
     def hasBlankEndComment(trees: Seq[Tree]): Boolean = trees.nonEmpty &&
       hasBlankEndComment(trees.last)
-    def hasBlankComment(tree: Tree): Boolean = hasBlankBegComment(tree) || hasBlankEndComment(tree)
+    def hasBlankAroundEndComment(tree: Tree): Boolean = ownEndComments(tree).nnHas(hasBlankAround)
+    def hasBlankAmongEndComment(tree: Tree): Boolean = ownEndComments(tree).nnHas(hasBlankAmong)
+    def hasBlankComment(tree: Tree): Boolean = hasBlankAroundBegComment(tree) ||
+      hasBlankAroundEndComment(tree)
 
     def hasComments(tree: Tree): Boolean = comments && tree.hasComments
     def hasComments(trees: Iterable[Tree]): Boolean = comments && trees.exists(_.hasComments)
@@ -1507,11 +1528,57 @@ object TreeSyntax {
 
   private def hasBlankLine(c: Tree.Comments): Boolean = c.values
     .exists(_.parts.exists(_.value.hasBlankLine))
+  private def hasBlankAmong(c: Tree.Comments): Boolean = c.values
+    .exists(x => x.hasBlankAfter || x.parts.exists(_.value.hasBlankLine))
+  private def hasBlankAround(c: Tree.Comments): Boolean = c.hasBlankBefore || hasBlankAmong(c)
+
+  private val sharesBegComment: Tree => Boolean =
+    x => x.begComment.isDefined && (ownBegComments(x) eq null)
+
+  /** true if parens split the leading comments that the tree shares with its parent and a child */
+  private def splitsBegComments(t: Tree): Boolean = sharesBegComment(t) &&
+    t.hasChild(sharesBegComment)
+
+  /**
+   * true if parens split the tree's leading comments, or, with `ownParens`, the end comments that
+   * the tree shares with its last child
+   */
+  private def splitsComments(t: Tree): Boolean = splitsBegComments(t) || {
+    val x = t.lastChild
+    (x ne null) && x.endComment.isDefined && (ownEndComments(x) eq null)
+  }
+
+  @tailrec
+  private def nlEndsStatIn(t: Tree, p: Tree): Boolean = p match {
+    // we print only a lambda's body, and may drop the parens of an infix's argument
+    case _: Member.Infix | _: Term.AnonymousFunction | _: Type.AnonymousLambda => p.parent match {
+        case Some(pp) => nlEndsStatIn(p, pp)
+        case _ => true
+      }
+    case _: Member.ArgClause => p.parent match {
+        case Some(pp: Member.Infix) => nlEndsStatIn(p, pp)
+        case _ => false
+      }
+    case _: Member.Tuple => false
+    case x: Term.If => x.cond ne t
+    case x: Term.While => x.expr ne t
+    case x: Case => x.body eq t // a newline between `case` and `=>` ends no statement
+    case _ => true
+  }
+
+  private def nlEndsStatIn(t: Tree): Boolean = t.parent match {
+    case Some(p) => nlEndsStatIn(t, p)
+    case _ => true
+  }
 
   /** false if parens change the tree */
   private def sameInParens(tree: Tree): Boolean = tree.parent match {
     case Some(x: Term.ApplyType) if x.parent.is[Pat.Extract] => false
-    case _ => !PlaceholderChecks.hasPlaceholder(tree, includeArg = false)
+    case Some(_: Type.AnonymousLambda) => true
+    case _ => tree match {
+        case t: Type => !PlaceholderChecks.hasAnonymousParam(t, includeArg = false)
+        case _ => !PlaceholderChecks.hasPlaceholder(tree, includeArg = false)
+      }
   }
 
   private def ownBegComments(tree: Tree): Tree.Comments = ownComments(tree)(_.begComment)
