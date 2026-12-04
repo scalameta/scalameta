@@ -8218,4 +8218,208 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |""".stripMargin,
   )
 
+  occurrences(
+    "the bound of a wildcard in a declared type",
+    """|object e109 {
+       |  type T = Int
+       |  val x = ""
+       |  def a: List[_ >: String] = ???
+       |  def b: List[_ <: Int] = ???
+       |  val c: Seq[_ <: Int] = ???
+       |  def d(y: List[_ <: Int]) = 1
+       |  type F = List[_ <: Int]
+       |  def g: Map[_ >: Null <: AnyRef, Int] = ???
+       |  def h: List[_ <: List[Int]] = ???
+       |  def i: List[_ <: Seq[_ <: Int]] = ???
+       |  def j: List[_ <: e109.T] = ???
+       |  def k: List[_ <: x.type] = ???
+       |  def l: List[_ <: T] = ???
+       |  def m[A]: List[_ <: A] = ???
+       |  def n: List[? >: String] = ???
+       |}
+       |""".stripMargin,
+    """|[0:7..0:11): e109 <= _empty_/e109.
+       |[1:7..1:8): T <= _empty_/e109.T#
+       |[1:11..1:14): Int => scala/Int#
+       |[2:6..2:7): x <= _empty_/e109.x.
+       |[3:6..3:7): a <= _empty_/e109.a().
+       |[3:9..3:13): List => scala/package.List#
+       |[3:14..3:15): _ <= local0
+       |[3:29..3:32): ??? => scala/Predef.`???`().
+       |[4:6..4:7): b <= _empty_/e109.b().
+       |[4:9..4:13): List => scala/package.List#
+       |[4:14..4:15): _ <= local1
+       |[4:26..4:29): ??? => scala/Predef.`???`().
+       |[5:6..5:7): c <= _empty_/e109.c.
+       |[5:9..5:12): Seq => scala/package.Seq#
+       |[5:13..5:14): _ <= local2
+       |[5:25..5:28): ??? => scala/Predef.`???`().
+       |[6:6..6:7): d <= _empty_/e109.d().
+       |[6:8..6:9): y <= _empty_/e109.d().(y)
+       |[6:11..6:15): List => scala/package.List#
+       |[6:16..6:17): _ <= local3
+       |[7:7..7:8): F <= _empty_/e109.F#
+       |[7:11..7:15): List => scala/package.List#
+       |[7:16..7:17): _ <= local4
+       |[8:6..8:7): g <= _empty_/e109.g().
+       |[8:9..8:12): Map => scala/Predef.Map#
+       |[8:13..8:14): _ <= local5
+       |[8:34..8:37): Int => scala/Int#
+       |[8:41..8:44): ??? => scala/Predef.`???`().
+       |[9:6..9:7): h <= _empty_/e109.h().
+       |[9:9..9:13): List => scala/package.List#
+       |[9:14..9:15): _ <= local6
+       |[9:32..9:35): ??? => scala/Predef.`???`().
+       |[10:6..10:7): i <= _empty_/e109.i().
+       |[10:9..10:13): List => scala/package.List#
+       |[10:14..10:15): _ <= local7
+       |[10:23..10:24): _ <= local8
+       |[10:36..10:39): ??? => scala/Predef.`???`().
+       |[11:6..11:7): j <= _empty_/e109.j().
+       |[11:9..11:13): List => scala/package.List#
+       |[11:14..11:15): _ <= local9
+       |[11:19..11:23): e109 => _empty_/e109.
+       |[11:24..11:25): T => _empty_/e109.T#
+       |[11:29..11:32): ??? => scala/Predef.`???`().
+       |[12:6..12:7): k <= _empty_/e109.k().
+       |[12:9..12:13): List => scala/package.List#
+       |[12:14..12:15): _ <= local10
+       |[12:29..12:32): ??? => scala/Predef.`???`().
+       |[13:6..13:7): l <= _empty_/e109.l().
+       |[13:9..13:13): List => scala/package.List#
+       |[13:14..13:15): _ <= local11
+       |[13:24..13:27): ??? => scala/Predef.`???`().
+       |[14:6..14:7): m <= _empty_/e109.m().
+       |[14:8..14:9): A <= _empty_/e109.m().[A]
+       |[14:12..14:16): List => scala/package.List#
+       |[14:17..14:18): _ <= local12
+       |[14:22..14:23): A => _empty_/e109.m().[A]
+       |[14:27..14:30): ??? => scala/Predef.`???`().
+       |[15:6..15:7): n <= _empty_/e109.n().
+       |[15:9..15:13): List => scala/package.List#
+       |[15:14..15:15): ? <= local13
+       |[15:29..15:32): ??? => scala/Predef.`???`().
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "the bound of a wildcard in an expression, a parent, a refinement and a self type",
+    """|object e110 {
+       |  val a = (x: Seq[_ <: Int]) => 1
+       |  val b = Option.empty[List[_ <: Int]]
+       |  def c(x: Any) = x.isInstanceOf[List[_ <: Int]]
+       |  def d: AnyRef { def g: List[_ <: Int] } = ???
+       |  class C extends java.util.ArrayList[List[_ <: Int]]
+       |  trait S { self: List[_ <: Int] => }
+       |  def e: List[U] forSome { type U <: Seq[_ <: Int] } = ???
+       |}
+       |""".stripMargin,
+    """|[0:7..0:11): e110 <= _empty_/e110.
+       |[1:6..1:7): a <= _empty_/e110.a.
+       |[1:11..1:12): x <= local0
+       |[1:14..1:17): Seq => scala/package.Seq#
+       |[1:18..1:19): _ <= local1
+       |[2:6..2:7): b <= _empty_/e110.b.
+       |[2:10..2:16): Option => scala/Option.
+       |[2:17..2:22): empty => scala/Option.empty().
+       |[2:23..2:27): List => scala/package.List#
+       |[2:28..2:29): _ <= local2
+       |[3:6..3:7): c <= _empty_/e110.c().
+       |[3:8..3:9): x <= _empty_/e110.c().(x)
+       |[3:11..3:14): Any => scala/Any#
+       |[3:18..3:19): x => _empty_/e110.c().(x)
+       |[3:20..3:32): isInstanceOf => scala/Any#isInstanceOf().
+       |[3:33..3:37): List => scala/package.List#
+       |[3:38..3:39): _ <= local3
+       |[4:6..4:7): d <= _empty_/e110.d().
+       |[4:9..4:15): AnyRef => scala/AnyRef#
+       |[4:22..4:23): g <= local4
+       |[4:25..4:29): List => scala/package.List#
+       |[4:30..4:31): _ <= local5
+       |[4:44..4:47): ??? => scala/Predef.`???`().
+       |[5:8..5:9): C <= _empty_/e110.C#
+       |[5:10..5:10):  <= _empty_/e110.C#`<init>`().
+       |[5:18..5:22): java => java/
+       |[5:23..5:27): util => java/util/
+       |[5:28..5:37): ArrayList => java/util/ArrayList#
+       |[5:38..5:42): List => scala/package.List#
+       |[5:43..5:44): _ <= local6
+       |[5:53..5:53):  => java/util/ArrayList#`<init>`(+1).
+       |[6:8..6:9): S <= _empty_/e110.S#
+       |[6:12..6:16): self <= local8
+       |[6:18..6:22): List => scala/package.List#
+       |[6:23..6:24): _ <= local7
+       |[6:28..6:31): Int => scala/Int#
+       |[7:6..7:7): e <= _empty_/e110.e().
+       |[7:9..7:13): List => scala/package.List#
+       |[7:14..7:15): U => local9
+       |[7:32..7:33): U <= local9
+       |[7:37..7:40): Seq => scala/package.Seq#
+       |[7:41..7:42): _ <= local10
+       |[7:46..7:49): Int => scala/Int#
+       |[7:55..7:58): ??? => scala/Predef.`???`().
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "the bound of a wildcard: a forSome, a renamed qualifier, a wildcard; in a type parameter",
+    """|object e111 {
+       |  import scala.collection.{mutable => mu}
+       |  def a: List[_ <: Seq[U] forSome { type U <: Int }] = ???
+       |  def b: List[_ <: mu.Set[Int]] = ???
+       |  def c: Seq[_ <: Option[_]] = ???
+       |  class D[T <: List[_ <: Int]]
+       |}
+       |""".stripMargin,
+    """|[0:7..0:11): e111 <= _empty_/e111.
+       |[1:9..1:14): scala => scala/
+       |[1:15..1:25): collection => scala/collection/
+       |[1:27..1:34): mutable => scala/collection/mutable/
+       |[2:6..2:7): a <= _empty_/e111.a().
+       |[2:9..2:13): List => scala/package.List#
+       |[2:14..2:15): _ <= local0
+       |[2:23..2:24): U => local1
+       |[2:41..2:42): U <= local1
+       |[2:46..2:49): Int => scala/Int#
+       |[2:55..2:58): ??? => scala/Predef.`???`().
+       |[3:6..3:7): b <= _empty_/e111.b().
+       |[3:9..3:13): List => scala/package.List#
+       |[3:14..3:15): _ <= local2
+       |[3:34..3:37): ??? => scala/Predef.`???`().
+       |[4:6..4:7): c <= _empty_/e111.c().
+       |[4:9..4:12): Seq => scala/package.Seq#
+       |[4:13..4:14): _ <= local3
+       |[4:25..4:26): _ <= local4
+       |[4:31..4:34): ??? => scala/Predef.`???`().
+       |[5:8..5:9): D <= _empty_/e111.D#
+       |[5:10..5:11): T <= _empty_/e111.D#[T]
+       |[5:15..5:19): List => scala/package.List#
+       |[5:20..5:21): _ <= local5
+       |[5:30..5:30):  <= _empty_/e111.D#`<init>`().
+       |""".stripMargin,
+  )
+
+  symbols(
+    "a written forSome in the bound of a wildcard",
+    """|object e112 {
+       |  def a: List[_ <: Seq[U] forSome { type U <: Int }] = ???
+       |}
+       |""".stripMargin,
+    """|_empty_/e112. => final object e112 extends AnyRef { +1 decls }
+       |  AnyRef => scala/AnyRef#
+       |_empty_/e112.a(). => method a: List[_] forSome { type _ <: Seq[U] forSome { type U <: Int } }
+       |  List => scala/package.List#
+       |  _ => local0
+       |  Seq => scala/package.Seq#
+       |  U => local1
+       |  Int => scala/Int#
+       |local0 => synthetic abstract type _ <: Seq[U] forSome { type U <: Int }
+       |  Seq => scala/package.Seq#
+       |  U => local1
+       |  Int => scala/Int#
+       |local1 => abstract type U <: Int
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
 }
