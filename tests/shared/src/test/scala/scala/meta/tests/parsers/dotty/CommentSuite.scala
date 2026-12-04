@@ -602,6 +602,43 @@ class CommentSuite extends BaseDottySuite {
     )
   }
 
+  test("anonymous type parameter in a type infix chain: DSLC after the operand, operator on the next line") {
+    val code =
+      """|type T = H[
+         |  G[F[_ op B // c
+         |  op2 C]]
+         |]
+         |""".stripMargin
+    checkComments(
+      code,
+      """|type T = H[
+         |  G[
+         |    F[
+         |      (_ op B // c
+         |      ) op2 C
+         |    ]
+         |  ]
+         |]
+         |""".stripMargin,
+      reprinted = Seq("end Type.AnonymousLambda, Type.ApplyInfix, Type.Name: // c"),
+    )("end Type.ApplyInfix, Type.Name: // c")
+  }
+
+  test("type lambda in parens: DSLC before an alphanumeric operator") {
+    val code =
+      """|type T = (*
+         |  // c
+         |  op B)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|type T = (*
+         |  // c
+         |  op B)
+         |""".stripMargin,
+    )("beg Type.Name: // c")
+  }
+
   test("lambda in parens: MLC with a blank line, leading operator on the next line") {
     val code =
       """|val g: Int => Int = (_
@@ -1054,6 +1091,28 @@ class CommentSuite extends BaseDottySuite {
          |
          |     y */""".stripMargin,
     )
+  }
+
+  test(
+    "infix in parens: MLC after the operand, then a blank line, leading operator on the next line",
+  ) {
+    val code =
+      """|def f = (
+         |  a
+         |  /* c */
+         |
+         |  + b
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = a
+         |  /* c */
+         |
+         |  + b
+         |""".stripMargin,
+      reprintError = "illegal start of definition `identifier`",
+    )("beg Term.Name: /* c */")
   }
 
   test("infix arg in parens: MLC with a blank line before the operand") {
