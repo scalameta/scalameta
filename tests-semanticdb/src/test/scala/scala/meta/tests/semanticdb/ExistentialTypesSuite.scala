@@ -8201,6 +8201,7 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[5:6..5:7): c <= _empty_/e107t#c().
        |[5:9..5:13): List => scala/package.List#
        |[5:14..5:15): ? <= local6
+       |[5:19..5:25): String => scala/Predef.String#
        |""".stripMargin,
   )
 
@@ -8245,35 +8246,46 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[3:6..3:7): a <= _empty_/e109.a().
        |[3:9..3:13): List => scala/package.List#
        |[3:14..3:15): _ <= local0
+       |[3:19..3:25): String => scala/Predef.String#
        |[3:29..3:32): ??? => scala/Predef.`???`().
        |[4:6..4:7): b <= _empty_/e109.b().
        |[4:9..4:13): List => scala/package.List#
        |[4:14..4:15): _ <= local1
+       |[4:19..4:22): Int => scala/Int#
        |[4:26..4:29): ??? => scala/Predef.`???`().
        |[5:6..5:7): c <= _empty_/e109.c.
        |[5:9..5:12): Seq => scala/package.Seq#
        |[5:13..5:14): _ <= local2
+       |[5:18..5:21): Int => scala/Int#
        |[5:25..5:28): ??? => scala/Predef.`???`().
        |[6:6..6:7): d <= _empty_/e109.d().
        |[6:8..6:9): y <= _empty_/e109.d().(y)
        |[6:11..6:15): List => scala/package.List#
        |[6:16..6:17): _ <= local3
+       |[6:21..6:24): Int => scala/Int#
        |[7:7..7:8): F <= _empty_/e109.F#
        |[7:11..7:15): List => scala/package.List#
        |[7:16..7:17): _ <= local4
+       |[7:21..7:24): Int => scala/Int#
        |[8:6..8:7): g <= _empty_/e109.g().
        |[8:9..8:12): Map => scala/Predef.Map#
        |[8:13..8:14): _ <= local5
+       |[8:18..8:22): Null => scala/Null#
+       |[8:26..8:32): AnyRef => scala/AnyRef#
        |[8:34..8:37): Int => scala/Int#
        |[8:41..8:44): ??? => scala/Predef.`???`().
        |[9:6..9:7): h <= _empty_/e109.h().
        |[9:9..9:13): List => scala/package.List#
        |[9:14..9:15): _ <= local6
+       |[9:19..9:23): List => scala/package.List#
+       |[9:24..9:27): Int => scala/Int#
        |[9:32..9:35): ??? => scala/Predef.`???`().
        |[10:6..10:7): i <= _empty_/e109.i().
        |[10:9..10:13): List => scala/package.List#
        |[10:14..10:15): _ <= local7
+       |[10:19..10:22): Seq => scala/package.Seq#
        |[10:23..10:24): _ <= local8
+       |[10:28..10:31): Int => scala/Int#
        |[10:36..10:39): ??? => scala/Predef.`???`().
        |[11:6..11:7): j <= _empty_/e109.j().
        |[11:9..11:13): List => scala/package.List#
@@ -8284,10 +8296,12 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[12:6..12:7): k <= _empty_/e109.k().
        |[12:9..12:13): List => scala/package.List#
        |[12:14..12:15): _ <= local10
+       |[12:19..12:20): x => _empty_/e109.x.
        |[12:29..12:32): ??? => scala/Predef.`???`().
        |[13:6..13:7): l <= _empty_/e109.l().
        |[13:9..13:13): List => scala/package.List#
        |[13:14..13:15): _ <= local11
+       |[13:19..13:20): T => _empty_/e109.T#
        |[13:24..13:27): ??? => scala/Predef.`???`().
        |[14:6..14:7): m <= _empty_/e109.m().
        |[14:8..14:9): A <= _empty_/e109.m().[A]
@@ -8298,6 +8312,7 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[15:6..15:7): n <= _empty_/e109.n().
        |[15:9..15:13): List => scala/package.List#
        |[15:14..15:15): ? <= local13
+       |[15:19..15:25): String => scala/Predef.String#
        |[15:29..15:32): ??? => scala/Predef.`???`().
        |""".stripMargin,
   )
@@ -8319,11 +8334,13 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[1:11..1:12): x <= local0
        |[1:14..1:17): Seq => scala/package.Seq#
        |[1:18..1:19): _ <= local1
+       |[1:23..1:26): Int => scala/Int#
        |[2:6..2:7): b <= _empty_/e110.b.
        |[2:10..2:16): Option => scala/Option.
        |[2:17..2:22): empty => scala/Option.empty().
        |[2:23..2:27): List => scala/package.List#
        |[2:28..2:29): _ <= local2
+       |[2:33..2:36): Int => scala/Int#
        |[3:6..3:7): c <= _empty_/e110.c().
        |[3:8..3:9): x <= _empty_/e110.c().(x)
        |[3:11..3:14): Any => scala/Any#
@@ -8331,11 +8348,13 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[3:20..3:32): isInstanceOf => scala/Any#isInstanceOf().
        |[3:33..3:37): List => scala/package.List#
        |[3:38..3:39): _ <= local3
+       |[3:43..3:46): Int => scala/Int#
        |[4:6..4:7): d <= _empty_/e110.d().
        |[4:9..4:15): AnyRef => scala/AnyRef#
        |[4:22..4:23): g <= local4
        |[4:25..4:29): List => scala/package.List#
        |[4:30..4:31): _ <= local5
+       |[4:35..4:38): Int => scala/Int#
        |[4:44..4:47): ??? => scala/Predef.`???`().
        |[5:8..5:9): C <= _empty_/e110.C#
        |[5:10..5:10):  <= _empty_/e110.C#`<init>`().
@@ -8344,6 +8363,7 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[5:28..5:37): ArrayList => java/util/ArrayList#
        |[5:38..5:42): List => scala/package.List#
        |[5:43..5:44): _ <= local6
+       |[5:48..5:51): Int => scala/Int#
        |[5:53..5:53):  => java/util/ArrayList#`<init>`(+1).
        |[6:8..6:9): S <= _empty_/e110.S#
        |[6:12..6:16): self <= local8
@@ -8378,6 +8398,7 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[2:6..2:7): a <= _empty_/e111.a().
        |[2:9..2:13): List => scala/package.List#
        |[2:14..2:15): _ <= local0
+       |[2:19..2:22): Seq => scala/package.Seq#
        |[2:23..2:24): U => local1
        |[2:41..2:42): U <= local1
        |[2:46..2:49): Int => scala/Int#
@@ -8385,16 +8406,21 @@ class ExistentialTypesSuite extends SemanticdbSuite with MetacpSnippets {
        |[3:6..3:7): b <= _empty_/e111.b().
        |[3:9..3:13): List => scala/package.List#
        |[3:14..3:15): _ <= local2
+       |[3:19..3:21): mu => scala/collection/mutable/
+       |[3:22..3:25): Set => scala/collection/mutable/Set#
+       |[3:26..3:29): Int => scala/Int#
        |[3:34..3:37): ??? => scala/Predef.`???`().
        |[4:6..4:7): c <= _empty_/e111.c().
        |[4:9..4:12): Seq => scala/package.Seq#
        |[4:13..4:14): _ <= local3
+       |[4:18..4:24): Option => scala/Option#
        |[4:25..4:26): _ <= local4
        |[4:31..4:34): ??? => scala/Predef.`???`().
        |[5:8..5:9): D <= _empty_/e111.D#
        |[5:10..5:11): T <= _empty_/e111.D#[T]
        |[5:15..5:19): List => scala/package.List#
        |[5:20..5:21): _ <= local5
+       |[5:25..5:28): Int => scala/Int#
        |[5:30..5:30):  <= _empty_/e111.D#`<init>`().
        |""".stripMargin,
   )

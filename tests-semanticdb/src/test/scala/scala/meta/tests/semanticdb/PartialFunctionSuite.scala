@@ -15520,6 +15520,8 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |[2:9..2:24): PartialFunction => scala/PartialFunction#
          |[2:25..2:29): List => scala/package.List#
          |[2:30..2:31): _ <= local13
+         |[2:35..2:39): Null => scala/Null#
+         |[2:43..2:49): AnyRef => scala/AnyRef#
          |[2:52..2:55): Int => scala/Int#
          |[3:4..3:61): (x: List[_ >: Null <: AnyRef]) => x match { case _ => 1 } <= local4
          |[3:5..3:6): x <= local12
@@ -15531,10 +15533,14 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |[4:6..4:7): b <= _empty_/t241.b.
          |[4:9..4:13): List => scala/package.List#
          |[4:14..4:15): _ <= local16
+         |[4:19..4:23): Null => scala/Null#
+         |[4:27..4:33): AnyRef => scala/AnyRef#
          |[4:38..4:41): Int => scala/Int#
          |[5:5..5:6): x <= local14
          |[5:8..5:12): List => scala/package.List#
          |[5:13..5:14): _ <= local15
+         |[5:18..5:22): Null => scala/Null#
+         |[5:26..5:32): AnyRef => scala/AnyRef#
          |[5:38..5:39): x => local14
          |[6:6..6:7): c <= _empty_/t241.c.
          |[6:9..6:24): PartialFunction => scala/PartialFunction#
@@ -15702,6 +15708,8 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |[2:9..2:24): PartialFunction => scala/PartialFunction#
          |[2:25..2:29): List => scala/package.List#
          |[2:30..2:31): _ <= local5
+         |[2:35..2:39): Null => scala/Null#
+         |[2:43..2:49): AnyRef => scala/AnyRef#
          |[2:52..2:55): Int => scala/Int#
          |[3:4..3:61): (x: List[_ >: Null <: AnyRef]) => x match { case _ => 1 } <= local4
          |[3:5..3:6): x <= local12
@@ -15709,10 +15717,14 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |[4:6..4:7): b <= _empty_/t241.b.
          |[4:9..4:13): List => scala/package.List#
          |[4:14..4:15): _ <= local15
+         |[4:19..4:23): Null => scala/Null#
+         |[4:27..4:33): AnyRef => scala/AnyRef#
          |[4:38..4:41): Int => scala/Int#
          |[5:5..5:6): x <= local13
          |[5:8..5:12): List => scala/package.List#
          |[5:13..5:14): _ <= local14
+         |[5:18..5:22): Null => scala/Null#
+         |[5:26..5:32): AnyRef => scala/AnyRef#
          |[5:38..5:39): x => local13
          |[6:6..6:7): c <= _empty_/t241.c.
          |[6:9..6:24): PartialFunction => scala/PartialFunction#
@@ -15886,6 +15898,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |[4:9..4:24): PartialFunction => scala/PartialFunction#
          |[4:25..4:29): List => scala/package.List#
          |[4:30..4:31): _ <= local22
+         |[4:35..4:38): Int => scala/Int#
          |[4:41..4:44): Int => scala/Int#
          |[4:48..4:96): (x: Seq[_ <: AnyVal]) => x match { case _ => 1 } <= local13
          |[4:49..4:50): x <= local21
@@ -15896,10 +15909,12 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |[5:6..5:7): d <= _empty_/t242.d.
          |[5:9..5:13): List => scala/package.List#
          |[5:14..5:15): _ <= local25
+         |[5:19..5:22): Int => scala/Int#
          |[5:27..5:30): Int => scala/Int#
          |[5:34..5:35): x <= local23
          |[5:37..5:40): Seq => scala/package.Seq#
          |[5:41..5:42): _ <= local24
+         |[5:46..5:52): AnyVal => scala/AnyVal#
          |[5:58..5:59): x => local23
          |[6:6..6:7): e <= _empty_/t242.e.
          |[6:9..6:24): PartialFunction => scala/PartialFunction#
@@ -16042,6 +16057,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |[4:9..4:24): PartialFunction => scala/PartialFunction#
          |[4:25..4:29): List => scala/package.List#
          |[4:30..4:31): _ <= local13
+         |[4:35..4:38): Int => scala/Int#
          |[4:41..4:44): Int => scala/Int#
          |[4:48..4:96): (x: Seq[_ <: AnyVal]) => x match { case _ => 1 } <= local12
          |[4:49..4:50): x <= local20
@@ -16049,10 +16065,12 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |[5:6..5:7): d <= _empty_/t242.d.
          |[5:9..5:13): List => scala/package.List#
          |[5:14..5:15): _ <= local23
+         |[5:19..5:22): Int => scala/Int#
          |[5:27..5:30): Int => scala/Int#
          |[5:34..5:35): x <= local21
          |[5:37..5:40): Seq => scala/package.Seq#
          |[5:41..5:42): _ <= local22
+         |[5:46..5:52): AnyVal => scala/AnyVal#
          |[5:58..5:59): x => local21
          |[6:6..6:7): e <= _empty_/t242.e.
          |[6:9..6:24): PartialFunction => scala/PartialFunction#

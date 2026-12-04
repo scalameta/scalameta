@@ -5856,6 +5856,7 @@ class SamLambdaSuite extends SemanticdbSuite {
        |[2:6..2:7): g <= _empty_/t96.g.
        |[2:9..2:10): G => _empty_/G#
        |[2:11..2:12): _ <= local3
+       |[2:16..2:19): Int => scala/Int#
        |[2:23..2:36): (x: Int) => x <= local0
        |[2:23..2:36): (x: Int) => x <= local1
        |[2:24..2:25): x <= local2
@@ -5880,6 +5881,7 @@ class SamLambdaSuite extends SemanticdbSuite {
        |[1:7..1:10): t96 <= _empty_/t96.
        |[2:6..2:7): g <= _empty_/t96.g.
        |[2:9..2:10): G => _empty_/G#
+       |[2:16..2:19): Int => scala/Int#
        |[2:23..2:36): (x: Int) => x <= local0
        |[2:24..2:25): x <= local2
        |[2:27..2:30): Int => scala/Int#
