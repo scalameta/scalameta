@@ -1790,6 +1790,12 @@ trait TextDocumentOps {
         }
 
         private def processMemberDef(gtree: g.MemberDef) = {
+          resolveAnnotation(gtree)
+          traverseAnnotations(gtree)
+          tryFindMtree(gtree)
+        }
+
+        private def resolveAnnotation(gtree: g.MemberDef): Unit = {
           // a macro annotation puts its expansion at the offset of the annotation
           val gpos = gtree.pos
           if (gpos.isDefined && !gpos.isRange) {
@@ -1803,8 +1809,6 @@ trait TextDocumentOps {
               case _ =>
             }
           }
-          traverseAnnotations(gtree)
-          tryFindMtree(gtree)
         }
 
         /* mark each refinement member that the subst copied with its original: the subst keeps the
@@ -2232,13 +2236,10 @@ trait TextDocumentOps {
             // mark it visited, or traversing the function would define the `_`
             else if (isVisited.add(p) && (findParamUnderscore(p) ne null)) saveUnderscore(p.symbol),
           )
-          t.body match {
-            /* skip the match of a pattern on the parameter.
-             * Its position can be the name after `yield`. */
-            case g.Match(sel: g.Typed, cases) if t.vparams.exists(_.symbol == sel.expr.symbol) =>
-              cases.foreach(traverse)
-            case body => traverse(body)
-          }
+          val gmatch = paramMatch(t)
+          /* skip the match of a pattern on the parameter.
+           * Its position can be the name after `yield`. */
+          if (null ne gmatch) gmatch.cases.foreach(traverse) else traverse(t.body)
           tryFindMtree(t)
         }
 
@@ -2526,11 +2527,6 @@ trait TextDocumentOps {
           else null
         }
 
-        private def hasInferredArgs(gt: g.TypeApply): Boolean = gt.args match {
-          case arg :: _ => !arg.pos.isRange
-          case _ => false
-        }
-
         private def typeApplyAt(gt: g.TypeApply, pos: s.Range): s.Synthetic = {
           val noApply = gt.fun match {
             case f: g.Apply =>
@@ -2587,7 +2583,8 @@ trait TextDocumentOps {
         private def cachedForOrOrig(gt: g.Tree): s.Tree = gt match {
           case t: g.ApplyToImplicitArgs => cachedForImplicitArgsOrOrig(t)
           case t: g.ApplyImplicitView => cachedForImplicitViewOrOrig(t)
-          case t: g.Apply if isForFun(t.fun) && (!isSourceFor(t.pos) || isRefutabilityCheck(t)) =>
+          case t: g.Apply
+              if isForFun(t.fun) && (!isSourceFor(posOf(t)) || isRefutabilityCheck(t)) =>
             cachedForApplyOrOrig(t)
           case _ => uncachedOrig(gt) // uncached: the traverser builds its own synthetic
         }
@@ -2608,7 +2605,7 @@ trait TextDocumentOps {
           // hide the implicit arguments of the check too
           case f: g.Apply if isRefutabilityCheck(f) =>
             cachedOrOrig(gt)(cached(f)(forRefutabilityCheckFun(f.fun)))
-          case f: g.Apply if isForFun(f.fun) && !isSourceFor(f.pos) =>
+          case f: g.Apply if isForFun(f.fun) && !isSourceFor(posOf(f)) =>
             cachedOrOrig(gt)(syn(getApplyToImplicitArgs(gt)))
           case _ => uncachedOrig(gt) // uncached, as above
         }
@@ -2620,7 +2617,7 @@ trait TextDocumentOps {
             val arg = t.args.onlyOrNull
             (null ne arg) && isForCall(arg)
           case t: g.ApplyToImplicitArgs => isForCall(t.fun)
-          case t: g.Apply => isForFun(t.fun) && !isSourceFor(t.pos) && !isRefutabilityCheck(t)
+          case t: g.Apply => isForFun(t.fun) && !isSourceFor(posOf(t)) && !isRefutabilityCheck(t)
           case _ => false
         }
 
@@ -2646,11 +2643,7 @@ trait TextDocumentOps {
           if ((null eq x) || x.range.nonEmpty) null
           else {
             // skip the match that scalac adds for a generator's pattern: its range spans the generator
-            val body = farg.body match {
-              case g.Match(sel: g.Typed, cd :: Nil)
-                  if farg.vparams.exists(_.symbol == sel.expr.symbol) => cd.body
-              case body => body
-            }
+            val body = forClosureBody(farg)
             val arg = s.FunctionTree(farg.vparams.map(toParamId), cachedForOrOrig(body))
             val st = s.ApplyTree(x.tree, List(arg))
             if (usePos) syn(srange(gt), st) else syn(st)
@@ -2700,7 +2693,9 @@ trait TextDocumentOps {
         })
 
         private def srange(gpos: gu.Position): s.Range = gpos.toSRange
-        private def srange(gt: g.Tree): s.Range = srange(gt.pos)
+        private def srange(gt: g.Tree): s.Range = srange(posOf(gt))
+
+        private def posOf(gt: g.Tree): gu.Position = gt.pos
       }
 
       def tryFindSynthetic(gtree: g.Tree): Unit = if (config.synthetics.isOn) {
@@ -2767,6 +2762,11 @@ trait TextDocumentOps {
     case _ => false
   }
 
+  private def hasInferredArgs(gt: g.TypeApply): Boolean = gt.args match {
+    case arg :: _ => !arg.pos.isRange
+    case _ => false
+  }
+
   private def isSyntheticForName(gt: g.Select): Boolean = isForName(gt.name) &&
     // the points of equal ranges may differ, as on a `Dynamic`; `==` also accepts offsets
     (gt.pos.sameRange(gt.qualifier.pos) || gt.pos == gt.qualifier.pos)
@@ -2827,6 +2827,28 @@ trait TextDocumentOps {
   private def isRefutabilityCheck(gt: g.Apply): Boolean = gt.args match {
     case (f: g.Function) :: Nil => isRefutabilityCheck(f)
     case _ => false
+  }
+
+  /** `f`'s body, if it is a match on `f`'s parameter, as a `for` adds for a pattern; or null */
+  private def paramMatch(f: g.Function): g.Match = f.body match {
+    case b: g.Match => b.selector match {
+        case sel: g.Typed if isParam(sel.expr.symbol, f.vparams) => b
+        case _ => null
+      }
+    case _ => null
+  }
+
+  @tailrec
+  private def isParam(gsym: g.Symbol, gparams: List[g.ValDef]): Boolean = gparams match {
+    case p :: rest => p.symbol == gsym || isParam(gsym, rest)
+    case _ => false
+  }
+
+  /** the body of a `for`'s closure, without the match of its pattern */
+  private def forClosureBody(f: g.Function): g.Tree = {
+    val b = paramMatch(f)
+    val c = if (null eq b) null else b.cases.onlyOrNull
+    if (null ne c) c.body else f.body
   }
 
   private def wrapAlternatives(name: String, alts: g.Symbol*): g.Symbol = {
