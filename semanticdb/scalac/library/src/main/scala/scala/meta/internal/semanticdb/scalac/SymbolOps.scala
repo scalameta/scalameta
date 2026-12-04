@@ -1,5 +1,6 @@
 package scala.meta.internal.semanticdb.scalac
 
+import scala.meta.internal.NullableOps.*
 import scala.meta.internal.scalacp.*
 import scala.meta.internal.semanticdb.Scala.*
 import scala.meta.internal.semanticdb.Scala.{Descriptor as d, Names as n}
@@ -749,24 +750,23 @@ trait SymbolOps {
             if (sym.isSynthetic) syntheticDepth += 1
           }
         // scalac desugars `val Some(a) = x` into `x match { case Some(a) => a }`, the pattern first
-        case t: g.Match => t.cases match {
-            case c :: Nil => c.body match {
-                case body: g.Ident =>
-                  val bsym = body.symbol
-                  val bpos = bsym.pos
-                  val spos = t.selector.pos
-                  if (c.pat.pos.includes(bpos) && spos.isDefined && bpos.start < spos.start) {
-                    soleVariables += bsym
-                    /* the value that a sole variable stands for counts as written at the variable, where scalac
-                     * puts the copies of its binder. We offer the value to both keys. */
-                    val value = bsym.patternValue(SourceIndex.this)
-                    val decls = declarationsOf(value)
-                    if (decls ne null) {
-                      add(decls, value, isPatternValue = true)
-                      add(declarationsOfImpl(bsym), value, isPatternValue = true)
-                    }
-                  }
-                case _ =>
+        case t: g.Match =>
+          val c = t.cases.onlyOrNull
+          if (null ne c) c.body match {
+            case body: g.Ident =>
+              val bsym = body.symbol
+              val bpos = bsym.pos
+              val spos = t.selector.pos
+              if (c.pat.pos.includes(bpos) && spos.isDefined && bpos.start < spos.start) {
+                soleVariables += bsym
+                /* the value that a sole variable stands for counts as written at the variable, where scalac
+                 * puts the copies of its binder. We offer the value to both keys. */
+                val value = bsym.patternValue(SourceIndex.this)
+                val decls = declarationsOf(value)
+                if (decls ne null) {
+                  add(decls, value, isPatternValue = true)
+                  add(declarationsOfImpl(bsym), value, isPatternValue = true)
+                }
               }
             case _ =>
           }
