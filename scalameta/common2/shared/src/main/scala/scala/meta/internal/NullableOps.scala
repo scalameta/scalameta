@@ -37,6 +37,8 @@ object NullableOps {
     def headOrNull: A = if (obj.isEmpty) null else obj.head
     @inline
     def lastOrNull: A = if (obj.isEmpty) null else obj.last
+    @inline
+    def onlyOrNull: A = if (obj.lengthCompare(1) != 0) null else obj.head
   }
 
   implicit class ExtensionList[A >: Null <: AnyRef](private val obj: List[A]) extends AnyVal {
