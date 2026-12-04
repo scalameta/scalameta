@@ -8,6 +8,7 @@ import scala.meta.internal.semanticdb as s
 import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.meta as m
+import scala.reflect.ClassTag
 import scala.reflect.internal.*
 import scala.reflect.internal.{Flags as gf, util as gu}
 import scala.tools.nsc.settings.ScalaVersion
@@ -209,12 +210,27 @@ trait TextDocumentOps {
           case _ => null
         }
       }
+      @tailrec
+      def mtreeOfAs[A >: Null <: AnyRef](mtree: m.Tree, offset: Int, atEnd: Boolean)(implicit
+          ctag: ClassTag[A],
+      ): A =
+        if (null eq mtree) null
+        else if (ctag.runtimeClass.isInstance(mtree)) mtree.asInstanceOf[A]
+        else mtree.parent match {
+          case Some(p) if (if (atEnd) p.pos.end else p.pos.start) == offset =>
+            mtreeOfAs[A](p, offset, atEnd)
+          case _ => null
+        }
       // the first non-null value of `f` on the trees that start at `offset`, innermost first
       def mstartOf[A >: Null <: AnyRef](offset: Int)(f: m.Tree => A): A =
         mtreeOf[A](mstart(offset), offset, atEnd = false)(f)
+      def mstartOfAs[A >: Null <: AnyRef: ClassTag](offset: Int): A =
+        mtreeOfAs[A](mstart(offset), offset, atEnd = false)
       // the first non-null value of `f` on the trees that end at `offset`, innermost first
       def mendOf[A >: Null <: AnyRef](offset: Int)(f: m.Tree => A): A =
         mtreeOf[A](mend(offset), offset, atEnd = true)(f)
+      def mendOfAs[A >: Null <: AnyRef: ClassTag](offset: Int): A =
+        mtreeOfAs[A](mend(offset), offset, atEnd = true)
       // the innermost tree that contains `offset`, or null
       def mtreeAt(offset: Int): m.Tree = {
         @tailrec
@@ -762,10 +778,7 @@ trait TextDocumentOps {
             }
           case _ => null
         }
-        private def msuperAt(end: Int): m.Term.Super = mendOf[m.Term.Super](end) {
-          case t: m.Term.Super => t
-          case _ => null
-        }
+        private def msuperAt(end: Int): m.Term.Super = mendOfAs[m.Term.Super](end)
         private val mvalPatVarAtStart: m.Tree => m.Pat.Var = {
           case t: m.Pat.Extract => if (IsOldBehaviourOnPats) null else extractVar(t)
           case _: m.Pat.ExtractInfix if IsOldBehaviourOnPats => null
@@ -2129,10 +2142,7 @@ trait TextDocumentOps {
 
           case t: g.ExistentialTypeTree =>
             if (t.pos.isDefined) {
-              val mtpe = mstartOf[m.Type.Existential](t.pos.start) {
-                case x: m.Type.Existential => x
-                case _ => null
-              }
+              val mtpe = mstartOfAs[m.Type.Existential](t.pos.start)
               if (mtpe ne null) tryFindDecls(mtpe.stats, t.whereClauses.map(_.symbol))
             }
             tryFindMtree(t)
@@ -2613,14 +2623,10 @@ trait TextDocumentOps {
         }
 
         // the outermost call of a `for` has the range of the `for`
-        private def isSourceFor(gpos: gu.Position): Boolean = gpos.isRange &&
-          (mstartOf[m.Term.ForClause](gpos.start) {
-            case t: m.Term.ForClause => t
-            case _ => null
-          } match {
-            case t: m.Term.ForClause => t.pos.end == gpos.end
-            case _ => false
-          })
+        private def isSourceFor(gpos: gu.Position): Boolean = gpos.isRange && {
+          val mtpe = mstartOfAs[m.Term.ForClause](gpos.start)
+          (null ne mtpe) && mtpe.pos.end == gpos.end
+        }
 
         // use it when we don't want to output the original in `synthetics`
         private def uncachedOrig(gt: g.Tree): s.Tree = srange(sourcePos(gt)).toSemanticOriginal
