@@ -68,22 +68,17 @@ trait TextDocumentOps {
 
     private def traverseUnvisited(gtree: g.Tree): Unit = {
       enter(gtree)
-      gtree.attachments.get(MacroExpansionTag) match {
-        case Some(att) => traverseExpandee(att.expandee)
-        case _ =>
-      }
-      val hasOriginal = traverseOriginal(gtree)
-      visit(gtree, hasOriginal)
+      val expandee = expansionOf(gtree)
+      if (null ne expandee) traverseExpandee(expandee)
+      visit(gtree, traverseOriginal(gtree))
       super.traverse(gtree)
       leave(gtree)
     }
 
     /** traverses the macro call whose whole expansion is `gtree`, then `gtree` */
     private def traverseExpandee(gtree: g.Tree): Unit = if (isVisited.add(gtree)) {
-      gtree.attachments.get(ExpansionOfTag) match {
-        case Some(att) => traverseExpandee(att.expandee)
-        case _ =>
-      }
+      val att = attachmentOf(gtree, ExpansionOfTag)
+      if (null ne att) traverseExpandee(att.expandee)
       traverseUnvisited(gtree)
     }
 
@@ -104,17 +99,15 @@ trait TextDocumentOps {
           }
         case t: g.TypeTreeWithDeferredRefCheck => traverse(t.check())
         // traverse the typed copy of an argument of a Java annotation
-        case t if (t.tpe eq null) && !t.attachments.isEmpty =>
-          t.attachments.get(TypedAnnotArgTag) match {
-            case Some(a) => traverse(a.tree)
-            case _ => return false
-          }
+        case t if t.tpe eq null =>
+          val att = attachmentOf(t, TypedAnnotArgTag)
+          if (null eq att) return false
+          traverse(att.tree)
         // traverse the empty call of `List.apply` that scalac replaced with this `Nil`
-        case t: g.Select if (t.symbol eq g.definitions.NilModule) && !t.attachments.isEmpty =>
-          t.attachments.get(EmptyListCallTag) match {
-            case Some(a) => traverse(a.call)
-            case _ => return false
-          }
+        case t: g.Select if t.symbol eq g.definitions.NilModule =>
+          val att = attachmentOf(t, EmptyListCallTag)
+          if (null eq att) return false
+          traverse(att.call)
         case _ => return false
       }
       true
@@ -463,8 +456,10 @@ trait TextDocumentOps {
         private case class Rename(gtree: g.Tree, name: g.Name, start: Int, target: g.Symbol)
         // for each template, the getters with a tree in its body
         private val ggetterTrees = mutable.HashMap.empty[g.Template, Set[g.Symbol]]
-        private val grenameBindings = unit.body.attachments.get(RenameBindingsTag)
-          .getOrElse(NoRenames).byStart
+        private val grenameBindings = {
+          val att = attachmentOf(unit.body, RenameBindingsTag)
+          if (null ne att) att.byStart else NoRenames.byStart
+        }
 
         /** a parameter of a named argument, and the rank of the application that passes it */
         private final class NamedParam(var gparam: g.Symbol = null, var rank: Int = -1) {
@@ -525,10 +520,10 @@ trait TextDocumentOps {
         }
         @tailrec
         private def isMacroCallAt(gpoint: Int, gtrees: List[g.Tree]): Boolean = gtrees match {
-          case gtree :: rest => gtree.attachments.get(MacroExpansionTag) match {
-              case Some(att) if att.expandee.pos.pointOrElse(-1) == gpoint => true
-              case _ => isMacroCallAt(gpoint, rest)
-            }
+          case gtree :: rest =>
+            val expandee = expansionOf(gtree)
+            (null ne expandee) && expandee.pos.pointOrElse(-1) == gpoint ||
+            isMacroCallAt(gpoint, rest)
           case _ => false
         }
         private def trySymbolDefinition(gsym: g.Symbol): Unit = {
@@ -1945,20 +1940,21 @@ trait TextDocumentOps {
         }
 
         // traverse the recorded right side of `gsym` if scalac dropped its definition
-        private def tryRecoverValDefRhs(gsym: g.Symbol): Boolean =
-          gsym.attachments.get(ValDefRhsTag) match {
-            case Some(r) if !isVisited(r.tree) && !isDefinedInBlock(gsym, genclosing) =>
-              val savedEnclosing = genclosing
-              val savedRenames = grenames
-              try traverse(r.tree)
-              catch {
-                case NonFatal(_) =>
-                  genclosing = savedEnclosing
-                  grenames = savedRenames
-              }
-              true
-            case _ => false
+        private def tryRecoverValDefRhs(gsym: g.Symbol): Boolean = {
+          val r = attachmentOf(gsym, ValDefRhsTag)
+          val ok = (null ne r) && !isVisited(r.tree) && !isDefinedInBlock(gsym, genclosing)
+          if (ok) {
+            val savedEnclosing = genclosing
+            val savedRenames = grenames
+            try traverse(r.tree)
+            catch {
+              case NonFatal(_) =>
+                genclosing = savedEnclosing
+                grenames = savedRenames
+            }
           }
+          ok
+        }
 
         @tailrec
         private def isDefinedInBlock(gsym: g.Symbol, gtrees: List[g.Tree]): Boolean = gtrees match {
@@ -2215,10 +2211,8 @@ trait TextDocumentOps {
             case _ :: (gapply: g.Apply) :: _ => forMethod(gapply.fun)
             case _ => null
           }
-          t.attachments.get[global.SAMFunction] match {
-            case Some(sam) if !isExpansion(t.pos) => addSamOccurrence(t, sam, gfor ne null)
-            case _ =>
-          }
+          val sam = attachmentOf(t, SAMFunctionTag)
+          if ((null ne sam) && !isExpansion(t.pos)) addSamOccurrence(t, sam, gfor ne null)
           // the parameter of a guard repeats that of its generator, which defines the `_`
           val isGuard = (gfor ne null) && gfor.name == g.nme.withFilter
           // a for matches the parameter of its closure on the pattern
