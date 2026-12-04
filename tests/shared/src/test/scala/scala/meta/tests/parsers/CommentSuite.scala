@@ -1170,21 +1170,12 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = a op
+         |  def f = (a op
          |    /* c */
          |
-         |    b
+         |    b)
          |}
          |""".stripMargin,
-      reprinted = Seq("end Defn.Def: /* c */"),
-      twice =
-        """|object A {
-           |  def f = a op
-           |  /* c */
-           |
-           |  b
-           |}
-           |""".stripMargin,
     )("beg Term.ArgClause, Term.Name: /* c */")
   }
 
@@ -1202,13 +1193,12 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  type T = A op
+         |  type T = (A op
          |    /* c */
          |
-         |    B
+         |    B)
          |}
          |""".stripMargin,
-      reprintError = "expected but",
     )("beg Type.Name: /* c */")
   }
 
@@ -1226,19 +1216,11 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = a // c
+         |  def f = (a // c
          |
-         |    + b
+         |  ) + b
          |}
          |""".stripMargin,
-      reprinted = Seq("end Defn.Def, Term.Name: // c"),
-      twice =
-        """|object A {
-           |  def f = a // c
-           |
-           |  +b
-           |}
-           |""".stripMargin,
     )("end Term.Name: // c")
   }
 
@@ -1397,21 +1379,13 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = a op
+         |  def f = a op (
          |    /* c */
          |
          |    b
+         |  )
          |}
          |""".stripMargin,
-      reprinted = Seq("end Defn.Def: /* c */"),
-      twice =
-        """|object A {
-           |  def f = a op
-           |  /* c */
-           |
-           |  b
-           |}
-           |""".stripMargin,
     )("beg Term.Name: /* c */")
   }
 
@@ -1596,25 +1570,15 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = foo
+         |  def f = foo(
          |    /* c */
          |
          |    {
          |      z
          |    }
+         |  )
          |}
          |""".stripMargin,
-      reprinted = Seq("end Defn.Def: /* c */"),
-      twice =
-        """|object A {
-           |  def f = foo
-           |  /* c */
-           |
-           |  {
-           |    z
-           |  }
-           |}
-           |""".stripMargin,
     )("beg Term.Block: /* c */")
   }
 
@@ -1808,25 +1772,14 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  type T = A
+         |  type T = (A
          |
          |    /* c */
          |    {
          |      def g: Int
-         |    }
+         |    })
          |}
          |""".stripMargin,
-      reprinted = Seq("beg Term.Block: /* c */"),
-      twice =
-        """|object A {
-           |  type T = A
-           |
-           |  /* c */
-           |  {
-           |    def g: Int
-           |  }
-           |}
-           |""".stripMargin,
     )("beg Stat.Block: /* c */")
   }
 
