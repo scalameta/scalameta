@@ -614,13 +614,12 @@ class CommentSuite extends BaseDottySuite {
       """|type T = H[
          |  G[
          |    F[
-         |      (_ op B // c
-         |      ) op2 C
+         |      _ op B // c
+         |        op2 C
          |    ]
          |  ]
          |]
          |""".stripMargin,
-      reprinted = Seq("end Type.AnonymousLambda, Type.ApplyInfix, Type.Name: // c"),
     )("end Type.ApplyInfix, Type.Name: // c")
   }
 
@@ -1106,12 +1105,11 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f = a
+      """|def f = (a
          |  /* c */
          |
-         |  + b
+         |  + b)
          |""".stripMargin,
-      reprintError = "illegal start of definition `identifier`",
     )("beg Term.Name: /* c */")
   }
 
