@@ -294,10 +294,10 @@ trait TextDocumentOps {
           // a parameter of a `for` has no lambda in the source
           case _: m.Enumerator if !isPlaceholder => null
           case t: m.Term.AnonymousFunction if isPlaceholder => t
-          case t: m.Term.Function if (t.paramClause.values match {
-                case p :: Nil => p.contains(point)
-                case _ => false
-              }) => t
+          case t: m.Term.Function if {
+                val p = t.paramClause.values.onlyOrNull
+                (null ne p) && p.contains(point)
+              } => t
           case t => iter(t.parentOrNull, isPlaceholder)
         }
         val mtree = mtrees.mbefore(point)
@@ -765,10 +765,7 @@ trait TextDocumentOps {
         private def mclassOfAt(offset: Int): m.Type = mstartOf[m.Type](offset) {
           case t: m.Term.ApplyType => t.fun match {
               case fun: m.Term.Name if fun.value == Symbols.ClassOfLabel =>
-                t.targClause.values match {
-                  case mtpe :: Nil => mtpe
-                  case _ => null
-                }
+                t.targClause.values.onlyOrNull
               case _ => null
             }
           case _ => null
@@ -2597,11 +2594,12 @@ trait TextDocumentOps {
         private def cachedForApplyOrOrig(gt: g.Apply): s.Tree =
           cachedOrOrig(gt)(forApply(gt, usePos = false))
         // build a view of a desugared call inside, and leave any other view ranged
-        private def cachedForImplicitViewOrOrig(gt: g.ApplyImplicitView): s.Tree = gt.args match {
-          case arg :: Nil =>
+        private def cachedForImplicitViewOrOrig(gt: g.ApplyImplicitView): s.Tree = {
+          val arg = gt.args.onlyOrNull
+          if (null ne arg) {
             val res = cachedForOrOrig(arg)
             if (isForCall(arg)) cachedOrOrig(gt)(syn(getApplyImplicitView(gt, res))) else res
-          case _ => uncachedOrig(gt) // uncached, as above
+          } else uncachedOrig(gt) // uncached, as above
         }
         private def cachedForImplicitArgsOrOrig(gt: g.ApplyToImplicitArgs): s.Tree = gt.fun match {
           case f: g.ApplyImplicitView =>
@@ -2618,10 +2616,9 @@ trait TextDocumentOps {
         // a call that a `for` adds, except the check and a source `for`, or a view of such a call
         @tailrec
         private def isForCall(gt: g.Tree): Boolean = gt match {
-          case t: g.ApplyImplicitView => t.args match {
-              case arg :: Nil => isForCall(arg)
-              case _ => false
-            }
+          case t: g.ApplyImplicitView =>
+            val arg = t.args.onlyOrNull
+            (null ne arg) && isForCall(arg)
           case t: g.ApplyToImplicitArgs => isForCall(t.fun)
           case t: g.Apply => isForFun(t.fun) && !isSourceFor(t.pos) && !isRefutabilityCheck(t)
           case _ => false
@@ -2781,15 +2778,12 @@ trait TextDocumentOps {
   @tailrec
   private def liftedPos(gt: g.Tree, toUnion: gu.Position): gu.Position = gt match {
     case t: g.ApplyToImplicitArgs => liftedPos(t.fun, toUnion)
-    case t: g.ApplyImplicitView => t.args match {
-        case arg :: Nil => liftedPos(arg, toUnion)
-        case _ => gu.NoPosition
-      }
+    case t: g.ApplyImplicitView =>
+      val arg = t.args.onlyOrNull
+      if (null ne arg) liftedPos(arg, toUnion) else gu.NoPosition
     case t: g.Apply if t.pos.isRange =>
-      t.args match {
-        case arg :: Nil if !arg.pos.isRange => liftedPos(arg, toUnion.union(t.pos))
-        case _ => gu.NoPosition
-      }
+      val arg = t.args.onlyOrNull
+      if ((null ne arg) && !arg.pos.isRange) liftedPos(arg, toUnion.union(t.pos)) else gu.NoPosition
     case t: g.Literal if !t.pos.isRange =>
       t match {
         case OriginalTreeOf(original) => liftedPos(original, toUnion)
