@@ -1403,6 +1403,16 @@ trait TextDocumentOps {
           mbounds.lo.foreach(tryFindType(_, gbounds.lo))
           mbounds.hi.foreach(tryFindType(_, gbounds.hi))
         }
+        // scalac keeps the bounds of a wildcard untyped in the original of its type
+        private val tryFindWildcardBounds: g.MemberDef => Unit = {
+          case t: g.TypeDef => t.rhs match {
+              case b: g.TypeBoundsTree if !(b.lo.isEmpty && b.hi.isEmpty) && t.pos.isDefined =>
+                val mtpe = mstartOfAs[m.Type.Wildcard](t.pos.start)
+                if (mtpe ne null) tryFindBounds(mtpe.bounds, t.symbol.info.bounds)
+              case _ =>
+            }
+          case _ =>
+        }
         @tailrec
         private def tryFindParents(
             mtpe: m.Type,
@@ -1925,12 +1935,13 @@ trait TextDocumentOps {
           }
         }
         override protected def leave(gtree: g.Tree): Unit = {
-          genclosing = genclosing.drop(1)
-          grenames = leaveRenames(grenames, gtree)
           gtree match {
             case t: g.Template => ggetterTrees -= t
+            case t: g.ExistentialTypeTree => t.whereClauses.foreach(tryFindWildcardBounds)
             case _ =>
           }
+          genclosing = genclosing.drop(1)
+          grenames = leaveRenames(grenames, gtree)
         }
 
         // traverse the recorded right side of `gsym` if scalac dropped its definition

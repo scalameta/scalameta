@@ -117,7 +117,9 @@ class Issue1583Suite extends SemanticdbSuite {
        |[2:6..2:7): b <= _empty_/O.b().
        |[2:9..2:12): Map => scala/Predef.Map#
        |[2:13..2:14): _ <= local1
+       |[2:18..2:24): AnyRef => scala/AnyRef#
        |[2:26..2:27): _ <= local2
+       |[2:31..2:35): Null => scala/Null#
        |[2:39..2:42): ??? => scala/Predef.`???`().
        |""".stripMargin,
   )
