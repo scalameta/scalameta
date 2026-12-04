@@ -2,8 +2,8 @@ package scala.meta.internal.semanticdb.scalac
 
 import scala.annotation.tailrec
 import scala.collection.mutable
-import scala.reflect.classTag
 import scala.reflect.internal.Mode
+import scala.reflect.{ClassTag, classTag}
 import scala.util.control.NonFatal
 
 trait TyperOps {
@@ -20,11 +20,26 @@ trait TyperOps {
   private[meta] final class TypedAnnotArg(val tree: Tree)
   private[scalac] val TypedAnnotArgTag = classTag[TypedAnnotArg]
 
-  /** the macro call whose whole expansion is the macro call with this attachment */
+  /** on a macro call that is the whole expansion of another macro call, the other call */
   private[meta] final class ExpansionOf(val expandee: Tree)
   private[scalac] val ExpansionOfTag = classTag[ExpansionOf]
 
   private[scalac] val MacroExpansionTag = classTag[MacroExpansionAttachment]
+  private[scalac] val SAMFunctionTag = classTag[SAMFunction]
+
+  private[scalac] def expandeeOf(tree: Tree): Tree = {
+    val att = attachmentOf(tree, MacroExpansionTag)
+    if (null eq att) null else att.expandee
+  }
+
+  private[scalac] def attachmentOf[A >: Null](attachable: g.Attachable, ctag: ClassTag[A]): A = {
+    val atts = attachable.attachments
+    if (atts.isEmpty) null
+    else atts.get(ctag) match {
+      case Some(att) => att
+      case _ => null
+    }
+  }
 
   /** the empty call of `List.apply` that typer replaced with the `Nil` that has this attachment */
   private[meta] final class EmptyListCall(val call: Tree)
@@ -133,11 +148,9 @@ trait TyperOps {
               case _ =>
             }
           case _ => typer.context.tree match {
-              case ann: Apply if !ann.attachments.isEmpty =>
-                ann.attachments.get(AnnotArgsTag) match {
-                  case Some(args) => args.record(tree)
-                  case _ =>
-                }
+              case ann: Apply =>
+                val args = attachmentOf(ann, AnnotArgsTag)
+                if (null ne args) args.record(tree)
               case _ =>
             }
         }
@@ -147,16 +160,13 @@ trait TyperOps {
      * attaches the outer call to a macro call that is its whole expansion. When scalac expands the
      * macro call, it replaces the `MacroExpansionAttachment` that names the outer call
      */
-    private def recordExpansionOf(tree: Tree): Unit = {
-      val atts = tree.attachments
-      try if (!atts.isEmpty && treeInfo.isMacroApplication(tree))
-          atts.get(MacroExpansionTag) match {
-            case Some(att) if att.expandee ne tree =>
-              tree.updateAttachment(new ExpansionOf(att.expandee))(ExpansionOfTag)
-            case _ =>
-          }
+    private def recordExpansionOf(tree: Tree): Unit =
+      try if (!tree.attachments.isEmpty && treeInfo.isMacroApplication(tree)) {
+          val expandee = expandeeOf(tree)
+          if ((null ne expandee) && (tree ne expandee)) tree
+            .updateAttachment(new ExpansionOf(expandee))(ExpansionOfTag)
+        }
       catch { case ex if NonFatal(ex) => }
-    }
 
     /** the last typed tree whose symbol is named `apply`, such as the function of a call */
     private var lastApply: Tree = null
@@ -208,14 +218,16 @@ trait TyperOps {
     private def updateLastBody(body: Tree): Unit = if (body ne lastBody) {
       bindings = // do this first, in case it throws
         if (body eq EmptyTree) NoRenames // never attach to a shared tree
-        else body.attachments.get(RenameBindingsTag) match {
-          case Some(b) => b
-          case _ =>
+        else {
+          val renames = attachmentOf(body, RenameBindingsTag)
+          if (null ne renames) renames
+          else {
             val b =
               try scanRenames(body)
               catch { case ex if NonFatal(ex) => NoRenames }
             body.updateAttachment(b)(RenameBindingsTag)
             b
+          }
         }
       lastBody = body
     }

@@ -10,10 +10,10 @@ import java.nio.CharBuffer
 import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.meta as m
-import scala.reflect.NameTransformer
 import scala.reflect.internal.util.{NoSourceFile as GNoSourceFile, SourceFile as GSourceFile}
 import scala.reflect.internal.{Chars, Flags as gf}
 import scala.reflect.io.AbstractFile
+import scala.reflect.{NameTransformer, classTag}
 import scala.tools.nsc.backend.jvm.GenBCode
 import scala.tools.nsc.interactive.Global as InteractiveGlobal
 import scala.util.control.NonFatal
@@ -643,14 +643,14 @@ trait SymbolOps {
 
   // a symbol that differs from `original` only in what the subst of a `forSome` rebuild replaced
   private final class RebuildCopyOf(val original: g.Symbol)
+  private final val RebuildCopyOfTag = classTag[RebuildCopyOf]
 
-  private[scalac] def getRebuildCopyOf(sym: g.Symbol): g.Symbol =
-    sym.attachments.get[RebuildCopyOf] match {
-      case Some(copy) => copy.original
-      case _ => g.NoSymbol
-    }
+  private[scalac] def getRebuildCopyOf(sym: g.Symbol): g.Symbol = {
+    val att = attachmentOf(sym, RebuildCopyOfTag)
+    if (null ne att) att.original else g.NoSymbol
+  }
 
-  private[scalac] def hasRebuildCopyOf(sym: g.Symbol): Boolean = sym.hasAttachment[RebuildCopyOf]
+  private[scalac] def hasRebuildCopyOf(sym: g.Symbol): Boolean = sym.hasAttachment(RebuildCopyOfTag)
   private[scalac] def setRebuildCopyOf(sym: g.Symbol, orig: g.Symbol): Unit =
     if (sym ne orig) sym.updateAttachment(new RebuildCopyOf(orig))
 

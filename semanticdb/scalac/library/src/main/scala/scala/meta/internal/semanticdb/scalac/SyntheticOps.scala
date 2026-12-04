@@ -24,15 +24,15 @@ trait SyntheticOps {
       case gTree: g.Literal => toTree(gTree.value)
       case AssignOrNamedArg(lhs, rhs) => s
           .AssignTree(lhs = lhs.toSemanticTree, rhs = rhs.toSemanticTree)
-      case gTree: g.Typed => gTree.attachments.get(MacroExpansionTag) match {
-          case Some(att) => s.MacroExpansionTree(
-              beforeExpansion =
-                if (att.expandee.pos.isRange) att.expandee.toSemanticOriginal
-                else att.expandee.toSemanticTree,
-              tpe = gTree.tpt.tpe.toSemanticTpe,
-            )
-          case _ => s.NoTree
-        }
+      case gTree: g.Typed =>
+        val att = attachmentOf(gTree, MacroExpansionTag)
+        if (null ne att) s.MacroExpansionTree(
+          beforeExpansion =
+            if (att.expandee.pos.isRange) att.expandee.toSemanticOriginal
+            else att.expandee.toSemanticTree,
+          tpe = gTree.tpt.tpe.toSemanticTpe,
+        )
+        else s.NoTree
       case _ => s.NoTree
     }
 
