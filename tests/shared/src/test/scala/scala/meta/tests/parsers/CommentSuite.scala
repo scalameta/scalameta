@@ -1156,6 +1156,265 @@ class CommentSuite extends ParseSuite {
     )
   }
 
+  test("infix in parens: MLC on the line after a trailing operator, then a blank line") {
+    val code =
+      """|object A {
+         |  def f = (
+         |    a op
+         |    /* c */
+         |
+         |    b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = a op
+         |    /* c */
+         |
+         |    b
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Defn.Def: /* c */"),
+      twice =
+        """|object A {
+           |  def f = a op
+           |  /* c */
+           |
+           |  b
+           |}
+           |""".stripMargin,
+    )("beg Term.ArgClause, Term.Name: /* c */")
+  }
+
+  test("type infix in parens: MLC on the line after the operator, then a blank line") {
+    val code =
+      """|object A {
+         |  type T = (
+         |    A op
+         |    /* c */
+         |
+         |    B
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = A op
+         |    /* c */
+         |
+         |    B
+         |}
+         |""".stripMargin,
+      reprintError = "expected but",
+    )("beg Type.Name: /* c */")
+  }
+
+  test("infix in parens: DSLC after the operand, then a blank line, leading operator on the next line, Scala213Source3") {
+    implicit val dialect: Dialect = dialects.Scala213Source3
+    val code =
+      """|object A {
+         |  def f = (
+         |    a // c
+         |
+         |    + b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = a // c
+         |
+         |    + b
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Defn.Def, Term.Name: // c"),
+      twice =
+        """|object A {
+           |  def f = a // c
+           |
+           |  +b
+           |}
+           |""".stripMargin,
+    )("end Term.Name: // c")
+  }
+
+  test("infix in args: MLC on the line after a trailing operator, then a blank line") {
+    val code =
+      """|object A {
+         |  def f = foo(
+         |    a op
+         |    /* c */
+         |
+         |    b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = foo(
+         |    a op
+         |      /* c */
+         |
+         |      b
+         |  )
+         |}
+         |""".stripMargin,
+    )("beg Term.ArgClause, Term.Name: /* c */")
+  }
+
+  test(
+    "placeholder lambda in args: DSLC before it, MLC after a trailing operator, then a blank line",
+  ) {
+    val code =
+      """|object A {
+         |  def f = foo(
+         |    // d
+         |    _ op
+         |    /* c */
+         |
+         |    b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = foo(
+         |    // d
+         |    _ op
+         |      /* c */
+         |
+         |      b
+         |  )
+         |}
+         |""".stripMargin,
+    )(
+      "beg Term.AnonymousFunction, Term.ApplyInfix, Term.Placeholder: // d",
+      "beg Term.ArgClause, Term.Name: /* c */",
+    )
+  }
+
+  test("function type in brackets, a type infix as its parameter: DSLC before it, MLC after the operator, then a blank line") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    // d
+         |    A op
+         |    /* c */
+         |
+         |    B => C
+         |  ]
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = F[
+         |    // d
+         |    A op
+         |      /* c */
+         |
+         |      B => C
+         |  ]
+         |}
+         |""".stripMargin,
+    )(
+      "beg Type.Function, Type.FuncParamClause, Type.ApplyInfix, Type.Name: // d",
+      "beg Type.Name: /* c */",
+    )
+  }
+
+  test("infix in args: MLC after a trailing operator, then a blank line, DSLC after the argument") {
+    val code =
+      """|object A {
+         |  def f = foo(
+         |    a op
+         |    /* c */
+         |
+         |    b // e
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = foo(
+         |    a op
+         |      /* c */
+         |
+         |      b // e
+         |  )
+         |}
+         |""".stripMargin,
+    )(
+      "end Term.ApplyInfix, Term.ArgClause, Term.Name: // e",
+      "beg Term.ArgClause, Term.Name: /* c */",
+    )
+  }
+
+  test("infix in args: DSLC before it, DSLC after a selection lhs, then a blank line, leading operator, Scala213Source3") {
+    implicit val dialect: Dialect = dialects.Scala213Source3
+    val code =
+      """|object A {
+         |  def f = foo(
+         |    // d
+         |    x.y // c
+         |
+         |    + b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = foo(
+         |    // d
+         |    x.y // c
+         |
+         |      + b
+         |  )
+         |}
+         |""".stripMargin,
+    )("beg Term.ApplyInfix, Term.Select, Term.Name: // d", "end Term.Select, Term.Name: // c")
+  }
+
+  test("infix arg in parens: MLC, then a blank line before the operand") {
+    val code =
+      """|object A {
+         |  def f = (
+         |    a op (
+         |    /* c */
+         |
+         |    b)
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = a op
+         |    /* c */
+         |
+         |    b
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Defn.Def: /* c */"),
+      twice =
+        """|object A {
+           |  def f = a op
+           |  /* c */
+           |
+           |  b
+           |}
+           |""".stripMargin,
+    )("beg Term.Name: /* c */")
+  }
+
   test("infix arg in parens: MLC with a blank line after the operand, leading operator after the parens, Scala213Source3") {
     implicit val dialect: Dialect = dialects.Scala213Source3
     val code =
@@ -1322,6 +1581,41 @@ class CommentSuite extends ParseSuite {
          |
          |       y */""".stripMargin,
     )
+  }
+
+  test("apply with a block in parens: MLC, then a blank line before the brace") {
+    val code =
+      """|object A {
+         |  def f = foo(
+         |    /* c */
+         |
+         |    { z }
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = foo
+         |    /* c */
+         |
+         |    {
+         |      z
+         |    }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Defn.Def: /* c */"),
+      twice =
+        """|object A {
+           |  def f = foo
+           |  /* c */
+           |
+           |  {
+           |    z
+           |  }
+           |}
+           |""".stripMargin,
+    )("beg Term.Block: /* c */")
   }
 
   test("apply with a block in parens: MLC with a blank line after the brace, at the end") {
@@ -1498,6 +1792,67 @@ class CommentSuite extends ParseSuite {
          |
          |       y */""".stripMargin,
     )
+  }
+
+  test("refinement in parens: a blank line, MLC, brace on the next line") {
+    val code =
+      """|object A {
+         |  type T = (
+         |    A
+         |
+         |    /* c */
+         |    { def g: Int }
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = A
+         |
+         |    /* c */
+         |    {
+         |      def g: Int
+         |    }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("beg Term.Block: /* c */"),
+      twice =
+        """|object A {
+           |  type T = A
+           |
+           |  /* c */
+           |  {
+           |    def g: Int
+           |  }
+           |}
+           |""".stripMargin,
+    )("beg Stat.Block: /* c */")
+  }
+
+  test("pattern infix: MLC on the line after the operator, then a blank line") {
+    val code =
+      """|object A {
+         |  def f = x match { case
+         |    a op
+         |    /* c */
+         |
+         |    b
+         |  => }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = x match {
+         |    case a op
+         |      /* c */
+         |
+         |      b =>
+         |  }
+         |}
+         |""".stripMargin,
+    )("beg Pat.ArgClause, Pat.Var, Term.Name: /* c */")
   }
 
   test("pattern infix: MLC with a blank line, operator on the next line") {
