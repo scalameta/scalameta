@@ -2990,8 +2990,22 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[2:106..2:112): Option => *.apply[Int]
        |  apply => scala/Option.apply().
        |  Int => scala/Int#
-       |[3:126..3:135): Option(1) => *.<?>
-       |   =>
+       |[3:51..3:74): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma104/O.f().(evidence$2)
+       |[3:76..3:82): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[3:87..3:90): "a" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[3:100..3:106): Option => *.apply
+       |  apply => scala/Option.apply().
+       |[3:116..3:144): for (y <- Option(1)) yield y => orig(Option(1)).map[Int]({(y) => orig(y)})
+       |  map => scala/Option#map().
+       |  Int => scala/Int#
+       |  y => local1
+       |[3:126..3:132): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
        |""".stripMargin,
   )
 
@@ -3019,6 +3033,24 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[1:149..1:155): Option => *.apply[Int]
        |  apply => scala/Option.apply().
        |  Int => scala/Int#
+       |[2:37..2:62): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:93..2:116): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma105/B#f().(evidence$2)
+       |[2:118..2:124): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:129..2:132): "a" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[2:142..2:148): Option => *.apply
+       |  apply => scala/Option.apply().
+       |[2:158..2:186): for (y <- Option(1)) yield y => orig(Option(1)).map[Int]({(y) => orig(y)})
+       |  map => scala/Option#map().
+       |  Int => scala/Int#
+       |  y => local1
+       |[2:168..2:174): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
        |""".stripMargin,
   )
 
@@ -3029,7 +3061,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |object B { val v = implicitly[Ordering[Int]]; def f[T: Ordering](x: T) = implicitly[Ordering[T]] }
        |object P { val v = implicitly[Ordering[Int]]; def f[T: Ordering](x: T) = implicitly[Ordering[T]] }
        |""".stripMargin,
-    """|[3:19..3:44): implicitly[Ordering[Int]] => *(Int)
+    """|[2:19..2:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:73..2:96): implicitly[Ordering[T]] => *(evidence$1)
+       |  evidence$1 => ma106/B.f().(evidence$1)
+       |[3:19..3:44): implicitly[Ordering[Int]] => *(Int)
        |  Int => scala/math/Ordering.Int.
        |[3:73..3:96): implicitly[Ordering[T]] => *(evidence$2)
        |  evidence$2 => ma106/P.f().(evidence$2)
@@ -3046,6 +3082,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|[2:10..2:35): implicitly[Ordering[Int]] => *(Int)
        |  Int => scala/math/Ordering.Int.
+       |[3:30..3:55): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
 
@@ -3057,6 +3095,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|[1:37..1:60): implicitly[Ordering[T]] => *(evidence$1)
        |  evidence$1 => ma108/P#f().(evidence$1)
+       |[2:58..2:81): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma108/C#f().(evidence$2)
        |""".stripMargin,
   )
 
@@ -3068,6 +3108,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|[1:37..1:60): implicitly[Ordering[T]] => *(evidence$1)
        |  evidence$1 => ma111/P#f().(evidence$1)
+       |[2:64..2:87): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma111/C#f$impl().(evidence$2)
        |""".stripMargin,
   )
 
@@ -3098,6 +3140,9 @@ class MacroAnnotationSuite extends SemanticdbSuite {
     """|[2:26..2:32): Option => *.apply[Int]
        |  apply => scala/Option.apply().
        |  Int => scala/Int#
+       |[3:46..3:52): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
        |""".stripMargin,
   )
 
@@ -3124,6 +3169,26 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |  apply => scala/Option.apply().
        |  Int => scala/Int#
        |[1:85..1:91): Option => *.apply[Tuple2[Int, Int]]
+       |  apply => scala/Option.apply().
+       |  Tuple2 => scala/Tuple2#
+       |  Int => scala/Int#
+       |[2:37..2:131): for (a <- Option(1); b <- Option(2) if a > b; c = a + b; (d, e) <- Option((1, 2))) yield c + d => orig(Option(1)).flatMap[Int]({(a) => orig(Option(2)).withFilter({(b) => orig(a > b)}).map[Tuple2[Int, Int]]({(b) => orig(c = a + b)}).flatMap[Int]({(x$4) => orig(Option((1, 2))).map[Int]({(x$3) => orig(c + d)})})})
+       |  flatMap => scala/Option#flatMap().
+       |  Int => scala/Int#
+       |  a => local7
+       |  withFilter => scala/Option#withFilter().
+       |  b => local8
+       |  map => scala/Option#WithFilter#map().
+       |  Tuple2 => scala/Tuple2#
+       |  x$4 => local9
+       |  x$3 => local10
+       |[2:47..2:53): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:63..2:69): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:104..2:110): Option => *.apply[Tuple2[Int, Int]]
        |  apply => scala/Option.apply().
        |  Tuple2 => scala/Tuple2#
        |  Int => scala/Int#
@@ -3169,6 +3234,38 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |  augmentString => scala/Predef.augmentString().
        |[2:269..2:277): new C(1) => *(Int)
        |  Int => scala/math/Ordering.Int.
+       |[3:103..3:104): 1 => Predef.ArrowAssoc[Int](*)
+       |  Predef => scala/Predef.
+       |  ArrowAssoc => scala/Predef.ArrowAssoc().
+       |  Int => scala/Int#
+       |[3:103..3:107): 1 -> => *[String]
+       |  String => java/lang/String#
+       |[3:113..3:126): 1 +: Array(2) => *((`macro-expandee` : ClassTag[Int]))
+       |  ClassTag => scala/reflect/ClassTag#
+       |  Int => scala/Int#
+       |[3:115..3:126): +: Array(2) => *[Int]
+       |  Int => scala/Int#
+       |[3:118..3:123): Array => *.apply
+       |  apply => scala/Array.apply(+5).
+       |[3:118..3:126): Array(2) => intArrayOps(*)
+       |  intArrayOps => scala/Predef.intArrayOps().
+       |[3:128..3:131): arr => *.update
+       |  update => scala/Array#update().
+       |[3:128..3:131): arr => *.apply
+       |  apply => scala/Array#apply().
+       |[3:147..3:153): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[3:167..3:178): "a": String => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[3:189..3:213): implicitly[Numeric[Int]] => *(IntIsIntegral)
+       |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+       |[3:221..3:246): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:258..3:277): if (c) "a" else "b" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[3:288..3:296): new C(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
 
@@ -3180,6 +3277,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|[1:18..1:62): example.ExpansionSynthetics.implicitParam(1) => *(Int)
        |  Int => scala/math/Ordering.Int.
+       |[2:37..2:81): example.ExpansionSynthetics.implicitParam(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
 
@@ -3190,7 +3289,9 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |@example.KeepClass class B
        |object P { val v = implicitly[Ordering[Int]] }
        |""".stripMargin,
-    """|[3:19..3:44): implicitly[Ordering[Int]] => *(Int)
+    """|[1:19..1:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:19..3:44): implicitly[Ordering[Int]] => *(Int)
        |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
@@ -3233,8 +3334,37 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Predef => scala/Predef.
          |  ArrowAssoc => scala/Predef.ArrowAssoc().
          |  Int => scala/Int#
-         |[2:177..2:183): j("a") => Integer2int(*)
+         |[2:166..2:167): m => *.update
+         |  update => scala/collection/mutable/MapLike#update().
+         |[2:166..2:167): m => *.apply
+         |  apply => scala/collection/MapLike#apply().
+         |[2:177..2:178): j => *.update
+         |  update => scala/collection/mutable/MapLike#update().
+         |[2:177..2:178): j => *.apply
+         |  apply => scala/collection/MapLike#apply().
+         |[2:177..2:188): j("a") += 1 => int2Integer(*)
+         |  int2Integer => scala/Predef.int2Integer().
+         |[2:177..2:188): j("a") += 1 => Integer2int(*)
          |  Integer2int => scala/Predef.Integer2int().
+         |[2:190..2:196): s.trim => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:204..2:210): (1, 2) => Predef.ArrowAssoc[Tuple2[Int, Int]](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:204..2:213): (1, 2) -> => *[Int]
+         |  Int => scala/Int#
+         |[2:218..2:223): 2 * 3 => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[2:233..2:234): k => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[2:243..2:253): (i + 1) -> => *[String]
+         |  String => java/lang/String#
+         |[2:244..2:249): i + 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:147..1:148): m => *.update
@@ -3268,8 +3398,37 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Predef => scala/Predef.
          |  ArrowAssoc => scala/Predef.ArrowAssoc().
          |  Int => scala/Int#
-         |[2:177..2:183): j("a") => Integer2int(*)
+         |[2:166..2:167): m => *.update
+         |  update => scala/collection/mutable/MapOps#update().
+         |[2:166..2:167): m => *.apply
+         |  apply => scala/collection/MapOps#apply().
+         |[2:177..2:178): j => *.update
+         |  update => scala/collection/mutable/MapOps#update().
+         |[2:177..2:178): j => *.apply
+         |  apply => scala/collection/MapOps#apply().
+         |[2:177..2:188): j("a") += 1 => int2Integer(*)
+         |  int2Integer => scala/Predef.int2Integer().
+         |[2:177..2:188): j("a") += 1 => Integer2int(*)
          |  Integer2int => scala/Predef.Integer2int().
+         |[2:190..2:196): s.trim => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:204..2:210): (1, 2) => Predef.ArrowAssoc[Tuple2[Int, Int]](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:204..2:213): (1, 2) -> => *[Int]
+         |  Int => scala/Int#
+         |[2:218..2:223): 2 * 3 => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[2:233..2:234): k => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[2:243..2:253): (i + 1) -> => *[String]
+         |  String => java/lang/String#
+         |[2:244..2:249): i + 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
          |""".stripMargin,
   )
 
@@ -3296,6 +3455,18 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/Tuple3.apply().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
+         |[2:37..2:84): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]], List[Tuple2[Int, Tuple2[Int, Int]]]]({(x) => orig((b, c) = (x, x))})(List.canBuildFrom[Tuple2[Int, Tuple2[Int, Int]]]).map[Int, List[Int]]({(x$6) => orig(b + c)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local4
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  x$6 => local5
+         |[2:47..2:51): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:18..1:65): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]]]({(x) => orig((b, c) = (x, x))}).map[Int]({(x$3) => orig(b + c)})
@@ -3311,6 +3482,15 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/Tuple3.apply().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
+         |[2:37..2:84): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]]]({(x) => orig((b, c) = (x, x))}).map[Int]({(x$6) => orig(b + c)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local4
+         |  x$6 => local5
+         |[2:47..2:51): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
          |""".stripMargin,
   )
 
@@ -3323,6 +3503,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
     """|[1:18..1:74): example.ExpansionSynthetics.implicitParam(Option(1).get) => *(Int)
        |  Int => scala/math/Ordering.Int.
        |[1:60..1:66): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:37..2:93): example.ExpansionSynthetics.implicitParam(Option(1).get) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:79..2:85): Option => *.apply[Int]
        |  apply => scala/Option.apply().
        |  Int => scala/Int#
        |""".stripMargin,
@@ -3347,6 +3532,12 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:58..1:62): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[2:64..2:68): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:77..2:81): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:24..1:30): (a, b) => *.apply[Int, Int]
@@ -3359,6 +3550,12 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/Tuple2.apply().
          |  Int => scala/Int#
          |[1:58..1:62): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:64..2:68): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:77..2:81): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
          |""".stripMargin,
@@ -3384,6 +3581,15 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
          |[1:70..1:81): List(x).sum => *[Int]
          |  Int => scala/Int#
+         |[2:75..2:80): s"$x" => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:89..2:93): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:89..2:100): List(x).sum => *(IntIsIntegral)
+         |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+         |[2:89..2:100): List(x).sum => *[Int]
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:26..1:26):  => *.apply
@@ -3396,6 +3602,13 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:70..1:81): List(x).sum => *(IntIsIntegral)
          |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
          |[1:70..1:81): List(x).sum => *[Int]
+         |  Int => scala/Int#
+         |[2:89..2:93): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:89..2:100): List(x).sum => *(IntIsIntegral)
+         |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+         |[2:89..2:100): List(x).sum => *[Int]
          |  Int => scala/Int#
          |""".stripMargin,
   )
@@ -3445,6 +3658,44 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:218..1:224): Option => *.apply[Int]
          |  apply => scala/Option.apply().
          |  Int => scala/Int#
+         |[2:67..2:110): for (a <- xs if a > 0; b <- ys) yield a + b => orig(xs).withFilter({(a) => orig(a > 0)}).flatMap[Int, List[Int]]({(a) => orig(ys).map[Int, List[Int]]({(b) => orig(a + b)})(List.canBuildFrom[Int])})(List.canBuildFrom[Int])
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  a => local11
+         |  flatMap => scala/collection/generic/FilterMonadic#flatMap().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  map => scala/collection/immutable/List#map().
+         |  b => local12
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:135..2:183): for (x <- xs if x > 0; y = x; z = y) yield y + z => orig(xs).withFilter({(x) => orig(x > 0)}).map[Tuple3[Int, Int, Int], List[Tuple3[Int, Int, Int]]]({(x) => orig(y = x; z = y)})(List.canBuildFrom[Tuple3[Int, Int, Int]]).map[Int, List[Int]]({(x$4) => orig(y + z)})(List.canBuildFrom[Int])
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x => local13
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Tuple3 => scala/Tuple3#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  map => scala/collection/immutable/List#map().
+         |  x$4 => local14
+         |[2:193..2:264): for { a <- Option(1); b = a; if b > 0; c <- Option(b) } yield (a, b, c) => orig(Option(1)).map[Tuple2[Int, Int]]({(a) => orig(b = a)}).withFilter({(x$5) => orig(b > 0)}).flatMap[Tuple3[Int, Int, Int]]({(x$6) => orig(Option(b)).map[Tuple3[Int, Int, Int]]({(c) => orig((a, b, c))})})
+         |  map => scala/Option#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  a => local17
+         |  withFilter => scala/Option#withFilter().
+         |  x$5 => local18
+         |  flatMap => scala/Option#WithFilter#flatMap().
+         |  Tuple3 => scala/Tuple3#
+         |  x$6 => local19
+         |  c => local20
+         |[2:204..2:210): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:237..2:243): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:48..1:91): for (a <- xs if a > 0; b <- ys) yield a + b => orig(xs).withFilter({(a) => orig(a > 0)}).flatMap[Int]({(a) => orig(ys).map[Int]({(b) => orig(a + b)})})
@@ -3479,6 +3730,38 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:218..1:224): Option => *.apply[Int]
          |  apply => scala/Option.apply().
          |  Int => scala/Int#
+         |[2:67..2:110): for (a <- xs if a > 0; b <- ys) yield a + b => orig(xs).withFilter({(a) => orig(a > 0)}).flatMap[Int]({(a) => orig(ys).map[Int]({(b) => orig(a + b)})})
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  a => local11
+         |  flatMap => scala/collection/WithFilter#flatMap().
+         |  Int => scala/Int#
+         |  map => scala/collection/immutable/List#map().
+         |  b => local12
+         |[2:135..2:183): for (x <- xs if x > 0; y = x; z = y) yield y + z => orig(xs).withFilter({(x) => orig(x > 0)}).map[Tuple3[Int, Int, Int]]({(x) => orig(y = x; z = y)}).map[Int]({(x$4) => orig(y + z)})
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x => local13
+         |  map => scala/collection/WithFilter#map().
+         |  Tuple3 => scala/Tuple3#
+         |  Int => scala/Int#
+         |  map => scala/collection/immutable/List#map().
+         |  x$4 => local14
+         |[2:193..2:264): for { a <- Option(1); b = a; if b > 0; c <- Option(b) } yield (a, b, c) => orig(Option(1)).map[Tuple2[Int, Int]]({(a) => orig(b = a)}).withFilter({(x$5) => orig(b > 0)}).flatMap[Tuple3[Int, Int, Int]]({(x$6) => orig(Option(b)).map[Tuple3[Int, Int, Int]]({(c) => orig((a, b, c))})})
+         |  map => scala/Option#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  a => local17
+         |  withFilter => scala/Option#withFilter().
+         |  x$5 => local18
+         |  flatMap => scala/Option#WithFilter#flatMap().
+         |  Tuple3 => scala/Tuple3#
+         |  x$6 => local19
+         |  c => local20
+         |[2:204..2:210): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:237..2:243): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
          |""".stripMargin,
   )
 
@@ -3510,6 +3793,27 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:71..1:77): Option => *.apply[Int]
          |  apply => scala/Option.apply().
          |  Int => scala/Int#
+         |[2:52..2:108): for (a <- for (b <- xs) yield b; c <- Option(a)) yield c => orig(for (b <- xs) yield b).flatMap[Int, List[Int]]({(a) => Option.option2Iterable[Int](orig(Option(a)).map[Int]({(c) => orig(c)}))})(List.canBuildFrom[Int])
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  a => local3
+         |  Option => scala/Option.
+         |  option2Iterable => scala/Option.option2Iterable().
+         |  map => scala/Option#map().
+         |  c => local4
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:62..2:83): for (b <- xs) yield b => orig(xs).map[Int, List[Int]]({(b) => orig(b)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  b => local5
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:90..2:96): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:33..1:89): for (a <- for (b <- xs) yield b; c <- Option(a)) yield c => orig(for (b <- xs) yield b).flatMap[Int]({(a) => orig(Option(a)).map[Int]({(c) => orig(c)})})
@@ -3523,6 +3827,19 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |  b => local2
          |[1:71..1:77): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:52..2:108): for (a <- for (b <- xs) yield b; c <- Option(a)) yield c => orig(for (b <- xs) yield b).flatMap[Int]({(a) => orig(Option(a)).map[Int]({(c) => orig(c)})})
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  Int => scala/Int#
+         |  a => local3
+         |  map => scala/Option#map().
+         |  c => local4
+         |[2:62..2:83): for (b <- xs) yield b => orig(xs).map[Int]({(b) => orig(b)})
+         |  map => scala/collection/immutable/List#map().
+         |  Int => scala/Int#
+         |  b => local5
+         |[2:90..2:96): Option => *.apply[Int]
          |  apply => scala/Option.apply().
          |  Int => scala/Int#
          |""".stripMargin,
@@ -3553,9 +3870,22 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:109..1:110): s => augmentString(*)
          |  augmentString => scala/Predef.augmentString().
+         |[2:39..2:44): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[2:62..2:65): g() => *.update
+         |  update => scala/Array#update().
+         |[2:62..2:65): g() => *.apply
+         |  apply => scala/Array#apply().
+         |[2:96..2:100): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
          |[2:105..2:111): xs +:= => *[Int, List[Int]]
          |  Int => scala/Int#
          |  List => scala/collection/immutable/List#
+         |[2:105..2:113): xs +:= 0 => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
          |[2:128..2:129): s => augmentString(*)
          |  augmentString => scala/Predef.augmentString().
          |""".stripMargin
@@ -3573,6 +3903,15 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:109..1:110): s => augmentString(*)
          |  augmentString => scala/Predef.augmentString().
+         |[2:39..2:44): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[2:62..2:65): g() => *.update
+         |  update => scala/Array#update().
+         |[2:62..2:65): g() => *.apply
+         |  apply => scala/Array#apply().
+         |[2:96..2:100): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
          |[2:105..2:111): xs +:= => *[Int]
          |  Int => scala/Int#
          |[2:128..2:129): s => augmentString(*)
@@ -3605,6 +3944,24 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:271..1:272): D => *.apply
          |  apply => ma125/P#D.apply().
+         |[2:52..2:58): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:78..2:82): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:166..2:182): g(b = Option(1)) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:172..2:178): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:235..2:236): k => *[Nothing]
+         |  Nothing => scala/Nothing#
+         |[2:270..2:276): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:290..2:291): D => *.apply
+         |  apply => ma125/B#D.apply().
          |""".stripMargin
     else
       """|[1:33..1:39): Option => *.apply[Int]
@@ -3625,6 +3982,24 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:271..1:272): D => *.apply
          |  apply => ma125/P#D.apply().
+         |[2:52..2:58): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:78..2:82): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:166..2:182): g(b = Option(1)) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:172..2:178): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:235..2:236): k => *[Nothing]
+         |  Nothing => scala/Nothing#
+         |[2:270..2:276): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:290..2:291): D => *.apply
+         |  apply => ma125/B#D.apply().
          |""".stripMargin,
   )
 
@@ -3656,6 +4031,27 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/math/Ordering.Int.
          |[1:62..1:101): xs.map(x => x + 1).filter(_ > 0).sorted => *[Int]
          |  Int => scala/Int#
+         |[2:37..2:41): List => *.apply[Tuple2[Int, Int]]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:37..2:56): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/math/Ordering.Int.
+         |[2:37..2:56): List((1, 2)).sorted => *[Tuple2[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:81..2:87): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:81..2:99): xs.map(x => x + 1) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:81..2:120): xs.map(x => x + 1).filter(_ > 0).sorted => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:81..2:120): xs.map(x => x + 1).filter(_ > 0).sorted => *[Int]
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:18..1:22): List => *.apply[Tuple2[Int, Int]]
@@ -3673,6 +4069,22 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:62..1:101): xs.map(x => x + 1).filter(_ > 0).sorted => *(Int)
          |  Int => scala/math/Ordering.Int.
          |[1:62..1:101): xs.map(x => x + 1).filter(_ > 0).sorted => *[Int]
+         |  Int => scala/Int#
+         |[2:37..2:41): List => *.apply[Tuple2[Int, Int]]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:37..2:56): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/math/Ordering.Int.
+         |[2:37..2:56): List((1, 2)).sorted => *[Tuple2[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:81..2:87): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[2:81..2:120): xs.map(x => x + 1).filter(_ > 0).sorted => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:81..2:120): xs.map(x => x + 1).filter(_ > 0).sorted => *[Int]
          |  Int => scala/Int#
          |""".stripMargin,
   )
@@ -3696,6 +4108,18 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:58..1:73): List(1).foreach => *[Unit]
          |  Unit => scala/Unit#
+         |[2:39..2:45): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:39..2:53): Option(1).fold => *[Int]
+         |  Int => scala/Int#
+         |[2:66..2:72): BigInt => *.apply
+         |  apply => scala/math/BigInt.apply().
+         |[2:77..2:81): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:77..2:92): List(1).foreach => *[Unit]
+         |  Unit => scala/Unit#
          |""".stripMargin
     else
       """|[1:20..1:26): Option => *.apply[Int]
@@ -3709,6 +4133,18 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
          |[1:58..1:73): List(1).foreach => *[Unit]
+         |  Unit => scala/Unit#
+         |[2:39..2:45): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:39..2:53): Option(1).fold => *[Int]
+         |  Int => scala/Int#
+         |[2:66..2:72): BigInt => *.apply
+         |  apply => scala/math/BigInt.apply().
+         |[2:77..2:81): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:77..2:92): List(1).foreach => *[Unit]
          |  Unit => scala/Unit#
          |""".stripMargin,
   )
@@ -3740,6 +4176,26 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:132..1:136): k -> => *[Int]
          |  Int => scala/Int#
+         |[2:46..2:91): x match { case s: String => s; case _ => "" } => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:128..2:133): m.map => *[Tuple2[Int, Int], Map[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  Map => scala/collection/immutable/Map#
+         |[2:128..2:159): m.map { case (k, v) => k -> v } => *(Map.canBuildFrom[Int, Int])
+         |  Map => scala/collection/immutable/Map.
+         |  canBuildFrom => scala/collection/immutable/Map.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:128..2:173): m.map { case (k, v) => k -> v }.toList.sortBy => *[Int]
+         |  Int => scala/Int#
+         |[2:128..2:179): m.map { case (k, v) => k -> v }.toList.sortBy(_._1) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:151..2:152): k => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:151..2:155): k -> => *[Int]
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:27..1:72): x match { case s: String => s; case _ => "" } => augmentString(*)
@@ -3756,6 +4212,20 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:132..1:136): k -> => *[Int]
          |  Int => scala/Int#
+         |[2:46..2:91): x match { case s: String => s; case _ => "" } => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:128..2:133): m.map => *[Int, Int]
+         |  Int => scala/Int#
+         |[2:128..2:173): m.map { case (k, v) => k -> v }.toList.sortBy => *[Int]
+         |  Int => scala/Int#
+         |[2:128..2:179): m.map { case (k, v) => k -> v }.toList.sortBy(_._1) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:151..2:152): k => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:151..2:155): k -> => *[Int]
+         |  Int => scala/Int#
          |""".stripMargin,
   )
 
@@ -3767,6 +4237,12 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |@example.RenameGenericDefs class R { def f[T](x: Option[Int] = Option(1)) = x }
        |""".stripMargin,
     """|[1:33..1:39): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:66..2:72): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[3:63..3:69): Option => *.apply[Int]
        |  apply => scala/Option.apply().
        |  Int => scala/Int#
        |""".stripMargin,
@@ -3790,6 +4266,18 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |  Int => scala/Int#
        |[1:177..1:190): Option(a).get => intWrapper(*)
        |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+       |[2:37..2:136): example.ExpansionSynthetics.implicitParam(example.ExpansionSynthetics.implicitParam(Option(1).get)) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:79..2:135): example.ExpansionSynthetics.implicitParam(Option(1).get) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:121..2:127): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:196..2:202): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:196..2:209): Option(a).get => intWrapper(*)
+       |  intWrapper => scala/LowPriorityImplicits#intWrapper().
        |""".stripMargin,
   )
 
@@ -3806,6 +4294,9 @@ class MacroAnnotationSuite extends SemanticdbSuite {
     """|[5:95..5:98): map => *[A, D]
        |  A => ma129/F#as().[A]
        |  D => ma129/F#as().[D]
+       |[6:114..6:117): map => *[A, D]
+       |  A => ma129/H#as().[A]
+       |  D => ma129/H#as().[D]
        |""".stripMargin,
   )
 
@@ -3858,6 +4349,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[4:29..4:30): y <= ma129/C.apply().(y)
          |[4:32..4:35): Int => scala/Int#
          |[4:38..4:39): C => ma129/C#
+         |[4:42..4:47): apply => ma129/C.apply(+1).
          |[4:48..4:49): x => ma129/C.apply().(x)
          |[4:50..4:51): + => scala/Int#`+`(+4).
          |[4:52..4:53): y => ma129/C.apply().(y)
@@ -3924,6 +4416,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[6:103..6:104): D => ma129/H#as().[D]
          |[6:107..6:108): G => ma129/H#[G]
          |[6:109..6:110): D => ma129/H#as().[D]
+         |[6:114..6:117): map => ma129/H#map().
          |[6:118..6:120): fa => ma129/H#as().(fa)
          |[6:122..6:123): _ <= local1
          |[6:127..6:128): d => ma129/H#as().(d)
@@ -3967,6 +4460,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[4:29..4:30): y <= ma129/C.apply().(y)
          |[4:32..4:35): Int => scala/Int#
          |[4:38..4:39): C => ma129/C#
+         |[4:42..4:47): apply => ma129/C.apply(+1).
          |[4:48..4:49): x => ma129/C.apply().(x)
          |[4:50..4:51): + => scala/Int#`+`(+4).
          |[4:52..4:53): y => ma129/C.apply().(y)
@@ -4033,6 +4527,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[6:103..6:104): D => ma129/H#as().[D]
          |[6:107..6:108): G => ma129/H#[G]
          |[6:109..6:110): D => ma129/H#as().[D]
+         |[6:114..6:117): map => ma129/H#map().
          |[6:118..6:120): fa => ma129/H#as().(fa)
          |[6:122..6:123): _ <= local1
          |[6:127..6:128): d => ma129/H#as().(d)
@@ -4059,6 +4554,19 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  map => scala/collection/generic/FilterMonadic#map().
          |  x$3 => local2
          |  x$4 => local3
+         |[2:52..2:105): for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x + 1)})(List.canBuildFrom[Tuple2[Int, Int]]).withFilter({(x$5) => orig(y > 1)}).map[Tuple2[Tuple2[Int, Int], Int], List[Tuple2[Tuple2[Int, Int], Int]]]({(x$7) => orig(z = y * 2)})(List.canBuildFrom[Tuple2[Tuple2[Int, Int], Int]]).map[Int, List[Int]]({(x$8) => orig(z)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local6
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x$5 => local7
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  x$7 => local8
+         |  x$8 => local9
          |""".stripMargin
     else
       """|[1:33..1:86): for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x + 1)}).withFilter({(x$1) => orig(y > 1)}).map[Tuple2[Tuple2[Int, Int], Int]]({(x$3) => orig(z = y * 2)}).map[Int]({(x$4) => orig(z)})
@@ -4071,6 +4579,16 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  map => scala/collection/WithFilter#map().
          |  x$3 => local2
          |  x$4 => local3
+         |[2:52..2:105): for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x + 1)}).withFilter({(x$5) => orig(y > 1)}).map[Tuple2[Tuple2[Int, Int], Int]]({(x$7) => orig(z = y * 2)}).map[Int]({(x$8) => orig(z)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local6
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x$5 => local7
+         |  map => scala/collection/WithFilter#map().
+         |  x$7 => local8
+         |  x$8 => local9
          |""".stripMargin,
   )
 
@@ -4103,6 +4621,26 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:126..1:130): List => *.unapplySeq[Int]
          |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
          |  Int => scala/Int#
+         |[2:59..2:94): for (List(a, b) <- xss) yield a + b => orig(xss).map[Int, List[Int]]({(x$2) => orig(a + b)})(List.canBuildFrom[Int])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x$2 => local13
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:64..2:68): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:126..2:137): xss.collect => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:126..2:166): xss.collect { case List(a, b) => a + b } => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:145..2:149): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:40..1:75): for (List(a, b) <- xss) yield a + b => orig(xss).map[Int]({(x$1) => orig(a + b)})
@@ -4117,6 +4655,18 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:119..1:147): { case List(a, b) => a + b } => *.apply
          |  apply => scala/Function1#apply().
          |[1:126..1:130): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:59..2:94): for (List(a, b) <- xss) yield a + b => orig(xss).map[Int]({(x$2) => orig(a + b)})
+         |  map => scala/collection/WithFilter#map().
+         |  Int => scala/Int#
+         |  x$2 => local13
+         |[2:64..2:68): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:126..2:137): xss.collect => *[Int]
+         |  Int => scala/Int#
+         |[2:145..2:149): List => *.unapplySeq[Int]
          |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
          |  Int => scala/Int#
          |""".stripMargin,
@@ -4152,6 +4702,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[2:36..2:40): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[3:51..3:54): map => *[Int, Int]
+         |  Int => scala/Int#
+         |[3:55..3:59): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:62..1:68): xs.map => *[C]
@@ -4159,6 +4714,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[2:32..2:35): map => *[Int, Int]
          |  Int => scala/Int#
          |[2:36..2:40): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[3:51..3:54): map => *[Int, Int]
+         |  Int => scala/Int#
+         |[3:55..3:59): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
          |""".stripMargin,
@@ -4209,10 +4769,12 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[3:27..3:27):  <= ma133/B#`<init>`().
          |[3:36..3:39): Ops => ma133/Ops.
          |[3:47..3:48): f <= ma133/B#f().
+         |[3:51..3:54): map => ma133/Ops.map().
          |[3:55..3:59): List => scala/collection/immutable/List.
          |[3:64..3:65): _ <= local1
          |[3:66..3:67): + => scala/Int#`+`(+4).
          |[3:76..3:77): g <= ma133/B#g().
+         |[3:80..3:85): apply => ma133/Ops.apply().
          |""".stripMargin
     else
       """|[0:8..0:13): ma133 <= ma133/
@@ -4252,10 +4814,12 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[3:27..3:27):  <= ma133/B#`<init>`().
          |[3:36..3:39): Ops => ma133/Ops.
          |[3:47..3:48): f <= ma133/B#f().
+         |[3:51..3:54): map => ma133/Ops.map().
          |[3:55..3:59): List => scala/package.List.
          |[3:64..3:65): _ <= local1
          |[3:66..3:67): + => scala/Int#`+`(+4).
          |[3:76..3:77): g <= ma133/B#g().
+         |[3:80..3:85): apply => ma133/Ops.apply().
          |""".stripMargin,
   )
 
@@ -4287,6 +4851,27 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:103..1:108): apply => *.apply
          |  apply => scala/collection/LinearSeqOptimized#apply().
+         |[2:39..2:42): Map => *.apply[Int, Int]
+         |  apply => scala/collection/generic/GenMapFactory#apply().
+         |  Int => scala/Int#
+         |[2:43..2:44): 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:43..2:47): 1 -> => *[Int]
+         |  Int => scala/Int#
+         |[2:60..2:91): for ((k, v) <- map) yield k + v => orig(map).map[Int, Iterable[Int]]({(x$2) => orig(k + v)})(Iterable.canBuildFrom[Int])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Int => scala/Int#
+         |  Iterable => scala/collection/immutable/Iterable#
+         |  x$2 => local3
+         |  Iterable => scala/collection/immutable/Iterable.
+         |  canBuildFrom => scala/collection/immutable/Iterable.canBuildFrom().
+         |[2:105..2:109): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:122..2:127): apply => *.apply
+         |  apply => scala/collection/LinearSeqOptimized#apply().
          |""".stripMargin
     else
       """|[1:20..1:23): Map => *.apply[Int, Int]
@@ -4306,6 +4891,24 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
          |[1:103..1:108): apply => *.apply
+         |  apply => scala/collection/LinearSeqOps#apply().
+         |[2:39..2:42): Map => *.apply[Int, Int]
+         |  apply => scala/collection/MapFactory#apply().
+         |  Int => scala/Int#
+         |[2:43..2:44): 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:43..2:47): 1 -> => *[Int]
+         |  Int => scala/Int#
+         |[2:60..2:91): for ((k, v) <- map) yield k + v => orig(map).map[Int]({(x$2) => orig(k + v)})
+         |  map => scala/collection/IterableOps.WithFilter#map().
+         |  Int => scala/Int#
+         |  x$2 => local3
+         |[2:105..2:109): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:122..2:127): apply => *.apply
          |  apply => scala/collection/LinearSeqOps#apply().
          |""".stripMargin,
   )
@@ -4342,12 +4945,14 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[2:39..2:42): Map => scala/Predef.Map.
          |[2:45..2:47): -> => scala/Predef.ArrowAssoc#`->`().
          |[2:56..2:57): f <= ma134/B#f().
-         |[2:86..2:87): k => local3
+         |[2:75..2:78): map => ma134/B#map.
+         |[2:86..2:87): k => local4
          |[2:88..2:89): + => scala/Int#`+`(+4).
-         |[2:90..2:91): v => local4
+         |[2:90..2:91): v => local5
          |[2:97..2:102): apply <= ma134/B#apply.
          |[2:105..2:109): List => scala/collection/immutable/List.
          |[2:118..2:119): g <= ma134/B#g().
+         |[2:122..2:127): apply => ma134/B#apply.
          |""".stripMargin
     else
       """|[0:8..0:13): ma134 <= ma134/
@@ -4375,12 +4980,14 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[2:39..2:42): Map => scala/Predef.Map.
          |[2:45..2:47): -> => scala/Predef.ArrowAssoc#`->`().
          |[2:56..2:57): f <= ma134/B#f().
-         |[2:86..2:87): k => local3
+         |[2:75..2:78): map => ma134/B#map.
+         |[2:86..2:87): k => local4
          |[2:88..2:89): + => scala/Int#`+`(+4).
-         |[2:90..2:91): v => local4
+         |[2:90..2:91): v => local5
          |[2:97..2:102): apply <= ma134/B#apply.
          |[2:105..2:109): List => scala/package.List.
          |[2:118..2:119): g <= ma134/B#g().
+         |[2:122..2:127): apply => ma134/B#apply.
          |""".stripMargin,
   )
 
@@ -4438,6 +5045,53 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:269..1:273): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
+         |[2:52..2:97): for (x <- xs) yield { val y = x + 1; (x, y) } => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig({ val y = x + 1; (x, y) })})(List.canBuildFrom[Tuple2[Int, Int]])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local16
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:122..2:177): for (x <- xs; y = x; if y > 0; z = y; if z > 1) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x)})(List.canBuildFrom[Tuple2[Int, Int]]).withFilter({(x$8) => orig(y > 0)}).map[Tuple2[Tuple2[Int, Int], Int], List[Tuple2[Tuple2[Int, Int], Int]]]({(x$10) => orig(z = y)})(List.canBuildFrom[Tuple2[Tuple2[Int, Int], Int]]).withFilter({(x$11) => orig(z > 1)}).map[Int, List[Int]]({(x$12) => orig(z)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local18
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x$8 => local19
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  x$10 => local20
+         |  x$11 => local21
+         |  x$12 => local22
+         |[2:202..2:237): for (x <- xs; y = x + 1) println(y) => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x + 1)})(List.canBuildFrom[Tuple2[Int, Int]]).foreach[Unit]({(x$13) => orig(println(y))})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local25
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  foreach => scala/collection/immutable/List#foreach().
+         |  Unit => scala/Unit#
+         |  x$13 => local26
+         |[2:262..2:304): for (x <- xs; y = x; z <- List(y)) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x)})(List.canBuildFrom[Tuple2[Int, Int]]).flatMap[Int, List[Int]]({(x$14) => orig(List(y)).map[Int, List[Int]]({(z) => orig(z)})(List.canBuildFrom[Int])})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local28
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  x$14 => local29
+         |  z => local30
+         |[2:288..2:292): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:33..1:78): for (x <- xs) yield { val y = x + 1; (x, y) } => orig(xs).map[Tuple2[Int, Int]]({(x) => orig({ val y = x + 1; (x, y) })})
@@ -4475,6 +5129,41 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:269..1:273): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
+         |[2:52..2:97): for (x <- xs) yield { val y = x + 1; (x, y) } => orig(xs).map[Tuple2[Int, Int]]({(x) => orig({ val y = x + 1; (x, y) })})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local16
+         |[2:122..2:177): for (x <- xs; y = x; if y > 0; z = y; if z > 1) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x)}).withFilter({(x$8) => orig(y > 0)}).map[Tuple2[Tuple2[Int, Int], Int]]({(x$10) => orig(z = y)}).withFilter({(x$11) => orig(z > 1)}).map[Int]({(x$12) => orig(z)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local18
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x$8 => local19
+         |  map => scala/collection/WithFilter#map().
+         |  x$10 => local20
+         |  x$11 => local21
+         |  x$12 => local22
+         |[2:202..2:237): for (x <- xs; y = x + 1) println(y) => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x + 1)}).foreach[Unit]({(x$13) => orig(println(y))})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local25
+         |  foreach => scala/collection/immutable/List#foreach().
+         |  Unit => scala/Unit#
+         |  x$13 => local26
+         |[2:262..2:304): for (x <- xs; y = x; z <- List(y)) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x)}).flatMap[Int]({(x$14) => orig(List(y)).map[Int]({(z) => orig(z)})})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local28
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  x$14 => local29
+         |  z => local30
+         |[2:288..2:292): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
          |""".stripMargin,
   )
 
@@ -4489,6 +5178,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |  Int => scala/Int#
        |[1:233..1:237): this => *.update
        |  update => ma136/P#update().
+       |[2:143..2:147): Some => *.apply[Int]
+       |  apply => scala/Some.apply().
+       |  Int => scala/Int#
+       |[2:252..2:256): this => *.update
+       |  update => ma136/B#update().
        |""".stripMargin,
   )
 
@@ -4558,10 +5252,13 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[2:156..2:159): set <= ma136/B#set().
        |[2:160..2:161): i <= ma136/B#set().(i)
        |[2:163..2:166): Int => scala/Int#
+       |[2:170..2:176): update => ma136/B#update().
        |[2:177..2:178): i => ma136/B#set().(i)
        |[2:188..2:192): each <= ma136/B#each().
+       |[2:195..2:202): foreach => ma136/B#foreach().
        |[2:203..2:210): println => scala/Predef.println(+1).
        |[2:217..2:219): un <= ma136/B#un().
+       |[2:222..2:229): unapply => ma136/B#unapply().
        |[2:238..2:241): put <= ma136/B#put().
        |[2:242..2:243): i <= ma136/B#put().(i)
        |[2:245..2:248): Int => scala/Int#
@@ -4610,6 +5307,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |object C { val v = implicitly[Ordering[Int]]; def apply(x: Int, y: Int): C = apply(x + y); def apply(x: Int): C = new C(x) }
        |""".stripMargin,
     """|[2:19..2:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[4:19..4:44): implicitly[Ordering[Int]] => *(Int)
        |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
@@ -4670,6 +5369,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[4:64..4:65): y <= ma138/C.apply().(y)
        |[4:67..4:70): Int => scala/Int#
        |[4:73..4:74): C => ma138/C#
+       |[4:77..4:82): apply => ma138/C.apply(+1).
        |[4:83..4:84): x => ma138/C.apply().(x)
        |[4:85..4:86): + => scala/Int#`+`(+4).
        |[4:87..4:88): y => ma138/C.apply().(y)
@@ -4691,7 +5391,9 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |class P(x: Int) { def f = 1 }
        |object P { val v = implicitly[Ordering[Int]]; def apply(x: Int, y: Int): P = apply(x + y); def apply(x: Int): P = new P(x) }
        |""".stripMargin,
-    """|[4:19..4:44): implicitly[Ordering[Int]] => *(Int)
+    """|[1:19..1:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[4:19..4:44): implicitly[Ordering[Int]] => *(Int)
        |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
@@ -4718,7 +5420,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|[1:36..1:61): implicitly[Ordering[Int]] => *(Int)
        |  Int => scala/math/Ordering.Int.
+       |[2:56..2:81): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
        |[3:28..3:53): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[4:48..4:73): implicitly[Ordering[Int]] => *(Int)
        |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
@@ -4732,6 +5438,10 @@ class MacroAnnotationSuite extends SemanticdbSuite {
     """|[1:18..1:130): example.ExpansionSynthetics.implicitParam({ object X { val v = implicitly[Ordering[Int]].compare(1, 2) }; X.v }) => *(Int)
        |  Int => scala/math/Ordering.Int.
        |[1:81..1:106): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:37..2:149): example.ExpansionSynthetics.implicitParam({ object X { val v = implicitly[Ordering[Int]].compare(1, 2) }; X.v }) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:100..2:125): implicitly[Ordering[Int]] => *(Int)
        |  Int => scala/math/Ordering.Int.
        |""".stripMargin,
   )
@@ -4773,6 +5483,36 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:135..1:136): _ => *.apply
          |  apply => scala/Function1#apply().
+         |[2:55..2:61): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:55..2:70): xs.map(_.toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:62..2:63): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:95..2:101): xs.map => *[Tuple2[Int, String], List[Tuple2[Int, String]]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |  List => scala/collection/immutable/List#
+         |[2:95..2:111): xs.map(_ -> "a") => *(List.canBuildFrom[Tuple2[Int, String]])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |[2:102..2:103): _ => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:102..2:106): _ -> => *[String]
+         |  String => java/lang/String#
+         |[2:143..2:153): fs.foreach => *[Int]
+         |  Int => scala/Int#
+         |[2:154..2:155): _ => *.apply
+         |  apply => scala/Function1#apply().
          |""".stripMargin
     else
       """|[1:36..1:42): xs.map => *[Int]
@@ -4793,6 +5533,24 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:135..1:136): _ => *.apply
          |  apply => scala/Function1#apply().
+         |[2:55..2:61): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[2:62..2:63): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:95..2:101): xs.map => *[Tuple2[Int, String]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |[2:102..2:103): _ => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:102..2:106): _ -> => *[String]
+         |  String => java/lang/String#
+         |[2:143..2:153): fs.foreach => *[Int]
+         |  Int => scala/Int#
+         |[2:154..2:155): _ => *.apply
+         |  apply => scala/Function1#apply().
          |""".stripMargin,
   )
 
@@ -4811,6 +5569,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/Function1#apply().
          |[1:99..1:100): h => *.apply
          |  apply => scala/Function1#apply().
+         |[2:118..2:119): h => *.apply
+         |  apply => scala/Function1#apply().
          |[3:95..3:101): xs.map => *[Int, List[Int]]
          |  Int => scala/Int#
          |  List => scala/collection/immutable/List#
@@ -4828,6 +5588,24 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
          |  Int => scala/Int#
          |[3:137..3:142): k().f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[4:114..4:120): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[4:114..4:123): xs.map(f) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[4:121..4:122): f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[4:149..4:155): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[4:149..4:162): xs.map(k().f) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[4:156..4:161): k().f => *(Int)
          |  Int => scala/math/Ordering.Int.
          |[5:36..5:42): xs.map => *[Int, List[Int]]
          |  Int => scala/Int#
@@ -4867,11 +5645,51 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[5:163..5:167): _._1 => augmentString(*)
          |  augmentString => scala/Predef.augmentString().
+         |[6:55..6:61): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[6:55..6:80): xs.map((_: String).toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[6:63..6:72): _: String => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:108..6:114): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[6:108..6:130): xs.map(_.toInt.max(1)) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[6:115..6:116): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:115..6:122): _.toInt => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[6:158..6:164): xs.map => *[Tuple2[String, String], List[Tuple2[String, String]]]
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |  List => scala/collection/immutable/List#
+         |[6:158..6:177): xs.map(x => (x, x)) => *(List.canBuildFrom[Tuple2[String, String]])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |[6:158..6:181): xs.map(x => (x, x)).map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[6:158..6:193): xs.map(x => (x, x)).map(_._1.toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[6:182..6:186): _._1 => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
          |""".stripMargin
     else
       """|[1:51..1:77): { case _: Exception => 0 } => *.apply
          |  apply => scala/Function1#apply().
          |[1:99..1:100): h => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:118..2:119): h => *.apply
          |  apply => scala/Function1#apply().
          |[3:95..3:101): xs.map => *[Int]
          |  Int => scala/Int#
@@ -4880,6 +5698,14 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[3:130..3:136): xs.map => *[Int]
          |  Int => scala/Int#
          |[3:137..3:142): k().f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[4:114..4:120): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[4:121..4:122): f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[4:149..4:155): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[4:156..4:161): k().f => *(Int)
          |  Int => scala/math/Ordering.Int.
          |[5:36..5:42): xs.map => *[Int]
          |  Int => scala/Int#
@@ -4898,6 +5724,23 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[5:163..5:167): _._1 => augmentString(*)
          |  augmentString => scala/Predef.augmentString().
+         |[6:55..6:61): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[6:63..6:72): _: String => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:108..6:114): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[6:115..6:116): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:115..6:122): _.toInt => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[6:158..6:164): xs.map => *[Tuple2[String, String]]
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |[6:158..6:181): xs.map(x => (x, x)).map => *[Int]
+         |  Int => scala/Int#
+         |[6:182..6:186): _._1 => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
          |""".stripMargin,
   )
 
@@ -4908,11 +5751,20 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |class P { def g() = new F; def t = g()(); def g2() = new F2; def t2 = g2()(b = 1, a = 2) }
        |@example.KeepClass class B { def g() = new F; def t = g()(); def g2() = new F2; def t2 = g2()(b = 1, a = 2) }
        |""".stripMargin,
-    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16) ""
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[3:54..3:57): g() => *.apply
+         |  apply => ma145/F#apply().
+         |[3:89..3:93): g2() => *.apply
+         |  apply => ma145/F2#apply().
+         |""".stripMargin
     else
       """|[2:35..2:38): g() => *.apply
          |  apply => ma145/F#apply().
          |[2:70..2:74): g2() => *.apply
+         |  apply => ma145/F2#apply().
+         |[3:54..3:57): g() => *.apply
+         |  apply => ma145/F#apply().
+         |[3:89..3:93): g2() => *.apply
          |  apply => ma145/F2#apply().
          |""".stripMargin,
   )
@@ -4927,8 +5779,13 @@ class MacroAnnotationSuite extends SemanticdbSuite {
     if (ScalaVersion.is212)
       """|[2:54..2:88): implicitly[Codec { type T = Int }] => *(c)
          |  c => ma146/P#t().(c)
+         |[3:73..3:107): implicitly[Codec { type T = Int }] => *(c)
+         |  c => ma146/B#t().(c)
          |""".stripMargin
-    else "",
+    else
+      """|[3:73..3:107): implicitly[Codec { type T = Int }] => *(c)
+         |  c => ma146/B#t().(c)
+         |""".stripMargin,
   )
 
   synthetics(
@@ -4947,6 +5804,15 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  canBuildFrom => scala/collection/Seq.canBuildFrom().
          |[1:67..1:68): s => augmentString(*)
          |  augmentString => scala/Predef.augmentString().
+         |[2:61..2:91): for ((i, s) <- xs) yield s * i => orig(xs).map[String, Seq[String]]({(x$2) => orig(s * i)})(Seq.canBuildFrom[String])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  String => scala/Predef.String#
+         |  Seq => scala/collection/Seq#
+         |  x$2 => local3
+         |  Seq => scala/collection/Seq.
+         |  canBuildFrom => scala/collection/Seq.canBuildFrom().
+         |[2:86..2:87): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
          |""".stripMargin
     else
       """|[1:42..1:72): for ((i, s) <- xs) yield s * i => orig(xs).map[String]({(x$1) => orig(s * i)})
@@ -4954,6 +5820,12 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  String => scala/Predef.String#
          |  x$1 => local0
          |[1:67..1:68): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:61..2:91): for ((i, s) <- xs) yield s * i => orig(xs).map[String]({(x$2) => orig(s * i)})
+         |  map => scala/collection/WithFilter#map().
+         |  String => scala/Predef.String#
+         |  x$2 => local3
+         |[2:86..2:87): s => augmentString(*)
          |  augmentString => scala/Predef.augmentString().
          |""".stripMargin,
   )
@@ -4984,6 +5856,25 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Option => scala/Option.
          |  option2Iterable => scala/Option.option2Iterable().
          |  Int => scala/Int#
+         |[2:72..2:78): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:83..2:87): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:83..2:98): List(1).flatMap => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:83..2:104): List(1).flatMap(g(_)) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:99..2:100): g => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:99..2:103): g(_) => Option.option2Iterable[Int](*)
+         |  Option => scala/Option.
+         |  option2Iterable => scala/Option.option2Iterable().
+         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:53..1:59): Option => *.apply[Int]
@@ -4995,6 +5886,16 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:64..1:79): List(1).flatMap => *[Int]
          |  Int => scala/Int#
          |[1:80..1:81): g => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:72..2:78): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:83..2:87): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:83..2:98): List(1).flatMap => *[Int]
+         |  Int => scala/Int#
+         |[2:99..2:100): g => *.apply
          |  apply => scala/Function1#apply().
          |""".stripMargin,
   )

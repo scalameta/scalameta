@@ -182,6 +182,9 @@ trait TextDocumentOps {
       val mcolons = mutable.LongMap.empty[m.Pat] // the colon after a whole pattern -> the pattern
       val mfors = mutable.ArrayBuffer.empty[m.Term.ForClause] // outer first
       val mrenames = mutable.HashSet.empty[String] // the names that an import renames to
+      var hasAnnottee = false // whether the document can hold annottee code
+      // the range, the class of scalac's tree and the symbol of each synthetic of annottee code
+      val annotteeSyntheticKeys = mutable.HashSet.empty[(s.Range, Class[?], g.Symbol)]
 
       // Occurrences for names in val patterns, like `val (a, b) =`. Unlike the `occurrences` map, val pattern
       // occurrences uses "last occurrence wins" instead of "first occurrences wins" when disambiguating between
@@ -516,7 +519,7 @@ trait TextDocumentOps {
         private def isExpansion(gpos: g.Position): Boolean = gpos.isOffset && {
           // scalac sets the missing positions of a macro's trees to the call or annotation
           val gpoint = gpos.point
-          (mexpansions.getOrNull(gpoint) ne null) || isMacroCallAt(gpoint, genclosing)
+          !isWrittenAt(gpoint) || isMacroCallAt(gpoint, genclosing)
         }
         @tailrec
         private def isMacroCallAt(gpoint: Int, gtrees: List[g.Tree]): Boolean = gtrees match {
@@ -526,6 +529,234 @@ trait TextDocumentOps {
             isMacroCallAt(gpoint, rest)
           case _ => false
         }
+
+        /** whether the current tree is in a member of a macro annotation's expansion */
+        def isAnnotteeCode: Boolean = isAnnotteeCode(genclosing)
+        @tailrec
+        private def isAnnotteeCode(gtrees: List[g.Tree]): Boolean = gtrees match {
+          case gtree :: rest =>
+            val gpos = gtree.pos
+            // scalac makes every position of an expansion an offset
+            !gpos.isRange &&
+            (gtree match {
+              case _: g.MemberDef if gpos.isDefined && !isWrittenAt(gpos.point) => true
+              // the companion that a macro returns as written; scalac's own is synthetic
+              case t: g.ModuleDef
+                  if gpos.isDefined && ((rest eq Nil) || rest.head.pos.isRange) &&
+                    !t.symbol.isSynthetic => true
+              case t: g.DefDef if t.symbol.isDefaultGetter => false
+              case _ =>
+                val expandee = expansionOf(gtree)
+                // skip the expansion of a written def macro call
+                if (null eq expandee) isAnnotteeCode(rest)
+                else (expandee eq gtree) && isAnnotteeCode(rest.drop(1))
+            })
+          case _ => false
+        }
+
+        /**
+         * whether `gpos` can be the position of written code: built code has another source or the
+         * annotation's offset
+         */
+        private def isWrittenPos(gpos: gu.Position): Boolean = gpos.source == unit.source &&
+          isWrittenAt(gpos.point)
+
+        private def isWrittenAt(point: Int): Boolean = mexpansions.getOrNull(point) eq null
+
+        private def writesName(mname: m.Name, t: g.RefTree): Boolean = mname match {
+          case n: m.Term.Name if isBoundTo(n, t.symbol) => true
+          case _ => isWrittenName(mname, t.symbol, t.name)
+        }
+
+        /**
+         * whether the select `t` of annottee code is written. scalac puts a select that it adds at
+         * its qualifier's point, where the name is the qualifier's.
+         */
+        def writesOwnName(t: g.Select): Boolean = {
+          val gpos = t.pos
+          val mname = if (gpos.source == unit.source) mnameAt(gpos.point) else null
+          (null ne mname) && !mname.isDefinition && writesName(mname, t) && {
+            val gqual = t.qualifier
+            !gpos.samePointAs(gqual.pos) ||
+            (gqual match {
+              case _: g.This => true
+              case q: g.RefTree => !writesName(mname, q)
+              case _ => false
+            })
+          }
+        }
+
+        private def rangeOf(mtree: m.Tree, point: Int): gu.Position =
+          rangeOf(mtree.pos.start, point, mtree.pos.end)
+        private def rangeOf(start: Int, point: Int, end: Int): gu.Position = gu.Position
+          .range(unit.source, start, point, end)
+
+        /** the least and the greatest written point of a subtree */
+        private object WrittenPoints extends g.Traverser {
+          var min, max = -1
+          def collect(gt: g.Tree): Unit = {
+            min = Int.MaxValue
+            max = -1
+            traverse(gt)
+          }
+          override def traverse(gt: g.Tree): Unit = {
+            val gpos = gt.pos
+            if (gpos.isDefined && isWrittenPos(gpos)) {
+              val point = gpos.point
+              if (point < min) min = point
+              if (point > max) max = point
+            }
+            gt match {
+              case OriginalTreeOf(orig) => traverse(orig) // a folded constant
+              case _ => super.traverse(gt)
+            }
+          }
+        }
+
+        /** the range of the smallest written tree that contains the written points of `gt` */
+        private def envelope(gt: g.Tree, gpos: gu.Position): gu.Position = {
+          WrittenPoints.collect(gt)
+          val min = WrittenPoints.min
+          val max = WrittenPoints.max
+          if (max < 0) gpos
+          else if (min == max && !gt.isInstanceOf[g.DefTree] && {
+              val mname = mnameAt(min)
+              (null ne mname) && mname.isDefinition
+            }) gpos
+          else {
+            var mtree = mtreeAt(min)
+            while ((null ne mtree) && !mtree.contains(max)) mtree = mtree.parentOrNull
+            if (null eq mtree) gpos else rangeOf(mtree, gpos.point)
+          }
+        }
+
+        @tailrec
+        private def localValPos(
+            gsym: g.Symbol,
+            gtrees: List[g.Tree],
+            gpos: gu.Position,
+        ): gu.Position = gtrees match {
+          case head :: rest =>
+            val grhs = head match {
+              case b: g.Block => localValRhs(b.stats, gsym)
+              case _ => null
+            }
+            if (null ne grhs) writtenPos(grhs) else localValPos(gsym, rest, gpos)
+          case _ => gpos
+        }
+        @tailrec
+        private def localValRhs(gstats: List[g.Tree], gsym: g.Symbol): g.Tree = gstats match {
+          case (v: g.ValDef) :: _ if v.symbol eq gsym => v.rhs
+          case _ :: rest => localValRhs(rest, gsym)
+          case _ => null
+        }
+
+        /**
+         * whether `t` is the outermost call of a `for`: a guard and a run of value definitions turn
+         * into calls inside it
+         */
+        private def isOutermostFor(t: g.Apply): Boolean = funSelect(t.fun).name !=
+          g.nme.withFilter &&
+          (t.args match {
+            case (f: g.Function) :: Nil => forClosureBody(f) match {
+                case b: g.Block => !b.pos.isDefined || (null eq forValAt(b.pos.point))
+                case _ => true
+              }
+            case _ => true
+          })
+
+        /** the value definition of a `for` whose pattern contains `point`, or null */
+        private def forValAt(point: Int): m.Enumerator.Val = enumeratorOf(mtreeAt(point)) match {
+          case v: m.Enumerator.Val if v.pat.contains(point) => v
+          case _ => null
+        }
+        @tailrec
+        private def enumeratorOf(mtree: m.Tree): m.Tree = mtree match {
+          case null | _: m.Enumerator => mtree
+          case _ => enumeratorOf(mtree.parentOrNull)
+        }
+
+        /** the end of the run of value definitions in `menums` that starts at `mval`, or -1 */
+        @tailrec
+        private def valsEnd(menums: List[m.Enumerator], mval: m.Enumerator.Val, end: Int): Int =
+          menums match {
+            case e :: rest if end < 0 => valsEnd(rest, mval, if (e eq mval) e.pos.end else -1)
+            case (e: m.Enumerator.Val) :: rest => valsEnd(rest, mval, e.pos.end)
+            case _ => end
+          }
+
+        /** whether `gt` is the root of a def macro's expansion */
+        private def isMacroExpansion(gt: g.Tree): Boolean = {
+          val expandee = expansionOf(gt)
+          (null ne expandee) && (gt ne expandee)
+        }
+
+        /** the position of `gt`, a tree of annottee code, as without a macro annotation */
+        @tailrec
+        def writtenPos(gt: g.Tree): gu.Position = {
+          val gpos = gt.pos
+          if (!gpos.isDefined || gpos.isRange || !isWrittenPos(gpos) || isMacroExpansion(gt)) gpos
+          else gt match {
+            // keep the offset: without a macro annotation, this call has a partial range
+            case t: g.Apply if g.treeInfo.isSuperConstrCall(t) => gpos
+            case t: g.ApplyToImplicitArgs => writtenPos(t.fun)
+            case t: g.ApplyImplicitView =>
+              val arg = t.args.onlyOrNull
+              if (null eq arg) gpos else writtenPos(arg)
+            case t: g.TypeApply if hasInferredArgs(t, inAnnottee = true) => writtenPos(t.fun)
+            // without a macro annotation, only the outermost call of a `for` has a range
+            case t: g.Apply if isForFun(t.fun) && !writesOwnName(funSelect(t.fun)) =>
+              mtreeAt(gpos.point) match {
+                case e: m.Enumerator => e.parent match {
+                    case Some(p: m.Term.EnumeratorsBlock)
+                        if (p.enums.head eq e) && isOutermostFor(t) =>
+                      rangeOf(p.parentOrNull, gpos.point)
+                    case _ => gpos
+                  }
+                case _ => gpos
+              }
+            case t: g.Select =>
+              if (writesOwnName(t)) mnameAt(gpos.point).parent match {
+                // an operator's select spans its operand, as the parser builds it
+                case Some(p: m.Term.ApplyInfix) if p.op.pos.start == gpos.point =>
+                  if (p.isLeftAssoc) rangeOf(p.pos.start, gpos.point, p.op.pos.end)
+                  else rangeOf(p.op.pos.start, gpos.point, p.pos.end)
+                case _ => envelope(t, gpos)
+              }
+              // a select that scalac adds at its qualifier's position
+              else {
+                val gname = t.name
+                if ((isForName(gname) || isOtherName(gname) || gname == g.nme.CONSTRUCTOR) &&
+                  gpos == t.qualifier.pos) writtenPos(t.qualifier)
+                else gpos
+              }
+            case t: g.Ident =>
+              val gsym = t.symbol
+              mstart(gpos.point) match {
+                case mt: m.Name if (asName(mt) ne null) && !mt.isDefinition && writesName(mt, t) =>
+                  rangeOf(mt, gpos.point)
+                case _ if null eq gsym => gpos
+                // the parser places a placeholder's parameter at its `_`
+                case mt: m.Term.Placeholder if gsym.isParameter => rangeOf(mt, gpos.point)
+                /* scalac lifts written code, such as an evidence or a qualifier, into a local
+                 * `val`; the written code is the `val`'s right side */
+                case _ =>
+                  if (gsym.isSynthetic || gsym.isArtifact) localValPos(gsym, genclosing, gpos)
+                  else gpos
+              }
+            // a run of value definitions in a `for`, from the first to the last
+            case t: g.Block => forValAt(gpos.point) match {
+                case v: m.Enumerator.Val => v.parent match {
+                    case Some(p: m.Term.EnumeratorsBlock) =>
+                      rangeOf(v.pos.start, gpos.point, valsEnd(p.enums, v, -1))
+                    case _ => envelope(t, gpos)
+                  }
+                case _ => envelope(t, gpos)
+              }
+            case t => envelope(t, gpos)
+          }
+        }
+
         private def trySymbolDefinition(gsym: g.Symbol): Unit = {
           if (shouldNotSaveSymbol(gsym)) return
           val symbol = gsym.toSemantic
@@ -1790,12 +2021,11 @@ trait TextDocumentOps {
         }
 
         private def processMemberDef(gtree: g.MemberDef) = {
-          resolveAnnotation(gtree)
           traverseAnnotations(gtree)
           tryFindMtree(gtree)
         }
 
-        private def resolveAnnotation(gtree: g.MemberDef): Unit = {
+        private def resolveAnnotation(gtree: g.MemberDef, gscope: List[g.Tree]): Unit = {
           // a macro annotation puts its expansion at the offset of the annotation
           val gpos = gtree.pos
           if (gpos.isDefined && !gpos.isRange) {
@@ -1803,10 +2033,13 @@ trait TextDocumentOps {
             mtrees.mbefore(gp - 1) match { // resolve each annotation once
               case ma: m.Mod.Annot if !mexpansions.contains(gp) && ma.init.pos.start == gp =>
                 val mannottee = mstatWithMods(ma)
-                val keep = (null ne mannottee) &&
-                  tryFindMacroAnnotation(ma.init.tpe, genclosing.drop(1), ma.pos.start)
+                val keep =
+                  (null ne mannottee) && tryFindMacroAnnotation(ma.init.tpe, gscope, ma.pos.start)
                 mexpansions(gp) = if (keep) mannottee else null
+                if (keep) hasAnnottee = true
+              // a companion that a macro returns as written can come before its class
               case _ =>
+                if (gtree.isInstanceOf[g.ModuleDef] && !gtree.symbol.isSynthetic) hasAnnottee = true
             }
           }
         }
@@ -1922,6 +2155,11 @@ trait TextDocumentOps {
           }
 
         override protected def enter(gtree: g.Tree): Unit = {
+          // resolve the annotation first: a rebuilt `val`'s right side needs it
+          gtree match {
+            case t: g.MemberDef => resolveAnnotation(t, genclosing)
+            case _ =>
+          }
           genclosing = gtree :: genclosing
           if (gnewNames.nonEmpty) gtree match {
             case t: g.Block => enterRenames(t, t.stats)
@@ -2276,7 +2514,10 @@ trait TextDocumentOps {
               // the qualifier of a default argument may have its offset at another name
               if (!t.qualifier.pos.isRange) isVisited += t.qualifier
               tryFindMtree(t)
-            } else if (isSyntheticForName(t) || isSyntheticOtherName(t)) tryFindSynthetic(t)
+            } else if ((isSyntheticForName(t) || isSyntheticOtherName(t)) &&
+              // a bare call such as `apply(x)` in annottee code has its qualifier's offset too
+              !(hasAnnottee && t.pos.isOffset && writesOwnName(t) && isAnnotteeCode))
+              tryFindSynthetic(t)
             else {
               if (config.synthetics.isOn && t.pos.isOffset) tryOpAssignOperator(t)
               tryFindMtree(t)
@@ -2289,7 +2530,8 @@ trait TextDocumentOps {
          * for `a op= b` on a setter or a local `var`, on the written `a` and `a op=`
          */
         private def tryOpAssignOperator(gsel: g.Select): Unit = mnameAt(gsel.pos.point) match {
-          case mop: m.Term.Name if mop.value.isAssignmentOp =>
+          // skip annottee code: writtenPos already returns the ranges of its op-assign
+          case mop: m.Term.Name if mop.value.isAssignmentOp && !(hasAnnottee && isAnnotteeCode) =>
             val mlhs = mop.parentOrNull match {
               case p: m.Term.ApplyInfix if p.op eq mop => p.lhs
               case p: m.Term.Select if p.name eq mop => p.qual
@@ -2444,14 +2686,17 @@ trait TextDocumentOps {
       MyDocumentTraverser.traverse(unit.body)
       MyDocumentTraverser.successNamedArgs()
 
-      object Synth {
+      object Synth extends SynthOps(inAnnottee = false)
+      object AnnotteeSynth extends SynthOps(inAnnottee = true)
+      class SynthOps(inAnnottee: Boolean) {
         def cached(gt: g.Tree)(res: => s.Synthetic): s.Synthetic = syntheticTreeCache
           .getOrElseUpdate(
             gt,
             // output only a synthetic with a range, but cache any, for the parents to read
             {
               val v = res
-              if ((null ne v) && v.range.isDefined) synthetics += v
+              if ((null ne v) && v.range.isDefined && (!inAnnottee || isOutput(v.range.get, gt)))
+                synthetics += v
               v
             },
           )
@@ -2489,8 +2734,8 @@ trait TextDocumentOps {
             syn(pos, s.SelectTree(qual, Some(gt.toSemanticId)), usePos)
           def resPos(pos: s.Range) = res(pos.toSemanticOriginal, pos)
           val qual = gt.qualifier
-          if (isSyntheticForName(gt)) res(cachedForOrOrig(qual), srange(qual))
-          else if (isSyntheticOtherName(gt)) resPos(srange(qual))
+          if (isSyntheticForName(gt) && isAdded(gt)) res(cachedForOrOrig(qual), srange(qual))
+          else if (isSyntheticOtherName(gt) && isAdded(gt)) resPos(srange(qual))
           else if (gt.pos.isTransparent && !qual.pos.isRange && isOpAssignCall(gt)) // a(i) += v
             resPos(srange(gt)) // `a`'s range is moved to `a.update` instead
           else null
@@ -2523,7 +2768,7 @@ trait TextDocumentOps {
         private def getTypeApply(gt: g.TypeApply, isWithinFor: Boolean): s.Synthetic = {
           val fun = if (isWithinFor) cachedForApplyFun(gt.fun) else null
           if (null ne fun) syn(typeApplyTree(gt, fun.tree))
-          else if (hasInferredArgs(gt)) typeApplyAt(gt, srange(gt.fun))
+          else if (hasInferredArgs(gt, inAnnottee)) typeApplyAt(gt, srange(gt.fun))
           else null
         }
 
@@ -2542,7 +2787,7 @@ trait TextDocumentOps {
           .TypeApplyTree(fun, gt.args.map(_.tpe.toSemanticTpe))
 
         def opAssignTypeApply(gt: g.TypeApply, mlhs: m.Tree, mop: m.Name): Unit =
-          if (hasInferredArgs(gt)) cached(gt) {
+          if (hasInferredArgs(gt, inAnnottee)) cached(gt) {
             val mpos = m.Position.Range(mop.pos.input, mlhs.pos.start, mop.pos.end)
             typeApplyAt(gt, mpos.toRange)
           }
@@ -2628,7 +2873,9 @@ trait TextDocumentOps {
         }
 
         // use it when we don't want to output the original in `synthetics`
-        private def uncachedOrig(gt: g.Tree): s.Tree = srange(sourcePos(gt)).toSemanticOriginal
+        private def uncachedOrig(gt: g.Tree): s.Tree = srange(
+          if (inAnnottee) MyDocumentTraverser.writtenPos(gt) else sourcePos(gt),
+        ).toSemanticOriginal
         private def cachedOrOrig(gt: g.Tree)(res: => s.Synthetic) = {
           val x = cached(gt)(res)
           if (null ne x) x.tree else uncachedOrig(gt)
@@ -2695,15 +2942,32 @@ trait TextDocumentOps {
         private def srange(gpos: gu.Position): s.Range = gpos.toSRange
         private def srange(gt: g.Tree): s.Range = srange(posOf(gt))
 
-        private def posOf(gt: g.Tree): gu.Position = gt.pos
+        private def posOf(gt: g.Tree): gu.Position =
+          if (inAnnottee) MyDocumentTraverser.writtenPos(gt) else gt.pos
+        private def isAdded(gt: g.Select): Boolean = !inAnnottee ||
+          !MyDocumentTraverser.writesOwnName(gt)
+        private def isForFun(gt: g.Tree): Boolean = {
+          val t = funSelect(gt)
+          (null ne t) && isSyntheticForName(t) && isAdded(t)
+        }
+
+        // a macro or scalac can copy written code; an empty range is never written code
+        private def isOutput(r: s.Range, gt: g.Tree): Boolean =
+          (r.startLine != r.endLine || r.startCharacter != r.endCharacter) &&
+            annotteeSyntheticKeys.add((r, gt.getClass, gt.symbol))
       }
 
-      def tryFindSynthetic(gtree: g.Tree): Unit = if (config.synthetics.isOn) {
+      // scalac adds a synthetic only while it types: the expandee of a macro annotation is untyped
+      def tryFindSynthetic(gtree: g.Tree): Unit = if (config.synthetics.isOn && (gtree.tpe ne null)) {
         val gpos = gtree match {
           case _: g.ApplyImplicitView | _: g.ApplyToImplicitArgs => sourcePos(gtree)
           case _ => gtree.pos
         }
         if (gpos.isRange) Synth.getCached(gtree, gpos)
+        else if (hasAnnottee && gpos.isDefined && MyDocumentTraverser.isAnnotteeCode) {
+          val wpos = MyDocumentTraverser.writtenPos(gtree)
+          if (wpos.isRange) AnnotteeSynth.getCached(gtree, wpos)
+        }
       }
 
       // the information of every local that the document refers to, but an existential hardlink
@@ -2762,8 +3026,13 @@ trait TextDocumentOps {
     case _ => false
   }
 
-  private def hasInferredArgs(gt: g.TypeApply): Boolean = gt.args match {
-    case arg :: _ => !arg.pos.isRange
+  /**
+   * whether the first type argument of `gt` is inferred; in annottee code every position is an
+   * offset, and only a written type argument has an original
+   */
+  private def hasInferredArgs(gt: g.TypeApply, inAnnottee: Boolean): Boolean = gt.args match {
+    case (arg: g.TypeTree) :: _ if null eq arg.original => !arg.pos.isRange
+    case arg :: _ => !inAnnottee && !arg.pos.isRange
     case _ => false
   }
 
