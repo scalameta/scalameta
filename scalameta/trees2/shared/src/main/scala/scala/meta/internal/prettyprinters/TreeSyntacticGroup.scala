@@ -31,6 +31,10 @@ object TreeSyntacticGroup {
     def categories: Int = typeCategory
   }
 
+  object NamedTupleTyp extends TypeGroup {
+    def precedence = -10
+  }
+
   object ParamTyp extends TypeGroup {
     def precedence = 0
   }

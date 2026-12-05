@@ -242,12 +242,12 @@ class MatchTypeSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|type M[X] = X match {
-         |  case Int => Int => Int
+         |  case (Int => Int) => Int
          |}
          |""".stripMargin
     val tpe = Type.Match(pname("X"), List(TypeCase(pfunc("Int")("Int"), "Int")))
     val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
 }

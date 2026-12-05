@@ -244,9 +244,9 @@ class NamedTuplesSuite extends BaseDottySuite {
   test("sfmt#4948 single-value named tuple type: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = """type A = (a: Int)"""
-    val layout = """type A = a: Int"""
+    val layout = """type A = (a: Int)"""
     val tree = Defn.Type(Nil, pname("A"), Nil, Type.TypedParam("a", "Int", Nil), noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("sfmt#4948 single-value named tuple type: scala37") {
@@ -261,74 +261,74 @@ class NamedTuplesSuite extends BaseDottySuite {
   test("single-value named tuple type of a val: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "val x: (a: Int) = ???"
-    val layout = "val x: a: Int = ???"
+    val layout = "val x: (a: Int) = ???"
     val tree = Defn.Val(Nil, List(patvar("x")), Some(Type.TypedParam("a", "Int", Nil)), "???")
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple result type of a def: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "def f: (a: Int) = ???"
-    val layout = "def f: a: Int = ???"
+    val layout = "def f: (a: Int) = ???"
     val tree = Defn.Def(Nil, "f", Nil, Nil, Some(Type.TypedParam("a", "Int", Nil)), "???")
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of a parameter: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "def f(x: (a: Int)) = ???"
-    val layout = "def f(x: a: Int) = ???"
+    val layout = "def f(x: (a: Int)) = ???"
     val tree = Defn
       .Def(Nil, "f", Nil, List(List(tparam("x", Type.TypedParam("a", "Int", Nil)))), None, "???")
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type argument: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "val x: List[(a: Int)] = ???"
-    val layout = "val x: List[a: Int] = ???"
+    val layout = "val x: List[(a: Int)] = ???"
     val tpe = papply("List", Type.TypedParam("a", "Int", Nil))
     val tree = Defn.Val(Nil, List(patvar("x")), Some(tpe), "???")
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type, left of a type infix: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "type A = (a: Int) | B"
-    val layout = "type A = a: Int | B"
+    val layout = "type A = (a: Int) | B"
     val tpe = pinfix(Type.TypedParam("a", "Int", Nil), "|", "B")
     val tree = Defn.Type(Nil, pname("A"), Nil, tpe, noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type, right of a type infix: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "type A = B | (a: Int)"
-    val layout = "type A = B | a: Int"
+    val layout = "type A = B | (a: Int)"
     val tpe = pinfix("B", "|", Type.TypedParam("a", "Int", Nil))
     val tree = Defn.Type(Nil, pname("A"), Nil, tpe, noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type, result of a function type: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "type A = Int => (a: Int)"
-    val layout = "type A = Int => a: Int"
+    val layout = "type A = Int => (a: Int)"
     val tpe = pfunc("Int")(Type.TypedParam("a", "Int", Nil))
     val tree = Defn.Type(Nil, pname("A"), Nil, tpe, noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type inside a named tuple type: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "type A = (a: Int, b: (c: Int))"
-    val layout = "type A = (a: Int, b: c: Int)"
+    val layout = "type A = (a: Int, b: (c: Int))"
     val tpe = Type.Tuple(List(
       Type.TypedParam("a", "Int", Nil),
       Type.TypedParam("b", Type.TypedParam("c", "Int", Nil), Nil),
     ))
     val tree = Defn.Type(Nil, pname("A"), Nil, tpe, noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type inside a named tuple type: scala37") {
@@ -346,60 +346,60 @@ class NamedTuplesSuite extends BaseDottySuite {
   test("single-value named tuple type in an ascription: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "x: (a: Int)"
-    val layout = "x: a: Int"
+    val layout = "x: (a: Int)"
     val tree = Term.Ascribe("x", Type.TypedParam("a", "Int", Nil))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type in a typed pattern: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "case x: (a: Int) =>"
-    val layout = "case x: a: Int =>"
+    val layout = "case x: (a: Int) =>"
     val tree = Case(Pat.Typed(patvar("x"), Type.TypedParam("a", "Int", Nil)), None, blk())
-    parseAndCheckTree[Case](code, layout)(tree)
+    runTestAssert[Case](code, layout)(tree)
   }
 
   test("single-value named tuple type as an upper bound: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "type A <: (a: Int)"
-    val layout = "type A <: a: Int"
+    val layout = "type A <: (a: Int)"
     val tree = Decl.Type(Nil, pname("A"), Nil, hiBound(Type.TypedParam("a", "Int", Nil)))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type as a lower bound: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "type A >: (a: Int)"
-    val layout = "type A >: a: Int"
+    val layout = "type A >: (a: Int)"
     val tree = Decl.Type(Nil, pname("A"), Nil, loBound(Type.TypedParam("a", "Int", Nil)))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type as a bound of a type parameter: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "def f[T <: (a: Int)] = ???"
-    val layout = "def f[T <: a: Int] = ???"
+    val layout = "def f[T <: (a: Int)] = ???"
     val tparams = List(pparam("T", hiBound(Type.TypedParam("a", "Int", Nil))))
     val tree = Defn.Def(Nil, "f", tparams, Nil, None, "???")
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of a repeated parameter: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "def f(xs: (a: Int)*) = ???"
-    val layout = "def f(xs: a: Int*) = ???"
+    val layout = "def f(xs: (a: Int)*) = ???"
     val param = tparam("xs", Type.Repeated(Type.TypedParam("a", "Int", Nil)))
     val tree = Defn.Def(Nil, "f", Nil, List(List(param)), None, "???")
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of a by-name parameter: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "def f(x: => (a: Int)) = ???"
-    val layout = "def f(x: => a: Int) = ???"
+    val layout = "def f(x: => (a: Int)) = ???"
     val param = tparam("x", Type.ByName(Type.TypedParam("a", "Int", Nil)))
     val tree = Defn.Def(Nil, "f", Nil, List(List(param)), None, "???")
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type, case body of a match type: scala36") {
@@ -411,53 +411,53 @@ class NamedTuplesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|type M[X] = X match {
-         |  case Int => a: Int
+         |  case Int => (a: Int)
          |}
          |""".stripMargin
     val tpe = Type.Match(pname("X"), List(TypeCase("Int", Type.TypedParam("a", "Int", Nil))))
     val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type, body of a type lambda: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "type L = [X] =>> (a: X)"
-    val layout = "type L = [X] =>> a: X"
+    val layout = "type L = [X] =>> (a: X)"
     val tpe = Type.Lambda(List(pparam("X")), Type.TypedParam("a", "X", Nil))
     val tree = Defn.Type(Nil, pname("L"), Nil, tpe, noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of an abstract val: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "val x: (a: Int)"
-    val layout = "val x: a: Int"
+    val layout = "val x: (a: Int)"
     val tree = Decl.Val(Nil, List(patvar("x")), Type.TypedParam("a", "Int", Nil))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple result type of an abstract def: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "def f: (a: Int)"
-    val layout = "def f: a: Int"
+    val layout = "def f: (a: Int)"
     val tree = Decl.Def(Nil, "f", Nil, Nil, Type.TypedParam("a", "Int", Nil))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of a var: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "var x: (a: Int) = ???"
-    val layout = "var x: a: Int = ???"
+    val layout = "var x: (a: Int) = ???"
     val tree = Defn.Var(Nil, List(patvar("x")), Some(Type.TypedParam("a", "Int", Nil)), Some("???"))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of an abstract var: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "var x: (a: Int)"
-    val layout = "var x: a: Int"
+    val layout = "var x: (a: Int)"
     val tree = Decl.Var(Nil, List(patvar("x")), Type.TypedParam("a", "Int", Nil))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of an abstract given: scala36") {
@@ -476,29 +476,29 @@ class NamedTuplesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|type M[X] = X match {
-         |  case a: Int => Int
+         |  case (a: Int) => Int
          |}
          |""".stripMargin
     val tpe = Type.Match(pname("X"), List(TypeCase(Type.TypedParam("a", "Int", Nil), "Int")))
     val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of an anonymous using parameter: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "def f(using (a: Int)) = ???"
-    val layout = "def f(using a: Int) = ???"
+    val layout = "def f(using (a: Int)) = ???"
     val param = tparam(List(Mod.Using()), "", Type.TypedParam("a", "Int", Nil))
     val tree = Defn.Def(Nil, "f", Nil, List(List(param)), None, "???")
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type in a quote: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val code = "'[(a: Int)]"
-    val layout = "'[ a: Int ]"
+    val layout = "'[ (a: Int) ]"
     val tree = Term.QuotedMacroType(Type.TypedParam("a", "Int", Nil))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("single-value named tuple type of a given: scala36") {
