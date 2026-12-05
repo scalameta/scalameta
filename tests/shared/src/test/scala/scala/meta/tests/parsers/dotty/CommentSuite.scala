@@ -8705,6 +8705,26 @@ class CommentSuite extends BaseDottySuite {
     )("end Type.TypedParam, Type.Name: // c")
   }
 
+  test("given: named, typed param in parens, DSLC before the closing paren: scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|object O {
+         |  given x: (a: Int
+         |  // c
+         |  ) = ???
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  given x: (a: Int
+         |    // c
+         |  ) = ???
+         |}
+         |""".stripMargin,
+    )("end Type.TypedParam, Type.Name: // c")
+  }
+
   test("given: type params, arrow, type in parens, DSLC before the closing paren") {
     val code =
       """|object O {

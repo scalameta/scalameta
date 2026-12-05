@@ -234,4 +234,20 @@ class MatchTypeSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  test("function type in parens as a case pattern") {
+    val code =
+      """|type M[X] = X match {
+         |  case (Int => Int) => Int
+         |}
+         |""".stripMargin
+    val layout =
+      """|type M[X] = X match {
+         |  case Int => Int => Int
+         |}
+         |""".stripMargin
+    val tpe = Type.Match(pname("X"), List(TypeCase(pfunc("Int")("Int"), "Int")))
+    val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
+    parseAndCheckTree[Stat](code, layout)(tree)
+  }
+
 }
