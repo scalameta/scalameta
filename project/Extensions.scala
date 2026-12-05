@@ -18,6 +18,8 @@ import com.github.sbt.shading.ShadingPlugin.autoImport.*
 import com.jsuereth.sbtpgp.PgpKeys
 import com.typesafe.tools.mima.plugin.MimaPlugin.autoImport.*
 
+import sbtmatrixsources.ProjectMatrixRows.*
+
 /**
  * Settings a project gets for the platform it builds for, and the combinators that hand them out.
  *
@@ -270,16 +272,8 @@ object Extensions {
 
   implicit class ProjectMatrixExtensions(private val self: ProjectMatrix) extends AnyVal {
 
-    def crossJvm(versions: Seq[String], ss: Def.SettingsDefinition*): ProjectMatrix = {
-      val (scala2, scala3) = splitScala3(versions)
-      // one row at a time, so each one knows the version it is built for
-      def settings(v: String) = rowSettings(VirtualAxis.jvm, v, jvmPlatformSettings, ss)
-      val proj = scala2
-        .foldLeft(self.defaultAxes(bareAxes*))((m, v) => m.jvmPlatform(Seq(v), settings(v)))
-      scala3.foldLeft(proj) { case (m, (v, axis, ss)) =>
-        m.jvmPlatform(v, axis, settings(v.head) ++ ss)
-      }
-    }
+    def crossJvm(versions: Seq[String], ss: Def.SettingsDefinition*): ProjectMatrix =
+      cross(VirtualAxis.jvm, versions, jvmPlatformSettings, ss)
 
     /* semanticdb publishes one artifact per full Scala version, so each patch gets a row of its
      * own. The row id carries the patch, because two rows of one binary version would collide. */
@@ -287,47 +281,13 @@ object Extensions {
         versions: Seq[String],
         ss: String => Seq[Def.SettingsDefinition] = _ => Nil,
         deps: Seq[ProjectMatrix] = Nil,
-    ): ProjectMatrix = versions.foldLeft(self.defaultAxes(fullAxes*)) { (matrix, v) =>
-      val pv = getPublishedForScalaVersion(v)
-      /* customRow hands each row its own Project, so a row states the dependency for its own
-       * version. A module published per binary version has one row a full-cross row can name. */
-      val conv = (p: Project) => {
-        val row = p.settings(rowSettings(VirtualAxis.jvm, v, jvmPlatformSettings, ss(v)))
-        // a backport of a release must link with its binary artifacts, so it compiles against them
-        if (sys.props.contains("backport.release")) row.settings(
-          libraryDependencies ++= deps.map(d =>
-            Def.setting(organization.value %% (d.jvm(pv) / moduleName).value % version.value),
-          ).join.value,
-        )
-        else row.dependsOn(deps.map(_.jvm(pv))*)
-      }
-      matrix.customRow(
-        autoScalaLibrary = true,
-        scalaVersions = Seq(v),
-        axisValues = Seq(VirtualAxis.jvm, VirtualAxis.ScalaVersionAxis(v, v.replace('.', '_'))),
-        process = conv,
-      )
-    }
+    ): ProjectMatrix = rows(VirtualAxis.jvm, versions)(_.replace('.', '_'))(fullRow(_, ss, deps))
 
-    def crossJs(versions: Seq[String], ss: Def.SettingsDefinition*): ProjectMatrix = {
-      val (scala2, scala3) = splitScala3(versions)
-      def settings(v: String) = rowSettings(VirtualAxis.js, v, commonJsSettings, ss)
-      val proj = jsScalaVersions(scala2)
-        .foldLeft(self.defaultAxes(bareAxes*))((m, v) => m.jsPlatform(Seq(v), settings(v)))
-      scala3.foldLeft(proj) { case (m, (v, axis, ss)) =>
-        m.jsPlatform(v, axis, settings(v.head) ++ ss)
-      }
-    }
+    def crossJs(versions: Seq[String], ss: Def.SettingsDefinition*): ProjectMatrix =
+      cross(VirtualAxis.js, jsScalaVersions(versions), commonJsSettings, ss)
 
-    def crossNative(versions: Seq[String], ss: Def.SettingsDefinition*): ProjectMatrix = {
-      val (scala2, scala3) = splitScala3(versions)
-      def settings(v: String) = rowSettings(VirtualAxis.native, v, nativeSettings, ss)
-      val proj = nativeScalaVersions(scala2)
-        .foldLeft(self.defaultAxes(bareAxes*))((m, v) => m.nativePlatform(Seq(v), settings(v)))
-      scala3.foldLeft(proj) { case (m, (v, axis, ss)) =>
-        m.nativePlatform(v, axis, settings(v.head) ++ ss)
-      }
-    }
+    def crossNative(versions: Seq[String], ss: Def.SettingsDefinition*): ProjectMatrix =
+      cross(VirtualAxis.native, nativeScalaVersions(versions), nativeSettings, ss)
 
     /** Every platform, nothing published. */
     def crossAll(versions: Seq[String]): ProjectMatrix = self.crossJvm(versions).crossJs(versions)
@@ -346,6 +306,50 @@ object Extensions {
       if (shadingSettings.isEmpty) self
       else self.enablePlugins(ShadingPlugin).settings(shadingSettings)
 
+    /**
+     * Every Scala 3 version gets a row of its own, keyed by an axis, and only Scala3Published
+     * publishes.
+     */
+    private def cross(
+        platform: VirtualAxis.PlatformAxis,
+        versions: Seq[String],
+        platformSettings: Seq[Setting[?]],
+        ss: Seq[Def.SettingsDefinition],
+    ): ProjectMatrix = rows(platform, versions)(v =>
+      Scala3RowIds.getOrElse(v, CrossVersion.binaryScalaVersion(v)),
+    ) { v =>
+      val unpublished =
+        if (!Scala3RowIds.contains(v) || v == Scala3Published) Nil
+        else Def.settings(nonPublishableSettings, allowMismatchScala := true)
+      _.settings(rowSettings(platform, v, platformSettings, ss) ++ unpublished)
+    }
+
+    private def rows(platform: VirtualAxis.PlatformAxis, versions: Seq[String])(
+        versionToAxis: String => String,
+    )(row: String => Project => Project): ProjectMatrix = {
+      val crossAxes = CrossVersionAxes.by(versionToAxis)(versions*)
+      self.defaultAxes(VirtualAxis.jvm) // also ignores sbt's hardcoded scala version axis
+        .addPlatformsBy(platform)(crossAxes)((_, sv) => row(sv.scalaVersion))
+    }
+
+    private def fullRow(
+        v: String,
+        ss: String => Seq[Def.SettingsDefinition],
+        deps: Seq[ProjectMatrix],
+    )(p: Project): Project = {
+      val pv = getPublishedForScalaVersion(v)
+      /* customRow hands each row its own Project, so a row states the dependency for its own
+       * version. A module published per binary version has one row a full-cross row can name. */
+      val row = p.settings(rowSettings(VirtualAxis.jvm, v, jvmPlatformSettings, ss(v)))
+      // a backport of a release must link with its binary artifacts, so it compiles against them
+      if (sys.props.contains("backport.release")) row.settings(
+        libraryDependencies ++= deps.map(d =>
+          Def.setting(organization.value %% (d.jvm(pv) / moduleName).value % version.value),
+        ).join.value,
+      )
+      else row.dependsOn(deps.map(_.jvm(pv))*)
+    }
+
     private def rowSettings(
         axis: VirtualAxis.PlatformAxis,
         version: String,
@@ -357,47 +361,6 @@ object Extensions {
     def classDir(v: String) = Def.setting((jvmCompile(v) / classDirectory).value.getAbsolutePath)
     def publishedClassDir(v: String) = classDir(getPublishedForScalaVersion(v))
 
-  }
-
-  /**
-   * The default axes. idSuffix leaves a matching axis out of a row id. Only VirtualAxis.jvm
-   * matches, so a JVM row id has no JVM. Every row id still names the version it builds.
-   */
-  private def bareAxes: Seq[VirtualAxis] = Seq(
-    VirtualAxis.jvm,
-    /* projectMatrix leaves out an axis whose value a default repeats, and it counts two axes as
-     * equal by version — so this default names the binary version and no real one. */
-    VirtualAxis.scalaVersionAxis("3", "3"),
-  )
-
-  /**
-   * projectMatrix adds an axis naming the binary version, and a default swallows an axis of the
-   * same value. These name no real version, so a row keeps the axis that names its patch.
-   */
-  private def fullAxes: Seq[VirtualAxis] = Seq(
-    VirtualAxis.jvm,
-    VirtualAxis.scalaVersionAxis("2.12", "2.12"),
-    VirtualAxis.scalaVersionAxis("2.13", "2.13"),
-  )
-
-  /**
-   * Splits a version list into the Scala 2 versions and the Scala 3 ones. Every Scala 3 version
-   * gets a row of its own, keyed by an axis, and only Scala3Published publishes.
-   */
-  private def splitScala3(versions: Seq[String]) = {
-    val s3 = Seq.newBuilder[(Seq[String], Seq[VirtualAxis.ScalaVersionAxis], Seq[Setting[?]])]
-    val s2 = Seq.newBuilder[String]
-    versions.foreach(v =>
-      Scala3RowIds.get(v) match {
-        case Some(id) =>
-          val settings =
-            if (v == Scala3Published) Nil
-            else Def.settings(nonPublishableSettings, allowMismatchScala := true)
-          s3 += ((Seq(v), Seq(VirtualAxis.ScalaVersionAxis(v, id)), settings))
-        case None => s2 += v
-      },
-    )
-    (s2.result(), s3.result())
   }
 
 }
