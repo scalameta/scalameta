@@ -5917,4 +5917,177 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |""".stripMargin,
   )
 
+  occurrences(
+    "named arguments in a class that a macro annotation keeps",
+    """|package ma152
+       |object M { def mk(a: Int, b: Int) = a }
+       |class P { def t = M.mk(b = 1, a = 2) }
+       |@example.KeepClass class B { def t = M.mk(b = 1, a = 2) }
+       |""".stripMargin,
+    """|[0:8..0:13): ma152 <= ma152/
+       |[1:7..1:8): M <= ma152/M.
+       |[1:15..1:17): mk <= ma152/M.mk().
+       |[1:18..1:19): a <= ma152/M.mk().(a)
+       |[1:21..1:24): Int => scala/Int#
+       |[1:26..1:27): b <= ma152/M.mk().(b)
+       |[1:29..1:32): Int => scala/Int#
+       |[1:36..1:37): a => ma152/M.mk().(a)
+       |[2:6..2:7): P <= ma152/P#
+       |[2:8..2:8):  <= ma152/P#`<init>`().
+       |[2:14..2:15): t <= ma152/P#t().
+       |[2:18..2:19): M => ma152/M.
+       |[2:20..2:22): mk => ma152/M.mk().
+       |[2:23..2:24): b => ma152/M.mk().(b)
+       |[2:30..2:31): a => ma152/M.mk().(a)
+       |[3:1..3:8): example => example/
+       |[3:9..3:18): KeepClass => example/KeepClass#
+       |[3:25..3:26): B <= ma152/B#
+       |[3:27..3:27):  <= ma152/B#`<init>`().
+       |[3:33..3:34): t <= ma152/B#t().
+       |[3:37..3:38): M => ma152/M.
+       |[3:39..3:41): mk => ma152/M.mk().
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "named constructor arguments in a class that a macro annotation keeps",
+    """|package ma153
+       |class C(a: Int, b: Int)
+       |class P { def t = new C(b = 1, a = 2) }
+       |@example.KeepClass class B { def t = new C(b = 1, a = 2) }
+       |""".stripMargin,
+    """|[0:8..0:13): ma153 <= ma153/
+       |[1:6..1:7): C <= ma153/C#
+       |[1:7..1:7):  <= ma153/C#`<init>`().
+       |[1:8..1:9): a <= ma153/C#`<init>`().(a)
+       |[1:8..1:9): a <= ma153/C#a.
+       |[1:11..1:14): Int => scala/Int#
+       |[1:16..1:17): b <= ma153/C#`<init>`().(b)
+       |[1:16..1:17): b <= ma153/C#b.
+       |[1:19..1:22): Int => scala/Int#
+       |[2:6..2:7): P <= ma153/P#
+       |[2:8..2:8):  <= ma153/P#`<init>`().
+       |[2:14..2:15): t <= ma153/P#t().
+       |[2:22..2:23): C => ma153/C#
+       |[2:23..2:23):  => ma153/C#`<init>`().
+       |[2:24..2:25): b => ma153/C#`<init>`().(b)
+       |[2:31..2:32): a => ma153/C#`<init>`().(a)
+       |[3:1..3:8): example => example/
+       |[3:9..3:18): KeepClass => example/KeepClass#
+       |[3:25..3:26): B <= ma153/B#
+       |[3:27..3:27):  <= ma153/B#`<init>`().
+       |[3:33..3:34): t <= ma153/B#t().
+       |[3:41..3:42): C => ma153/C#
+       |[3:42..3:42):  => ma153/C#`<init>`().
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "named arguments before a default argument in a class that a macro annotation keeps",
+    """|package ma154
+       |object M { def mk(a: Int, b: Int)(c: Int = 0) = a }
+       |class C(a: Int, b: Int)(c: Int = 0)
+       |class P { def t = M.mk(b = 1, a = 2)(); def u = new C(b = 1, a = 2)() }
+       |@example.KeepClass class B { def t = M.mk(b = 1, a = 2)(); def u = new C(b = 1, a = 2)() }
+       |""".stripMargin,
+    """|[0:8..0:13): ma154 <= ma154/
+       |[1:7..1:8): M <= ma154/M.
+       |[1:15..1:17): mk <= ma154/M.mk().
+       |[1:18..1:19): a <= ma154/M.mk().(a)
+       |[1:21..1:24): Int => scala/Int#
+       |[1:26..1:27): b <= ma154/M.mk().(b)
+       |[1:29..1:32): Int => scala/Int#
+       |[1:34..1:35): c <= ma154/M.mk().(c)
+       |[1:37..1:40): Int => scala/Int#
+       |[1:48..1:49): a => ma154/M.mk().(a)
+       |[2:6..2:7): C <= ma154/C#
+       |[2:7..2:7):  <= ma154/C#`<init>`().
+       |[2:8..2:9): a <= ma154/C#`<init>`().(a)
+       |[2:8..2:9): a <= ma154/C#a.
+       |[2:11..2:14): Int => scala/Int#
+       |[2:16..2:17): b <= ma154/C#`<init>`().(b)
+       |[2:16..2:17): b <= ma154/C#b.
+       |[2:19..2:22): Int => scala/Int#
+       |[2:24..2:25): c <= ma154/C#`<init>`().(c)
+       |[2:24..2:25): c <= ma154/C#c.
+       |[2:27..2:30): Int => scala/Int#
+       |[3:6..3:7): P <= ma154/P#
+       |[3:8..3:8):  <= ma154/P#`<init>`().
+       |[3:14..3:15): t <= ma154/P#t().
+       |[3:18..3:19): M => ma154/M.
+       |[3:20..3:22): mk => ma154/M.mk().
+       |[3:23..3:24): b => ma154/M.mk().(b)
+       |[3:30..3:31): a => ma154/M.mk().(a)
+       |[3:44..3:45): u <= ma154/P#u().
+       |[3:52..3:53): C => ma154/C#
+       |[3:53..3:53):  => ma154/C#`<init>`().
+       |[3:54..3:55): b => ma154/C#`<init>`().(b)
+       |[3:61..3:62): a => ma154/C#`<init>`().(a)
+       |[4:1..4:8): example => example/
+       |[4:9..4:18): KeepClass => example/KeepClass#
+       |[4:25..4:26): B <= ma154/B#
+       |[4:27..4:27):  <= ma154/B#`<init>`().
+       |[4:33..4:34): t <= ma154/B#t().
+       |[4:37..4:38): M => ma154/M.
+       |[4:39..4:41): mk => ma154/M.mk().
+       |[4:63..4:64): u <= ma154/B#u().
+       |[4:71..4:72): C => ma154/C#
+       |[4:72..4:72):  => ma154/C#`<init>`().
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "named arguments of a parent constructor in a class that a macro annotation keeps",
+    """|package ma155
+       |class Base(a: Int, b: Int)
+       |class P extends Base(b = 1, a = 2)
+       |@example.KeepClass class B extends Base(b = 1, a = 2)
+       |""".stripMargin,
+    """|[0:8..0:13): ma155 <= ma155/
+       |[1:6..1:10): Base <= ma155/Base#
+       |[1:10..1:10):  <= ma155/Base#`<init>`().
+       |[1:11..1:12): a <= ma155/Base#`<init>`().(a)
+       |[1:11..1:12): a <= ma155/Base#a.
+       |[1:14..1:17): Int => scala/Int#
+       |[1:19..1:20): b <= ma155/Base#`<init>`().(b)
+       |[1:19..1:20): b <= ma155/Base#b.
+       |[1:22..1:25): Int => scala/Int#
+       |[2:6..2:7): P <= ma155/P#
+       |[2:8..2:8):  <= ma155/P#`<init>`().
+       |[2:16..2:20): Base => ma155/Base#
+       |[2:20..2:20):  => ma155/Base#`<init>`().
+       |[2:21..2:22): b => ma155/Base#`<init>`().(b)
+       |[2:28..2:29): a => ma155/Base#`<init>`().(a)
+       |[3:1..3:8): example => example/
+       |[3:9..3:18): KeepClass => example/KeepClass#
+       |[3:25..3:26): B <= ma155/B#
+       |[3:27..3:27):  <= ma155/B#`<init>`().
+       |[3:35..3:39): Base => ma155/Base#
+       |[3:39..3:39):  => ma155/Base#`<init>`().
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a named argument of an annotation of a member in a class that a macro annotation keeps",
+    """|package ma156
+       |class P { @deprecated(since = "1") def f = 1 }
+       |@example.KeepClass class B { @deprecated(since = "1") def f = 1 }
+       |""".stripMargin,
+    """|[0:8..0:13): ma156 <= ma156/
+       |[1:6..1:7): P <= ma156/P#
+       |[1:8..1:8):  <= ma156/P#`<init>`().
+       |[1:11..1:21): deprecated => scala/deprecated#
+       |[1:21..1:21):  => scala/deprecated#`<init>`().
+       |[1:22..1:27): since => scala/deprecated#`<init>`().(since)
+       |[1:39..1:40): f <= ma156/P#f().
+       |[2:1..2:8): example => example/
+       |[2:9..2:18): KeepClass => example/KeepClass#
+       |[2:25..2:26): B <= ma156/B#
+       |[2:27..2:27):  <= ma156/B#`<init>`().
+       |[2:30..2:40): deprecated => scala/deprecated#
+       |[2:40..2:40):  => scala/deprecated#`<init>`().
+       |[2:58..2:59): f <= ma156/B#f().
+       |""".stripMargin,
+  )
+
 }
