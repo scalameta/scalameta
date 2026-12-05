@@ -1,5 +1,6 @@
 package scala.meta.internal.semanticdb.scalac
 
+import scala.meta.internal.NullableOps.*
 import scala.meta.internal.scalacp.*
 import scala.meta.internal.semanticdb.Scala.*
 import scala.meta.internal.semanticdb.Scala.{Descriptor as d, Names as n}
@@ -10,10 +11,10 @@ import java.nio.CharBuffer
 import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.meta as m
-import scala.reflect.NameTransformer
 import scala.reflect.internal.util.{NoSourceFile as GNoSourceFile, SourceFile as GSourceFile}
 import scala.reflect.internal.{Chars, Flags as gf}
 import scala.reflect.io.AbstractFile
+import scala.reflect.{NameTransformer, classTag}
 import scala.tools.nsc.backend.jvm.GenBCode
 import scala.tools.nsc.interactive.Global as InteractiveGlobal
 import scala.util.control.NonFatal
@@ -643,14 +644,14 @@ trait SymbolOps {
 
   // a symbol that differs from `original` only in what the subst of a `forSome` rebuild replaced
   private final class RebuildCopyOf(val original: g.Symbol)
+  private final val RebuildCopyOfTag = classTag[RebuildCopyOf]
 
-  private[scalac] def getRebuildCopyOf(sym: g.Symbol): g.Symbol =
-    sym.attachments.get[RebuildCopyOf] match {
-      case Some(copy) => copy.original
-      case _ => g.NoSymbol
-    }
+  private[scalac] def getRebuildCopyOf(sym: g.Symbol): g.Symbol = {
+    val att = attachmentOf(sym, RebuildCopyOfTag)
+    if (null ne att) att.original else g.NoSymbol
+  }
 
-  private[scalac] def hasRebuildCopyOf(sym: g.Symbol): Boolean = sym.hasAttachment[RebuildCopyOf]
+  private[scalac] def hasRebuildCopyOf(sym: g.Symbol): Boolean = sym.hasAttachment(RebuildCopyOfTag)
   private[scalac] def setRebuildCopyOf(sym: g.Symbol, orig: g.Symbol): Unit =
     if (sym ne orig) sym.updateAttachment(new RebuildCopyOf(orig))
 
@@ -749,24 +750,23 @@ trait SymbolOps {
             if (sym.isSynthetic) syntheticDepth += 1
           }
         // scalac desugars `val Some(a) = x` into `x match { case Some(a) => a }`, the pattern first
-        case t: g.Match => t.cases match {
-            case c :: Nil => c.body match {
-                case body: g.Ident =>
-                  val bsym = body.symbol
-                  val bpos = bsym.pos
-                  val spos = t.selector.pos
-                  if (c.pat.pos.includes(bpos) && spos.isDefined && bpos.start < spos.start) {
-                    soleVariables += bsym
-                    /* the value that a sole variable stands for counts as written at the variable, where scalac
-                     * puts the copies of its binder. We offer the value to both keys. */
-                    val value = bsym.patternValue(SourceIndex.this)
-                    val decls = declarationsOf(value)
-                    if (decls ne null) {
-                      add(decls, value, isPatternValue = true)
-                      add(declarationsOfImpl(bsym), value, isPatternValue = true)
-                    }
-                  }
-                case _ =>
+        case t: g.Match =>
+          val c = t.cases.onlyOrNull
+          if (null ne c) c.body match {
+            case body: g.Ident =>
+              val bsym = body.symbol
+              val bpos = bsym.pos
+              val spos = t.selector.pos
+              if (c.pat.pos.includes(bpos) && spos.isDefined && bpos.start < spos.start) {
+                soleVariables += bsym
+                /* the value that a sole variable stands for counts as written at the variable, where scalac
+                 * puts the copies of its binder. We offer the value to both keys. */
+                val value = bsym.patternValue(SourceIndex.this)
+                val decls = declarationsOf(value)
+                if (decls ne null) {
+                  add(decls, value, isPatternValue = true)
+                  add(declarationsOfImpl(bsym), value, isPatternValue = true)
+                }
               }
             case _ =>
           }

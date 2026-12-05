@@ -4,10 +4,12 @@ import scala.language.experimental.macros
 import scala.reflect.macros.blackbox
 
 object ExpansionSynthetics {
+
   def typeApply(): Any = macro typeApplyImpl
   def implicitArg(): Any = macro implicitArgImpl
   def implicitView(): Any = macro implicitViewImpl
   def untyped(): Any = macro untypedImpl
+  def implicitParam(x: Int)(implicit o: Ordering[Int]): Int = macro implicitParamImpl
 
   def typeApplyImpl(c: blackbox.Context)(): c.Tree = {
     import c.universe.*
@@ -28,5 +30,7 @@ object ExpansionSynthetics {
     import c.universe.*
     q"""_root_.scala.collection.immutable.List(1, 2).sorted.map(x => x + "a")"""
   }
+
+  def implicitParamImpl(c: blackbox.Context)(x: c.Tree)(o: c.Tree): c.Tree = x
 
 }

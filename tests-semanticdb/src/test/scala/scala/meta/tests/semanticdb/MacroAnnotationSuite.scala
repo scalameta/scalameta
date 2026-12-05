@@ -2966,4 +2966,2955 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  synthetics(
+    "synthetics of a method that a macro annotation rebuilds",
+    """|package ma104
+       |object O {
+       |  def p[T: Ordering](x: T) = { implicitly[Ordering[T]]; Option(1); "a".reverse; Option[Int](1); for (y <- Option(1)) yield y }
+       |  @example.RebuildDef def f[T: Ordering](x: T) = { implicitly[Ordering[T]]; Option(1); "a".reverse; Option[Int](1); for (y <- Option(1)) yield y }
+       |}
+       |""".stripMargin,
+    """|[2:31..2:54): implicitly[Ordering[T]] => *(evidence$1)
+       |  evidence$1 => ma104/O.p().(evidence$1)
+       |[2:56..2:62): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:67..2:70): "a" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[2:80..2:86): Option => *.apply
+       |  apply => scala/Option.apply().
+       |[2:96..2:124): for (y <- Option(1)) yield y => orig(Option(1)).map[Int]({(y) => orig(y)})
+       |  map => scala/Option#map().
+       |  Int => scala/Int#
+       |  y => local0
+       |[2:106..2:112): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[3:51..3:74): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma104/O.f().(evidence$2)
+       |[3:76..3:82): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[3:87..3:90): "a" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[3:100..3:106): Option => *.apply
+       |  apply => scala/Option.apply().
+       |[3:116..3:144): for (y <- Option(1)) yield y => orig(Option(1)).map[Int]({(y) => orig(y)})
+       |  map => scala/Option#map().
+       |  Int => scala/Int#
+       |  y => local1
+       |[3:126..3:132): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a class that a macro annotation keeps",
+    """|package ma105
+       |class P { val v = implicitly[Ordering[Int]]; def f[T: Ordering](x: T) = { implicitly[Ordering[T]]; Option(1); "a".reverse; Option[Int](1); for (y <- Option(1)) yield y } }
+       |@example.KeepClass class B { val v = implicitly[Ordering[Int]]; def f[T: Ordering](x: T) = { implicitly[Ordering[T]]; Option(1); "a".reverse; Option[Int](1); for (y <- Option(1)) yield y } }
+       |""".stripMargin,
+    """|[1:18..1:43): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[1:74..1:97): implicitly[Ordering[T]] => *(evidence$1)
+       |  evidence$1 => ma105/P#f().(evidence$1)
+       |[1:99..1:105): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[1:110..1:113): "a" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[1:123..1:129): Option => *.apply
+       |  apply => scala/Option.apply().
+       |[1:139..1:167): for (y <- Option(1)) yield y => orig(Option(1)).map[Int]({(y) => orig(y)})
+       |  map => scala/Option#map().
+       |  Int => scala/Int#
+       |  y => local0
+       |[1:149..1:155): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:37..2:62): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:93..2:116): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma105/B#f().(evidence$2)
+       |[2:118..2:124): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:129..2:132): "a" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[2:142..2:148): Option => *.apply
+       |  apply => scala/Option.apply().
+       |[2:158..2:186): for (y <- Option(1)) yield y => orig(Option(1)).map[Int]({(y) => orig(y)})
+       |  map => scala/Option#map().
+       |  Int => scala/Int#
+       |  y => local1
+       |[2:168..2:174): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a companion that a macro annotation rebuilds",
+    """|package ma106
+       |@example.KeepClass class B
+       |object B { val v = implicitly[Ordering[Int]]; def f[T: Ordering](x: T) = implicitly[Ordering[T]] }
+       |object P { val v = implicitly[Ordering[Int]]; def f[T: Ordering](x: T) = implicitly[Ordering[T]] }
+       |""".stripMargin,
+    """|[2:19..2:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:73..2:96): implicitly[Ordering[T]] => *(evidence$1)
+       |  evidence$1 => ma106/B.f().(evidence$1)
+       |[3:19..3:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:73..3:96): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma106/P.f().(evidence$2)
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a val that a macro annotation rebuilds",
+    """|package ma107
+       |object O {
+       |  val p = implicitly[Ordering[Int]]
+       |  @example.RebuildVal val v = implicitly[Ordering[Int]]
+       |}
+       |""".stripMargin,
+    """|[2:10..2:35): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:30..3:55): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a method in a class that a macro annotation keeps and whose methods it rebuilds",
+    """|package ma108
+       |class P { def f[T: Ordering](x: T) = implicitly[Ordering[T]] }
+       |@example.RebuildDefs class C { def f[T: Ordering](x: T) = implicitly[Ordering[T]] }
+       |""".stripMargin,
+    """|[1:37..1:60): implicitly[Ordering[T]] => *(evidence$1)
+       |  evidence$1 => ma108/P#f().(evidence$1)
+       |[2:58..2:81): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma108/C#f().(evidence$2)
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a method in a class that a macro annotation keeps and whose methods it copies",
+    """|package ma111
+       |class P { def f[T: Ordering](x: T) = implicitly[Ordering[T]] }
+       |@example.RenameGenericDefs class C { def f[T: Ordering](x: T) = implicitly[Ordering[T]] }
+       |""".stripMargin,
+    """|[1:37..1:60): implicitly[Ordering[T]] => *(evidence$1)
+       |  evidence$1 => ma111/P#f().(evidence$1)
+       |[2:64..2:87): implicitly[Ordering[T]] => *(evidence$2)
+       |  evidence$2 => ma111/C#f$impl().(evidence$2)
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a def macro in a class that a macro annotation keeps",
+    """|package ma109
+       |@example.KeepClass class B { def g = example.ExpansionSynthetics.implicitArg() }
+       |""".stripMargin,
+    "",
+  )
+
+  synthetics(
+    "synthetics of a method that a macro annotation adds",
+    """|package ma110
+       |@example.AddImplicit object O
+       |""".stripMargin,
+    "",
+  )
+
+  synthetics(
+    "synthetics of a default argument of a method that a macro annotation rebuilds",
+    """|package ma112
+       |object O {
+       |  def p(xs: Option[Int] = Option(1)) = xs
+       |  @example.RebuildDef def d(xs: Option[Int] = Option(1)) = xs
+       |}
+       |""".stripMargin,
+    """|[2:26..2:32): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[3:46..3:52): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a for in a class that a macro annotation keeps",
+    """|package ma113
+       |class P { def f = for (a <- Option(1); b <- Option(2) if a > b; c = a + b; (d, e) <- Option((1, 2))) yield c + d }
+       |@example.KeepClass class B { def f = for (a <- Option(1); b <- Option(2) if a > b; c = a + b; (d, e) <- Option((1, 2))) yield c + d }
+       |""".stripMargin,
+    """|[1:18..1:112): for (a <- Option(1); b <- Option(2) if a > b; c = a + b; (d, e) <- Option((1, 2))) yield c + d => orig(Option(1)).flatMap[Int]({(a) => orig(Option(2)).withFilter({(b) => orig(a > b)}).map[Tuple2[Int, Int]]({(b) => orig(c = a + b)}).flatMap[Int]({(x$2) => orig(Option((1, 2))).map[Int]({(x$1) => orig(c + d)})})})
+       |  flatMap => scala/Option#flatMap().
+       |  Int => scala/Int#
+       |  a => local0
+       |  withFilter => scala/Option#withFilter().
+       |  b => local1
+       |  map => scala/Option#WithFilter#map().
+       |  Tuple2 => scala/Tuple2#
+       |  x$2 => local2
+       |  x$1 => local3
+       |[1:28..1:34): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[1:44..1:50): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[1:85..1:91): Option => *.apply[Tuple2[Int, Int]]
+       |  apply => scala/Option.apply().
+       |  Tuple2 => scala/Tuple2#
+       |  Int => scala/Int#
+       |[2:37..2:131): for (a <- Option(1); b <- Option(2) if a > b; c = a + b; (d, e) <- Option((1, 2))) yield c + d => orig(Option(1)).flatMap[Int]({(a) => orig(Option(2)).withFilter({(b) => orig(a > b)}).map[Tuple2[Int, Int]]({(b) => orig(c = a + b)}).flatMap[Int]({(x$4) => orig(Option((1, 2))).map[Int]({(x$3) => orig(c + d)})})})
+       |  flatMap => scala/Option#flatMap().
+       |  Int => scala/Int#
+       |  a => local7
+       |  withFilter => scala/Option#withFilter().
+       |  b => local8
+       |  map => scala/Option#WithFilter#map().
+       |  Tuple2 => scala/Tuple2#
+       |  x$4 => local9
+       |  x$3 => local10
+       |[2:47..2:53): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:63..2:69): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:104..2:110): Option => *.apply[Tuple2[Int, Int]]
+       |  apply => scala/Option.apply().
+       |  Tuple2 => scala/Tuple2#
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of operators and other shapes in a class that a macro annotation keeps",
+    """|package ma114
+       |class C(x: Int)(implicit o: Ordering[Int])
+       |class P { def g(a: Int, b: Option[Int]) = a; def h(arr: Array[Int], c: Boolean) = { 1 -> "a"; 1 +: Array(2); arr(0) += 1; g(b = Option(1), a = 2); ("a": String).reverse; implicitly[Numeric[Int]].zero + implicitly[Ordering[Int]].hashCode; (if (c) "a" else "b").reverse; new C(1) } }
+       |@example.KeepClass class B { def g(a: Int, b: Option[Int]) = a; def h(arr: Array[Int], c: Boolean) = { 1 -> "a"; 1 +: Array(2); arr(0) += 1; g(b = Option(1), a = 2); ("a": String).reverse; implicitly[Numeric[Int]].zero + implicitly[Ordering[Int]].hashCode; (if (c) "a" else "b").reverse; new C(1) } }
+       |""".stripMargin,
+    """|[2:84..2:85): 1 => Predef.ArrowAssoc[Int](*)
+       |  Predef => scala/Predef.
+       |  ArrowAssoc => scala/Predef.ArrowAssoc().
+       |  Int => scala/Int#
+       |[2:84..2:88): 1 -> => *[String]
+       |  String => java/lang/String#
+       |[2:94..2:107): 1 +: Array(2) => *((`macro-expandee` : ClassTag[Int]))
+       |  ClassTag => scala/reflect/ClassTag#
+       |  Int => scala/Int#
+       |[2:96..2:107): +: Array(2) => *[Int]
+       |  Int => scala/Int#
+       |[2:99..2:104): Array => *.apply
+       |  apply => scala/Array.apply(+5).
+       |[2:99..2:107): Array(2) => intArrayOps(*)
+       |  intArrayOps => scala/Predef.intArrayOps().
+       |[2:109..2:112): arr => *.update
+       |  update => scala/Array#update().
+       |[2:109..2:112): arr => *.apply
+       |  apply => scala/Array#apply().
+       |[2:128..2:134): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:148..2:159): "a": String => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[2:170..2:194): implicitly[Numeric[Int]] => *(IntIsIntegral)
+       |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+       |[2:202..2:227): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:239..2:258): if (c) "a" else "b" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[2:269..2:277): new C(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:103..3:104): 1 => Predef.ArrowAssoc[Int](*)
+       |  Predef => scala/Predef.
+       |  ArrowAssoc => scala/Predef.ArrowAssoc().
+       |  Int => scala/Int#
+       |[3:103..3:107): 1 -> => *[String]
+       |  String => java/lang/String#
+       |[3:113..3:126): 1 +: Array(2) => *((`macro-expandee` : ClassTag[Int]))
+       |  ClassTag => scala/reflect/ClassTag#
+       |  Int => scala/Int#
+       |[3:115..3:126): +: Array(2) => *[Int]
+       |  Int => scala/Int#
+       |[3:118..3:123): Array => *.apply
+       |  apply => scala/Array.apply(+5).
+       |[3:118..3:126): Array(2) => intArrayOps(*)
+       |  intArrayOps => scala/Predef.intArrayOps().
+       |[3:128..3:131): arr => *.update
+       |  update => scala/Array#update().
+       |[3:128..3:131): arr => *.apply
+       |  apply => scala/Array#apply().
+       |[3:147..3:153): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[3:167..3:178): "a": String => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[3:189..3:213): implicitly[Numeric[Int]] => *(IntIsIntegral)
+       |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+       |[3:221..3:246): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:258..3:277): if (c) "a" else "b" => augmentString(*)
+       |  augmentString => scala/Predef.augmentString().
+       |[3:288..3:296): new C(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a def macro call with an implicit argument in a class that a macro annotation keeps",
+    """|package ma115
+       |class P { def g = example.ExpansionSynthetics.implicitParam(1) }
+       |@example.KeepClass class B { def g = example.ExpansionSynthetics.implicitParam(1) }
+       |""".stripMargin,
+    """|[1:18..1:62): example.ExpansionSynthetics.implicitParam(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:37..2:81): example.ExpansionSynthetics.implicitParam(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a companion written before a class that a macro annotation keeps",
+    """|package ma116
+       |object B { val v = implicitly[Ordering[Int]] }
+       |@example.KeepClass class B
+       |object P { val v = implicitly[Ordering[Int]] }
+       |""".stripMargin,
+    """|[1:19..1:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:19..3:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of updates, views and folded constants in a class that a macro annotation keeps",
+    """|package ma117
+       |class P { final val k = 2; def h(m: collection.mutable.Map[Int, Int], j: collection.mutable.Map[String, java.lang.Integer], s: String, i: Int) = { m(1) += 1; j("a") += 1; s.trim.toInt; (1, 2) -> 3; (2 * 3).max(1); k.max(1); (i + 1) -> "a" } }
+       |@example.KeepClass class B { final val k = 2; def h(m: collection.mutable.Map[Int, Int], j: collection.mutable.Map[String, java.lang.Integer], s: String, i: Int) = { m(1) += 1; j("a") += 1; s.trim.toInt; (1, 2) -> 3; (2 * 3).max(1); k.max(1); (i + 1) -> "a" } }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:147..1:148): m => *.update
+         |  update => scala/collection/mutable/MapLike#update().
+         |[1:147..1:148): m => *.apply
+         |  apply => scala/collection/MapLike#apply().
+         |[1:158..1:159): j => *.update
+         |  update => scala/collection/mutable/MapLike#update().
+         |[1:158..1:159): j => *.apply
+         |  apply => scala/collection/MapLike#apply().
+         |[1:158..1:169): j("a") += 1 => int2Integer(*)
+         |  int2Integer => scala/Predef.int2Integer().
+         |[1:158..1:169): j("a") += 1 => Integer2int(*)
+         |  Integer2int => scala/Predef.Integer2int().
+         |[1:171..1:177): s.trim => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[1:185..1:191): (1, 2) => Predef.ArrowAssoc[Tuple2[Int, Int]](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[1:185..1:194): (1, 2) -> => *[Int]
+         |  Int => scala/Int#
+         |[1:199..1:204): 2 * 3 => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[1:214..1:215): k => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[1:224..1:234): (i + 1) -> => *[String]
+         |  String => java/lang/String#
+         |[1:225..1:230): i + 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:166..2:167): m => *.update
+         |  update => scala/collection/mutable/MapLike#update().
+         |[2:166..2:167): m => *.apply
+         |  apply => scala/collection/MapLike#apply().
+         |[2:177..2:178): j => *.update
+         |  update => scala/collection/mutable/MapLike#update().
+         |[2:177..2:178): j => *.apply
+         |  apply => scala/collection/MapLike#apply().
+         |[2:177..2:188): j("a") += 1 => int2Integer(*)
+         |  int2Integer => scala/Predef.int2Integer().
+         |[2:177..2:188): j("a") += 1 => Integer2int(*)
+         |  Integer2int => scala/Predef.Integer2int().
+         |[2:190..2:196): s.trim => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:204..2:210): (1, 2) => Predef.ArrowAssoc[Tuple2[Int, Int]](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:204..2:213): (1, 2) -> => *[Int]
+         |  Int => scala/Int#
+         |[2:218..2:223): 2 * 3 => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[2:233..2:234): k => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[2:243..2:253): (i + 1) -> => *[String]
+         |  String => java/lang/String#
+         |[2:244..2:249): i + 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:147..1:148): m => *.update
+         |  update => scala/collection/mutable/MapOps#update().
+         |[1:147..1:148): m => *.apply
+         |  apply => scala/collection/MapOps#apply().
+         |[1:158..1:159): j => *.update
+         |  update => scala/collection/mutable/MapOps#update().
+         |[1:158..1:159): j => *.apply
+         |  apply => scala/collection/MapOps#apply().
+         |[1:158..1:169): j("a") += 1 => int2Integer(*)
+         |  int2Integer => scala/Predef.int2Integer().
+         |[1:158..1:169): j("a") += 1 => Integer2int(*)
+         |  Integer2int => scala/Predef.Integer2int().
+         |[1:171..1:177): s.trim => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[1:185..1:191): (1, 2) => Predef.ArrowAssoc[Tuple2[Int, Int]](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[1:185..1:194): (1, 2) -> => *[Int]
+         |  Int => scala/Int#
+         |[1:199..1:204): 2 * 3 => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[1:214..1:215): k => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[1:224..1:234): (i + 1) -> => *[String]
+         |  String => java/lang/String#
+         |[1:225..1:230): i + 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:166..2:167): m => *.update
+         |  update => scala/collection/mutable/MapOps#update().
+         |[2:166..2:167): m => *.apply
+         |  apply => scala/collection/MapOps#apply().
+         |[2:177..2:178): j => *.update
+         |  update => scala/collection/mutable/MapOps#update().
+         |[2:177..2:178): j => *.apply
+         |  apply => scala/collection/MapOps#apply().
+         |[2:177..2:188): j("a") += 1 => int2Integer(*)
+         |  int2Integer => scala/Predef.int2Integer().
+         |[2:177..2:188): j("a") += 1 => Integer2int(*)
+         |  Integer2int => scala/Predef.Integer2int().
+         |[2:190..2:196): s.trim => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:204..2:210): (1, 2) => Predef.ArrowAssoc[Tuple2[Int, Int]](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:204..2:213): (1, 2) -> => *[Int]
+         |  Int => scala/Int#
+         |[2:218..2:223): 2 * 3 => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[2:233..2:234): k => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[2:243..2:253): (i + 1) -> => *[String]
+         |  String => java/lang/String#
+         |[2:244..2:249): i + 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a for over a list with a value definition in a class that a macro annotation keeps",
+    """|package ma118
+       |class P { def f = for (x <- List(1); (b, c) = (x, x)) yield b + c }
+       |@example.KeepClass class B { def f = for (x <- List(1); (b, c) = (x, x)) yield b + c }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:18..1:65): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]], List[Tuple2[Int, Tuple2[Int, Int]]]]({(x) => orig((b, c) = (x, x))})(List.canBuildFrom[Tuple2[Int, Tuple2[Int, Int]]]).map[Int, List[Int]]({(x$3) => orig(b + c)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local0
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  x$3 => local1
+         |[1:28..1:32): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[1:37..1:43): (b, c) => *.apply[Tuple2[Int, Int], Int, Int]
+         |  apply => scala/Tuple3.apply().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:37..2:84): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]], List[Tuple2[Int, Tuple2[Int, Int]]]]({(x) => orig((b, c) = (x, x))})(List.canBuildFrom[Tuple2[Int, Tuple2[Int, Int]]]).map[Int, List[Int]]({(x$6) => orig(b + c)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local4
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  x$6 => local5
+         |[2:47..2:51): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:18..1:65): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]]]({(x) => orig((b, c) = (x, x))}).map[Int]({(x$3) => orig(b + c)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local0
+         |  x$3 => local1
+         |[1:28..1:32): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[1:37..1:43): (b, c) => *.apply[Tuple2[Int, Int], Int, Int]
+         |  apply => scala/Tuple3.apply().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:37..2:84): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]]]({(x) => orig((b, c) = (x, x))}).map[Int]({(x$6) => orig(b + c)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local4
+         |  x$6 => local5
+         |[2:47..2:51): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a def macro call whose expansion copies its argument in a class that a macro annotation keeps",
+    """|package ma119
+       |class P { def g = example.ExpansionSynthetics.implicitParam(Option(1).get) }
+       |@example.KeepClass class B { def g = example.ExpansionSynthetics.implicitParam(Option(1).get) }
+       |""".stripMargin,
+    """|[1:18..1:74): example.ExpansionSynthetics.implicitParam(Option(1).get) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[1:60..1:66): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:37..2:93): example.ExpansionSynthetics.implicitParam(Option(1).get) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:79..2:85): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of pattern definitions in a class that a macro annotation keeps",
+    """|package ma120
+       |class P { def f = { val (a, b) = (1, 2); val List(x, y) = List(1, 2); a + x } }
+       |@example.KeepClass class B { def f = { val (a, b) = (1, 2); val List(x, y) = List(1, 2); a + x } }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:24..1:30): (a, b) => *.apply[Int, Int]
+         |  apply => scala/Tuple2.apply().
+         |  Int => scala/Int#
+         |[1:45..1:49): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[1:45..1:55): List(x, y) => *.apply[Int, Int]
+         |  apply => scala/Tuple2.apply().
+         |  Int => scala/Int#
+         |[1:58..1:62): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:64..2:68): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:77..2:81): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:24..1:30): (a, b) => *.apply[Int, Int]
+         |  apply => scala/Tuple2.apply().
+         |  Int => scala/Int#
+         |[1:45..1:49): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[1:45..1:55): List(x, y) => *.apply[Int, Int]
+         |  apply => scala/Tuple2.apply().
+         |  Int => scala/Int#
+         |[1:58..1:62): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:64..2:68): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:77..2:81): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of interpolations in a class that a macro annotation keeps",
+    """|package ma121
+       |class P { def f(x: Int) = s"$x".length; def g(x: Int) = s"$x".toInt + List(x).sum }
+       |@example.KeepClass class B { def f(x: Int) = s"$x".length; def g(x: Int) = s"$x".toInt + List(x).sum }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:26..1:26):  => *.apply
+         |  apply => scala/StringContext.apply().
+         |[1:56..1:56):  => *.apply
+         |  apply => scala/StringContext.apply().
+         |[1:56..1:61): s"$x" => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[1:70..1:74): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[1:70..1:81): List(x).sum => *(IntIsIntegral)
+         |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+         |[1:70..1:81): List(x).sum => *[Int]
+         |  Int => scala/Int#
+         |[2:75..2:80): s"$x" => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:89..2:93): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:89..2:100): List(x).sum => *(IntIsIntegral)
+         |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+         |[2:89..2:100): List(x).sum => *[Int]
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:26..1:26):  => *.apply
+         |  apply => scala/StringContext.apply().
+         |[1:56..1:56):  => *.apply
+         |  apply => scala/StringContext.apply().
+         |[1:70..1:74): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[1:70..1:81): List(x).sum => *(IntIsIntegral)
+         |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+         |[1:70..1:81): List(x).sum => *[Int]
+         |  Int => scala/Int#
+         |[2:89..2:93): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:89..2:100): List(x).sum => *(IntIsIntegral)
+         |  IntIsIntegral => scala/math/Numeric.IntIsIntegral.
+         |[2:89..2:100): List(x).sum => *[Int]
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of guards and value definitions in a for in a class that a macro annotation keeps",
+    """|package ma122
+       |class P { def f(xs: List[Int], ys: List[Int]) = for (a <- xs if a > 0; b <- ys) yield a + b; def g(xs: List[Int]) = for (x <- xs if x > 0; y = x; z = y) yield y + z; def h = for { a <- Option(1); b = a; if b > 0; c <- Option(b) } yield (a, b, c) }
+       |@example.KeepClass class B { def f(xs: List[Int], ys: List[Int]) = for (a <- xs if a > 0; b <- ys) yield a + b; def g(xs: List[Int]) = for (x <- xs if x > 0; y = x; z = y) yield y + z; def h = for { a <- Option(1); b = a; if b > 0; c <- Option(b) } yield (a, b, c) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:48..1:91): for (a <- xs if a > 0; b <- ys) yield a + b => orig(xs).withFilter({(a) => orig(a > 0)}).flatMap[Int, List[Int]]({(a) => orig(ys).map[Int, List[Int]]({(b) => orig(a + b)})(List.canBuildFrom[Int])})(List.canBuildFrom[Int])
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  a => local0
+         |  flatMap => scala/collection/generic/FilterMonadic#flatMap().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  map => scala/collection/immutable/List#map().
+         |  b => local1
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[1:116..1:164): for (x <- xs if x > 0; y = x; z = y) yield y + z => orig(xs).withFilter({(x) => orig(x > 0)}).map[Tuple3[Int, Int, Int], List[Tuple3[Int, Int, Int]]]({(x) => orig(y = x; z = y)})(List.canBuildFrom[Tuple3[Int, Int, Int]]).map[Int, List[Int]]({(x$1) => orig(y + z)})(List.canBuildFrom[Int])
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x => local2
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Tuple3 => scala/Tuple3#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  map => scala/collection/immutable/List#map().
+         |  x$1 => local3
+         |[1:174..1:245): for { a <- Option(1); b = a; if b > 0; c <- Option(b) } yield (a, b, c) => orig(Option(1)).map[Tuple2[Int, Int]]({(a) => orig(b = a)}).withFilter({(x$2) => orig(b > 0)}).flatMap[Tuple3[Int, Int, Int]]({(x$3) => orig(Option(b)).map[Tuple3[Int, Int, Int]]({(c) => orig((a, b, c))})})
+         |  map => scala/Option#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  a => local6
+         |  withFilter => scala/Option#withFilter().
+         |  x$2 => local7
+         |  flatMap => scala/Option#WithFilter#flatMap().
+         |  Tuple3 => scala/Tuple3#
+         |  x$3 => local8
+         |  c => local9
+         |[1:185..1:191): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:218..1:224): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:67..2:110): for (a <- xs if a > 0; b <- ys) yield a + b => orig(xs).withFilter({(a) => orig(a > 0)}).flatMap[Int, List[Int]]({(a) => orig(ys).map[Int, List[Int]]({(b) => orig(a + b)})(List.canBuildFrom[Int])})(List.canBuildFrom[Int])
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  a => local11
+         |  flatMap => scala/collection/generic/FilterMonadic#flatMap().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  map => scala/collection/immutable/List#map().
+         |  b => local12
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:135..2:183): for (x <- xs if x > 0; y = x; z = y) yield y + z => orig(xs).withFilter({(x) => orig(x > 0)}).map[Tuple3[Int, Int, Int], List[Tuple3[Int, Int, Int]]]({(x) => orig(y = x; z = y)})(List.canBuildFrom[Tuple3[Int, Int, Int]]).map[Int, List[Int]]({(x$4) => orig(y + z)})(List.canBuildFrom[Int])
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x => local13
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Tuple3 => scala/Tuple3#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  map => scala/collection/immutable/List#map().
+         |  x$4 => local14
+         |[2:193..2:264): for { a <- Option(1); b = a; if b > 0; c <- Option(b) } yield (a, b, c) => orig(Option(1)).map[Tuple2[Int, Int]]({(a) => orig(b = a)}).withFilter({(x$5) => orig(b > 0)}).flatMap[Tuple3[Int, Int, Int]]({(x$6) => orig(Option(b)).map[Tuple3[Int, Int, Int]]({(c) => orig((a, b, c))})})
+         |  map => scala/Option#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  a => local17
+         |  withFilter => scala/Option#withFilter().
+         |  x$5 => local18
+         |  flatMap => scala/Option#WithFilter#flatMap().
+         |  Tuple3 => scala/Tuple3#
+         |  x$6 => local19
+         |  c => local20
+         |[2:204..2:210): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:237..2:243): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:48..1:91): for (a <- xs if a > 0; b <- ys) yield a + b => orig(xs).withFilter({(a) => orig(a > 0)}).flatMap[Int]({(a) => orig(ys).map[Int]({(b) => orig(a + b)})})
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  a => local0
+         |  flatMap => scala/collection/WithFilter#flatMap().
+         |  Int => scala/Int#
+         |  map => scala/collection/immutable/List#map().
+         |  b => local1
+         |[1:116..1:164): for (x <- xs if x > 0; y = x; z = y) yield y + z => orig(xs).withFilter({(x) => orig(x > 0)}).map[Tuple3[Int, Int, Int]]({(x) => orig(y = x; z = y)}).map[Int]({(x$1) => orig(y + z)})
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x => local2
+         |  map => scala/collection/WithFilter#map().
+         |  Tuple3 => scala/Tuple3#
+         |  Int => scala/Int#
+         |  map => scala/collection/immutable/List#map().
+         |  x$1 => local3
+         |[1:174..1:245): for { a <- Option(1); b = a; if b > 0; c <- Option(b) } yield (a, b, c) => orig(Option(1)).map[Tuple2[Int, Int]]({(a) => orig(b = a)}).withFilter({(x$2) => orig(b > 0)}).flatMap[Tuple3[Int, Int, Int]]({(x$3) => orig(Option(b)).map[Tuple3[Int, Int, Int]]({(c) => orig((a, b, c))})})
+         |  map => scala/Option#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  a => local6
+         |  withFilter => scala/Option#withFilter().
+         |  x$2 => local7
+         |  flatMap => scala/Option#WithFilter#flatMap().
+         |  Tuple3 => scala/Tuple3#
+         |  x$3 => local8
+         |  c => local9
+         |[1:185..1:191): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:218..1:224): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:67..2:110): for (a <- xs if a > 0; b <- ys) yield a + b => orig(xs).withFilter({(a) => orig(a > 0)}).flatMap[Int]({(a) => orig(ys).map[Int]({(b) => orig(a + b)})})
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  a => local11
+         |  flatMap => scala/collection/WithFilter#flatMap().
+         |  Int => scala/Int#
+         |  map => scala/collection/immutable/List#map().
+         |  b => local12
+         |[2:135..2:183): for (x <- xs if x > 0; y = x; z = y) yield y + z => orig(xs).withFilter({(x) => orig(x > 0)}).map[Tuple3[Int, Int, Int]]({(x) => orig(y = x; z = y)}).map[Int]({(x$4) => orig(y + z)})
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x => local13
+         |  map => scala/collection/WithFilter#map().
+         |  Tuple3 => scala/Tuple3#
+         |  Int => scala/Int#
+         |  map => scala/collection/immutable/List#map().
+         |  x$4 => local14
+         |[2:193..2:264): for { a <- Option(1); b = a; if b > 0; c <- Option(b) } yield (a, b, c) => orig(Option(1)).map[Tuple2[Int, Int]]({(a) => orig(b = a)}).withFilter({(x$5) => orig(b > 0)}).flatMap[Tuple3[Int, Int, Int]]({(x$6) => orig(Option(b)).map[Tuple3[Int, Int, Int]]({(c) => orig((a, b, c))})})
+         |  map => scala/Option#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  a => local17
+         |  withFilter => scala/Option#withFilter().
+         |  x$5 => local18
+         |  flatMap => scala/Option#WithFilter#flatMap().
+         |  Tuple3 => scala/Tuple3#
+         |  x$6 => local19
+         |  c => local20
+         |[2:204..2:210): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:237..2:243): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a for in a generator in a class that a macro annotation keeps",
+    """|package ma123
+       |class P { def f(xs: List[Int]) = for (a <- for (b <- xs) yield b; c <- Option(a)) yield c }
+       |@example.KeepClass class B { def f(xs: List[Int]) = for (a <- for (b <- xs) yield b; c <- Option(a)) yield c }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:33..1:89): for (a <- for (b <- xs) yield b; c <- Option(a)) yield c => orig(for (b <- xs) yield b).flatMap[Int, List[Int]]({(a) => Option.option2Iterable[Int](orig(Option(a)).map[Int]({(c) => orig(c)}))})(List.canBuildFrom[Int])
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  a => local0
+         |  Option => scala/Option.
+         |  option2Iterable => scala/Option.option2Iterable().
+         |  map => scala/Option#map().
+         |  c => local1
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[1:43..1:64): for (b <- xs) yield b => orig(xs).map[Int, List[Int]]({(b) => orig(b)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  b => local2
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[1:71..1:77): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:52..2:108): for (a <- for (b <- xs) yield b; c <- Option(a)) yield c => orig(for (b <- xs) yield b).flatMap[Int, List[Int]]({(a) => Option.option2Iterable[Int](orig(Option(a)).map[Int]({(c) => orig(c)}))})(List.canBuildFrom[Int])
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  a => local3
+         |  Option => scala/Option.
+         |  option2Iterable => scala/Option.option2Iterable().
+         |  map => scala/Option#map().
+         |  c => local4
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:62..2:83): for (b <- xs) yield b => orig(xs).map[Int, List[Int]]({(b) => orig(b)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  b => local5
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:90..2:96): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:33..1:89): for (a <- for (b <- xs) yield b; c <- Option(a)) yield c => orig(for (b <- xs) yield b).flatMap[Int]({(a) => orig(Option(a)).map[Int]({(c) => orig(c)})})
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  Int => scala/Int#
+         |  a => local0
+         |  map => scala/Option#map().
+         |  c => local1
+         |[1:43..1:64): for (b <- xs) yield b => orig(xs).map[Int]({(b) => orig(b)})
+         |  map => scala/collection/immutable/List#map().
+         |  Int => scala/Int#
+         |  b => local2
+         |[1:71..1:77): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:52..2:108): for (a <- for (b <- xs) yield b; c <- Option(a)) yield c => orig(for (b <- xs) yield b).flatMap[Int]({(a) => orig(Option(a)).map[Int]({(c) => orig(c)})})
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  Int => scala/Int#
+         |  a => local3
+         |  map => scala/Option#map().
+         |  c => local4
+         |[2:62..2:83): for (b <- xs) yield b => orig(xs).map[Int]({(b) => orig(b)})
+         |  map => scala/collection/immutable/List#map().
+         |  Int => scala/Int#
+         |  b => local5
+         |[2:90..2:96): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of assignment operators in a class that a macro annotation keeps",
+    """|package ma124
+       |class P { def g() = Array(1, 2); def f = { g()(0) += 1 }; def h = { var xs = List(1); xs +:= 0; var s = "a"; s *= 2; xs } }
+       |@example.KeepClass class B { def g() = Array(1, 2); def f = { g()(0) += 1 }; def h = { var xs = List(1); xs +:= 0; var s = "a"; s *= 2; xs } }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:20..1:25): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[1:43..1:46): g() => *.update
+         |  update => scala/Array#update().
+         |[1:43..1:46): g() => *.apply
+         |  apply => scala/Array#apply().
+         |[1:77..1:81): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[1:86..1:92): xs +:= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[1:86..1:94): xs +:= 0 => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[1:109..1:110): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:39..2:44): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[2:62..2:65): g() => *.update
+         |  update => scala/Array#update().
+         |[2:62..2:65): g() => *.apply
+         |  apply => scala/Array#apply().
+         |[2:96..2:100): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:105..2:111): xs +:= => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:105..2:113): xs +:= 0 => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:128..2:129): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |""".stripMargin
+    else
+      """|[1:20..1:25): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[1:43..1:46): g() => *.update
+         |  update => scala/Array#update().
+         |[1:43..1:46): g() => *.apply
+         |  apply => scala/Array#apply().
+         |[1:77..1:81): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[1:86..1:92): xs +:= => *[Int]
+         |  Int => scala/Int#
+         |[1:109..1:110): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:39..2:44): Array => *.apply
+         |  apply => scala/Array.apply(+5).
+         |[2:62..2:65): g() => *.update
+         |  update => scala/Array#update().
+         |[2:62..2:65): g() => *.apply
+         |  apply => scala/Array#apply().
+         |[2:96..2:100): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:105..2:111): xs +:= => *[Int]
+         |  Int => scala/Int#
+         |[2:128..2:129): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of defaults in a class that a macro annotation keeps",
+    """|package ma125
+       |class P { def f(x: Option[Int] = Option(1), y: List[Int] = List(2)) = x; def g(a: Int = 1, b: Option[Int])(implicit o: Ordering[Int]) = a; def h = g(b = Option(1)); def k[T](xs: List[T] = Nil): List[T] = xs; def l = k(); case class D(x: Option[Int] = Option(1)); def m = D().copy() }
+       |@example.KeepClass class B { def f(x: Option[Int] = Option(1), y: List[Int] = List(2)) = x; def g(a: Int = 1, b: Option[Int])(implicit o: Ordering[Int]) = a; def h = g(b = Option(1)); def k[T](xs: List[T] = Nil): List[T] = xs; def l = k(); case class D(x: Option[Int] = Option(1)); def m = D().copy() }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:33..1:39): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:59..1:63): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[1:147..1:163): g(b = Option(1)) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[1:153..1:159): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:216..1:217): k => *[Nothing]
+         |  Nothing => scala/Nothing#
+         |[1:251..1:257): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:271..1:272): D => *.apply
+         |  apply => ma125/P#D.apply().
+         |[2:52..2:58): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:78..2:82): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:166..2:182): g(b = Option(1)) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:172..2:178): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:235..2:236): k => *[Nothing]
+         |  Nothing => scala/Nothing#
+         |[2:270..2:276): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:290..2:291): D => *.apply
+         |  apply => ma125/B#D.apply().
+         |""".stripMargin
+    else
+      """|[1:33..1:39): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:59..1:63): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[1:147..1:163): g(b = Option(1)) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[1:153..1:159): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:216..1:217): k => *[Nothing]
+         |  Nothing => scala/Nothing#
+         |[1:251..1:257): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:271..1:272): D => *.apply
+         |  apply => ma125/P#D.apply().
+         |[2:52..2:58): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:78..2:82): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:166..2:182): g(b = Option(1)) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:172..2:178): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:235..2:236): k => *[Nothing]
+         |  Nothing => scala/Nothing#
+         |[2:270..2:276): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:290..2:291): D => *.apply
+         |  apply => ma125/B#D.apply().
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of chains in a class that a macro annotation keeps",
+    """|package ma126
+       |class P { def f = List((1, 2)).sorted; def g(xs: List[Int]) = xs.map(x => x + 1).filter(_ > 0).sorted }
+       |@example.KeepClass class B { def f = List((1, 2)).sorted; def g(xs: List[Int]) = xs.map(x => x + 1).filter(_ > 0).sorted }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:18..1:22): List => *.apply[Tuple2[Int, Int]]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[1:18..1:37): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/math/Ordering.Int.
+         |[1:18..1:37): List((1, 2)).sorted => *[Tuple2[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[1:62..1:68): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[1:62..1:80): xs.map(x => x + 1) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[1:62..1:101): xs.map(x => x + 1).filter(_ > 0).sorted => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[1:62..1:101): xs.map(x => x + 1).filter(_ > 0).sorted => *[Int]
+         |  Int => scala/Int#
+         |[2:37..2:41): List => *.apply[Tuple2[Int, Int]]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:37..2:56): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/math/Ordering.Int.
+         |[2:37..2:56): List((1, 2)).sorted => *[Tuple2[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:81..2:87): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:81..2:99): xs.map(x => x + 1) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:81..2:120): xs.map(x => x + 1).filter(_ > 0).sorted => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:81..2:120): xs.map(x => x + 1).filter(_ > 0).sorted => *[Int]
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:18..1:22): List => *.apply[Tuple2[Int, Int]]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[1:18..1:37): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/math/Ordering.Int.
+         |[1:18..1:37): List((1, 2)).sorted => *[Tuple2[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[1:62..1:68): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[1:62..1:101): xs.map(x => x + 1).filter(_ > 0).sorted => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[1:62..1:101): xs.map(x => x + 1).filter(_ > 0).sorted => *[Int]
+         |  Int => scala/Int#
+         |[2:37..2:41): List => *.apply[Tuple2[Int, Int]]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:37..2:56): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/math/Ordering.Int.
+         |[2:37..2:56): List((1, 2)).sorted => *[Tuple2[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |[2:81..2:87): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[2:81..2:120): xs.map(x => x + 1).filter(_ > 0).sorted => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:81..2:120): xs.map(x => x + 1).filter(_ > 0).sorted => *[Int]
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of lambdas in a class that a macro annotation keeps",
+    """|package ma147
+       |class P { def h = { Option(1).fold(0)(_ + 1); -BigInt(1); List(1).foreach { x => println(x) } } }
+       |@example.KeepClass class B { def h = { Option(1).fold(0)(_ + 1); -BigInt(1); List(1).foreach { x => println(x) } } }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:20..1:26): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:20..1:34): Option(1).fold => *[Int]
+         |  Int => scala/Int#
+         |[1:47..1:53): BigInt => *.apply
+         |  apply => scala/math/BigInt.apply().
+         |[1:58..1:62): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[1:58..1:73): List(1).foreach => *[Unit]
+         |  Unit => scala/Unit#
+         |[2:39..2:45): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:39..2:53): Option(1).fold => *[Int]
+         |  Int => scala/Int#
+         |[2:66..2:72): BigInt => *.apply
+         |  apply => scala/math/BigInt.apply().
+         |[2:77..2:81): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:77..2:92): List(1).foreach => *[Unit]
+         |  Unit => scala/Unit#
+         |""".stripMargin
+    else
+      """|[1:20..1:26): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:20..1:34): Option(1).fold => *[Int]
+         |  Int => scala/Int#
+         |[1:47..1:53): BigInt => *.apply
+         |  apply => scala/math/BigInt.apply().
+         |[1:58..1:62): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[1:58..1:73): List(1).foreach => *[Unit]
+         |  Unit => scala/Unit#
+         |[2:39..2:45): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:39..2:53): Option(1).fold => *[Int]
+         |  Int => scala/Int#
+         |[2:66..2:72): BigInt => *.apply
+         |  apply => scala/math/BigInt.apply().
+         |[2:77..2:81): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:77..2:92): List(1).foreach => *[Unit]
+         |  Unit => scala/Unit#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of patterns in a class that a macro annotation keeps",
+    """|package ma148
+       |class P { def i(x: Any) = (x match { case s: String => s; case _ => "" }).reverse; def j(m: Map[Int, Int]) = m.map { case (k, v) => k -> v }.toList.sortBy(_._1) }
+       |@example.KeepClass class B { def i(x: Any) = (x match { case s: String => s; case _ => "" }).reverse; def j(m: Map[Int, Int]) = m.map { case (k, v) => k -> v }.toList.sortBy(_._1) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:27..1:72): x match { case s: String => s; case _ => "" } => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[1:109..1:114): m.map => *[Tuple2[Int, Int], Map[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  Map => scala/collection/immutable/Map#
+         |[1:109..1:140): m.map { case (k, v) => k -> v } => *(Map.canBuildFrom[Int, Int])
+         |  Map => scala/collection/immutable/Map.
+         |  canBuildFrom => scala/collection/immutable/Map.canBuildFrom().
+         |  Int => scala/Int#
+         |[1:109..1:154): m.map { case (k, v) => k -> v }.toList.sortBy => *[Int]
+         |  Int => scala/Int#
+         |[1:109..1:160): m.map { case (k, v) => k -> v }.toList.sortBy(_._1) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[1:132..1:133): k => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[1:132..1:136): k -> => *[Int]
+         |  Int => scala/Int#
+         |[2:46..2:91): x match { case s: String => s; case _ => "" } => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:128..2:133): m.map => *[Tuple2[Int, Int], Map[Int, Int]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  Map => scala/collection/immutable/Map#
+         |[2:128..2:159): m.map { case (k, v) => k -> v } => *(Map.canBuildFrom[Int, Int])
+         |  Map => scala/collection/immutable/Map.
+         |  canBuildFrom => scala/collection/immutable/Map.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:128..2:173): m.map { case (k, v) => k -> v }.toList.sortBy => *[Int]
+         |  Int => scala/Int#
+         |[2:128..2:179): m.map { case (k, v) => k -> v }.toList.sortBy(_._1) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:151..2:152): k => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:151..2:155): k -> => *[Int]
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:27..1:72): x match { case s: String => s; case _ => "" } => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[1:109..1:114): m.map => *[Int, Int]
+         |  Int => scala/Int#
+         |[1:109..1:154): m.map { case (k, v) => k -> v }.toList.sortBy => *[Int]
+         |  Int => scala/Int#
+         |[1:109..1:160): m.map { case (k, v) => k -> v }.toList.sortBy(_._1) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[1:132..1:133): k => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[1:132..1:136): k -> => *[Int]
+         |  Int => scala/Int#
+         |[2:46..2:91): x match { case s: String => s; case _ => "" } => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:128..2:133): m.map => *[Int, Int]
+         |  Int => scala/Int#
+         |[2:128..2:173): m.map { case (k, v) => k -> v }.toList.sortBy => *[Int]
+         |  Int => scala/Int#
+         |[2:128..2:179): m.map { case (k, v) => k -> v }.toList.sortBy(_._1) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:151..2:152): k => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:151..2:155): k -> => *[Int]
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of defaults that a macro annotation copies",
+    """|package ma127
+       |class P { def f(x: Option[Int] = Option(1)) = x }
+       |@example.AppendGenericForwarders class K { def f(x: Option[Int] = Option(1)) = x }
+       |@example.RenameGenericDefs class R { def f[T](x: Option[Int] = Option(1)) = x }
+       |""".stripMargin,
+    """|[1:33..1:39): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:66..2:72): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[3:63..3:69): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of nested def macros and an anonymous class in a class that a macro annotation keeps",
+    """|package ma128
+       |class P { def f = example.ExpansionSynthetics.implicitParam(example.ExpansionSynthetics.implicitParam(Option(1).get)); def g = new Ordering[Int] { def compare(a: Int, b: Int) = Option(a).get.compare(b) } }
+       |@example.KeepClass class B { def f = example.ExpansionSynthetics.implicitParam(example.ExpansionSynthetics.implicitParam(Option(1).get)); def g = new Ordering[Int] { def compare(a: Int, b: Int) = Option(a).get.compare(b) } }
+       |""".stripMargin,
+    """|[1:18..1:117): example.ExpansionSynthetics.implicitParam(example.ExpansionSynthetics.implicitParam(Option(1).get)) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[1:60..1:116): example.ExpansionSynthetics.implicitParam(Option(1).get) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[1:102..1:108): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[1:177..1:183): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[1:177..1:190): Option(a).get => intWrapper(*)
+       |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+       |[2:37..2:136): example.ExpansionSynthetics.implicitParam(example.ExpansionSynthetics.implicitParam(Option(1).get)) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:79..2:135): example.ExpansionSynthetics.implicitParam(Option(1).get) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:121..2:127): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:196..2:202): Option => *.apply[Int]
+       |  apply => scala/Option.apply().
+       |  Int => scala/Int#
+       |[2:196..2:209): Option(a).get => intWrapper(*)
+       |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of bare calls of apply and map in a companion and a trait that a macro annotation keeps",
+    """|package ma129
+       |class P(x: Int)
+       |object P { def apply(x: Int, y: Int): P = apply(x + y); def apply(x: Int): P = new P(x) }
+       |@example.KeepClass class C(x: Int)
+       |object C { def apply(x: Int, y: Int): C = apply(x + y); def apply(x: Int): C = new C(x) }
+       |trait F[G[_]] { def map[A, D](fa: G[A])(f: A => D): G[D]; def as[A, D](fa: G[A], d: D): G[D] = map(fa)(_ => d) }
+       |@example.KeepClass trait H[G[_]] { def map[A, D](fa: G[A])(f: A => D): G[D]; def as[A, D](fa: G[A], d: D): G[D] = map(fa)(_ => d) }
+       |""".stripMargin,
+    """|[5:95..5:98): map => *[A, D]
+       |  A => ma129/F#as().[A]
+       |  D => ma129/F#as().[D]
+       |[6:114..6:117): map => *[A, D]
+       |  A => ma129/H#as().[A]
+       |  D => ma129/H#as().[D]
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "bare calls of apply and map in a companion and a trait that a macro annotation keeps",
+    """|package ma129
+       |class P(x: Int)
+       |object P { def apply(x: Int, y: Int): P = apply(x + y); def apply(x: Int): P = new P(x) }
+       |@example.KeepClass class C(x: Int)
+       |object C { def apply(x: Int, y: Int): C = apply(x + y); def apply(x: Int): C = new C(x) }
+       |trait F[G[_]] { def map[A, D](fa: G[A])(f: A => D): G[D]; def as[A, D](fa: G[A], d: D): G[D] = map(fa)(_ => d) }
+       |@example.KeepClass trait H[G[_]] { def map[A, D](fa: G[A])(f: A => D): G[D]; def as[A, D](fa: G[A], d: D): G[D] = map(fa)(_ => d) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[0:8..0:13): ma129 <= ma129/
+         |[1:6..1:7): P <= ma129/P#
+         |[1:7..1:7):  <= ma129/P#`<init>`().
+         |[1:8..1:9): x <= ma129/P#`<init>`().(x)
+         |[1:8..1:9): x <= ma129/P#x.
+         |[1:11..1:14): Int => scala/Int#
+         |[2:7..2:8): P <= ma129/P.
+         |[2:15..2:20): apply <= ma129/P.apply().
+         |[2:21..2:22): x <= ma129/P.apply().(x)
+         |[2:24..2:27): Int => scala/Int#
+         |[2:29..2:30): y <= ma129/P.apply().(y)
+         |[2:32..2:35): Int => scala/Int#
+         |[2:38..2:39): P => ma129/P#
+         |[2:42..2:47): apply => ma129/P.apply(+1).
+         |[2:48..2:49): x => ma129/P.apply().(x)
+         |[2:50..2:51): + => scala/Int#`+`(+4).
+         |[2:52..2:53): y => ma129/P.apply().(y)
+         |[2:60..2:65): apply <= ma129/P.apply(+1).
+         |[2:66..2:67): x <= ma129/P.apply(+1).(x)
+         |[2:69..2:72): Int => scala/Int#
+         |[2:75..2:76): P => ma129/P#
+         |[2:83..2:84): P => ma129/P#
+         |[2:84..2:84):  => ma129/P#`<init>`().
+         |[2:85..2:86): x => ma129/P.apply(+1).(x)
+         |[3:1..3:8): example => example/
+         |[3:9..3:18): KeepClass => example/KeepClass#
+         |[3:25..3:26): C <= ma129/C#
+         |[3:26..3:26):  <= ma129/C#`<init>`().
+         |[3:27..3:28): x <= ma129/C#`<init>`().(x)
+         |[3:27..3:28): x <= ma129/C#x.
+         |[3:30..3:33): Int => scala/Int#
+         |[4:7..4:8): C <= ma129/C.
+         |[4:15..4:20): apply <= ma129/C.apply().
+         |[4:21..4:22): x <= ma129/C.apply().(x)
+         |[4:24..4:27): Int => scala/Int#
+         |[4:29..4:30): y <= ma129/C.apply().(y)
+         |[4:32..4:35): Int => scala/Int#
+         |[4:38..4:39): C => ma129/C#
+         |[4:42..4:47): apply => ma129/C.apply(+1).
+         |[4:48..4:49): x => ma129/C.apply().(x)
+         |[4:50..4:51): + => scala/Int#`+`(+4).
+         |[4:52..4:53): y => ma129/C.apply().(y)
+         |[4:60..4:65): apply <= ma129/C.apply(+1).
+         |[4:66..4:67): x <= ma129/C.apply(+1).(x)
+         |[4:69..4:72): Int => scala/Int#
+         |[4:75..4:76): C => ma129/C#
+         |[4:83..4:84): C => ma129/C#
+         |[4:84..4:84):  => ma129/C#`<init>`().
+         |[4:85..4:86): x => ma129/C.apply(+1).(x)
+         |[5:6..5:7): F <= ma129/F#
+         |[5:8..5:9): G <= ma129/F#[G]
+         |[5:10..5:11): _ <= ma129/F#[G][_$$1]
+         |[5:14..5:14):  <= ma129/F#`<init>`().
+         |[5:20..5:23): map <= ma129/F#map().
+         |[5:24..5:25): A <= ma129/F#map().[A]
+         |[5:27..5:28): D <= ma129/F#map().[D]
+         |[5:30..5:32): fa <= ma129/F#map().(fa)
+         |[5:34..5:35): G => ma129/F#[G]
+         |[5:36..5:37): A => ma129/F#map().[A]
+         |[5:40..5:41): f <= ma129/F#map().(f)
+         |[5:43..5:44): A => ma129/F#map().[A]
+         |[5:48..5:49): D => ma129/F#map().[D]
+         |[5:52..5:53): G => ma129/F#[G]
+         |[5:54..5:55): D => ma129/F#map().[D]
+         |[5:62..5:64): as <= ma129/F#as().
+         |[5:65..5:66): A <= ma129/F#as().[A]
+         |[5:68..5:69): D <= ma129/F#as().[D]
+         |[5:71..5:73): fa <= ma129/F#as().(fa)
+         |[5:75..5:76): G => ma129/F#[G]
+         |[5:77..5:78): A => ma129/F#as().[A]
+         |[5:81..5:82): d <= ma129/F#as().(d)
+         |[5:84..5:85): D => ma129/F#as().[D]
+         |[5:88..5:89): G => ma129/F#[G]
+         |[5:90..5:91): D => ma129/F#as().[D]
+         |[5:95..5:98): map => ma129/F#map().
+         |[5:99..5:101): fa => ma129/F#as().(fa)
+         |[5:103..5:104): _ <= local0
+         |[5:108..5:109): d => ma129/F#as().(d)
+         |[6:1..6:8): example => example/
+         |[6:9..6:18): KeepClass => example/KeepClass#
+         |[6:25..6:26): H <= ma129/H#
+         |[6:27..6:28): G <= ma129/H#[G]
+         |[6:29..6:30): _ <= ma129/H#[G][_$$1]
+         |[6:33..6:33):  <= ma129/H#`<init>`().
+         |[6:39..6:42): map <= ma129/H#map().
+         |[6:43..6:44): A <= ma129/H#map().[A]
+         |[6:46..6:47): D <= ma129/H#map().[D]
+         |[6:49..6:51): fa <= ma129/H#map().(fa)
+         |[6:53..6:54): G => ma129/H#[G]
+         |[6:55..6:56): A => ma129/H#map().[A]
+         |[6:59..6:60): f <= ma129/H#map().(f)
+         |[6:62..6:63): A => ma129/H#map().[A]
+         |[6:67..6:68): D => ma129/H#map().[D]
+         |[6:71..6:72): G => ma129/H#[G]
+         |[6:73..6:74): D => ma129/H#map().[D]
+         |[6:81..6:83): as <= ma129/H#as().
+         |[6:84..6:85): A <= ma129/H#as().[A]
+         |[6:87..6:88): D <= ma129/H#as().[D]
+         |[6:90..6:92): fa <= ma129/H#as().(fa)
+         |[6:94..6:95): G => ma129/H#[G]
+         |[6:96..6:97): A => ma129/H#as().[A]
+         |[6:100..6:101): d <= ma129/H#as().(d)
+         |[6:103..6:104): D => ma129/H#as().[D]
+         |[6:107..6:108): G => ma129/H#[G]
+         |[6:109..6:110): D => ma129/H#as().[D]
+         |[6:114..6:117): map => ma129/H#map().
+         |[6:118..6:120): fa => ma129/H#as().(fa)
+         |[6:122..6:123): _ <= local1
+         |[6:127..6:128): d => ma129/H#as().(d)
+         |""".stripMargin
+    else
+      """|[0:8..0:13): ma129 <= ma129/
+         |[1:6..1:7): P <= ma129/P#
+         |[1:7..1:7):  <= ma129/P#`<init>`().
+         |[1:8..1:9): x <= ma129/P#`<init>`().(x)
+         |[1:8..1:9): x <= ma129/P#x.
+         |[1:11..1:14): Int => scala/Int#
+         |[2:7..2:8): P <= ma129/P.
+         |[2:15..2:20): apply <= ma129/P.apply().
+         |[2:21..2:22): x <= ma129/P.apply().(x)
+         |[2:24..2:27): Int => scala/Int#
+         |[2:29..2:30): y <= ma129/P.apply().(y)
+         |[2:32..2:35): Int => scala/Int#
+         |[2:38..2:39): P => ma129/P#
+         |[2:42..2:47): apply => ma129/P.apply(+1).
+         |[2:48..2:49): x => ma129/P.apply().(x)
+         |[2:50..2:51): + => scala/Int#`+`(+4).
+         |[2:52..2:53): y => ma129/P.apply().(y)
+         |[2:60..2:65): apply <= ma129/P.apply(+1).
+         |[2:66..2:67): x <= ma129/P.apply(+1).(x)
+         |[2:69..2:72): Int => scala/Int#
+         |[2:75..2:76): P => ma129/P#
+         |[2:83..2:84): P => ma129/P#
+         |[2:84..2:84):  => ma129/P#`<init>`().
+         |[2:85..2:86): x => ma129/P.apply(+1).(x)
+         |[3:1..3:8): example => example/
+         |[3:9..3:18): KeepClass => example/KeepClass#
+         |[3:25..3:26): C <= ma129/C#
+         |[3:26..3:26):  <= ma129/C#`<init>`().
+         |[3:27..3:28): x <= ma129/C#`<init>`().(x)
+         |[3:27..3:28): x <= ma129/C#x.
+         |[3:30..3:33): Int => scala/Int#
+         |[4:7..4:8): C <= ma129/C.
+         |[4:15..4:20): apply <= ma129/C.apply().
+         |[4:21..4:22): x <= ma129/C.apply().(x)
+         |[4:24..4:27): Int => scala/Int#
+         |[4:29..4:30): y <= ma129/C.apply().(y)
+         |[4:32..4:35): Int => scala/Int#
+         |[4:38..4:39): C => ma129/C#
+         |[4:42..4:47): apply => ma129/C.apply(+1).
+         |[4:48..4:49): x => ma129/C.apply().(x)
+         |[4:50..4:51): + => scala/Int#`+`(+4).
+         |[4:52..4:53): y => ma129/C.apply().(y)
+         |[4:60..4:65): apply <= ma129/C.apply(+1).
+         |[4:66..4:67): x <= ma129/C.apply(+1).(x)
+         |[4:69..4:72): Int => scala/Int#
+         |[4:75..4:76): C => ma129/C#
+         |[4:83..4:84): C => ma129/C#
+         |[4:84..4:84):  => ma129/C#`<init>`().
+         |[4:85..4:86): x => ma129/C.apply(+1).(x)
+         |[5:6..5:7): F <= ma129/F#
+         |[5:8..5:9): G <= ma129/F#[G]
+         |[5:10..5:11): _ <= ma129/F#[G][_$$1]
+         |[5:14..5:14):  <= ma129/F#`<init>`().
+         |[5:20..5:23): map <= ma129/F#map().
+         |[5:24..5:25): A <= ma129/F#map().[A]
+         |[5:27..5:28): D <= ma129/F#map().[D]
+         |[5:30..5:32): fa <= ma129/F#map().(fa)
+         |[5:34..5:35): G => ma129/F#[G]
+         |[5:36..5:37): A => ma129/F#map().[A]
+         |[5:40..5:41): f <= ma129/F#map().(f)
+         |[5:43..5:44): A => ma129/F#map().[A]
+         |[5:48..5:49): D => ma129/F#map().[D]
+         |[5:52..5:53): G => ma129/F#[G]
+         |[5:54..5:55): D => ma129/F#map().[D]
+         |[5:62..5:64): as <= ma129/F#as().
+         |[5:65..5:66): A <= ma129/F#as().[A]
+         |[5:68..5:69): D <= ma129/F#as().[D]
+         |[5:71..5:73): fa <= ma129/F#as().(fa)
+         |[5:75..5:76): G => ma129/F#[G]
+         |[5:77..5:78): A => ma129/F#as().[A]
+         |[5:81..5:82): d <= ma129/F#as().(d)
+         |[5:84..5:85): D => ma129/F#as().[D]
+         |[5:88..5:89): G => ma129/F#[G]
+         |[5:90..5:91): D => ma129/F#as().[D]
+         |[5:95..5:98): map => ma129/F#map().
+         |[5:99..5:101): fa => ma129/F#as().(fa)
+         |[5:103..5:104): _ <= local0
+         |[5:108..5:109): d => ma129/F#as().(d)
+         |[6:1..6:8): example => example/
+         |[6:9..6:18): KeepClass => example/KeepClass#
+         |[6:25..6:26): H <= ma129/H#
+         |[6:27..6:28): G <= ma129/H#[G]
+         |[6:29..6:30): _ <= ma129/H#[G][_$$2]
+         |[6:33..6:33):  <= ma129/H#`<init>`().
+         |[6:39..6:42): map <= ma129/H#map().
+         |[6:43..6:44): A <= ma129/H#map().[A]
+         |[6:46..6:47): D <= ma129/H#map().[D]
+         |[6:49..6:51): fa <= ma129/H#map().(fa)
+         |[6:53..6:54): G => ma129/H#[G]
+         |[6:55..6:56): A => ma129/H#map().[A]
+         |[6:59..6:60): f <= ma129/H#map().(f)
+         |[6:62..6:63): A => ma129/H#map().[A]
+         |[6:67..6:68): D => ma129/H#map().[D]
+         |[6:71..6:72): G => ma129/H#[G]
+         |[6:73..6:74): D => ma129/H#map().[D]
+         |[6:81..6:83): as <= ma129/H#as().
+         |[6:84..6:85): A <= ma129/H#as().[A]
+         |[6:87..6:88): D <= ma129/H#as().[D]
+         |[6:90..6:92): fa <= ma129/H#as().(fa)
+         |[6:94..6:95): G => ma129/H#[G]
+         |[6:96..6:97): A => ma129/H#as().[A]
+         |[6:100..6:101): d <= ma129/H#as().(d)
+         |[6:103..6:104): D => ma129/H#as().[D]
+         |[6:107..6:108): G => ma129/H#[G]
+         |[6:109..6:110): D => ma129/H#as().[D]
+         |[6:114..6:117): map => ma129/H#map().
+         |[6:118..6:120): fa => ma129/H#as().(fa)
+         |[6:122..6:123): _ <= local1
+         |[6:127..6:128): d => ma129/H#as().(d)
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a for with a guard between value definitions in a class that a macro annotation keeps",
+    """|package ma130
+       |class P { def f(xs: List[Int]) = for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z }
+       |@example.KeepClass class B { def f(xs: List[Int]) = for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:33..1:86): for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x + 1)})(List.canBuildFrom[Tuple2[Int, Int]]).withFilter({(x$1) => orig(y > 1)}).map[Tuple2[Tuple2[Int, Int], Int], List[Tuple2[Tuple2[Int, Int], Int]]]({(x$3) => orig(z = y * 2)})(List.canBuildFrom[Tuple2[Tuple2[Int, Int], Int]]).map[Int, List[Int]]({(x$4) => orig(z)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local0
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x$1 => local1
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  x$3 => local2
+         |  x$4 => local3
+         |[2:52..2:105): for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x + 1)})(List.canBuildFrom[Tuple2[Int, Int]]).withFilter({(x$5) => orig(y > 1)}).map[Tuple2[Tuple2[Int, Int], Int], List[Tuple2[Tuple2[Int, Int], Int]]]({(x$7) => orig(z = y * 2)})(List.canBuildFrom[Tuple2[Tuple2[Int, Int], Int]]).map[Int, List[Int]]({(x$8) => orig(z)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local6
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x$5 => local7
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  x$7 => local8
+         |  x$8 => local9
+         |""".stripMargin
+    else
+      """|[1:33..1:86): for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x + 1)}).withFilter({(x$1) => orig(y > 1)}).map[Tuple2[Tuple2[Int, Int], Int]]({(x$3) => orig(z = y * 2)}).map[Int]({(x$4) => orig(z)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local0
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x$1 => local1
+         |  map => scala/collection/WithFilter#map().
+         |  x$3 => local2
+         |  x$4 => local3
+         |[2:52..2:105): for (x <- xs; y = x + 1; if y > 1; z = y * 2) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x + 1)}).withFilter({(x$5) => orig(y > 1)}).map[Tuple2[Tuple2[Int, Int], Int]]({(x$7) => orig(z = y * 2)}).map[Int]({(x$8) => orig(z)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local6
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x$5 => local7
+         |  map => scala/collection/WithFilter#map().
+         |  x$7 => local8
+         |  x$8 => local9
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of extractor patterns in a for and a partial function in a class that a macro annotation keeps",
+    """|package ma131
+       |class P { def f(xss: List[List[Int]]) = for (List(a, b) <- xss) yield a + b; def g(xss: List[List[Int]]) = xss.collect { case List(a, b) => a + b } }
+       |@example.KeepClass class B { def f(xss: List[List[Int]]) = for (List(a, b) <- xss) yield a + b; def g(xss: List[List[Int]]) = xss.collect { case List(a, b) => a + b } }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:40..1:75): for (List(a, b) <- xss) yield a + b => orig(xss).map[Int, List[Int]]({(x$1) => orig(a + b)})(List.canBuildFrom[Int])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x$1 => local0
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[1:45..1:49): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[1:107..1:118): xss.collect => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[1:107..1:147): xss.collect { case List(a, b) => a + b } => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[1:119..1:147): { case List(a, b) => a + b } => *.apply
+         |  apply => scala/Function1#apply().
+         |[1:126..1:130): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:59..2:94): for (List(a, b) <- xss) yield a + b => orig(xss).map[Int, List[Int]]({(x$2) => orig(a + b)})(List.canBuildFrom[Int])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x$2 => local13
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:64..2:68): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:126..2:137): xss.collect => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:126..2:166): xss.collect { case List(a, b) => a + b } => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:145..2:149): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:40..1:75): for (List(a, b) <- xss) yield a + b => orig(xss).map[Int]({(x$1) => orig(a + b)})
+         |  map => scala/collection/WithFilter#map().
+         |  Int => scala/Int#
+         |  x$1 => local0
+         |[1:45..1:49): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[1:107..1:118): xss.collect => *[Int]
+         |  Int => scala/Int#
+         |[1:119..1:147): { case List(a, b) => a + b } => *.apply
+         |  apply => scala/Function1#apply().
+         |[1:126..1:130): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:59..2:94): for (List(a, b) <- xss) yield a + b => orig(xss).map[Int]({(x$2) => orig(a + b)})
+         |  map => scala/collection/WithFilter#map().
+         |  Int => scala/Int#
+         |  x$2 => local13
+         |[2:64..2:68): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |[2:126..2:137): xss.collect => *[Int]
+         |  Int => scala/Int#
+         |[2:145..2:149): List => *.unapplySeq[Int]
+         |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a parent with an implicit argument of a class that a macro annotation keeps",
+    """|package ma132
+       |class A(implicit o: Ordering[Int])
+       |class P extends A
+       |@example.KeepClass class B extends A
+       |""".stripMargin,
+    "",
+  )
+
+  synthetics(
+    "synthetics of bare calls of imported apply and map in a class that a macro annotation keeps",
+    """|package ma133
+       |object Ops { def map[A, C](xs: List[A])(f: A => C): List[C] = xs.map(f); def apply(x: Int): Int = x }
+       |class P { import Ops._; def f = map(List(1))(_ + 1); def g = apply(1) }
+       |@example.KeepClass class B { import Ops._; def f = map(List(1))(_ + 1); def g = apply(1) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:62..1:68): xs.map => *[C, List[C]]
+         |  C => ma133/Ops.map().[C]
+         |  List => scala/package.List#
+         |[1:62..1:71): xs.map(f) => *(List.canBuildFrom[C])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  C => ma133/Ops.map().[C]
+         |[2:32..2:35): map => *[Int, Int]
+         |  Int => scala/Int#
+         |[2:36..2:40): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[3:51..3:54): map => *[Int, Int]
+         |  Int => scala/Int#
+         |[3:55..3:59): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:62..1:68): xs.map => *[C]
+         |  C => ma133/Ops.map().[C]
+         |[2:32..2:35): map => *[Int, Int]
+         |  Int => scala/Int#
+         |[2:36..2:40): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[3:51..3:54): map => *[Int, Int]
+         |  Int => scala/Int#
+         |[3:55..3:59): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  occurrences(
+    "bare calls of imported apply and map in a class that a macro annotation keeps",
+    """|package ma133
+       |object Ops { def map[A, C](xs: List[A])(f: A => C): List[C] = xs.map(f); def apply(x: Int): Int = x }
+       |class P { import Ops._; def f = map(List(1))(_ + 1); def g = apply(1) }
+       |@example.KeepClass class B { import Ops._; def f = map(List(1))(_ + 1); def g = apply(1) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[0:8..0:13): ma133 <= ma133/
+         |[1:7..1:10): Ops <= ma133/Ops.
+         |[1:17..1:20): map <= ma133/Ops.map().
+         |[1:21..1:22): A <= ma133/Ops.map().[A]
+         |[1:24..1:25): C <= ma133/Ops.map().[C]
+         |[1:27..1:29): xs <= ma133/Ops.map().(xs)
+         |[1:31..1:35): List => scala/package.List#
+         |[1:36..1:37): A => ma133/Ops.map().[A]
+         |[1:40..1:41): f <= ma133/Ops.map().(f)
+         |[1:43..1:44): A => ma133/Ops.map().[A]
+         |[1:48..1:49): C => ma133/Ops.map().[C]
+         |[1:52..1:56): List => scala/package.List#
+         |[1:57..1:58): C => ma133/Ops.map().[C]
+         |[1:62..1:64): xs => ma133/Ops.map().(xs)
+         |[1:65..1:68): map => scala/collection/immutable/List#map().
+         |[1:69..1:70): f => ma133/Ops.map().(f)
+         |[1:77..1:82): apply <= ma133/Ops.apply().
+         |[1:83..1:84): x <= ma133/Ops.apply().(x)
+         |[1:86..1:89): Int => scala/Int#
+         |[1:92..1:95): Int => scala/Int#
+         |[1:98..1:99): x => ma133/Ops.apply().(x)
+         |[2:6..2:7): P <= ma133/P#
+         |[2:8..2:8):  <= ma133/P#`<init>`().
+         |[2:17..2:20): Ops => ma133/Ops.
+         |[2:28..2:29): f <= ma133/P#f().
+         |[2:32..2:35): map => ma133/Ops.map().
+         |[2:36..2:40): List => scala/collection/immutable/List.
+         |[2:45..2:46): _ <= local0
+         |[2:47..2:48): + => scala/Int#`+`(+4).
+         |[2:57..2:58): g <= ma133/P#g().
+         |[2:61..2:66): apply => ma133/Ops.apply().
+         |[3:1..3:8): example => example/
+         |[3:9..3:18): KeepClass => example/KeepClass#
+         |[3:25..3:26): B <= ma133/B#
+         |[3:27..3:27):  <= ma133/B#`<init>`().
+         |[3:36..3:39): Ops => ma133/Ops.
+         |[3:47..3:48): f <= ma133/B#f().
+         |[3:51..3:54): map => ma133/Ops.map().
+         |[3:55..3:59): List => scala/collection/immutable/List.
+         |[3:64..3:65): _ <= local1
+         |[3:66..3:67): + => scala/Int#`+`(+4).
+         |[3:76..3:77): g <= ma133/B#g().
+         |[3:80..3:85): apply => ma133/Ops.apply().
+         |""".stripMargin
+    else
+      """|[0:8..0:13): ma133 <= ma133/
+         |[1:7..1:10): Ops <= ma133/Ops.
+         |[1:17..1:20): map <= ma133/Ops.map().
+         |[1:21..1:22): A <= ma133/Ops.map().[A]
+         |[1:24..1:25): C <= ma133/Ops.map().[C]
+         |[1:27..1:29): xs <= ma133/Ops.map().(xs)
+         |[1:31..1:35): List => scala/package.List#
+         |[1:36..1:37): A => ma133/Ops.map().[A]
+         |[1:40..1:41): f <= ma133/Ops.map().(f)
+         |[1:43..1:44): A => ma133/Ops.map().[A]
+         |[1:48..1:49): C => ma133/Ops.map().[C]
+         |[1:52..1:56): List => scala/package.List#
+         |[1:57..1:58): C => ma133/Ops.map().[C]
+         |[1:62..1:64): xs => ma133/Ops.map().(xs)
+         |[1:65..1:68): map => scala/collection/immutable/List#map().
+         |[1:69..1:70): f => ma133/Ops.map().(f)
+         |[1:77..1:82): apply <= ma133/Ops.apply().
+         |[1:83..1:84): x <= ma133/Ops.apply().(x)
+         |[1:86..1:89): Int => scala/Int#
+         |[1:92..1:95): Int => scala/Int#
+         |[1:98..1:99): x => ma133/Ops.apply().(x)
+         |[2:6..2:7): P <= ma133/P#
+         |[2:8..2:8):  <= ma133/P#`<init>`().
+         |[2:17..2:20): Ops => ma133/Ops.
+         |[2:28..2:29): f <= ma133/P#f().
+         |[2:32..2:35): map => ma133/Ops.map().
+         |[2:36..2:40): List => scala/package.List.
+         |[2:45..2:46): _ <= local0
+         |[2:47..2:48): + => scala/Int#`+`(+4).
+         |[2:57..2:58): g <= ma133/P#g().
+         |[2:61..2:66): apply => ma133/Ops.apply().
+         |[3:1..3:8): example => example/
+         |[3:9..3:18): KeepClass => example/KeepClass#
+         |[3:25..3:26): B <= ma133/B#
+         |[3:27..3:27):  <= ma133/B#`<init>`().
+         |[3:36..3:39): Ops => ma133/Ops.
+         |[3:47..3:48): f <= ma133/B#f().
+         |[3:51..3:54): map => ma133/Ops.map().
+         |[3:55..3:59): List => scala/package.List.
+         |[3:64..3:65): _ <= local1
+         |[3:66..3:67): + => scala/Int#`+`(+4).
+         |[3:76..3:77): g <= ma133/B#g().
+         |[3:80..3:85): apply => ma133/Ops.apply().
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a for over a field named map and a call of a field named apply in a class that a macro annotation keeps",
+    """|package ma134
+       |class P { val map = Map(1 -> 2); def f = for ((k, v) <- map) yield k + v; val apply = List(1); def g = apply(0) }
+       |@example.KeepClass class B { val map = Map(1 -> 2); def f = for ((k, v) <- map) yield k + v; val apply = List(1); def g = apply(0) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:20..1:23): Map => *.apply[Int, Int]
+         |  apply => scala/collection/generic/GenMapFactory#apply().
+         |  Int => scala/Int#
+         |[1:24..1:25): 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[1:24..1:28): 1 -> => *[Int]
+         |  Int => scala/Int#
+         |[1:41..1:72): for ((k, v) <- map) yield k + v => orig(map).map[Int, Iterable[Int]]({(x$1) => orig(k + v)})(Iterable.canBuildFrom[Int])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Int => scala/Int#
+         |  Iterable => scala/collection/immutable/Iterable#
+         |  x$1 => local0
+         |  Iterable => scala/collection/immutable/Iterable.
+         |  canBuildFrom => scala/collection/immutable/Iterable.canBuildFrom().
+         |[1:86..1:90): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[1:103..1:108): apply => *.apply
+         |  apply => scala/collection/LinearSeqOptimized#apply().
+         |[2:39..2:42): Map => *.apply[Int, Int]
+         |  apply => scala/collection/generic/GenMapFactory#apply().
+         |  Int => scala/Int#
+         |[2:43..2:44): 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:43..2:47): 1 -> => *[Int]
+         |  Int => scala/Int#
+         |[2:60..2:91): for ((k, v) <- map) yield k + v => orig(map).map[Int, Iterable[Int]]({(x$2) => orig(k + v)})(Iterable.canBuildFrom[Int])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  Int => scala/Int#
+         |  Iterable => scala/collection/immutable/Iterable#
+         |  x$2 => local3
+         |  Iterable => scala/collection/immutable/Iterable.
+         |  canBuildFrom => scala/collection/immutable/Iterable.canBuildFrom().
+         |[2:105..2:109): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:122..2:127): apply => *.apply
+         |  apply => scala/collection/LinearSeqOptimized#apply().
+         |""".stripMargin
+    else
+      """|[1:20..1:23): Map => *.apply[Int, Int]
+         |  apply => scala/collection/MapFactory#apply().
+         |  Int => scala/Int#
+         |[1:24..1:25): 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[1:24..1:28): 1 -> => *[Int]
+         |  Int => scala/Int#
+         |[1:41..1:72): for ((k, v) <- map) yield k + v => orig(map).map[Int]({(x$1) => orig(k + v)})
+         |  map => scala/collection/IterableOps.WithFilter#map().
+         |  Int => scala/Int#
+         |  x$1 => local0
+         |[1:86..1:90): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[1:103..1:108): apply => *.apply
+         |  apply => scala/collection/LinearSeqOps#apply().
+         |[2:39..2:42): Map => *.apply[Int, Int]
+         |  apply => scala/collection/MapFactory#apply().
+         |  Int => scala/Int#
+         |[2:43..2:44): 1 => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:43..2:47): 1 -> => *[Int]
+         |  Int => scala/Int#
+         |[2:60..2:91): for ((k, v) <- map) yield k + v => orig(map).map[Int]({(x$2) => orig(k + v)})
+         |  map => scala/collection/IterableOps.WithFilter#map().
+         |  Int => scala/Int#
+         |  x$2 => local3
+         |[2:105..2:109): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:122..2:127): apply => *.apply
+         |  apply => scala/collection/LinearSeqOps#apply().
+         |""".stripMargin,
+  )
+
+  occurrences(
+    "a for over a field named map and a call of a field named apply in a class that a macro annotation keeps",
+    """|package ma134
+       |class P { val map = Map(1 -> 2); def f = for ((k, v) <- map) yield k + v; val apply = List(1); def g = apply(0) }
+       |@example.KeepClass class B { val map = Map(1 -> 2); def f = for ((k, v) <- map) yield k + v; val apply = List(1); def g = apply(0) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[0:8..0:13): ma134 <= ma134/
+         |[1:6..1:7): P <= ma134/P#
+         |[1:8..1:8):  <= ma134/P#`<init>`().
+         |[1:14..1:17): map <= ma134/P#map.
+         |[1:20..1:23): Map => scala/Predef.Map.
+         |[1:26..1:28): -> => scala/Predef.ArrowAssoc#`->`().
+         |[1:37..1:38): f <= ma134/P#f().
+         |[1:47..1:48): k <= local1
+         |[1:50..1:51): v <= local2
+         |[1:56..1:59): map => ma134/P#map.
+         |[1:67..1:68): k => local1
+         |[1:69..1:70): + => scala/Int#`+`(+4).
+         |[1:71..1:72): v => local2
+         |[1:78..1:83): apply <= ma134/P#apply.
+         |[1:86..1:90): List => scala/collection/immutable/List.
+         |[1:99..1:100): g <= ma134/P#g().
+         |[1:103..1:108): apply => ma134/P#apply.
+         |[2:1..2:8): example => example/
+         |[2:9..2:18): KeepClass => example/KeepClass#
+         |[2:25..2:26): B <= ma134/B#
+         |[2:27..2:27):  <= ma134/B#`<init>`().
+         |[2:33..2:36): map <= ma134/B#map.
+         |[2:39..2:42): Map => scala/Predef.Map.
+         |[2:45..2:47): -> => scala/Predef.ArrowAssoc#`->`().
+         |[2:56..2:57): f <= ma134/B#f().
+         |[2:75..2:78): map => ma134/B#map.
+         |[2:86..2:87): k => local4
+         |[2:88..2:89): + => scala/Int#`+`(+4).
+         |[2:90..2:91): v => local5
+         |[2:97..2:102): apply <= ma134/B#apply.
+         |[2:105..2:109): List => scala/collection/immutable/List.
+         |[2:118..2:119): g <= ma134/B#g().
+         |[2:122..2:127): apply => ma134/B#apply.
+         |""".stripMargin
+    else
+      """|[0:8..0:13): ma134 <= ma134/
+         |[1:6..1:7): P <= ma134/P#
+         |[1:8..1:8):  <= ma134/P#`<init>`().
+         |[1:14..1:17): map <= ma134/P#map.
+         |[1:20..1:23): Map => scala/Predef.Map.
+         |[1:26..1:28): -> => scala/Predef.ArrowAssoc#`->`().
+         |[1:37..1:38): f <= ma134/P#f().
+         |[1:47..1:48): k <= local1
+         |[1:50..1:51): v <= local2
+         |[1:56..1:59): map => ma134/P#map.
+         |[1:67..1:68): k => local1
+         |[1:69..1:70): + => scala/Int#`+`(+4).
+         |[1:71..1:72): v => local2
+         |[1:78..1:83): apply <= ma134/P#apply.
+         |[1:86..1:90): List => scala/package.List.
+         |[1:99..1:100): g <= ma134/P#g().
+         |[1:103..1:108): apply => ma134/P#apply.
+         |[2:1..2:8): example => example/
+         |[2:9..2:18): KeepClass => example/KeepClass#
+         |[2:25..2:26): B <= ma134/B#
+         |[2:27..2:27):  <= ma134/B#`<init>`().
+         |[2:33..2:36): map <= ma134/B#map.
+         |[2:39..2:42): Map => scala/Predef.Map.
+         |[2:45..2:47): -> => scala/Predef.ArrowAssoc#`->`().
+         |[2:56..2:57): f <= ma134/B#f().
+         |[2:75..2:78): map => ma134/B#map.
+         |[2:86..2:87): k => local4
+         |[2:88..2:89): + => scala/Int#`+`(+4).
+         |[2:90..2:91): v => local5
+         |[2:97..2:102): apply <= ma134/B#apply.
+         |[2:105..2:109): List => scala/package.List.
+         |[2:118..2:119): g <= ma134/B#g().
+         |[2:122..2:127): apply => ma134/B#apply.
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of fors with blocks, runs of value definitions and guards in a class that a macro annotation keeps",
+    """|package ma135
+       |class P { def f(xs: List[Int]) = for (x <- xs) yield { val y = x + 1; (x, y) }; def g(xs: List[Int]) = for (x <- xs; y = x; if y > 0; z = y; if z > 1) yield z; def h(xs: List[Int]) = for (x <- xs; y = x + 1) println(y); def k(xs: List[Int]) = for (x <- xs; y = x; z <- List(y)) yield z }
+       |@example.KeepClass class B { def f(xs: List[Int]) = for (x <- xs) yield { val y = x + 1; (x, y) }; def g(xs: List[Int]) = for (x <- xs; y = x; if y > 0; z = y; if z > 1) yield z; def h(xs: List[Int]) = for (x <- xs; y = x + 1) println(y); def k(xs: List[Int]) = for (x <- xs; y = x; z <- List(y)) yield z }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:33..1:78): for (x <- xs) yield { val y = x + 1; (x, y) } => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig({ val y = x + 1; (x, y) })})(List.canBuildFrom[Tuple2[Int, Int]])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local0
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[1:103..1:158): for (x <- xs; y = x; if y > 0; z = y; if z > 1) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x)})(List.canBuildFrom[Tuple2[Int, Int]]).withFilter({(x$1) => orig(y > 0)}).map[Tuple2[Tuple2[Int, Int], Int], List[Tuple2[Tuple2[Int, Int], Int]]]({(x$3) => orig(z = y)})(List.canBuildFrom[Tuple2[Tuple2[Int, Int], Int]]).withFilter({(x$4) => orig(z > 1)}).map[Int, List[Int]]({(x$5) => orig(z)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local2
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x$1 => local3
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  x$3 => local4
+         |  x$4 => local5
+         |  x$5 => local6
+         |[1:183..1:218): for (x <- xs; y = x + 1) println(y) => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x + 1)})(List.canBuildFrom[Tuple2[Int, Int]]).foreach[Unit]({(x$6) => orig(println(y))})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local9
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  foreach => scala/collection/immutable/List#foreach().
+         |  Unit => scala/Unit#
+         |  x$6 => local10
+         |[1:243..1:285): for (x <- xs; y = x; z <- List(y)) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x)})(List.canBuildFrom[Tuple2[Int, Int]]).flatMap[Int, List[Int]]({(x$7) => orig(List(y)).map[Int, List[Int]]({(z) => orig(z)})(List.canBuildFrom[Int])})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local12
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  x$7 => local13
+         |  z => local14
+         |[1:269..1:273): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:52..2:97): for (x <- xs) yield { val y = x + 1; (x, y) } => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig({ val y = x + 1; (x, y) })})(List.canBuildFrom[Tuple2[Int, Int]])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local16
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |[2:122..2:177): for (x <- xs; y = x; if y > 0; z = y; if z > 1) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x)})(List.canBuildFrom[Tuple2[Int, Int]]).withFilter({(x$8) => orig(y > 0)}).map[Tuple2[Tuple2[Int, Int], Int], List[Tuple2[Tuple2[Int, Int], Int]]]({(x$10) => orig(z = y)})(List.canBuildFrom[Tuple2[Tuple2[Int, Int], Int]]).withFilter({(x$11) => orig(z > 1)}).map[Int, List[Int]]({(x$12) => orig(z)})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local18
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  withFilter => scala/collection/TraversableLike#withFilter().
+         |  x$8 => local19
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  x$10 => local20
+         |  x$11 => local21
+         |  x$12 => local22
+         |[2:202..2:237): for (x <- xs; y = x + 1) println(y) => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x + 1)})(List.canBuildFrom[Tuple2[Int, Int]]).foreach[Unit]({(x$13) => orig(println(y))})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local25
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  foreach => scala/collection/immutable/List#foreach().
+         |  Unit => scala/Unit#
+         |  x$13 => local26
+         |[2:262..2:304): for (x <- xs; y = x; z <- List(y)) yield z => orig(xs).map[Tuple2[Int, Int], List[Tuple2[Int, Int]]]({(x) => orig(y = x)})(List.canBuildFrom[Tuple2[Int, Int]]).flatMap[Int, List[Int]]({(x$14) => orig(List(y)).map[Int, List[Int]]({(z) => orig(z)})(List.canBuildFrom[Int])})(List.canBuildFrom[Int])
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |  x => local28
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  x$14 => local29
+         |  z => local30
+         |[2:288..2:292): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:33..1:78): for (x <- xs) yield { val y = x + 1; (x, y) } => orig(xs).map[Tuple2[Int, Int]]({(x) => orig({ val y = x + 1; (x, y) })})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local0
+         |[1:103..1:158): for (x <- xs; y = x; if y > 0; z = y; if z > 1) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x)}).withFilter({(x$1) => orig(y > 0)}).map[Tuple2[Tuple2[Int, Int], Int]]({(x$3) => orig(z = y)}).withFilter({(x$4) => orig(z > 1)}).map[Int]({(x$5) => orig(z)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local2
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x$1 => local3
+         |  map => scala/collection/WithFilter#map().
+         |  x$3 => local4
+         |  x$4 => local5
+         |  x$5 => local6
+         |[1:183..1:218): for (x <- xs; y = x + 1) println(y) => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x + 1)}).foreach[Unit]({(x$6) => orig(println(y))})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local9
+         |  foreach => scala/collection/immutable/List#foreach().
+         |  Unit => scala/Unit#
+         |  x$6 => local10
+         |[1:243..1:285): for (x <- xs; y = x; z <- List(y)) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x)}).flatMap[Int]({(x$7) => orig(List(y)).map[Int]({(z) => orig(z)})})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local12
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  x$7 => local13
+         |  z => local14
+         |[1:269..1:273): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:52..2:97): for (x <- xs) yield { val y = x + 1; (x, y) } => orig(xs).map[Tuple2[Int, Int]]({(x) => orig({ val y = x + 1; (x, y) })})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local16
+         |[2:122..2:177): for (x <- xs; y = x; if y > 0; z = y; if z > 1) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x)}).withFilter({(x$8) => orig(y > 0)}).map[Tuple2[Tuple2[Int, Int], Int]]({(x$10) => orig(z = y)}).withFilter({(x$11) => orig(z > 1)}).map[Int]({(x$12) => orig(z)})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local18
+         |  withFilter => scala/collection/IterableOps#withFilter().
+         |  x$8 => local19
+         |  map => scala/collection/WithFilter#map().
+         |  x$10 => local20
+         |  x$11 => local21
+         |  x$12 => local22
+         |[2:202..2:237): for (x <- xs; y = x + 1) println(y) => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x + 1)}).foreach[Unit]({(x$13) => orig(println(y))})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local25
+         |  foreach => scala/collection/immutable/List#foreach().
+         |  Unit => scala/Unit#
+         |  x$13 => local26
+         |[2:262..2:304): for (x <- xs; y = x; z <- List(y)) yield z => orig(xs).map[Tuple2[Int, Int]]({(x) => orig(y = x)}).flatMap[Int]({(x$14) => orig(List(y)).map[Int]({(z) => orig(z)})})
+         |  map => scala/collection/immutable/List#map().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  x => local28
+         |  flatMap => scala/collection/immutable/List#flatMap().
+         |  x$14 => local29
+         |  z => local30
+         |[2:288..2:292): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of bare calls of update, foreach and unapply in a class that a macro annotation keeps",
+    """|package ma136
+       |class P { def update(i: Int, v: Int): Unit = (); def foreach(f: Int => Unit): Unit = (); def unapply(x: Int): Option[Int] = Some(x); def set(i: Int) = update(i, 0); def each = foreach(println); def un = unapply(1); def put(i: Int) = this(i) = 1 }
+       |@example.KeepClass class B { def update(i: Int, v: Int): Unit = (); def foreach(f: Int => Unit): Unit = (); def unapply(x: Int): Option[Int] = Some(x); def set(i: Int) = update(i, 0); def each = foreach(println); def un = unapply(1); def put(i: Int) = this(i) = 1 }
+       |""".stripMargin,
+    """|[1:124..1:128): Some => *.apply[Int]
+       |  apply => scala/Some.apply().
+       |  Int => scala/Int#
+       |[1:233..1:237): this => *.update
+       |  update => ma136/P#update().
+       |[2:143..2:147): Some => *.apply[Int]
+       |  apply => scala/Some.apply().
+       |  Int => scala/Int#
+       |[2:252..2:256): this => *.update
+       |  update => ma136/B#update().
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "bare calls of update, foreach and unapply in a class that a macro annotation keeps",
+    """|package ma136
+       |class P { def update(i: Int, v: Int): Unit = (); def foreach(f: Int => Unit): Unit = (); def unapply(x: Int): Option[Int] = Some(x); def set(i: Int) = update(i, 0); def each = foreach(println); def un = unapply(1); def put(i: Int) = this(i) = 1 }
+       |@example.KeepClass class B { def update(i: Int, v: Int): Unit = (); def foreach(f: Int => Unit): Unit = (); def unapply(x: Int): Option[Int] = Some(x); def set(i: Int) = update(i, 0); def each = foreach(println); def un = unapply(1); def put(i: Int) = this(i) = 1 }
+       |""".stripMargin,
+    """|[0:8..0:13): ma136 <= ma136/
+       |[1:6..1:7): P <= ma136/P#
+       |[1:8..1:8):  <= ma136/P#`<init>`().
+       |[1:14..1:20): update <= ma136/P#update().
+       |[1:21..1:22): i <= ma136/P#update().(i)
+       |[1:24..1:27): Int => scala/Int#
+       |[1:29..1:30): v <= ma136/P#update().(v)
+       |[1:32..1:35): Int => scala/Int#
+       |[1:38..1:42): Unit => scala/Unit#
+       |[1:53..1:60): foreach <= ma136/P#foreach().
+       |[1:61..1:62): f <= ma136/P#foreach().(f)
+       |[1:64..1:67): Int => scala/Int#
+       |[1:71..1:75): Unit => scala/Unit#
+       |[1:78..1:82): Unit => scala/Unit#
+       |[1:93..1:100): unapply <= ma136/P#unapply().
+       |[1:101..1:102): x <= ma136/P#unapply().(x)
+       |[1:104..1:107): Int => scala/Int#
+       |[1:110..1:116): Option => scala/Option#
+       |[1:117..1:120): Int => scala/Int#
+       |[1:124..1:128): Some => scala/Some.
+       |[1:129..1:130): x => ma136/P#unapply().(x)
+       |[1:137..1:140): set <= ma136/P#set().
+       |[1:141..1:142): i <= ma136/P#set().(i)
+       |[1:144..1:147): Int => scala/Int#
+       |[1:151..1:157): update => ma136/P#update().
+       |[1:158..1:159): i => ma136/P#set().(i)
+       |[1:169..1:173): each <= ma136/P#each().
+       |[1:176..1:183): foreach => ma136/P#foreach().
+       |[1:184..1:191): println => scala/Predef.println(+1).
+       |[1:198..1:200): un <= ma136/P#un().
+       |[1:203..1:210): unapply => ma136/P#unapply().
+       |[1:219..1:222): put <= ma136/P#put().
+       |[1:223..1:224): i <= ma136/P#put().(i)
+       |[1:226..1:229): Int => scala/Int#
+       |[1:238..1:239): i => ma136/P#put().(i)
+       |[2:1..2:8): example => example/
+       |[2:9..2:18): KeepClass => example/KeepClass#
+       |[2:25..2:26): B <= ma136/B#
+       |[2:27..2:27):  <= ma136/B#`<init>`().
+       |[2:33..2:39): update <= ma136/B#update().
+       |[2:40..2:41): i <= ma136/B#update().(i)
+       |[2:43..2:46): Int => scala/Int#
+       |[2:48..2:49): v <= ma136/B#update().(v)
+       |[2:51..2:54): Int => scala/Int#
+       |[2:57..2:61): Unit => scala/Unit#
+       |[2:72..2:79): foreach <= ma136/B#foreach().
+       |[2:80..2:81): f <= ma136/B#foreach().(f)
+       |[2:83..2:86): Int => scala/Int#
+       |[2:90..2:94): Unit => scala/Unit#
+       |[2:97..2:101): Unit => scala/Unit#
+       |[2:112..2:119): unapply <= ma136/B#unapply().
+       |[2:120..2:121): x <= ma136/B#unapply().(x)
+       |[2:123..2:126): Int => scala/Int#
+       |[2:129..2:135): Option => scala/Option#
+       |[2:136..2:139): Int => scala/Int#
+       |[2:143..2:147): Some => scala/Some.
+       |[2:148..2:149): x => ma136/B#unapply().(x)
+       |[2:156..2:159): set <= ma136/B#set().
+       |[2:160..2:161): i <= ma136/B#set().(i)
+       |[2:163..2:166): Int => scala/Int#
+       |[2:170..2:176): update => ma136/B#update().
+       |[2:177..2:178): i => ma136/B#set().(i)
+       |[2:188..2:192): each <= ma136/B#each().
+       |[2:195..2:202): foreach => ma136/B#foreach().
+       |[2:203..2:210): println => scala/Predef.println(+1).
+       |[2:217..2:219): un <= ma136/B#un().
+       |[2:222..2:229): unapply => ma136/B#unapply().
+       |[2:238..2:241): put <= ma136/B#put().
+       |[2:242..2:243): i <= ma136/B#put().(i)
+       |[2:245..2:248): Int => scala/Int#
+       |[2:257..2:258): i => ma136/B#put().(i)
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of parents with implicit constructor arguments of classes that a macro annotation keeps",
+    """|package ma137
+       |class A(implicit o: Ordering[Int]); class A2(i: Int)(implicit o: Ordering[Int])
+       |class P1(x: Int) extends A; class P2 extends A2(1); class P3(x: Int) extends A2(x); case class P4(x: Int) extends A
+       |@example.KeepClass class B1(x: Int) extends A
+       |@example.KeepClass class B2 extends A2(1)
+       |@example.KeepClass class B3(x: Int) extends A2(x)
+       |@example.KeepClass case class B4(x: Int) extends A
+       |""".stripMargin,
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[2:9..2:15): x: Int => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:48..2:49): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:61..2:81): x: Int) extends A2(x => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:98..2:104): x: Int => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin
+    else
+      """|[2:8..2:25): (x: Int) extends  => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:45..2:49): A2(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:60..2:81): (x: Int) extends A2(x => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:97..2:114): (x: Int) extends  => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a companion that a macro annotation returns as written",
+    """|package ma138
+       |class P(x: Int) { def f = 1 }
+       |object P { val v = implicitly[Ordering[Int]]; def apply(x: Int, y: Int): P = apply(x + y); def apply(x: Int): P = new P(x) }
+       |@example.RebuildDefs class C(x: Int) { def f = 1 }
+       |object C { val v = implicitly[Ordering[Int]]; def apply(x: Int, y: Int): C = apply(x + y); def apply(x: Int): C = new C(x) }
+       |""".stripMargin,
+    """|[2:19..2:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[4:19..4:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  occurrences(
+    "a companion that a macro annotation returns as written",
+    """|package ma138
+       |class P(x: Int) { def f = 1 }
+       |object P { val v = implicitly[Ordering[Int]]; def apply(x: Int, y: Int): P = apply(x + y); def apply(x: Int): P = new P(x) }
+       |@example.RebuildDefs class C(x: Int) { def f = 1 }
+       |object C { val v = implicitly[Ordering[Int]]; def apply(x: Int, y: Int): C = apply(x + y); def apply(x: Int): C = new C(x) }
+       |""".stripMargin,
+    """|[0:8..0:13): ma138 <= ma138/
+       |[1:6..1:7): P <= ma138/P#
+       |[1:7..1:7):  <= ma138/P#`<init>`().
+       |[1:8..1:9): x <= ma138/P#`<init>`().(x)
+       |[1:8..1:9): x <= ma138/P#x.
+       |[1:11..1:14): Int => scala/Int#
+       |[1:22..1:23): f <= ma138/P#f().
+       |[2:7..2:8): P <= ma138/P.
+       |[2:15..2:16): v <= ma138/P.v.
+       |[2:19..2:29): implicitly => scala/Predef.implicitly().
+       |[2:30..2:38): Ordering => scala/package.Ordering#
+       |[2:39..2:42): Int => scala/Int#
+       |[2:50..2:55): apply <= ma138/P.apply().
+       |[2:56..2:57): x <= ma138/P.apply().(x)
+       |[2:59..2:62): Int => scala/Int#
+       |[2:64..2:65): y <= ma138/P.apply().(y)
+       |[2:67..2:70): Int => scala/Int#
+       |[2:73..2:74): P => ma138/P#
+       |[2:77..2:82): apply => ma138/P.apply(+1).
+       |[2:83..2:84): x => ma138/P.apply().(x)
+       |[2:85..2:86): + => scala/Int#`+`(+4).
+       |[2:87..2:88): y => ma138/P.apply().(y)
+       |[2:95..2:100): apply <= ma138/P.apply(+1).
+       |[2:101..2:102): x <= ma138/P.apply(+1).(x)
+       |[2:104..2:107): Int => scala/Int#
+       |[2:110..2:111): P => ma138/P#
+       |[2:118..2:119): P => ma138/P#
+       |[2:119..2:119):  => ma138/P#`<init>`().
+       |[2:120..2:121): x => ma138/P.apply(+1).(x)
+       |[3:1..3:8): example => example/
+       |[3:9..3:20): RebuildDefs => example/RebuildDefs#
+       |[3:27..3:28): C <= ma138/C#
+       |[3:28..3:28):  <= ma138/C#`<init>`().
+       |[3:29..3:30): x <= ma138/C#`<init>`().(x)
+       |[3:29..3:30): x <= ma138/C#x.
+       |[3:32..3:35): Int => scala/Int#
+       |[3:43..3:44): f <= ma138/C#f().
+       |[4:7..4:8): C <= ma138/C.
+       |[4:15..4:16): v <= ma138/C.v.
+       |[4:19..4:29): implicitly => scala/Predef.implicitly().
+       |[4:30..4:38): Ordering => scala/package.Ordering#
+       |[4:39..4:42): Int => scala/Int#
+       |[4:50..4:55): apply <= ma138/C.apply().
+       |[4:56..4:57): x <= ma138/C.apply().(x)
+       |[4:59..4:62): Int => scala/Int#
+       |[4:64..4:65): y <= ma138/C.apply().(y)
+       |[4:67..4:70): Int => scala/Int#
+       |[4:73..4:74): C => ma138/C#
+       |[4:77..4:82): apply => ma138/C.apply(+1).
+       |[4:83..4:84): x => ma138/C.apply().(x)
+       |[4:85..4:86): + => scala/Int#`+`(+4).
+       |[4:87..4:88): y => ma138/C.apply().(y)
+       |[4:95..4:100): apply <= ma138/C.apply(+1).
+       |[4:101..4:102): x <= ma138/C.apply(+1).(x)
+       |[4:104..4:107): Int => scala/Int#
+       |[4:110..4:111): C => ma138/C#
+       |[4:118..4:119): C => ma138/C#
+       |[4:119..4:119):  => ma138/C#`<init>`().
+       |[4:120..4:121): x => ma138/C.apply(+1).(x)
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a companion written first that a macro annotation returns as written",
+    """|package ma139
+       |object C { val v = implicitly[Ordering[Int]]; def apply(x: Int, y: Int): C = apply(x + y); def apply(x: Int): C = new C(x) }
+       |@example.RebuildDefs class C(x: Int) { def f = 1 }
+       |class P(x: Int) { def f = 1 }
+       |object P { val v = implicitly[Ordering[Int]]; def apply(x: Int, y: Int): P = apply(x + y); def apply(x: Int): P = new P(x) }
+       |""".stripMargin,
+    """|[1:19..1:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[4:19..4:44): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of members that a macro annotation builds with positions of their own",
+    """|package ma140
+       |object P { def f = 1; def g = implicitly[Ordering[Int]] }
+       |@example.ParsedMember object O { def f = 1 }
+       |@example.PositionedMember object Q { def f = 1 }
+       |""".stripMargin,
+    """|[1:30..1:55): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of local definitions that a macro annotation rebuilds",
+    """|package ma141
+       |class P { def m = { def g(x: Int) = implicitly[Ordering[Int]].compare(x, 1); g(1) } }
+       |class B { def m = { @example.RebuildDef def g(x: Int) = implicitly[Ordering[Int]].compare(x, 1); g(1) } }
+       |class Q { def m = { val v = implicitly[Ordering[Int]]; v.hashCode } }
+       |class R { def m = { @example.RebuildVal val v = implicitly[Ordering[Int]]; v.hashCode } }
+       |""".stripMargin,
+    """|[1:36..1:61): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:56..2:81): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:28..3:53): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[4:48..4:73): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of an object in the argument of a def macro in a class that a macro annotation keeps",
+    """|package ma142
+       |class P { def f = example.ExpansionSynthetics.implicitParam({ object X { val v = implicitly[Ordering[Int]].compare(1, 2) }; X.v }) }
+       |@example.KeepClass class B { def f = example.ExpansionSynthetics.implicitParam({ object X { val v = implicitly[Ordering[Int]].compare(1, 2) }; X.v }) }
+       |""".stripMargin,
+    """|[1:18..1:130): example.ExpansionSynthetics.implicitParam({ object X { val v = implicitly[Ordering[Int]].compare(1, 2) }; X.v }) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[1:81..1:106): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:37..2:149): example.ExpansionSynthetics.implicitParam({ object X { val v = implicitly[Ordering[Int]].compare(1, 2) }; X.v }) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:100..2:125): implicitly[Ordering[Int]] => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of placeholders in a class that a macro annotation keeps",
+    """|package ma143
+       |class P { def f(xs: List[String]) = xs.map(_.toInt); def g(xs: List[Int]) = xs.map(_ -> "a"); def h(fs: List[Int => Int]) = fs.foreach(_(1)) }
+       |@example.KeepClass class B { def f(xs: List[String]) = xs.map(_.toInt); def g(xs: List[Int]) = xs.map(_ -> "a"); def h(fs: List[Int => Int]) = fs.foreach(_(1)) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:36..1:42): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[1:36..1:51): xs.map(_.toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[1:43..1:44): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[1:76..1:82): xs.map => *[Tuple2[Int, String], List[Tuple2[Int, String]]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |  List => scala/collection/immutable/List#
+         |[1:76..1:92): xs.map(_ -> "a") => *(List.canBuildFrom[Tuple2[Int, String]])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |[1:83..1:84): _ => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[1:83..1:87): _ -> => *[String]
+         |  String => java/lang/String#
+         |[1:124..1:134): fs.foreach => *[Int]
+         |  Int => scala/Int#
+         |[1:135..1:136): _ => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:55..2:61): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:55..2:70): xs.map(_.toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:62..2:63): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:95..2:101): xs.map => *[Tuple2[Int, String], List[Tuple2[Int, String]]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |  List => scala/collection/immutable/List#
+         |[2:95..2:111): xs.map(_ -> "a") => *(List.canBuildFrom[Tuple2[Int, String]])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |[2:102..2:103): _ => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:102..2:106): _ -> => *[String]
+         |  String => java/lang/String#
+         |[2:143..2:153): fs.foreach => *[Int]
+         |  Int => scala/Int#
+         |[2:154..2:155): _ => *.apply
+         |  apply => scala/Function1#apply().
+         |""".stripMargin
+    else
+      """|[1:36..1:42): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[1:43..1:44): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[1:76..1:82): xs.map => *[Tuple2[Int, String]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |[1:83..1:84): _ => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[1:83..1:87): _ -> => *[String]
+         |  String => java/lang/String#
+         |[1:124..1:134): fs.foreach => *[Int]
+         |  Int => scala/Int#
+         |[1:135..1:136): _ => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:55..2:61): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[2:62..2:63): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:95..2:101): xs.map => *[Tuple2[Int, String]]
+         |  Tuple2 => scala/Tuple2#
+         |  Int => scala/Int#
+         |  String => java/lang/String#
+         |[2:102..2:103): _ => Predef.ArrowAssoc[Int](*)
+         |  Predef => scala/Predef.
+         |  ArrowAssoc => scala/Predef.ArrowAssoc().
+         |  Int => scala/Int#
+         |[2:102..2:106): _ -> => *[String]
+         |  String => java/lang/String#
+         |[2:143..2:153): fs.foreach => *[Int]
+         |  Int => scala/Int#
+         |[2:154..2:155): _ => *.apply
+         |  apply => scala/Function1#apply().
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a catch handler, eta-expansions and typed placeholders in classes that a macro annotation keeps",
+    """|package ma144
+       |class P { def h: PartialFunction[Throwable, Int] = { case _: Exception => 0 }; def t = try 1 catch h }
+       |@example.KeepClass class B { def h: PartialFunction[Throwable, Int] = { case _: Exception => 0 }; def t = try 1 catch h }
+       |class Q { def f(i: Int)(implicit o: Ordering[Int]) = i; def k() = this; def e(xs: List[Int]) = xs.map(f); def e2(xs: List[Int]) = xs.map(k().f) }
+       |@example.KeepClass class R { def f(i: Int)(implicit o: Ordering[Int]) = i; def k() = this; def e(xs: List[Int]) = xs.map(f); def e2(xs: List[Int]) = xs.map(k().f) }
+       |class S { def f(xs: List[String]) = xs.map((_: String).toInt); def g(xs: List[String]) = xs.map(_.toInt.max(1)); def h(xs: List[String]) = xs.map(x => (x, x)).map(_._1.toInt) }
+       |@example.KeepClass class T { def f(xs: List[String]) = xs.map((_: String).toInt); def g(xs: List[String]) = xs.map(_.toInt.max(1)); def h(xs: List[String]) = xs.map(x => (x, x)).map(_._1.toInt) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:51..1:77): { case _: Exception => 0 } => *.apply
+         |  apply => scala/Function1#apply().
+         |[1:99..1:100): h => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:118..2:119): h => *.apply
+         |  apply => scala/Function1#apply().
+         |[3:95..3:101): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[3:95..3:104): xs.map(f) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[3:102..3:103): f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[3:130..3:136): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[3:130..3:143): xs.map(k().f) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[3:137..3:142): k().f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[4:114..4:120): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[4:114..4:123): xs.map(f) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[4:121..4:122): f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[4:149..4:155): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[4:149..4:162): xs.map(k().f) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[4:156..4:161): k().f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[5:36..5:42): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[5:36..5:61): xs.map((_: String).toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[5:44..5:53): _: String => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[5:89..5:95): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[5:89..5:111): xs.map(_.toInt.max(1)) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[5:96..5:97): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[5:96..5:103): _.toInt => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[5:139..5:145): xs.map => *[Tuple2[String, String], List[Tuple2[String, String]]]
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |  List => scala/collection/immutable/List#
+         |[5:139..5:158): xs.map(x => (x, x)) => *(List.canBuildFrom[Tuple2[String, String]])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |[5:139..5:162): xs.map(x => (x, x)).map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[5:139..5:174): xs.map(x => (x, x)).map(_._1.toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[5:163..5:167): _._1 => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:55..6:61): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[6:55..6:80): xs.map((_: String).toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[6:63..6:72): _: String => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:108..6:114): xs.map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[6:108..6:130): xs.map(_.toInt.max(1)) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[6:115..6:116): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:115..6:122): _.toInt => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[6:158..6:164): xs.map => *[Tuple2[String, String], List[Tuple2[String, String]]]
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |  List => scala/collection/immutable/List#
+         |[6:158..6:177): xs.map(x => (x, x)) => *(List.canBuildFrom[Tuple2[String, String]])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |[6:158..6:181): xs.map(x => (x, x)).map => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[6:158..6:193): xs.map(x => (x, x)).map(_._1.toInt) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[6:182..6:186): _._1 => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |""".stripMargin
+    else
+      """|[1:51..1:77): { case _: Exception => 0 } => *.apply
+         |  apply => scala/Function1#apply().
+         |[1:99..1:100): h => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:118..2:119): h => *.apply
+         |  apply => scala/Function1#apply().
+         |[3:95..3:101): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[3:102..3:103): f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[3:130..3:136): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[3:137..3:142): k().f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[4:114..4:120): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[4:121..4:122): f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[4:149..4:155): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[4:156..4:161): k().f => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[5:36..5:42): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[5:44..5:53): _: String => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[5:89..5:95): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[5:96..5:97): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[5:96..5:103): _.toInt => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[5:139..5:145): xs.map => *[Tuple2[String, String]]
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |[5:139..5:162): xs.map(x => (x, x)).map => *[Int]
+         |  Int => scala/Int#
+         |[5:163..5:167): _._1 => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:55..6:61): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[6:63..6:72): _: String => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:108..6:114): xs.map => *[Int]
+         |  Int => scala/Int#
+         |[6:115..6:116): _ => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[6:115..6:122): _.toInt => intWrapper(*)
+         |  intWrapper => scala/LowPriorityImplicits#intWrapper().
+         |[6:158..6:164): xs.map => *[Tuple2[String, String]]
+         |  Tuple2 => scala/Tuple2#
+         |  String => scala/Predef.String#
+         |[6:158..6:181): xs.map(x => (x, x)).map => *[Int]
+         |  Int => scala/Int#
+         |[6:182..6:186): _._1 => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of default and named arguments of an added apply in a class that a macro annotation keeps",
+    """|package ma145
+       |class F { def apply(a: Int = 1) = a }; class F2 { def apply(a: Int, b: Int) = a }
+       |class P { def g() = new F; def t = g()(); def g2() = new F2; def t2 = g2()(b = 1, a = 2) }
+       |@example.KeepClass class B { def g() = new F; def t = g()(); def g2() = new F2; def t2 = g2()(b = 1, a = 2) }
+       |""".stripMargin,
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[3:54..3:57): g() => *.apply
+         |  apply => ma145/F#apply().
+         |[3:89..3:93): g2() => *.apply
+         |  apply => ma145/F2#apply().
+         |""".stripMargin
+    else
+      """|[2:35..2:38): g() => *.apply
+         |  apply => ma145/F#apply().
+         |[2:70..2:74): g2() => *.apply
+         |  apply => ma145/F2#apply().
+         |[3:54..3:57): g() => *.apply
+         |  apply => ma145/F#apply().
+         |[3:89..3:93): g2() => *.apply
+         |  apply => ma145/F2#apply().
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of an implicit argument of a stabilized qualifier in a class that a macro annotation keeps",
+    """|package ma146
+       |trait Codec { type T; def enc(t: T): Int }
+       |class P { def t(implicit c: Codec { type T = Int }) = implicitly[Codec { type T = Int }].enc(1) }
+       |@example.KeepClass class B { def t(implicit c: Codec { type T = Int }) = implicitly[Codec { type T = Int }].enc(1) }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[2:54..2:88): implicitly[Codec { type T = Int }] => *(c)
+         |  c => ma146/P#t().(c)
+         |[3:73..3:107): implicitly[Codec { type T = Int }] => *(c)
+         |  c => ma146/B#t().(c)
+         |""".stripMargin
+    else
+      """|[3:73..3:107): implicitly[Codec { type T = Int }] => *(c)
+         |  c => ma146/B#t().(c)
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a for over tuples in a class that a macro annotation keeps",
+    """|package ma149
+       |class P { def k(xs: Seq[(Int, String)]) = for ((i, s) <- xs) yield s * i }
+       |@example.KeepClass class B { def k(xs: Seq[(Int, String)]) = for ((i, s) <- xs) yield s * i }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:42..1:72): for ((i, s) <- xs) yield s * i => orig(xs).map[String, Seq[String]]({(x$1) => orig(s * i)})(Seq.canBuildFrom[String])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  String => scala/Predef.String#
+         |  Seq => scala/collection/Seq#
+         |  x$1 => local0
+         |  Seq => scala/collection/Seq.
+         |  canBuildFrom => scala/collection/Seq.canBuildFrom().
+         |[1:67..1:68): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:61..2:91): for ((i, s) <- xs) yield s * i => orig(xs).map[String, Seq[String]]({(x$2) => orig(s * i)})(Seq.canBuildFrom[String])
+         |  map => scala/collection/generic/FilterMonadic#map().
+         |  String => scala/Predef.String#
+         |  Seq => scala/collection/Seq#
+         |  x$2 => local3
+         |  Seq => scala/collection/Seq.
+         |  canBuildFrom => scala/collection/Seq.canBuildFrom().
+         |[2:86..2:87): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |""".stripMargin
+    else
+      """|[1:42..1:72): for ((i, s) <- xs) yield s * i => orig(xs).map[String]({(x$1) => orig(s * i)})
+         |  map => scala/collection/WithFilter#map().
+         |  String => scala/Predef.String#
+         |  x$1 => local0
+         |[1:67..1:68): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |[2:61..2:91): for ((i, s) <- xs) yield s * i => orig(xs).map[String]({(x$2) => orig(s * i)})
+         |  map => scala/collection/WithFilter#map().
+         |  String => scala/Predef.String#
+         |  x$2 => local3
+         |[2:86..2:87): s => augmentString(*)
+         |  augmentString => scala/Predef.augmentString().
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a call of a function value in a class that a macro annotation keeps",
+    """|package ma150
+       |class P { def l = { val g: Int => Option[Int] = x => Option(x); List(1).flatMap(g(_)) } }
+       |@example.KeepClass class B { def l = { val g: Int => Option[Int] = x => Option(x); List(1).flatMap(g(_)) } }
+       |""".stripMargin,
+    if (ScalaVersion.is212)
+      """|[1:53..1:59): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:64..1:68): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[1:64..1:79): List(1).flatMap => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[1:64..1:85): List(1).flatMap(g(_)) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[1:80..1:81): g => *.apply
+         |  apply => scala/Function1#apply().
+         |[1:80..1:84): g(_) => Option.option2Iterable[Int](*)
+         |  Option => scala/Option.
+         |  option2Iterable => scala/Option.option2Iterable().
+         |  Int => scala/Int#
+         |[2:72..2:78): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:83..2:87): List => *.apply[Int]
+         |  apply => scala/collection/immutable/List.apply().
+         |  Int => scala/Int#
+         |[2:83..2:98): List(1).flatMap => *[Int, List[Int]]
+         |  Int => scala/Int#
+         |  List => scala/collection/immutable/List#
+         |[2:83..2:104): List(1).flatMap(g(_)) => *(List.canBuildFrom[Int])
+         |  List => scala/collection/immutable/List.
+         |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
+         |  Int => scala/Int#
+         |[2:99..2:100): g => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:99..2:103): g(_) => Option.option2Iterable[Int](*)
+         |  Option => scala/Option.
+         |  option2Iterable => scala/Option.option2Iterable().
+         |  Int => scala/Int#
+         |""".stripMargin
+    else
+      """|[1:53..1:59): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[1:64..1:68): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[1:64..1:79): List(1).flatMap => *[Int]
+         |  Int => scala/Int#
+         |[1:80..1:81): g => *.apply
+         |  apply => scala/Function1#apply().
+         |[2:72..2:78): Option => *.apply[Int]
+         |  apply => scala/Option.apply().
+         |  Int => scala/Int#
+         |[2:83..2:87): List => *.apply[Int]
+         |  apply => scala/collection/IterableFactory#apply().
+         |  Int => scala/Int#
+         |[2:83..2:98): List(1).flatMap => *[Int]
+         |  Int => scala/Int#
+         |[2:99..2:100): g => *.apply
+         |  apply => scala/Function1#apply().
+         |""".stripMargin,
+  )
+
+  synthetics(
+    "synthetics of a parent with two argument clauses and an implicit one of a class that a macro annotation keeps",
+    """|package ma151
+       |class A3(i: Int)(j: Int)(implicit o: Ordering[Int])
+       |class P extends A3(1)(2)
+       |@example.KeepClass class B extends A3(1)(2)
+       |""".stripMargin,
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[2:19..2:23): 1)(2 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin
+    else
+      """|[2:16..2:23): A3(1)(2 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin,
+  )
+
 }
