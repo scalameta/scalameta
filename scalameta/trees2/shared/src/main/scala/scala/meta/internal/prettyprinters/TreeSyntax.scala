@@ -432,7 +432,7 @@ object TreeSyntax {
         }
         m(Expr, s(t.paramClause, " ", kw(arrow), " ", p(Expr, t.body)))
       case t: Term.PolyFunction => m(Expr, s(t.tparamClause, " ", kw("=>"), " ", p(Expr, t.body)))
-      case t: Term.QuotedMacroType => s("'[ ", t.tpe, spn("]"))
+      case t: Term.QuotedMacroType => s("'[ ", p(Typ, t.tpe), spn("]"))
       case t: Term.QuotedMacroExpr => printMacroExprBody(t.body, "'")
       case t: Term.SplicedMacroExpr => printMacroExprBody(t.body, "$")
       case t: Term.SplicedMacroPat => s("${ ", t.pat, spn("}"))
@@ -580,7 +580,8 @@ object TreeSyntax {
       case t: Type.PureByName => printByNameType(t, Token.pureFunctionArrow)
       case t: Type.Var => m(SimpleTyp, s(t.name.value))
       case t: Type.FunctionArg => m(ParamTyp, s(w(t.mods, " "), p(Typ, t.tpe)))
-      case t: Type.TypedParam => m(SimpleTyp, s(w(t.mods, " "), t.name, printColonType(t.typ, Typ)))
+      case t: Type.TypedParam =>
+        m(NamedTupleTyp, s(w(t.mods, " "), t.name, printColonType(t.typ, Typ)))
       case t: Type.Assign => m(SimpleTyp, s(t.name.value, " ", kw("="), " ", p(Typ, t.rhs)))
       case t: Type.ParamClause => if (t.isEmpty) s() else delimited(t, "[", t.values, "]")(showTree)
       case t: Type.BoundsAlias => m(SimpleTyp, s(t.bounds, " ", "as", " ", t.name))
@@ -698,13 +699,13 @@ object TreeSyntax {
       case t: Decl.Def => printDefWithType(t, printColonType(t.decltpe))
       case t: Decl.GivenLike =>
         val sig = givenSig(t.name, t.paramClauseGroups)
-        s(printMods(t), sig, spn(), givenDeclTpe(t.decltpe))
+        s(printMods(t), sig, spn(), p(AnnotTyp, t.decltpe))
       case t: Defn.Val =>
         s(printMods(t), kw("val "), printPats(t), printColonTypeOpt(t.decltpe), " = ", t.rhs)
       case t: Defn.Var =>
         s(printMods(t), kw("var "), printPats(t), printColonTypeOpt(t.decltpe), " = ", t.body)
       case t: Defn.Type =>
-        s(printMods(t), kw("type "), t.name, t.tparamClause, t.bounds, " = ", t.body)
+        s(printMods(t), kw("type "), t.name, t.tparamClause, t.bounds, " = ", p(Typ, t.body))
       case t: Defn.Class => s(
           printMods(t),
           r(" ")(
@@ -726,7 +727,7 @@ object TreeSyntax {
 
       case t: Defn.GivenAlias =>
         val sig = givenSig(t.name, t.paramClauseGroups)
-        s(printMods(t), sig, spn(), givenDeclTpe(t.decltpe), kw(" = "), t.body)
+        s(printMods(t), sig, spn(), p(AnnotTyp, t.decltpe), kw(" = "), t.body)
       case t: Defn.Given =>
         val sig = givenSig(t.name, t.paramClauseGroups)
         s(printMods(t), sig, spn(), t.templ)
@@ -926,7 +927,7 @@ object TreeSyntax {
         }
         s("case ", ppat, pcond, " ", prest)
 
-      case t: TypeCase => s("case ", t.pat, " ", kw("=>"), " ", t.body)
+      case t: TypeCase => s("case ", p(AnyInfixTyp, t.pat), " ", kw("=>"), " ", p(Typ, t.body))
 
       // Source
       case t: Source =>
@@ -983,11 +984,6 @@ object TreeSyntax {
       def oldSyntax = s(kwGiven, w(" ", s(name, o(pcgs.headOption)), ":"))
       def newSyntax = r(" ")(kwGiven, w(name, ":"), r(pcgs.map(givenCond)))
       s(if (useNewSyntax) newSyntax else oldSyntax)
-    }
-
-    private def givenDeclTpe(decltpe: Type): Show.Result = decltpe match {
-      case _: Type.TypedParam => w("(", decltpe, ")")
-      case _ => p(AnnotTyp, decltpe)
     }
 
     // Multiples and optionals
