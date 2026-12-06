@@ -2017,10 +2017,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  class Baz
        |  // c3</body>
        |<stats0>Defn.Class class Baz</stats0>
-       |<tparamClause>Type.ParamClause   // c3@@</tparamClause>
+       |<tparamClause>Type.ParamClause   class Baz@@</tparamClause>
        |<ctor>Ctor.Primary   class Baz@@</ctor>
-       |<templ>Template   // c3@@</templ>
-       |<body>Template.Body   // c3@@</body>
+       |<templ>Template   class Baz@@</templ>
+       |<body>Template.Body   class Baz@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2101,10 +2101,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  class B
        |  // c</body>
        |<stats0>Defn.Class class B</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
        |<ctor>Ctor.Primary   class B@@</ctor>
-       |<templ>Template   // c@@</templ>
-       |<body>Template.Body   // c@@</body>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2151,10 +2151,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  class B  
        |  // c</body>
        |<stats0>Defn.Class class B</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   class B@@  </tparamClause>
        |<ctor>Ctor.Primary   class B@@  </ctor>
-       |<templ>Template   // c@@</templ>
-       |<body>Template.Body   // c@@</body>
+       |<templ>Template   class B@@  </templ>
+       |<body>Template.Body   class B@@  </body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2174,10 +2174,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  class B
        |    // c</body>
        |<stats0>Defn.Class class B</stats0>
-       |<tparamClause>Type.ParamClause     // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
        |<ctor>Ctor.Primary   class B@@</ctor>
-       |<templ>Template     // c@@</templ>
-       |<body>Template.Body     // c@@</body>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2248,10 +2248,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |
        |  // c</body>
        |<stats0>Defn.Class class B</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   class B@@</tparamClause>
        |<ctor>Ctor.Primary   class B@@</ctor>
-       |<templ>Template   // c@@</templ>
-       |<body>Template.Body   // c@@</body>
+       |<templ>Template   class B@@</templ>
+       |<body>Template.Body   class B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2344,10 +2344,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  class B // c1
        |  // c2</body>
        |<stats0>Defn.Class class B</stats0>
-       |<tparamClause>Type.ParamClause   // c2@@</tparamClause>
+       |<tparamClause>Type.ParamClause   class B // c1@@</tparamClause>
        |<ctor>Ctor.Primary   class B@@ // c1</ctor>
-       |<templ>Template   // c2@@</templ>
-       |<body>Template.Body   // c2@@</body>
+       |<templ>Template   class B // c1@@</templ>
+       |<body>Template.Body   class B // c1@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2437,7 +2437,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
        |<ctor>Ctor.Primary   class B @@extends C</ctor>
        |<templ>Template extends C</templ>
-       |<body>Template.Body   // c@@</body>
+       |<body>Template.Body   class B extends C@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2487,7 +2487,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
        |<ctor>Ctor.Primary   class B @@extends C</ctor>
        |<templ>Template extends C</templ>
-       |<body>Template.Body     // c@@</body>
+       |<body>Template.Body   class B extends C@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2561,7 +2561,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<tparamClause>Type.ParamClause   class B @@extends C</tparamClause>
        |<ctor>Ctor.Primary   class B @@extends C</ctor>
        |<templ>Template extends C</templ>
-       |<body>Template.Body   // c@@</body>
+       |<body>Template.Body   class B extends C@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2694,10 +2694,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  trait B
        |  // c</body>
        |<stats0>Defn.Trait trait B</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
        |<ctor>Ctor.Primary   trait B@@</ctor>
-       |<templ>Template   // c@@</templ>
-       |<body>Template.Body   // c@@</body>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2744,10 +2744,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  trait B
        |    // c</body>
        |<stats0>Defn.Trait trait B</stats0>
-       |<tparamClause>Type.ParamClause     // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
        |<ctor>Ctor.Primary   trait B@@</ctor>
-       |<templ>Template     // c@@</templ>
-       |<body>Template.Body     // c@@</body>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2818,10 +2818,10 @@ class Scala3PositionSuite extends BasePositionSuite {
        |
        |  // c</body>
        |<stats0>Defn.Trait trait B</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   trait B@@</tparamClause>
        |<ctor>Ctor.Primary   trait B@@</ctor>
-       |<templ>Template   // c@@</templ>
-       |<body>Template.Body   // c@@</body>
+       |<templ>Template   trait B@@</templ>
+       |<body>Template.Body   trait B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2952,8 +2952,8 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  object B
        |  // c</body>
        |<stats0>Defn.Object object B</stats0>
-       |<templ>Template   // c@@</templ>
-       |<body>Template.Body   // c@@</body>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -2998,8 +2998,8 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  object B
        |    // c</body>
        |<stats0>Defn.Object object B</stats0>
-       |<templ>Template     // c@@</templ>
-       |<body>Template.Body     // c@@</body>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -3066,8 +3066,8 @@ class Scala3PositionSuite extends BasePositionSuite {
        |
        |  // c</body>
        |<stats0>Defn.Object object B</stats0>
-       |<templ>Template   // c@@</templ>
-       |<body>Template.Body   // c@@</body>
+       |<templ>Template   object B@@</templ>
+       |<body>Template.Body   object B@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -3194,7 +3194,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  case B
        |  // c</body>
        |<stats0>Defn.EnumCase case B</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
        |<ctor>Ctor.Primary   case B@@</ctor>
        |""".stripMargin,
     showFieldName = true,
@@ -3244,7 +3244,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  case B
        |    // c</body>
        |<stats0>Defn.EnumCase case B</stats0>
-       |<tparamClause>Type.ParamClause     // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
        |<ctor>Ctor.Primary   case B@@</ctor>
        |""".stripMargin,
     showFieldName = true,
@@ -3318,7 +3318,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |
        |  // c</body>
        |<stats0>Defn.EnumCase case B</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
+       |<tparamClause>Type.ParamClause   case B@@</tparamClause>
        |<ctor>Ctor.Primary   case B@@</ctor>
        |""".stripMargin,
     showFieldName = true,
@@ -3455,7 +3455,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<templ>Template C()</templ>
        |<inits0>Init C()</inits0>
        |<argClauses0>Term.ArgClause ()</argClauses0>
-       |<body>Template.Body   // c@@</body>
+       |<body>Template.Body   given C()@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -3505,7 +3505,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<templ>Template C()</templ>
        |<inits0>Init C()</inits0>
        |<argClauses0>Term.ArgClause ()</argClauses0>
-       |<body>Template.Body     // c@@</body>
+       |<body>Template.Body   given C()@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -3579,7 +3579,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<templ>Template C()</templ>
        |<inits0>Init C()</inits0>
        |<argClauses0>Term.ArgClause ()</argClauses0>
-       |<body>Template.Body   // c@@</body>
+       |<body>Template.Body   given C()@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -3714,8 +3714,8 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  type T
        |  // c</body>
        |<stats0>Decl.Type type T</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
-       |<bounds>Type.Bounds   // c@@</bounds>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -3764,8 +3764,8 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  type T
        |    // c</body>
        |<stats0>Decl.Type type T</stats0>
-       |<tparamClause>Type.ParamClause     // c@@</tparamClause>
-       |<bounds>Type.Bounds     // c@@</bounds>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -3838,8 +3838,8 @@ class Scala3PositionSuite extends BasePositionSuite {
        |
        |  // c</body>
        |<stats0>Decl.Type type T</stats0>
-       |<tparamClause>Type.ParamClause   // c@@</tparamClause>
-       |<bounds>Type.Bounds   // c@@</bounds>
+       |<tparamClause>Type.ParamClause   type T@@</tparamClause>
+       |<bounds>Type.Bounds   type T@@</bounds>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -3982,7 +3982,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<stats1>Term.If if c then h()</stats1>
        |<thenp>Term.Apply h()</thenp>
        |<argClause>Term.ArgClause ()</argClause>
-       |<elsep>Lit.Unit   // c@@</elsep>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4038,7 +4038,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<stats1>Term.If if c then h()</stats1>
        |<thenp>Term.Apply h()</thenp>
        |<argClause>Term.ArgClause ()</argClause>
-       |<elsep>Lit.Unit     // c@@</elsep>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4121,7 +4121,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<stats1>Term.If if c then h()</stats1>
        |<thenp>Term.Apply h()</thenp>
        |<argClause>Term.ArgClause ()</argClause>
-       |<elsep>Lit.Unit   // c@@</elsep>
+       |<elsep>Lit.Unit   if c then h()@@</elsep>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4274,7 +4274,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |    h()</stats0>
        |<thenp>Term.Apply h()</thenp>
        |<argClause>Term.ArgClause ()</argClause>
-       |<elsep>Lit.Unit   // c@@</elsep>
+       |<elsep>Lit.Unit     h()@@</elsep>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4409,7 +4409,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |    h()</stats0>
        |<thenp>Term.Apply h()</thenp>
        |<argClause>Term.ArgClause ()</argClause>
-       |<elsep>Lit.Unit   // c@@</elsep>
+       |<elsep>Lit.Unit     h()@@</elsep>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4642,7 +4642,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<stats0>Term.Apply g()</stats0>
        |<argClause>Term.ArgClause ()</argClause>
        |<stats1>Term.Return return</stats1>
-       |<expr>Lit.Unit   // c@@</expr>
+       |<expr>Lit.Unit   return@@</expr>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4694,7 +4694,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<stats0>Term.Apply g()</stats0>
        |<argClause>Term.ArgClause ()</argClause>
        |<stats1>Term.Return return</stats1>
-       |<expr>Lit.Unit     // c@@</expr>
+       |<expr>Lit.Unit   return@@</expr>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4771,7 +4771,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<stats0>Term.Apply g()</stats0>
        |<argClause>Term.ArgClause ()</argClause>
        |<stats1>Term.Return return</stats1>
-       |<expr>Lit.Unit   // c@@</expr>
+       |<expr>Lit.Unit   return@@</expr>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4925,7 +4925,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<body>Term.Apply g()</body>
        |<argClause>Term.ArgClause ()</argClause>
        |<cases1>Case case _ =></cases1>
-       |<body>Term.Block   // c@@</body>
+       |<body>Term.Block   case _ =>@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -4988,7 +4988,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<body>Term.Apply g()</body>
        |<argClause>Term.ArgClause ()</argClause>
        |<cases1>Case case _ =></cases1>
-       |<body>Term.Block     // c@@</body>
+       |<body>Term.Block   case _ =>@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -5081,7 +5081,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<body>Term.Apply g()</body>
        |<argClause>Term.ArgClause ()</argClause>
        |<cases1>Case case _ =></cases1>
-       |<body>Term.Block   // c@@</body>
+       |<body>Term.Block   case _ =>@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -5152,7 +5152,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |<body>Term.Apply g()</body>
        |<argClause>Term.ArgClause ()</argClause>
        |<cases1>Case case _ =></cases1>
-       |<body>Term.Block     // c@@</body>
+       |<body>Term.Block   case _ =>@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -5218,7 +5218,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |
        |    // c</catchClause>
        |<cases0>Case case _ =></cases0>
-       |<body>Term.Block     // c@@</body>
+       |<body>Term.Block   case _ =>@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
@@ -5243,7 +5243,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |
        |  // c</catchClause>
        |<cases0>Case case _ =></cases0>
-       |<body>Term.Block   // c@@</body>
+       |<body>Term.Block catch case _ =>@@</body>
        |""".stripMargin,
     showFieldName = true,
   )
