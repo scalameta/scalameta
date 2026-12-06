@@ -2948,6 +2948,168 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
+  test("a typed pattern and its literal type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = Term.Match(tname("x"), List(Case(Pat.Typed(patvar("y"), lit(1)), None, tname("y"))))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|x match {
+         |  case y: 1 => y
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("comment with a newline: a val and its type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = pname("T").toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = Defn.Val(Nil, List(patvar("x")), Some(tpe), tname("???"))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|val x: /* foo
+         |bar */ T = ???""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("comment with a newline: a def and its result type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = pname("T").toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = Defn.Def(Nil, tname("f"), Nil, Nil, Some(tpe), tname("???"))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|def f: /* foo
+         |bar */ T = ???""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("comment with a newline: a parameter and its type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = pname("T").toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = Defn.Def(Nil, tname("f"), Nil, List(List(tparam("x", tpe))), None, tname("???"))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|def f(x: /* foo
+         |bar */ T) = ???""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("comment with a newline: a lambda parameter and its type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = pname("T").toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = tfunc(tparam("x", tpe))(tname("x"))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|(x: /* foo
+         |bar */ T) => x""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Left("expected fewer-braces method body"))
+  }
+
+  test("comment with a newline: a context lambda parameter and its type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = pname("T").toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = tctxfunc(tparam("x", tpe))(tname("x"))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|(x: /* foo
+         |bar */ T) ?=> x""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Left("expected fewer-braces method body"))
+  }
+
+  test("comment with a newline: a dependent function parameter and its by-name type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = Type.ByName(pname("Int")).toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = Defn
+      .Type(Nil, pname("F"), Nil, pfunc(Type.TypedParam(pname("x"), tpe))("Int"), noBounds)
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|type F = (x: /* foo
+         |bar */ => Int) => Int""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Left("`identifier` expected but `\\n` found"))
+  }
+
+  test("comment with a newline: a parameter and its by-name type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = Type.ByName(pname("T")).toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = Defn.Def(Nil, tname("f"), Nil, List(List(tparam("x", tpe))), None, tname("???"))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|def f(x: /* foo
+         |bar */ => T) = ???""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("comment with a newline: a parameter and its repeated type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = Type.Repeated(pname("T")).toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = Defn.Def(Nil, tname("f"), Nil, List(List(tparam("xs", tpe))), None, tname("???"))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|def f(xs: /* foo
+         |bar */ T*) = ???""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("comment with a newline: an abstract def and its result type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = pname("T").toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = Defn
+      .Trait(Nil, pname("A"), Nil, EmptyCtor(), tpl(Decl.Def(Nil, tname("f"), Nil, Nil, tpe)))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|trait A {
+         |  def f: /* foo
+         |bar */ T
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("comment with a newline: a self name and its type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = pname("T").toBuilder.begComment(Seq(newlineComment)).result()
+    val tree = Defn.Trait(Nil, pname("A"), Nil, EmptyCtor(), tpl(self("s", tpe)))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|trait A { s: /* foo
+         |bar */ T => }""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Left("expected fewer-braces method body"))
+  }
+
+  test("comment with a newline: a named tuple element and its type") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tpe = pname("T").toBuilder.begComment(Seq(newlineComment)).result()
+    val tuple = Type
+      .Tuple(List(Type.TypedParam(pname("a"), tpe), Type.TypedParam(pname("b"), pname("U"))))
+    val tree = Defn.Type(Nil, pname("A"), Nil, tuple, noBounds)
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|type A = (a: /* foo
+         |bar */ T, b: U)""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Left("`identifier` expected but `\\n` found"))
+  }
+
   test("line comment: a placeholder function and its alphanumeric operator, inside arguments") {
     implicit val dialect: Dialect = dialects.Scala3
     val lhs = Term.Select(Term.Placeholder(), tname("name")).toBuilder.endComment(Seq("// foo"))
