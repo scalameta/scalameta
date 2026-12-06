@@ -3007,10 +3007,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val (printed, parsed) = printAndParse(tree)
     assertNoDiff(
       printed,
-      """|(x: /* foo
-         |bar */ T) => x""".stripMargin,
+      """|(x: ( /* foo
+         |bar */ T)) => x""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Left("expected fewer-braces method body"))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("comment with a newline: a context lambda parameter and its type") {
@@ -3020,10 +3020,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val (printed, parsed) = printAndParse(tree)
     assertNoDiff(
       printed,
-      """|(x: /* foo
-         |bar */ T) ?=> x""".stripMargin,
+      """|(x: ( /* foo
+         |bar */ T)) ?=> x""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Left("expected fewer-braces method body"))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("comment with a newline: a dependent function parameter and its by-name type") {
@@ -3089,10 +3089,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val (printed, parsed) = printAndParse(tree)
     assertNoDiff(
       printed,
-      """|trait A { s: /* foo
-         |bar */ T => }""".stripMargin,
+      """|trait A { s: ( /* foo
+         |bar */ T) => }""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Left("expected fewer-braces method body"))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("comment with a newline: a named tuple element and its type") {
@@ -3104,10 +3104,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val (printed, parsed) = printAndParse(tree)
     assertNoDiff(
       printed,
-      """|type A = (a: /* foo
-         |bar */ T, b: U)""".stripMargin,
+      """|type A = (a: ( /* foo
+         |bar */ T), b: U)""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Left("`identifier` expected but `\\n` found"))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("line comment: a placeholder function and its alphanumeric operator, inside arguments") {
