@@ -1551,6 +1551,97 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   }
 
+  test("match-chained: placeholder") {
+    val code = "def f = _ match { case 1 => 2 } match { case 2 => 3 }"
+    val layout =
+      """|def f = (_ match {
+         |  case 1 => 2
+         |}) match {
+         |  case 2 => 3
+         |}
+         |""".stripMargin
+    val inner = tmatch(Term.Placeholder(), Case(int(1), None, int(2)))
+    val tree = Defn
+      .Def(Nil, tname("f"), Nil, None, Term.AnonymousFunction(tmatch(inner, Case(int(2), None, int(3)))))
+    parseAndCheckTree[Stat](code, layout)(tree)
+  }
+
+  test("match-chained-complex: placeholder") {
+    val code = "def f = _ match { case 1 => 2 } + 1"
+    val layout =
+      """|def f = (_ match {
+         |  case 1 => 2
+         |}) + 1
+         |""".stripMargin
+    val inner = tmatch(Term.Placeholder(), Case(int(1), None, int(2)))
+    val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.AnonymousFunction(tinfix(inner, "+", int(1))))
+    parseAndCheckTree[Stat](code, layout)(tree)
+  }
+
+  test("match-chained-complex: placeholder in an infix") {
+    val code = "def f = a + _ match { case 1 => 2 } + 1"
+    val layout =
+      """|def f = (a + _ match {
+         |  case 1 => 2
+         |}) + 1
+         |""".stripMargin
+    val inner = tmatch(tinfix(tname("a"), "+", Term.Placeholder()), Case(int(1), None, int(2)))
+    val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.AnonymousFunction(tinfix(inner, "+", int(1))))
+    parseAndCheckTree[Stat](code, layout)(tree)
+  }
+
+  test("match-postfix: placeholder") {
+    val code = "def f = _ match { case 1 => 2 } toString"
+    val layout =
+      """|def f = (_ match {
+         |  case 1 => 2
+         |}) toString
+         |""".stripMargin
+    val inner = tmatch(Term.Placeholder(), Case(int(1), None, int(2)))
+    val tree = Defn
+      .Def(Nil, tname("f"), Nil, None, Term.AnonymousFunction(tpostfix(inner, "toString")))
+    parseAndCheckTree[Stat](code, layout)(tree)
+  }
+
+  test("match-ascribe") {
+    val code = "def f = x match { case 1 => 2 }: Int"
+    val layout =
+      """|def f = (x match {
+         |  case 1 => 2
+         |}): Int
+         |""".stripMargin
+    val inner = tmatch(tname("x"), Case(int(1), None, int(2)))
+    val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.Ascribe(inner, pname("Int")))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("match-ascribe: placeholder") {
+    val code = "def f = _ match { case 1 => 2 }: Int"
+    val layout =
+      """|def f = (_ match {
+         |  case 1 => 2
+         |}): Int
+         |""".stripMargin
+    val inner = tmatch(Term.Placeholder(), Case(int(1), None, int(2)))
+    val tree = Defn
+      .Def(Nil, tname("f"), Nil, None, Term.AnonymousFunction(Term.Ascribe(inner, pname("Int"))))
+    parseAndCheckTree[Stat](code, layout)(tree)
+  }
+
+  test("match-annotate: placeholder") {
+    val code = "def f = _ match { case 1 => 2 }: @ann"
+    val layout =
+      """|def f = (_ match {
+         |  case 1 => 2
+         |}): @ann
+         |""".stripMargin
+    val inner = tmatch(Term.Placeholder(), Case(int(1), None, int(2)))
+    val annot = Mod.Annot(init(pname("ann")))
+    val tree = Defn
+      .Def(Nil, tname("f"), Nil, None, Term.AnonymousFunction(Term.Annotate(inner, List(annot))))
+    parseAndCheckTree[Stat](code, layout)(tree)
+  }
+
   test("match-chained-complex-operator 1") {
     runTestAssert[Stat](
       """|val hello = xs match

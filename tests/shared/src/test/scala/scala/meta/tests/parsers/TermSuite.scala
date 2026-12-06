@@ -890,6 +890,25 @@ class TermSuite extends ParseSuite {
     assertTerm(code)(tree)
   }
 
+  test("anonymous-function-infix-mixed-assoc-lhs") {
+    val code = "xs.map(_ * 2 :: Nil)"
+    val arg = AnonymousFunction(tinfix(tinfix(Placeholder(), "*", int(2)), "::", tname("Nil")))
+    val tree = tapply(tselect("xs", "map"), arg)
+    checkTerm(code, "xs.map((_ * 2) :: Nil)")(tree)
+  }
+
+  test("anonymous-function-infix-mixed-assoc-rhs") {
+    val code = "a :: _ + b"
+    val tree = AnonymousFunction(tinfix(tname("a"), "::", tinfix(Placeholder(), "+", tname("b"))))
+    checkTerm(code, "a :: (_ + b)")(tree)
+  }
+
+  test("infix-mixed-assoc-lhs") {
+    val code = "a * b :: Nil"
+    val tree = tinfix(tinfix(tname("a"), "*", tname("b")), "::", tname("Nil"))
+    runTestAssert[Term](code, "(a * b) :: Nil")(tree)
+  }
+
   // https://scala-lang.org/files/archive/spec/2.13/06-expressions.html#placeholder-syntax-for-anonymous-functions
   test("anonymous-function-spec-1")(
     assertTerm("_ + 1")(AnonymousFunction(ApplyInfix(Placeholder(), tname("+"), Nil, List(int(1))))),
@@ -1216,6 +1235,57 @@ class TermSuite extends ParseSuite {
     val code = "_.x toString"
     val tree = AnonymousFunction(SelectPostfix(tselect(Placeholder(), "x"), tname("toString")))
     assertTerm(code)(tree)
+  }
+
+  test("anonymous-function-postfix-select-infix") {
+    val code = "_ op b toString"
+    val tree = AnonymousFunction(tpostfix(tinfix(Placeholder(), "op", tname("b")), "toString"))
+    checkTerm(code, "(_ op b) toString")(tree)
+  }
+
+  test("anonymous-function-postfix-select-infix-rhs") {
+    val code = "a op _ toString"
+    val tree = AnonymousFunction(tpostfix(tinfix(tname("a"), "op", Placeholder()), "toString"))
+    checkTerm(code, "(a op _) toString")(tree)
+  }
+
+  test("anonymous-function-postfix-select-prefix") {
+    val code = "-_ toString"
+    val tree = AnonymousFunction(tpostfix(unary("-", Placeholder()), "toString"))
+    checkTerm(code, "(-_) toString")(tree)
+  }
+
+  test("anonymous-function-postfix-select-infix-parens") {
+    val code = "(_ op b) toString"
+    val tree = tpostfix(AnonymousFunction(tinfix(Placeholder(), "op", tname("b"))), "toString")
+    runTestAssert[Term](code)(tree)
+  }
+
+  test("postfix-select-infix") {
+    val code = "a op b toString"
+    val tree = tpostfix(tinfix(tname("a"), "op", tname("b")), "toString")
+    runTestAssert[Term](code, "(a op b) toString")(tree)
+  }
+
+  test("anonymous-function-postfix-select-infix-chained") {
+    val code = "_ op b toString op2 c"
+    val infix = tinfix(tinfix(Placeholder(), "op", tname("b")), "toString", tname("op2"))
+    val tree = AnonymousFunction(tpostfix(infix, "c"))
+    checkTerm(code, "(_ op b toString op2) c")(tree)
+  }
+
+  test("anonymous-function-postfix-select-ascribe") {
+    val code = "_ op b toString: Int"
+    val postfix = tpostfix(tinfix(Placeholder(), "op", tname("b")), "toString")
+    val tree = AnonymousFunction(Ascribe(postfix, pname("Int")))
+    checkTerm(code, "(_ op b) toString: Int")(tree)
+  }
+
+  test("postfix-select-prefix-anonymous-function") {
+    val code = "-(_ op b) toString"
+    val tree =
+      tpostfix(unary("-", AnonymousFunction(tinfix(Placeholder(), "op", tname("b")))), "toString")
+    runTestAssert[Term](code, "(-(_ op b)) toString")(tree)
   }
 
   test("anonymous-function-lambda-placeholder-param") {
