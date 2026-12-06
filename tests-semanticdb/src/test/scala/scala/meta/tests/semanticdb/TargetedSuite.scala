@@ -7921,14 +7921,6 @@ class TargetedSuite extends SemanticdbSuite {
        |  apply => zb/M#apply().
        |""".stripMargin,
     "Synthetics",
-    ScalaVersion.atMost("2.13.15") ->
-      """|[7:2..7:3): m => *.apply
-         |  apply => zb/M#apply().
-         |[9:4..9:5): m => *.update
-         |  update => zb/M#update().
-         |[9:4..9:5): m => *.apply
-         |  apply => zb/M#apply().
-         |""".stripMargin,
   )
 
   private val operatorCallingMemberMethod =
