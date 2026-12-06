@@ -3092,13 +3092,13 @@ class CommentSuite extends ParseSuite {
          |  b toString
          |""".stripMargin
     val layout =
-      """|(_ op // c
-         |  b) toString
+      """|_ op // c
+         |  b toString
          |""".stripMargin
     val infix = Term
       .ApplyInfix(Term.Placeholder(), tnameComments("op")()("// c"), Nil, List(tname("b")))
     val tree = Term.AnonymousFunction(Term.SelectPostfix(infix, tname("toString")))
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("comment before a blank line at the start of input") {
