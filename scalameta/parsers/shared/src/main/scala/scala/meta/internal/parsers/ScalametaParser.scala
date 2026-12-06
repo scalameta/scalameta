@@ -388,9 +388,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   def atCurPosEmpty[T <: Tree](body: => T): T = atPosEmpty(currEmptyIndex)(body)
   def atCurPosEmptyNext[T <: Tree](body: => T): T = nextAfter(atCurPosEmpty(body))
 
-  /** Returns the current index or, at an outdent, the index of the token where it starts. */
+  /** Returns the index to insert a possibly empty tree after the previous tree. */
   private def currEmptyIndex: Int = currToken match {
-    case _: Indentation.Outdent if !tokens(currIndex).is[Whitespace] => currIndex + 1
+    case _: Indentation.Outdent =>
+      val end =
+        if (prevIsOutdent()) prevIndex + 1 // the previous region ends at its outdent
+        else nextNonHTriviaAt(prevIndex) // skip attached comments
+      prevNonWhitespaceAt(end) + 1
     case _ => currIndex
   }
 
@@ -803,7 +807,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         // the first child that starts with the element shares its comments, as when parsed
         val old = next.begCommentOrNull
         val group = Some(concatComments(tc, old))
-        val startsWithNext: Tree => Boolean = _.begTokenIdx == next.begTokenIdx
+        val beg = next.begTokenIdx
+        val startsWithNext: Tree => Boolean = t => t.begTokenIdx == beg && beg < t.endTokenIdx
         var tree = next
         while ({
           tree.privateSetBegComment(group)
@@ -1119,7 +1124,10 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   def acceptIfStatSep(): Boolean = acceptOpt[StatDelim]
 
   @inline
-  def isImplicitStatSep(): Boolean = prev[Indentation.Outdent]
+  def prevIsOutdent(): Boolean = prev[Indentation.Outdent]
+
+  @inline
+  def isImplicitStatSep(): Boolean = prevIsOutdent()
 
   def acceptIfExtendedStatSep(): Boolean = acceptIfStatSep() || isAtEndMarker() ||
     isImplicitStatSep() && !at[Indentation.Outdent]
@@ -2861,7 +2869,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
           val op = termName("match")
           val lhs = getPrevLhs(op)
           Right(matchClause(lhs, getLhsStartPos(lhs)))
-        case _ if prev[Indentation.Outdent] && canProduceLF(in.currRegions) => null
+        case _ if prevIsOutdent() && canProduceLF(in.currRegions) => null
         case t: Unquote =>
           val op = unquote[Term.Name](t)
           getPostfixOrNextRhs(op)
@@ -5346,7 +5354,8 @@ object ScalametaParser {
       end
     }
 
-    def apply(x: Tree): Unit = if (x.endTokenIdx == end) cur = x
+    // an empty child holds no comment, and would hide a sibling that ends at the same token
+    def apply(x: Tree): Unit = if (x.endTokenIdx == end && x.begTokenIdx < end) cur = x
   }
 
   def doWhile(body: => Unit)(cond: => Boolean): Unit = {
