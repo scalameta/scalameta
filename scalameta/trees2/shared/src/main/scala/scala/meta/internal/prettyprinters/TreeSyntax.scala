@@ -75,7 +75,7 @@ object TreeSyntax {
       }
     }
 
-    def p(og: TreeSyntacticGroup, t: Tree, force: Boolean = false) = parens(og, s(t), force)
+    def p(og: TreeSyntacticGroup, t: Tree, force: Boolean = false) = parens(og, s(t), force, t)
 
     private def pOpt(og: TreeSyntacticGroup, t: Option[Tree]) = t match {
       case Some(x) => p(og, x)
@@ -96,11 +96,18 @@ object TreeSyntax {
       p(og, t, force = force)
     }
 
-    private def parens(og: TreeSyntacticGroup, res: Show.Result, force: Boolean = false) = res match {
+    private def parens(
+        og: TreeSyntacticGroup,
+        res: Show.Result,
+        force: Boolean = false,
+        tree: Tree = null,
+    ) = res match {
       case x: Show.Meta =>
         val needParens = force ||
           (x.data match {
-            case ig: TreeSyntacticGroup => groupNeedsParens(og, ig)
+            // if parens change the tree, the source has none; the grammar allows the tree bare
+            case ig: TreeSyntacticGroup => groupNeedsParens(og, ig) &&
+              ((tree eq null) || sameInParens(tree))
             case _ => false
           })
         w("(", x, ")", needParens)
