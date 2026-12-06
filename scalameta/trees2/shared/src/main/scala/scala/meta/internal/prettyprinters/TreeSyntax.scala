@@ -77,14 +77,24 @@ object TreeSyntax {
 
     def p(og: TreeSyntacticGroup, t: Tree, force: Boolean = false) = parens(og, s(t), force)
 
+    private def pOpt(og: TreeSyntacticGroup, t: Option[Tree]) = t match {
+      case Some(x) => p(og, x)
+      case _ => Show.None
+    }
+
     // the expression goes on after the tree, so a comment that ends its line needs the parens
     private def pContinued(og: TreeSyntacticGroup, t: Tree) = p(og, t, force = forcesParens(t))
     private def forcesParens(t: Tree) = ownEndComments(t)
       .nnHas(c => c.hasNewlinesAfter || c.hasNewlines) && sameInParens(t)
 
-    // in scala 3, the type must start on the same line as the colon
-    private def pAfterColon(og: TreeSyntacticGroup, t: Tree) =
-      p(og, t, force = ownBegComments(t).nnHas(_.hasNewlines))
+    private def pAfterColon(og: TreeSyntacticGroup, t: Tree, okParens: Boolean) = {
+      val force = okParens &&
+        (t match {
+          case _: Type.ByNameType | _: Type.Repeated => false // does not take parens
+          case _ => ownBegComments(t).nnHas(_.hasNewlines)
+        })
+      p(og, t, force = force)
+    }
 
     private def parens(og: TreeSyntacticGroup, res: Show.Result, force: Boolean = false) = res match {
       case x: Show.Meta =>
@@ -361,8 +371,7 @@ object TreeSyntax {
       case t: Term.Return =>
         m(Expr1, s(kw("return"), if (guessHasExpr(t)) s(" ", p(Expr, t.expr)) else s()))
       case t: Term.Throw => m(Expr1, s(kw("throw"), " ", p(Expr, t.expr)))
-      case t: Term.Ascribe =>
-        m(Expr1, s(p(PostfixExpr, t.expr), nosp(s(kw(": "), pAfterColon(AnyInfixTyp, t.tpe)))))
+      case t: Term.Ascribe => m(Expr1, s(p(PostfixExpr, t.expr), printColonType(t.tpe, AnyInfixTyp)))
       case t: Term.Annotate => m(Expr1, s(p(PostfixExpr, t.expr), kw(":"), " ", t.annots))
       case t: Term.Tuple => m(SimpleExpr1, delimited(t, "(", t.args, ")")(showTree))
       case t: Term.Block =>
@@ -504,7 +513,7 @@ object TreeSyntax {
       case t: Type.And => s(Type.ApplyInfix(t.lhs, Type.Name("&"), t.rhs))
       case t: Type.Or => s(Type.ApplyInfix(t.lhs, Type.Name("|"), t.rhs))
       case t: Type.Refine =>
-        val res = s(t.tpe.map(tpe => s(p(WithTyp, tpe), " ")).getOrElse(s("")), t.body)
+        val res = s(t.tpe.fold(s(""))(tpe => s(p(WithTyp, tpe), " ")), t.body)
         // a blank line between the type and the body would end the refinement
         val blank = t.tpe match {
           // in delimiters, or if parens move comments, only a blank line in a comment counts
@@ -571,7 +580,7 @@ object TreeSyntax {
       case t: Type.PureByName => printByNameType(t, Token.pureFunctionArrow)
       case t: Type.Var => m(SimpleTyp, s(t.name.value))
       case t: Type.FunctionArg => m(ParamTyp, s(w(t.mods, " "), p(Typ, t.tpe)))
-      case t: Type.TypedParam => m(SimpleTyp, s(w(t.mods, " "), t.name, ": ", p(Typ, t.typ)))
+      case t: Type.TypedParam => m(SimpleTyp, s(w(t.mods, " "), t.name, printColonType(t.typ, Typ)))
       case t: Type.Assign => m(SimpleTyp, s(t.name.value, " ", kw("="), " ", p(Typ, t.rhs)))
       case t: Type.ParamClause => if (t.isEmpty) s() else delimited(t, "[", t.values, "]")(showTree)
       case t: Type.BoundsAlias => m(SimpleTyp, s(t.bounds, " ", "as", " ", t.name))
@@ -631,10 +640,7 @@ object TreeSyntax {
         val partsIter = t.parts.iterator.map { case Lit.String(part) => part }
         val partsArgs = printPartsArgs(partsIter, t.args, "xml literal")(printBracedExpr(_))
         m(SimplePattern, partsArgs)
-      case Pat.Typed(lhs, rhs: Lit) =>
-        m(Pattern1, s(p(SimplePattern, lhs), kw(":"), " ", p(Literal, rhs)))
-      case t: Pat.Typed =>
-        m(Pattern1, s(p(SimplePattern, t.lhs), nosp(s(kw(": "), pAfterColon(RefineTyp, t.rhs)))))
+      case t: Pat.Typed => m(Pattern1, s(p(SimplePattern, t.lhs), printColonType(t.rhs, RefineTyp)))
 
       // Lit
       case Lit.Boolean(value) => m(Literal, s(value.toString))
@@ -686,16 +692,17 @@ object TreeSyntax {
 
       // Member
       case t: Member.ParamClauseGroup => s(t.tparamClause, t.paramClauses)
-      case t: Decl.Val => s(printMods(t), kw("val "), printPats(t), nosp(s(kw(": "), t.decltpe)))
-      case t: Decl.Var => s(printMods(t), kw("var "), printPats(t), nosp(s(kw(": "), t.decltpe)))
+      case t: Decl.Val => s(printMods(t), kw("val "), printPats(t), printColonType(t.decltpe))
+      case t: Decl.Var => s(printMods(t), kw("var "), printPats(t), printColonType(t.decltpe))
       case t: Decl.Type => s(printMods(t), kw("type "), t.name, t.tparamClause, t.bounds)
-      case t: Decl.Def =>
-        s(printMods(t), kw("def "), t.name, t.paramClauseGroups, nosp(s(kw(": "), t.decltpe)))
+      case t: Decl.Def => printDefWithType(t, printColonType(t.decltpe))
       case t: Decl.GivenLike =>
         val sig = givenSig(t.name, t.paramClauseGroups)
         s(printMods(t), sig, spn(), givenDeclTpe(t.decltpe))
-      case t: Defn.Val => s(printMods(t), kw("val "), printPats(t), nosp(t.decltpe), " = ", t.rhs)
-      case t: Defn.Var => s(printMods(t), kw("var "), printPats(t), nosp(t.decltpe), " = ", t.body)
+      case t: Defn.Val =>
+        s(printMods(t), kw("val "), printPats(t), printColonTypeOpt(t.decltpe), " = ", t.rhs)
+      case t: Defn.Var =>
+        s(printMods(t), kw("var "), printPats(t), printColonTypeOpt(t.decltpe), " = ", t.body)
       case t: Defn.Type =>
         s(printMods(t), kw("type "), t.name, t.tparamClause, t.bounds, " = ", t.body)
       case t: Defn.Class => s(
@@ -733,12 +740,8 @@ object TreeSyntax {
 
       case t: Defn.ExtensionGroup => s(kw("extension"), " ", o(t.paramClauseGroup), " ", t.body)
       case t: Defn.Object => s(printMods(t), r(" ")(kw("object"), t.name, t.templ))
-      case t: Defn.Def =>
-        s(printMods(t), kw("def "), t.name, t.paramClauseGroups, nosp(t.decltpe), " = ", t.body)
-      case t: Defn.Macro =>
-        val pcg = t.paramClauseGroups
-        val body = beforeKeyword(t.body, "macro")
-        s(printMods(t), kw("def "), t.name, pcg, nosp(t.decltpe), " = ", body)
+      case t: Defn.Def => printDef(t, t.body)
+      case t: Defn.Macro => printDef(t, beforeKeyword(t.body, "macro"))
       case t: Pkg.Body =>
         val body = printBlock(t, t.stats)
         if (comments && t.begComment.isDefined) Show.outerNewline(body) else body
@@ -766,7 +769,7 @@ object TreeSyntax {
         s(tpe, t.argClauses)
 
       // Self
-      case t: Self => w(s(t.name, t.decltpe.fold(s())(x => s(kw(": "), p(AnyInfixTyp, x)))), " =>")
+      case t: Self => w(s(t.name, printColonTypeOpt(t.decltpe, AnyInfixTyp)), " =>")
 
       // Template
       case t: Template =>
@@ -1042,9 +1045,21 @@ object TreeSyntax {
     private def printMods(t: Stat.WithMods): Show.Result = printMods(t.mods)
     private def isUsingOrImplicit(m: Mod): Boolean = m.is[Mod.ParamsType]
 
+    private def printDef(
+        t: Member.Term & Stat.WithMods & Tree.WithParamClauseGroups & Tree.WithDeclTpeOpt,
+        body: Show.Result,
+    ): Show.Result = printDefWithType(t, tpe = printColonTypeOpt(t.decltpe), body = body)
+
+    private def printDefWithType(
+        t: Member.Term & Stat.WithMods & Tree.WithParamClauseGroups,
+        tpe: Show.Result,
+        body: Show.Result = Show.None,
+    ): Show.Result = s(printMods(t), kw("def "), t.name, t.paramClauseGroups, tpe, w(" = ", body))
+
     private def printParam(t: Term.Param, keepImplicit: Boolean = false): Show.Result = {
       val mods = if (keepImplicit) t.mods else t.mods.filterNot(isUsingOrImplicit)
-      val nameType = if (t.isNameAnonymous) o(t.decltpe) else s(t.name, nosp(t.decltpe))
+      val nameType =
+        if (t.isNameAnonymous) pOpt(ParamTyp, t.decltpe) else s(t.name, printColonTypeOpt(t.decltpe))
       s(w(mods, " "), nameType, o(kw(" = "), t.default))
     }
 
@@ -1064,7 +1079,21 @@ object TreeSyntax {
       }*),
     )
 
-    implicit def syntaxTypeOpt: Syntax[Option[Type]] = Syntax(o(kw(": "), _))
+    private def printColonType(tpe: Type, og: TypeGroup = ParamTyp): Show.Result = {
+      // after an expression or a type, scala 3 needs the type on the colon's line
+      val okParens = tpe.parentOrNull match {
+        case _: Defn | _: Decl => false
+        case tp: Term.Param => tp.parent.parent.is[Term.FunctionTerm]
+        case _ => true
+      }
+      nosp(s(kw(": "), pAfterColon(og, tpe, okParens = okParens)))
+    }
+
+    private def printColonTypeOpt(tpe: Option[Type], og: TypeGroup = ParamTyp): Show.Result =
+      tpe match {
+        case Some(x) => printColonType(x, og)
+        case _ => Show.None
+      }
 
     implicit def syntaxCases: Syntax[Seq[CaseTree]] = Syntax(cases => r(cases.map(i(_))))
 
