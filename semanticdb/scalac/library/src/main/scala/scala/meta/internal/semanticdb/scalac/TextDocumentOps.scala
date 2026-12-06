@@ -530,7 +530,28 @@ trait TextDocumentOps {
           case _ => false
         }
 
-        def isWrittenOffsetCode: Boolean = hasAnnottee && isAnnotteeCode
+        /** whether the traversal has entered a stabilizer */
+        private var hasStabilizer = false
+
+        /**
+         * whether the current tree is in a member of a macro annotation's expansion, or in a
+         * written qualifier that scalac stabilizes
+         */
+        def isWrittenOffsetCode: Boolean = hasAnnottee && isAnnotteeCode ||
+          hasStabilizer && isStabilizedCode(genclosing)
+
+        @tailrec
+        private def isStabilizedCode(gtrees: List[g.Tree]): Boolean = gtrees match {
+          case gtree :: rest => !gtree.pos.isRange &&
+            (gtree match {
+              // scalac sets a written stabilizer's block to the range of the stabilized call
+              case t: g.ValDef
+                  if isStabilizer(t.symbol) && (rest ne Nil) && rest.head.pos.isRange => true
+              // the expansion of a def macro call is not written code
+              case _ => !isMacroExpansion(gtree) && isStabilizedCode(rest)
+            })
+          case _ => false
+        }
 
         /** whether the current tree is in a member of a macro annotation's expansion */
         private def isAnnotteeCode: Boolean = isAnnotteeCode(genclosing)
@@ -755,6 +776,14 @@ trait TextDocumentOps {
             case t => envelope(t, gpos)
           }
         }
+
+        /** the written range of `gt` if it refers to a `val` that holds a moved qualifier */
+        def movedQualifierPos(gt: g.Tree): gu.Position = gt match {
+          case t: g.Ident if isMovedQualifier(t.symbol) => writtenPos(t)
+          case _ => g.NoPosition
+        }
+        private def isMovedQualifier(gsym: g.Symbol): Boolean = (null ne gsym) &&
+          (isStabilizer(gsym) || gsym.isArtifact && gsym.name.startsWith(g.nme.QUAL_PREFIX))
 
         private def trySymbolDefinition(gsym: g.Symbol): Unit = {
           if (shouldNotSaveSymbol(gsym)) return
@@ -2156,7 +2185,9 @@ trait TextDocumentOps {
         override protected def enter(gtree: g.Tree): Unit = {
           // resolve the annotation first: a rebuilt `val`'s right side needs it
           gtree match {
-            case t: g.MemberDef => resolveAnnotation(t, genclosing)
+            case t: g.MemberDef =>
+              resolveAnnotation(t, genclosing)
+              if (isStabilizer(t.symbol)) hasStabilizer = true
             case _ =>
           }
           genclosing = gtree :: genclosing
@@ -2492,6 +2523,12 @@ trait TextDocumentOps {
               case t: g.Apply if t.pos.isRange =>
                 tryNamedArgs(t)
                 tryDynamicName(t)
+              case t: g.Apply if t.pos.isDefined && isWrittenOffsetCode =>
+                t.symbol match {
+                  // scalac adds this call; its arguments copy those of the earlier lists
+                  case s: g.MethodSymbol if s.isDefaultGetter =>
+                  case _ => tryNamedArgs(t)
+                }
               case _ =>
             }
             // fix #2040
@@ -2514,8 +2551,8 @@ trait TextDocumentOps {
               tryFindMtree(t)
             } else if ((isSyntheticForName(t) || isSyntheticOtherName(t)) &&
               // a bare call such as `apply(x)` in annottee code has its qualifier's offset too
-              !(hasAnnottee && t.pos.isOffset && isWrittenSelect(t) && isWrittenOffsetCode))
-              tryFindSynthetic(t)
+              !(t.pos.isOffset && (hasAnnottee || hasStabilizer) && isWrittenSelect(t) &&
+                isWrittenOffsetCode)) tryFindSynthetic(t)
             else {
               if (config.synthetics.isOn && t.pos.isOffset) tryOpAssignOperator(t)
               tryFindMtree(t)
@@ -2736,7 +2773,11 @@ trait TextDocumentOps {
           else if (isSyntheticOtherName(gt) && isAdded(gt)) resPos(srange(qual))
           else if (gt.pos.isTransparent && !qual.pos.isRange && isOpAssignCall(gt)) // a(i) += v
             resPos(srange(gt)) // `a`'s range is moved to `a.update` instead
-          else null
+          else if (isOtherName(gt.name) && gt.pos.isRange) {
+            val wpos = MyDocumentTraverser.movedQualifierPos(qual)
+            // a written name follows its qualifier; an added select ends with the qualifier
+            if (wpos.isRange && wpos.end == gt.pos.end) resPos(srange(wpos)) else null
+          } else null
         }
 
         /** whether scalac adds the call `gt`: `update`, or an unwritten `apply` */

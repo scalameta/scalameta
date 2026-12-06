@@ -17,4 +17,7 @@ trait VersionSpecificOps {
 
   }
 
+  // scalac 2.12 does not stabilize a qualifier
+  def isStabilizer(gsym: g.Symbol): Boolean = false
+
 }

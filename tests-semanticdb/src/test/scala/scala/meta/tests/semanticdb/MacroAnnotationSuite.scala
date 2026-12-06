@@ -5751,22 +5751,15 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |class P { def g() = new F; def t = g()(); def g2() = new F2; def t2 = g2()(b = 1, a = 2) }
        |@example.KeepClass class B { def g() = new F; def t = g()(); def g2() = new F2; def t2 = g2()(b = 1, a = 2) }
        |""".stripMargin,
-    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
-      """|[3:54..3:57): g() => *.apply
-         |  apply => ma145/F#apply().
-         |[3:89..3:93): g2() => *.apply
-         |  apply => ma145/F2#apply().
-         |""".stripMargin
-    else
-      """|[2:35..2:38): g() => *.apply
-         |  apply => ma145/F#apply().
-         |[2:70..2:74): g2() => *.apply
-         |  apply => ma145/F2#apply().
-         |[3:54..3:57): g() => *.apply
-         |  apply => ma145/F#apply().
-         |[3:89..3:93): g2() => *.apply
-         |  apply => ma145/F2#apply().
-         |""".stripMargin,
+    """|[2:35..2:38): g() => *.apply
+       |  apply => ma145/F#apply().
+       |[2:70..2:74): g2() => *.apply
+       |  apply => ma145/F2#apply().
+       |[3:54..3:57): g() => *.apply
+       |  apply => ma145/F#apply().
+       |[3:89..3:93): g2() => *.apply
+       |  apply => ma145/F2#apply().
+       |""".stripMargin,
   )
 
   synthetics(
@@ -5776,16 +5769,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |class P { def t(implicit c: Codec { type T = Int }) = implicitly[Codec { type T = Int }].enc(1) }
        |@example.KeepClass class B { def t(implicit c: Codec { type T = Int }) = implicitly[Codec { type T = Int }].enc(1) }
        |""".stripMargin,
-    if (ScalaVersion.is212)
-      """|[2:54..2:88): implicitly[Codec { type T = Int }] => *(c)
-         |  c => ma146/P#t().(c)
-         |[3:73..3:107): implicitly[Codec { type T = Int }] => *(c)
-         |  c => ma146/B#t().(c)
-         |""".stripMargin
-    else
-      """|[3:73..3:107): implicitly[Codec { type T = Int }] => *(c)
-         |  c => ma146/B#t().(c)
-         |""".stripMargin,
+    """|[2:54..2:88): implicitly[Codec { type T = Int }] => *(c)
+       |  c => ma146/P#t().(c)
+       |[3:73..3:107): implicitly[Codec { type T = Int }] => *(c)
+       |  c => ma146/B#t().(c)
+       |""".stripMargin,
   )
 
   synthetics(
@@ -5946,6 +5934,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[3:33..3:34): t <= ma152/B#t().
        |[3:37..3:38): M => ma152/M.
        |[3:39..3:41): mk => ma152/M.mk().
+       |[3:42..3:43): b => ma152/M.mk().(b)
+       |[3:49..3:50): a => ma152/M.mk().(a)
        |""".stripMargin,
   )
 
@@ -5979,6 +5969,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[3:33..3:34): t <= ma153/B#t().
        |[3:41..3:42): C => ma153/C#
        |[3:42..3:42):  => ma153/C#`<init>`().
+       |[3:43..3:44): b => ma153/C#`<init>`().(b)
+       |[3:50..3:51): a => ma153/C#`<init>`().(a)
        |""".stripMargin,
   )
 
@@ -6030,9 +6022,13 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[4:33..4:34): t <= ma154/B#t().
        |[4:37..4:38): M => ma154/M.
        |[4:39..4:41): mk => ma154/M.mk().
+       |[4:42..4:43): b => ma154/M.mk().(b)
+       |[4:49..4:50): a => ma154/M.mk().(a)
        |[4:63..4:64): u <= ma154/B#u().
        |[4:71..4:72): C => ma154/C#
        |[4:72..4:72):  => ma154/C#`<init>`().
+       |[4:73..4:74): b => ma154/C#`<init>`().(b)
+       |[4:80..4:81): a => ma154/C#`<init>`().(a)
        |""".stripMargin,
   )
 
@@ -6064,6 +6060,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[3:27..3:27):  <= ma155/B#`<init>`().
        |[3:35..3:39): Base => ma155/Base#
        |[3:39..3:39):  => ma155/Base#`<init>`().
+       |[3:40..3:41): b => ma155/Base#`<init>`().(b)
+       |[3:47..3:48): a => ma155/Base#`<init>`().(a)
        |""".stripMargin,
   )
 
@@ -6086,6 +6084,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |[2:27..2:27):  <= ma156/B#`<init>`().
        |[2:30..2:40): deprecated => scala/deprecated#
        |[2:40..2:40):  => scala/deprecated#`<init>`().
+       |[2:41..2:46): since => scala/deprecated#`<init>`().(since)
        |[2:58..2:59): f <= ma156/B#f().
        |""".stripMargin,
   )

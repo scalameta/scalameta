@@ -18,4 +18,8 @@ trait VersionSpecificOps {
 
   }
 
+  /** whether `gsym` is the `val` into which scalac moves a qualifier that it stabilizes */
+  def isStabilizer(gsym: g.Symbol): Boolean = gsym.isArtifact &&
+    gsym.name.startsWith(g.nme.STABILIZER_PREFIX)
+
 }
