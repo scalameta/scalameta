@@ -530,8 +530,10 @@ trait TextDocumentOps {
           case _ => false
         }
 
+        def isWrittenOffsetCode: Boolean = hasAnnottee && isAnnotteeCode
+
         /** whether the current tree is in a member of a macro annotation's expansion */
-        def isAnnotteeCode: Boolean = isAnnotteeCode(genclosing)
+        private def isAnnotteeCode: Boolean = isAnnotteeCode(genclosing)
         @tailrec
         private def isAnnotteeCode(gtrees: List[g.Tree]): Boolean = gtrees match {
           case gtree :: rest =>
@@ -2512,7 +2514,7 @@ trait TextDocumentOps {
               tryFindMtree(t)
             } else if ((isSyntheticForName(t) || isSyntheticOtherName(t)) &&
               // a bare call such as `apply(x)` in annottee code has its qualifier's offset too
-              !(hasAnnottee && t.pos.isOffset && isWrittenSelect(t) && isAnnotteeCode))
+              !(hasAnnottee && t.pos.isOffset && isWrittenSelect(t) && isWrittenOffsetCode))
               tryFindSynthetic(t)
             else {
               if (config.synthetics.isOn && t.pos.isOffset) tryOpAssignOperator(t)
@@ -2527,7 +2529,7 @@ trait TextDocumentOps {
          */
         private def tryOpAssignOperator(gsel: g.Select): Unit = mnameAt(gsel.pos.point) match {
           // skip annottee code: writtenPos already returns the ranges of its op-assign
-          case mop: m.Term.Name if mop.value.isAssignmentOp && !(hasAnnottee && isAnnotteeCode) =>
+          case mop: m.Term.Name if mop.value.isAssignmentOp && !isWrittenOffsetCode =>
             val mlhs = mop.parentOrNull match {
               case p: m.Term.ApplyInfix if p.op eq mop => p.lhs
               case p: m.Term.Select if p.name eq mop => p.qual
@@ -2960,7 +2962,7 @@ trait TextDocumentOps {
           case _ => gtree.pos
         }
         if (gpos.isRange) Synth.getCached(gtree, gpos)
-        else if (hasAnnottee && gpos.isDefined && MyDocumentTraverser.isAnnotteeCode) {
+        else if (gpos.isDefined && MyDocumentTraverser.isWrittenOffsetCode) {
           val wpos = MyDocumentTraverser.writtenPos(gtree)
           if (wpos.isRange) AnnotteeSynth.getCached(gtree, wpos)
         }
