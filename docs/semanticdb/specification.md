@@ -1711,7 +1711,7 @@ abstract class C(val xp: Int) {
   </tr>
   <tr>
     <td><code>xp</code></td>
-    <td><code>_empty_/C#xp().</code></td>
+    <td><code>_empty_/C#xp.</code></td>
     <td><code>METHOD</code></td>
     <td><code>MethodSignature(List(), List(), TypeRef(None, &lt;Int&gt;, List()), List())</code></td>
   </tr>
@@ -1723,19 +1723,19 @@ abstract class C(val xp: Int) {
   </tr>
   <tr>
     <td><code>xm</code></td>
-    <td><code>_empty_/C#xm().</code></td>
+    <td><code>_empty_/C#xm.</code></td>
     <td><code>METHOD</code></td>
     <td><code>MethodSignature(List(), List(), TypeRef(None, &lt;Int&gt;, List()), List())</code></td>
   </tr>
   <tr>
     <td><code>xam</code></td>
-    <td><code>_empty_/C#xam().</code></td>
+    <td><code>_empty_/C#xam.</code></td>
     <td><code>METHOD</code></td>
     <td><code>MethodSignature(List(), List(), TypeRef(None, &lt;Int&gt;, List()), List())</code></td>
   </tr>
   <tr>
     <td><code>xlm</code></td>
-    <td><code>_empty_/C#xlm().</code></td>
+    <td><code>_empty_/C#xlm.</code></td>
     <td><code>METHOD</code></td>
     <td><code>MethodSignature(List(), List(), TypeRef(None, &lt;Int&gt;, List()), List())</code></td>
   </tr>
@@ -1870,7 +1870,7 @@ class C {
   </tr>
   <tr>
     <td><code>xval</code></td>
-    <td><code>_empty_/C#xval().</code></td>
+    <td><code>_empty_/C#xval.</code></td>
     <td><code>METHOD</code></td>
     <td><code>MethodSignature(List(), List(), TypeRef(None, &lt;Nothing&gt;, List()), List())</code></td>
   </tr>
@@ -2256,7 +2256,7 @@ abstract class C {
     <td><code>m4</code></td>
     <td><code>_empty_/C#m4.</code></td>
     <td><code>METHOD</code></td>
-    <td><code>ValueSignature(TypeRef(None, &lt;Int&gt;, List()))</code></td>
+    <td><code>MethodSignature(List(), List(), TypeRef(None, &lt;Int&gt;, List()), List())</code></td>
   </tr>
   <tr>
     <td><code>m4</code></td>
@@ -2425,13 +2425,13 @@ class C[T](x: T, val y: T, var z: T) extends B with X { self: Y =>
   </tr>
   <tr>
     <td><code>x</code></td>
-    <td><code>_empty_/C#x().</code></td>
+    <td><code>_empty_/C#x.</code></td>
     <td><code>METHOD</code></td>
-    <td><code>ValueSignature(TypeRef(None, &lt;T&gt;, List()))</code></td>
+    <td><code>MethodSignature(List(), List(), TypeRef(None, &lt;T&gt;, List()), List())</code></td>
   </tr>
   <tr>
     <td><code>y</code></td>
-    <td><code>_empty_/C#x().</code></td>
+    <td><code>_empty_/C#y.</code></td>
     <td><code>METHOD</code></td>
     <td><code>MethodSignature(List(), List(), TypeRef(None, &lt;T&gt;, List()), List())</code></td>
   </tr>
