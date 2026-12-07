@@ -3755,6 +3755,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     case soft.KwTransparent() => atCurPosNext(Mod.Transparent())
     case soft.KwErased() => atCurPosNext(Mod.Erased())
     case soft.KwTracked() => atCurPosNext(Mod.Tracked())
+    case soft.KwUpdate() => atCurPosNext(Mod.Update())
+    case soft.KwConsume() => atCurPosNext(Mod.Consume())
     case _ => badModifier(tok, isLocal)
   }
 
@@ -3795,6 +3797,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
           case soft.KwInline() => atCurPosNext(Mod.Inline())
           case soft.KwInfix() => atCurPosNext(Mod.Infix())
           case soft.KwErased() => atCurPosNext(Mod.Erased())
+          case soft.KwUpdate() => atCurPosNext(Mod.Update())
+          case soft.KwConsume() => atCurPosNext(Mod.Consume())
           case _ => fail(t)
         }
       case t => fail(t)
@@ -3973,7 +3977,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     val numAnnots = mods.length
     modifiersBuf(mods, isParams = true)
     val hasExplicitMods = mods.view.drop(numAnnots).exists {
-      case _: Mod.Quasi | _: Mod.Erased | _: Mod.Inline => false
+      case _: Mod.Quasi | _: Mod.Erased | _: Mod.Inline | _: Mod.Consume => false
       case m: Mod.Private => m.within.is[Name.Anonymous]
       case m: Mod.Protected => m.within.is[Name.Anonymous]
       case _ => true

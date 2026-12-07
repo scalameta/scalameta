@@ -445,6 +445,7 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.Mod.Annot
          |scala.meta.Mod.ArgsType
          |scala.meta.Mod.Case
+         |scala.meta.Mod.Consume
          |scala.meta.Mod.Contravariant
          |scala.meta.Mod.Covariant
          |scala.meta.Mod.Erased
@@ -464,6 +465,7 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.Mod.Super
          |scala.meta.Mod.Tracked
          |scala.meta.Mod.Transparent
+         |scala.meta.Mod.Update
          |scala.meta.Mod.Using
          |scala.meta.Mod.ValParam
          |scala.meta.Mod.VarParam

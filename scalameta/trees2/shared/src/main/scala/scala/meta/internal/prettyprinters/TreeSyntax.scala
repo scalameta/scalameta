@@ -876,6 +876,8 @@ object TreeSyntax {
           throw new UnsupportedOperationException(s"$dialect doesn't support infix modifiers")
         kw("infix")
       case _: Mod.Into => kw("into")
+      case _: Mod.Update => kw("update")
+      case _: Mod.Consume => kw("consume")
 
       // Enumerator
       case t: Enumerator.Val => s(p(Pattern1, t.pat), " = ", p(Expr, t.rhs))

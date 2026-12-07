@@ -129,8 +129,8 @@ private[meta] final class ScannerTokens(
       case soft.KwOpaque() => nextIsDclIntroOrModifierOr(_ => false)
       case soft.KwInto() => nextIsClassOrObjectOrOpaqueType
       case soft.KwInline() => nextIsDclIntroOrModifierOr(matchesAfterInlineMatchMod)
-      case soft.KwOpen() | soft.KwInfix() | soft.KwErased() | soft.KwTracked() =>
-        isDefIntro(nextNonTriviaAt(index))
+      case soft.KwOpen() | soft.KwInfix() | soft.KwErased() | soft.KwTracked() | soft.KwUpdate() |
+          soft.KwConsume() => isDefIntro(nextNonTriviaAt(index))
       case _ => false
     }
   }
@@ -172,7 +172,7 @@ private[meta] final class ScannerTokens(
     def unapply(token: Token): Boolean = matches(token.text)
 
     def matches(text: String): Boolean = text match {
-      case soft.KwInline() | soft.KwErased() | soft.KwTracked() => true
+      case soft.KwInline() | soft.KwErased() | soft.KwTracked() | soft.KwConsume() => true
       case _ => false
     }
 

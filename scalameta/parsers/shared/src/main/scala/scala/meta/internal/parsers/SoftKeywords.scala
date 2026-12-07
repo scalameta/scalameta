@@ -19,6 +19,8 @@ class SoftKeywords(dialect: Dialect) {
   object KwExtension extends IsWithName(dialect.allowExtensionMethods, "extension")
   object KwErased extends IsWithName(dialect.allowErasedDefs, "erased")
   object KwTracked extends IsWithName(dialect.allowTrackedParameters, "tracked")
+  object KwUpdate extends IsWithName(dialect.allowCaptureChecking, "update")
+  object KwConsume extends IsWithName(dialect.allowCaptureChecking, "consume")
   object KwInto extends IsWithName(dialect.allowParameterTypeConversions, "into")
   object KwPureFunctionArrow extends IsWithName(dialect.allowPureFunctions, Token.pureFunctionArrow)
   object KwPureContextFunctionArrow

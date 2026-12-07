@@ -1743,6 +1743,10 @@ object Mod {
   class Tracked() extends Mod
   @ast
   class Into() extends Mod
+  @ast
+  class Update() extends Mod
+  @ast
+  class Consume() extends Mod
 
 }
 
