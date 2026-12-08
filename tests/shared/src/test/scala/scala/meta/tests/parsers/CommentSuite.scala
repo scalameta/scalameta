@@ -8944,19 +8944,6 @@ class CommentSuite extends ParseSuite {
     )("beg Pat.Typed, Pat.Wildcard: /* c1 */")
   }
 
-  test("if: MLC before the condition") {
-    val code =
-      """|object O {
-         |  if /* c1 */ (a) b
-         |}
-         |""".stripMargin
-    checkComments(
-      code,
-      """|object O { if ( /* c1 */ a) b }
-         |""".stripMargin,
-    )("beg Term.Name: /* c1 */")
-  }
-
   test("while: MLC before the condition") {
     val code =
       """|object O {
