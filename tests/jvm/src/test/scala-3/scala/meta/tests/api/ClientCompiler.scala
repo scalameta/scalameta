@@ -9,7 +9,7 @@ import dotty.tools.dotc.core.Flags
 import dotty.tools.dotc.core.Phases.Phase
 import dotty.tools.dotc.core.Types.{MethodType, TermRef, ThisType}
 import dotty.tools.dotc.interfaces.Diagnostic.ERROR
-import dotty.tools.dotc.reporting.{Diagnostic, Reporter}
+import dotty.tools.dotc.reporting.{Diagnostic, HideNonSensicalMessages, Reporter}
 import dotty.tools.dotc.util.SourceFile
 import dotty.tools.dotc.{Compiler, Driver}
 
@@ -48,7 +48,7 @@ object ClientCompiler {
     Result(messages, views.result(), types.result())
   }
 
-  private class Collector extends Reporter {
+  private class Collector extends Reporter with HideNonSensicalMessages {
     val diagnostics = List.newBuilder[Diagnostic]
     def doReport(dia: Diagnostic)(using Context): Unit = diagnostics += dia
   }
