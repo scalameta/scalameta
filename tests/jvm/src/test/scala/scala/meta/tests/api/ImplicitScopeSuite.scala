@@ -6186,6 +6186,23 @@ class ImplicitScopeSuite extends FunSuite {
     assertEquals(errors(code), List(expected))
   }
 
+  test("pattern quasiquote with ambiguous implicit dialects") {
+    val code =
+      s"""|object Client {
+          |  def meta = {
+          |    import $M._; import $M.dialects._
+          |    (??? : $M.Tree) match { case q"x" => 1; case _ => 0 }
+          |  }
+          |}
+          |""".stripMargin
+    val expected = BuildInfo.scalaBinaryVersion match {
+      case "3" =>
+        "Exception occurred while executing macro expansion. java.util.NoSuchElementException"
+      case _ => "ambiguous implicit values"
+    }
+    assertEquals(errorHeadlines(code), List(expected))
+  }
+
   test("quasiquote with an imported dialect alias") {
     val code =
       s"""|object Client {
@@ -6197,6 +6214,34 @@ class ImplicitScopeSuite extends FunSuite {
       case _ => s"$M.dialects.`package`.Scala $NotSupported"
     }
     assertEquals(errors(code), List(expected))
+  }
+
+  test("quasiquote with ambiguous implicit dialects") {
+    val code =
+      s"""|object Client {
+          |  def meta = { import $M._; import $M.dialects._; q"x" }
+          |}
+          |""".stripMargin
+    val expected = BuildInfo.scalaBinaryVersion match {
+      case "3" =>
+        "Exception occurred while executing macro expansion. java.util.NoSuchElementException"
+      case _ => "ambiguous implicit values"
+    }
+    assertEquals(errorHeadlines(code), List(expected))
+  }
+
+  test("quasiquote with two imported implicit dialects") {
+    val code =
+      s"""|object Client {
+          |  def meta = { import $M._; import $M.dialects.{Scala212, Scala213}; q"x" }
+          |}
+          |""".stripMargin
+    val expected = BuildInfo.scalaBinaryVersion match {
+      case "3" =>
+        "Exception occurred while executing macro expansion. java.util.NoSuchElementException"
+      case _ => "ambiguous implicit values"
+    }
+    assertEquals(errorHeadlines(code), List(expected))
   }
 
   test("quasiquote with a member implicit dialect of a singleton type") {
@@ -6451,5 +6496,7 @@ object ImplicitScopeSuite {
   /** The errors of a client, each as its first two lines, without a crash's stack trace. */
   private def errors(code: String): List[String] = ClientCompiler.compile(code, Nil).messages
     .collect { case m if m.isError => m.text.linesIterator.take(2).mkString(" ") }
+
+  private def errorHeadlines(code: String): List[String] = errors(code).map(_.takeWhile(_ != ':'))
 
 }
