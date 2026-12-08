@@ -1,31 +1,57 @@
 package scala.meta.tests.parsers.dotty
 
 import scala.meta.*
+import scala.meta.internal.parsers.SoftKeywords
 
 class SoftModifierSuite extends BaseDottySuite {
 
   test("opaque in the modifier entry point, scala3future") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "opaque"
-    runTestError[Mod](code, "modifier expected but identifier found")
+    runTestAssert[Mod](code)(Mod.Opaque())
   }
 
   test("into in the modifier entry point, scala3future") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "into"
-    runTestError[Mod](code, "modifier expected but identifier found")
+    runTestAssert[Mod](code)(Mod.Into())
   }
 
   test("tracked in the modifier entry point, scala3future") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "tracked"
-    runTestError[Mod](code, "modifier expected but identifier found")
+    runTestAssert[Mod](code)(Mod.Tracked())
   }
 
   test("using in the modifier entry point") {
     val code = "using"
-    runTestError[Mod](code, "modifier expected but identifier found")
+    runTestAssert[Mod](code)(Mod.Using())
   }
+
+  private val soft = new SoftKeywords(dialects.Scala3Future)
+
+  private val softMods = List[Mod.Soft](
+    Mod.Open(),
+    Mod.Infix(),
+    Mod.Inline(),
+    Mod.Opaque(),
+    Mod.Transparent(),
+    Mod.Erased(),
+    Mod.Tracked(),
+    Mod.Into(),
+    Mod.Using(),
+  )
+
+  softMods.foreach(softMod =>
+    test(s"Mod.Soft.kw: `${softMod.kw}`") {
+      val expectedkw = softMod.productPrefix.stripPrefix("Mod.").toLowerCase
+      assertEquals(softMod.kw, expectedkw)
+      val parsedMod = soft.asKwMod(expectedkw)
+      assertNotEquals(parsedMod, null)
+      assertEquals(parsedMod.name, expectedkw)
+      assertEquals(parsedMod.mod().productPrefix, softMod.productPrefix)
+    },
+  )
 
   test("tracked modifier for val param of class") {
     implicit val dialect: Dialect = dialects.Scala3Future

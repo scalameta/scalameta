@@ -95,7 +95,7 @@ private[meta] final class ScannerTokens(
 
   def isExprIntro(token: Token, fIndex: => Int): Boolean = isExprIntroImpl(token) {
     val index = fIndex
-    !isSoftModifier(index) && !isEndMarkerIntro(index)
+    (getSoftModifier(index) eq null) && !isEndMarkerIntro(index)
   }
 
   def isIdentOrExprIntro(token: Token): Boolean = isExprIntroImpl(token)(true)
@@ -108,7 +108,7 @@ private[meta] final class ScannerTokens(
     case _ => false
   }
 
-  def isSoftModifier(index: Int): Boolean = {
+  def getSoftModifier(index: Int): soft.KwModBase = {
     @inline
     def nextIsDclIntroOrModifierOr(f: Token => Boolean): Boolean = {
       val next = nextNonTriviaAt(index)
@@ -124,15 +124,39 @@ private[meta] final class ScannerTokens(
       }
     }
 
-    tokens(index).text match {
-      case soft.KwTransparent() => nextIsDclIntroOrModifierOr(_.isAny[KwTrait, KwClass])
-      case soft.KwOpaque() => nextIsDclIntroOrModifierOr(_ => false)
-      case soft.KwInto() => nextIsClassOrObjectOrOpaqueType
-      case soft.KwInline() => nextIsDclIntroOrModifierOr(matchesAfterInlineMatchMod)
-      case soft.KwOpen() | soft.KwInfix() | soft.KwErased() | soft.KwTracked() =>
-        isDefIntro(nextNonTriviaAt(index))
-      case _ => false
+    tokens(index) match {
+      case t: Ident if isAlphaId(t) =>
+        val mod = soft.asKwMod(t.value)
+        val ok = mod match {
+          case soft.KwTransparent => nextIsDclIntroOrModifierOr(_.isAny[KwTrait, KwClass])
+          case soft.KwOpaque => nextIsDclIntroOrModifierOr(_ => false)
+          case soft.KwInto => nextIsClassOrObjectOrOpaqueType
+          case soft.KwInline => nextIsDclIntroOrModifierOr(matchesAfterInlineMatchMod)
+          case soft.KwOpen | soft.KwInfix | soft.KwErased | soft.KwTracked =>
+            isDefIntro(nextNonTriviaAt(index))
+          case _ => false
+        }
+        if (!ok) null else mod
+      case _ => null
     }
+  }
+
+  def getSoftParamModifier(index: Int): soft.KwModBase = tokens(index) match {
+    case t: Ident if isAlphaId(t) =>
+      val kwMod = soft.asKwMod(t.value)
+      kwMod match {
+        case soft.KwInline | soft.KwErased | soft.KwTracked => kwMod
+        case _ => null
+      }
+    case _ => null
+  }
+
+  /**
+   * Whether the identifier is an `alphaid`: alphanumeric and not backquoted, as every modifier is.
+   */
+  def isAlphaId(t: Ident): Boolean = {
+    val value = t.value
+    t.len == value.length && !value.isEmpty && value.isAlphanumIdentifierNonEmpty
   }
 
   def matchesAfterInlineMatchMod(token: Token): Boolean = token match {
@@ -144,7 +168,7 @@ private[meta] final class ScannerTokens(
   @tailrec
   final def isDefIntro(index: Int): Boolean = tokens(index) match {
     case _: Unquote | _: Ellipsis => isDefIntro(nextNonTriviaAt(index))
-    case _ => isDclIntro(index) || isModifier(index) || isTemplateIntro(index)
+    case _ => isDclIntro(index) || isTemplateIntro(index)
   }
 
   @tailrec
@@ -166,17 +190,8 @@ private[meta] final class ScannerTokens(
   def isKwExtension(index: Int): Boolean = soft.KwExtension(tokens(index)) && nextNonTrivia(index)
     .isAny[LeftParen, LeftBracket]
 
-  def isModifier(index: Int): Boolean = tokens(index).is[ModifierKeyword] || isSoftModifier(index)
-
-  object ParamsModifier {
-    def unapply(token: Token): Boolean = matches(token.text)
-
-    def matches(text: String): Boolean = text match {
-      case soft.KwInline() | soft.KwErased() | soft.KwTracked() => true
-      case _ => false
-    }
-
-  }
+  def isModifier(index: Int): Boolean = tokens(index).is[ModifierKeyword] ||
+    (getSoftModifier(index) ne null)
 
   def isNonlocalModifier(token: Token): Boolean = token match {
     case _: KwPrivate | _: KwProtected | _: KwOverride | soft.KwOpen() => true

@@ -853,12 +853,6 @@ object TreeSyntax {
       case _: Mod.Implicit => kw("implicit")
       case _: Mod.Final => kw("final")
       case _: Mod.Sealed => kw("sealed")
-      case _: Mod.Open => kw("open")
-      case _: Mod.Opaque => kw("opaque")
-      case _: Mod.Using => kw("using")
-      case _: Mod.Erased => kw("erased")
-      case _: Mod.Tracked => kw("tracked")
-      case _: Mod.Transparent => kw("transparent")
       case _: Mod.Override => kw("override")
       case _: Mod.Case => kw("case")
       case _: Mod.Abstract => kw("abstract")
@@ -867,15 +861,11 @@ object TreeSyntax {
       case _: Mod.Lazy => kw("lazy")
       case _: Mod.ValParam => kw("val")
       case _: Mod.VarParam => kw("var")
-      case _: Mod.Inline =>
-        if (!dialect.allowInlineMods)
-          throw new UnsupportedOperationException(s"$dialect doesn't support inline modifiers")
-        kw("inline")
-      case _: Mod.Infix =>
-        if (!dialect.allowInfixMods)
-          throw new UnsupportedOperationException(s"$dialect doesn't support infix modifiers")
-        kw("infix")
-      case _: Mod.Into => kw("into")
+      case _: Mod.Inline if !dialect.allowInlineMods =>
+        throw new UnsupportedOperationException(s"$dialect doesn't support inline modifiers")
+      case _: Mod.Infix if !dialect.allowInfixMods =>
+        throw new UnsupportedOperationException(s"$dialect doesn't support infix modifiers")
+      case t: Mod.Soft => kw(t.kw)
 
       // Enumerator
       case t: Enumerator.Val => s(p(Pattern1, t.pat), " = ", p(Expr, t.rhs))

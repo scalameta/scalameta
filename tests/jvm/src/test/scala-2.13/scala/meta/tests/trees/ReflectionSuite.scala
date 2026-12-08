@@ -26,7 +26,7 @@ class ReflectionSuite extends TreeSuiteBase {
     val sym = symbolOf[scala.meta.Tree]
     assert(sym.isRoot)
     val root = sym.asRoot
-    assertEquals((root.allBranches.length, root.allLeafs.length), (78, 496))
+    assertEquals((root.allBranches.length, root.allLeafs.length), (79, 497))
   }
 
   test("branch extractors") {
@@ -61,6 +61,7 @@ class ReflectionSuite extends TreeSuiteBase {
          |scala.meta.Member: Option[scala.meta.Name]
          |scala.meta.Mod.ArgsType: Boolean
          |scala.meta.Mod.ParamsType: Boolean
+         |scala.meta.Mod.Soft: Option[String]
          |scala.meta.Mod.Variant: Boolean
          |scala.meta.Mod.WithWithin: Option[scala.meta.Ref]
          |scala.meta.Mod: Boolean
