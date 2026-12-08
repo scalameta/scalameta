@@ -261,7 +261,10 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
   }
 
   private def instantiateDialect(mode: Mode): (Dialect, Expr[Dialect]) = {
-    val dialectExpr = Expr.summon[scala.meta.Dialect]
+    val dialectExpr = Implicits.search(TypeRepr.of[Dialect]) match
+      case x: ImplicitSearchSuccess => x.tree.asExprOf[Dialect]
+      case x: ImplicitSearchFailure => report
+          .errorAndAbort("ambiguous implicit dialect: " + x.explanation)
     // For now only a predefined set of dialects is supported.
     // See comment in the scala 2 counterpart file.
     val underlyingDialect = {
@@ -273,29 +276,26 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       }
 
       // allow `scala.meta.dialects.Scala211`
-      val standardDialectReference = dialectExpr
-        .flatMap(expr => instantiateStandardDialect(expr.asTerm.tpe.termSymbol))
+      val standardDialectReference = instantiateStandardDialect(dialectExpr.asTerm.tpe.termSymbol)
 
       // allow `scala.meta.dialects.current`
-      def standardDialectSingleton = dialectExpr.flatMap(
-        _.asTerm.tpe match
-          case termRef @ TermRef(prefix, _) => // TermRef(scala.meta.Dialect, method current)
-            instantiateStandardDialect(prefix.memberType(termRef.termSymbol).termSymbol)
-          case _ => None,
-      )
+      def standardDialectSingleton = dialectExpr.asTerm.tpe match
+        case tr: TermRef => // prefix=`scala.meta.Dialect` symbol=`current`
+          instantiateStandardDialect(tr.qualifier.memberType(tr.termSymbol).termSymbol)
+        case _ => None
 
       standardDialectReference.orElse(standardDialectSingleton).getOrElse {
         val suggestion =
           s"to fix this, import something from scala.meta.dialects, e.g. scala.meta.dialects.${Dialect.current}"
         val message =
-          s"${dialectExpr.get.show} of type ${dialectExpr.get.asTerm.tpe.widen.show} is not supported by quasiquotes ($suggestion)"
+          s"${dialectExpr.show} of type ${dialectExpr.asTerm.tpe.widen.show} is not supported by quasiquotes ($suggestion)"
         report.errorAndAbort(message)
       }
     }
     (
       if (mode.isTerm) underlyingDialect.unquoteTerm(mode.multiline)
       else underlyingDialect.unquotePat(mode.multiline),
-      dialectExpr.get,
+      dialectExpr,
     )
   }
 
