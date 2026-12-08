@@ -5745,6 +5745,106 @@ class ImplicitScopeSuite extends FunSuite {
     assertEquals(ClientCompiler.compile(code, options).messages, Nil)
   }
 
+  test("quasiquote with a member implicit dialect") {
+    val code =
+      s"""|object Client {
+          |  implicit val d: $M.Dialect = $M.dialects.Scala213
+          |  def meta = { import $M._; q"x" }
+          |}
+          |""".stripMargin
+    val expected = BuildInfo.scalaBinaryVersion match {
+      case "3" => MacroCrash
+      case _ => s"Client.this.d $NotSupported"
+    }
+    assertEquals(errors(code), List(expected))
+  }
+
+  test("quasiquote with a local implicit dialect") {
+    val code =
+      s"""|object Client {
+          |  def meta = { import $M._; implicit val d: $M.Dialect = ???; q"x" }
+          |}
+          |""".stripMargin
+    val expected = if (BuildInfo.scalaBinaryVersion == "3") MacroCrash else s"d $NotSupported"
+    assertEquals(errors(code), List(expected))
+  }
+
+  test("quasiquote with a member implicit dialect method") {
+    val code =
+      s"""|object Client {
+          |  implicit def d: $M.Dialect = $M.dialects.Scala213
+          |  def meta = { import $M._; q"x" }
+          |}
+          |""".stripMargin
+    val expected = BuildInfo.scalaBinaryVersion match {
+      case "3" => MacroCrash
+      case _ => s"Client.this.d $NotSupported"
+    }
+    assertEquals(errors(code), List(expected))
+  }
+
+  test("quasiquote with a member implicit dialect method with an implicit parameter") {
+    val code =
+      s"""|object Client {
+          |  implicit val x: Int = 0
+          |  implicit def d(implicit x: Int): $M.Dialect = $M.dialects.Scala213
+          |  def meta = { import $M._; q"x" }
+          |}
+          |""".stripMargin
+    val expected = BuildInfo.scalaBinaryVersion match {
+      case "3" => MacroCrash
+      case _ => s"Client.this.d(Client.this.x) $NotSupported"
+    }
+    assertEquals(errors(code), List(expected))
+  }
+
+  test("quasiquote with an implicit dialect parameter") {
+    val code =
+      s"""|object Client {
+          |  def meta(implicit d: $M.Dialect) = { import $M._; q"x" }
+          |}
+          |""".stripMargin
+    val expected = if (BuildInfo.scalaBinaryVersion == "3") MacroCrash else s"d $NotSupported"
+    assertEquals(errors(code), List(expected))
+  }
+
+  test("pattern quasiquote with a member implicit dialect") {
+    val code =
+      s"""|object Client {
+          |  implicit val d: $M.Dialect = $M.dialects.Scala213
+          |  def meta = { import $M._; (??? : $M.Tree) match { case q"x" => 1; case _ => 0 } }
+          |}
+          |""".stripMargin
+    val expected = BuildInfo.scalaBinaryVersion match {
+      case "3" => MacroCrash
+      case _ => s"Client.this.d $NotSupported"
+    }
+    assertEquals(errors(code), List(expected))
+  }
+
+  test("quasiquote with an imported dialect alias") {
+    val code =
+      s"""|object Client {
+          |  def meta = { import $M._; import $M.dialects.Scala; q"x" }
+          |}
+          |""".stripMargin
+    val expected = BuildInfo.scalaBinaryVersion match {
+      case "3" => MacroCrash
+      case _ => s"$M.dialects.`package`.Scala $NotSupported"
+    }
+    assertEquals(errors(code), List(expected))
+  }
+
+  test("quasiquote with a member implicit dialect of a singleton type") {
+    val code =
+      s"""|object Client {
+          |  implicit val d: $M.dialects.Scala213.type = $M.dialects.Scala213
+          |  def meta = { import $M._; q"x" }
+          |}
+          |""".stripMargin
+    assertEquals(errors(code), Nil)
+  }
+
 }
 
 object ImplicitScopeSuite {
@@ -5980,5 +6080,15 @@ object ImplicitScopeSuite {
       .foreach(m => throw new AssertionError(s"error outside the cells: ${m.text}"))
     Compiled(result, inCells.groupBy(m => cells(m.line - HeaderLines)))
   }
+
+  private val NotSupported = s"of type $M.Dialect is not supported by quasiquotes " +
+    s"(to fix this, import something from $M.dialects, e.g. $M.dialects.${scala.meta.Dialect.current})"
+
+  private val MacroCrash =
+    "Exception occurred while executing macro expansion. java.lang.AssertionError: NoDenotation.owner"
+
+  /** The errors of a client, each as its first two lines, without a crash's stack trace. */
+  private def errors(code: String): List[String] = ClientCompiler.compile(code, Nil).messages
+    .collect { case m if m.isError => m.text.linesIterator.take(2).mkString(" ") }
 
 }
