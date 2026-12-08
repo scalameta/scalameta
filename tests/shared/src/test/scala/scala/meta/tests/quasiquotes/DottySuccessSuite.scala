@@ -679,4 +679,13 @@ $unquoted */ def g = 1""",
     assertTree(s"{\n$printed\n}".parse[Term].get)(blk(Term.Apply(f, Term.ArgClause(List(tname("x"))))))
   }
 
+  test("soft modifier quasiquotes, scala3future") {
+    @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
+    val dialect: Dialect = null
+    import dialects.Scala3Future
+    assertTree(mod"opaque")(Mod.Opaque())
+    assertTree(mod"into")(Mod.Into())
+    assertTree(mod"tracked")(Mod.Tracked())
+  }
+
 }

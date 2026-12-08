@@ -3754,18 +3754,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     case _ => badModifier(tok, isLocal)
   }
 
-  private def modifier(tok: Ident, isLocal: Boolean): Mod = tok.text match {
-    case soft.KwInline() => atCurPosNext(Mod.Inline())
-    case soft.KwInfix() => atCurPosNext(Mod.Infix())
-    case soft.KwInto() => atCurPosNext(Mod.Into())
-    case soft.KwOpen() if !isLocal => atCurPosNext(Mod.Open())
-    case soft.KwOpaque() => atCurPosNext(Mod.Opaque())
-    case soft.KwTransparent() => atCurPosNext(Mod.Transparent())
-    case soft.KwErased() => atCurPosNext(Mod.Erased())
-    case soft.KwTracked() => atCurPosNext(Mod.Tracked())
-    case _ => badModifier(tok, isLocal)
-  }
-
   def quasiquoteModifier(): Mod = entrypointModifier()
 
   def entrypointModifier(): Mod = {
@@ -3789,13 +3777,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       case t: Ident => t.text match {
           case "+" => atCurPosNext(Mod.Covariant())
           case "-" => atCurPosNext(Mod.Contravariant())
-          case "valparam" if dialect.allowUnquotes => atCurPosNext(Mod.ValParam())
-          case "varparam" if dialect.allowUnquotes => atCurPosNext(Mod.VarParam())
-          case soft.KwOpen() => atCurPosNext(Mod.Open())
-          case soft.KwTransparent() => atCurPosNext(Mod.Transparent())
-          case soft.KwInline() => atCurPosNext(Mod.Inline())
-          case soft.KwInfix() => atCurPosNext(Mod.Infix())
-          case soft.KwErased() => atCurPosNext(Mod.Erased())
+          case "valparam" => if (dialect.allowUnquotes) atCurPosNext(Mod.ValParam()) else fail(t)
+          case "varparam" => if (dialect.allowUnquotes) atCurPosNext(Mod.VarParam()) else fail(t)
+          case text if isAlphaId(t) =>
+            val kwMod = soft.asKwMod(text)
+            if (null eq kwMod) fail(t) else atCurPosNext(kwMod.mod())
           case _ => fail(t)
         }
       case t => fail(t)
@@ -3851,12 +3837,23 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       case t: ModifierKeyword =>
         append(modifier(t, isLocal))
         loop
-      case t: Ident if {
-            if (isParams) !peek[Colon] && ParamsModifier.matches(t.value)
-            else isSoftModifier(currIndex)
-          } =>
-        append(modifier(t, isLocal))
-        loop
+      case t: Ident =>
+        val mod =
+          if (isParams)
+            if (peek[Colon]) null
+            else {
+              val kwMod = getSoftParamModifier(currIndex)
+              if (null ne kwMod) kwMod.mod() else null
+            }
+          else getSoftModifier(currIndex) match {
+            case null => null
+            case soft.KwOpen if isLocal => badModifier(t, isLocal = true)
+            case kwMod => kwMod.mod()
+          }
+        if (null ne mod) {
+          append(atCurPosNext(mod))
+          loop
+        }
       case _ =>
     }
     loop
@@ -5187,7 +5184,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       case _: KwImplicit =>
         val implicitPos = currIndex
         next()
-        if (at[Underscore] || at[Ident] && !isSoftModifier(currIndex)) implicitClosure(BlockStat)
+        if (at[Underscore] || at[Ident] && (getSoftModifier(currIndex) eq null))
+          implicitClosure(BlockStat)
         else localDef(atPos(implicitPos)(Mod.Implicit()))
       case t if !isNonlocalModifier(t) && isDefIntro(currIndex) => localDef(null)
       case _ if isAtEndMarker() => endMarker()

@@ -461,6 +461,7 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.Mod.Private
          |scala.meta.Mod.Protected
          |scala.meta.Mod.Sealed
+         |scala.meta.Mod.Soft
          |scala.meta.Mod.Super
          |scala.meta.Mod.Tracked
          |scala.meta.Mod.Transparent

@@ -1686,6 +1686,12 @@ object Mod {
   @branch
   trait ParamsType extends Mod
 
+  /** A modifier written as a plain identifier, such as `open`; `kw` is that identifier. */
+  @branch
+  trait Soft extends Mod {
+    def kw: String
+  }
+
   @ast
   class Annot(init: Init) extends Mod {
     @deprecated("Use init instead", "1.9.0")
@@ -1707,8 +1713,12 @@ object Mod {
   class Final() extends Mod
   @ast
   class Sealed() extends Mod
+
   @ast
-  class Open() extends Mod
+  class Open() extends Soft {
+    final def kw: String = "open"
+  }
+
   @deprecated("Super traits introduced in dotty, but later removed.") @ast
   private[meta] class Super() extends Mod
   @ast
@@ -1727,22 +1737,46 @@ object Mod {
   class ValParam() extends Mod
   @ast
   class VarParam() extends Mod
+
   @ast
-  class Infix() extends Mod
+  class Infix() extends Soft {
+    final def kw: String = "infix"
+  }
+
   @ast
-  class Inline() extends Mod
+  class Inline() extends Soft {
+    final def kw: String = "inline"
+  }
+
   @ast
-  class Using() extends ParamsType with ArgsType
+  class Using() extends ParamsType with ArgsType with Soft {
+    final def kw: String = "using"
+  }
+
   @ast
-  class Opaque() extends Mod
+  class Opaque() extends Soft {
+    final def kw: String = "opaque"
+  }
+
   @ast
-  class Transparent() extends Mod
+  class Transparent() extends Soft {
+    final def kw: String = "transparent"
+  }
+
   @ast
-  class Erased() extends Mod
+  class Erased() extends Soft {
+    final def kw: String = "erased"
+  }
+
   @ast
-  class Tracked() extends Mod
+  class Tracked() extends Soft {
+    final def kw: String = "tracked"
+  }
+
   @ast
-  class Into() extends Mod
+  class Into() extends Soft {
+    final def kw: String = "into"
+  }
 
 }
 
