@@ -6196,8 +6196,7 @@ class ImplicitScopeSuite extends FunSuite {
           |}
           |""".stripMargin
     val expected = BuildInfo.scalaBinaryVersion match {
-      case "3" =>
-        "Exception occurred while executing macro expansion. java.util.NoSuchElementException"
+      case "3" => "ambiguous implicit dialect"
       case _ => "ambiguous implicit values"
     }
     assertEquals(errorHeadlines(code), List(expected))
@@ -6223,8 +6222,7 @@ class ImplicitScopeSuite extends FunSuite {
           |}
           |""".stripMargin
     val expected = BuildInfo.scalaBinaryVersion match {
-      case "3" =>
-        "Exception occurred while executing macro expansion. java.util.NoSuchElementException"
+      case "3" => "ambiguous implicit dialect"
       case _ => "ambiguous implicit values"
     }
     assertEquals(errorHeadlines(code), List(expected))
@@ -6237,8 +6235,7 @@ class ImplicitScopeSuite extends FunSuite {
           |}
           |""".stripMargin
     val expected = BuildInfo.scalaBinaryVersion match {
-      case "3" =>
-        "Exception occurred while executing macro expansion. java.util.NoSuchElementException"
+      case "3" => "ambiguous implicit dialect"
       case _ => "ambiguous implicit values"
     }
     assertEquals(errorHeadlines(code), List(expected))
