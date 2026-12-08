@@ -5753,7 +5753,7 @@ class ImplicitScopeSuite extends FunSuite {
           |}
           |""".stripMargin
     val expected = BuildInfo.scalaBinaryVersion match {
-      case "3" => MacroCrash
+      case "3" => s"Client.d $NotSupported"
       case _ => s"Client.this.d $NotSupported"
     }
     assertEquals(errors(code), List(expected))
@@ -5765,7 +5765,7 @@ class ImplicitScopeSuite extends FunSuite {
           |  def meta = { import $M._; implicit val d: $M.Dialect = ???; q"x" }
           |}
           |""".stripMargin
-    val expected = if (BuildInfo.scalaBinaryVersion == "3") MacroCrash else s"d $NotSupported"
+    val expected = s"d $NotSupported"
     assertEquals(errors(code), List(expected))
   }
 
@@ -5777,7 +5777,7 @@ class ImplicitScopeSuite extends FunSuite {
           |}
           |""".stripMargin
     val expected = BuildInfo.scalaBinaryVersion match {
-      case "3" => MacroCrash
+      case "3" => s"Client.d $NotSupported"
       case _ => s"Client.this.d $NotSupported"
     }
     assertEquals(errors(code), List(expected))
@@ -5792,7 +5792,7 @@ class ImplicitScopeSuite extends FunSuite {
           |}
           |""".stripMargin
     val expected = BuildInfo.scalaBinaryVersion match {
-      case "3" => MacroCrash
+      case "3" => s"Client.d(Client.x) $NotSupported"
       case _ => s"Client.this.d(Client.this.x) $NotSupported"
     }
     assertEquals(errors(code), List(expected))
@@ -5804,7 +5804,7 @@ class ImplicitScopeSuite extends FunSuite {
           |  def meta(implicit d: $M.Dialect) = { import $M._; q"x" }
           |}
           |""".stripMargin
-    val expected = if (BuildInfo.scalaBinaryVersion == "3") MacroCrash else s"d $NotSupported"
+    val expected = s"d $NotSupported"
     assertEquals(errors(code), List(expected))
   }
 
@@ -5816,7 +5816,7 @@ class ImplicitScopeSuite extends FunSuite {
           |}
           |""".stripMargin
     val expected = BuildInfo.scalaBinaryVersion match {
-      case "3" => MacroCrash
+      case "3" => s"Client.d $NotSupported"
       case _ => s"Client.this.d $NotSupported"
     }
     assertEquals(errors(code), List(expected))
@@ -5829,7 +5829,7 @@ class ImplicitScopeSuite extends FunSuite {
           |}
           |""".stripMargin
     val expected = BuildInfo.scalaBinaryVersion match {
-      case "3" => MacroCrash
+      case "3" => s"$M.dialects.Scala $NotSupported"
       case _ => s"$M.dialects.`package`.Scala $NotSupported"
     }
     assertEquals(errors(code), List(expected))
@@ -6083,9 +6083,6 @@ object ImplicitScopeSuite {
 
   private val NotSupported = s"of type $M.Dialect is not supported by quasiquotes " +
     s"(to fix this, import something from $M.dialects, e.g. $M.dialects.${scala.meta.Dialect.current})"
-
-  private val MacroCrash =
-    "Exception occurred while executing macro expansion. java.lang.AssertionError: NoDenotation.owner"
 
   /** The errors of a client, each as its first two lines, without a crash's stack trace. */
   private def errors(code: String): List[String] = ClientCompiler.compile(code, Nil).messages
