@@ -2,6 +2,8 @@ package scala.meta
 package internal
 package tokens
 
+import scala.meta.common.Convert
+import scala.meta.inputs.Input
 import scala.meta.prettyprinters.{Reprint, Structure, Syntax}
 import scala.meta.tokens.*
 
@@ -61,12 +63,16 @@ object InternalToken {
 
   }
 
-  // TODO: drop with `CompanionTokenize`
-  implicit def companionTokenize[T <: Tokens]: CompanionTokenize[T] = CompanionTokenize()
+  implicit val listTokenToInput: Convert[List[Token], Input] =
+    Convert(tokens => Tokens.tokensToInput(Tokens(tokens.toArray)))
 
-  implicit def XtensionTokenizeInputLike[T <: Tokens](
+  // TODO: drop with `CompanionTokenize`
+  implicit def companionTokenize[T]: CompanionTokenize[T] = CompanionTokenize()
+
+  @nowarn("cat=unused-params") // the implicit applies only to a value that converts to an input
+  implicit def XtensionTokenizeInputLike[T](
       self: T,
-  ): TokenizerImplicits.XtensionTokenizeInputLike[T] =
+  )(implicit convert: Convert[T, Input]): TokenizerImplicits.XtensionTokenizeInputLike[T] =
     new TokenizerImplicits.XtensionTokenizeInputLike(self)
 
 }
