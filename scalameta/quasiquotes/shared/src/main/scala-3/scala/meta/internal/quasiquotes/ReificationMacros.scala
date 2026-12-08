@@ -267,8 +267,8 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
     val underlyingDialect = {
       def instantiateStandardDialect(sym: Symbol): Option[Dialect] = {
         val dialectsSym = Symbol.classSymbol("scala.meta.dialects.package$").companionModule
-        if dialectsSym == sym.owner.companionModule && dialectsSym.declarations.contains(sym) then
-          Dialect.standards.get(sym.name)
+        if sym.exists && dialectsSym == sym.owner.companionModule &&
+          dialectsSym.declarations.contains(sym) then Dialect.standards.get(sym.name)
         else None
       }
 
@@ -288,7 +288,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
         val suggestion =
           s"to fix this, import something from scala.meta.dialects, e.g. scala.meta.dialects.${Dialect.current}"
         val message =
-          s"${dialectExpr.get.show} of type ${dialectExpr.get.asTerm.tpe.show} is not supported by quasiquotes ($suggestion)"
+          s"${dialectExpr.get.show} of type ${dialectExpr.get.asTerm.tpe.widen.show} is not supported by quasiquotes ($suggestion)"
         report.errorAndAbort(message)
       }
     }
