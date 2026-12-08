@@ -4,6 +4,7 @@ package tokens
 import scala.meta.common.*
 import scala.meta.inputs.*
 import scala.meta.internal.prettyprinters.*
+import scala.meta.internal.tokens.InternalToken
 import scala.meta.internal.tokens.ScalaCompat.IndexedSeqOptimized
 import scala.meta.prettyprinters.*
 
@@ -331,8 +332,9 @@ object Tokens {
 
   private def convertTokensToInput(tokens: Tokens): Input = Input.String(tokens.syntax)
   implicit val tokensToInput: Convert[Tokens, Input] = Convert(convertTokensToInput)
-  implicit val listTokenToInput: Convert[List[Token], Input] =
-    Convert(tokens => convertTokensToInput(Tokens(tokens.toArray)))
+  // TODO: drop in a release that breaks binary compatibility
+  @deprecated("Pass the value; the conversion is implicit", ">4.17.4")
+  def listTokenToInput: Convert[List[Token], Input] = InternalToken.listTokenToInput
   implicit def showStructure[T <: Tokens]: Structure[T] = TokensStructure.apply[T]
   @nowarn("cat=unused-params") // binary compatibility
   implicit def showSyntax[T <: Tokens](implicit dialect: Dialect): Syntax[T] = TokensSyntax.apply[T]

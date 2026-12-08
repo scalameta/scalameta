@@ -249,4 +249,10 @@ class TokensApiSuite extends FunSuite {
     assert(tokens.rfindNotOrNull(_ => true, tokens.length - 1) eq null)
   }
 
+  test("Tokens.toList.tokenize") {
+    val tokens = tokenize("val foo = 0")
+
+    assertEquals(tokens.toList.tokenize.get, tokens.tokenize.get)
+  }
+
 }

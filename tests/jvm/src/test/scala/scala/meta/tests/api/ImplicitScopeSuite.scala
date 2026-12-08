@@ -1437,63 +1437,64 @@ class ImplicitScopeSuite extends FunSuite {
     Some("tokenizers"),
     obj = Some("TokenizerImplicits"),
   )) {
-    """|none 2.12: error
-       |none 2.13: error
-       |none 3: error
-       |meta 2.12: error
-       |meta 2.13: error
-       |meta 3: error
-       |member 2.12: error
-       |member 2.13: error
-       |member 3: error
-       |sub 2.12: error
-       |sub 2.13: error
-       |sub 3: error
-       |meta_and_tok 2.12: error
-       |meta_and_tok 2.13: error
-       |meta_and_tok 3: error
-       |meta_in_tok 2.12: error
-       |meta_in_tok 2.13: error
-       |meta_in_tok 3: error
-       |member_in_tok 2.12: error
-       |member_in_tok 2.13: error
-       |member_in_tok 3: error
-       |member_and_tok 2.12: error
-       |member_and_tok 2.13: error
-       |member_and_tok 3: error
-       |sub_in_tok 2.12: error
-       |sub_in_tok 2.13: error
-       |sub_in_tok 3: error
-       |meta_and_sub 2.12: error
-       |meta_and_sub 2.13: error
-       |meta_and_sub 3: error
-       |obj 2.12: error
-       |obj 2.13: error
-       |obj 3: error
-       |meta_and_obj 2.12: error
-       |meta_and_obj 2.13: error
-       |meta_and_obj 3: error
-       |obj_and_meta 2.12: error
-       |obj_and_meta 2.13: error
-       |obj_and_meta 3: error
-       |meta_in_obj 2.12: error
-       |meta_in_obj 2.13: error
-       |meta_in_obj 3: error
-       |obj_in_meta 2.12: error
-       |obj_in_meta 2.13: error
-       |obj_in_meta 3: error
-       |sub_and_obj 2.12: error
-       |sub_and_obj 2.13: error
-       |sub_and_obj 3: error
-       |obj_and_sub 2.12: error
-       |obj_and_sub 2.13: error
-       |obj_and_sub 3: error
-       |sub_in_obj 2.12: error
-       |sub_in_obj 2.13: error
-       |sub_in_obj 3: error
-       |obj_in_sub 2.12: error
-       |obj_in_sub 2.13: error
-       |obj_in_sub 3: error""".stripMargin
+    """|none 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |none 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |none 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |meta 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |meta 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta._
+       |meta 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |member 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike
+       |member 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; deprecated ?
+       |member 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike
+       |sub 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |sub 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
+       |sub 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |meta_and_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |meta_and_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta._
+       |meta_and_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |meta_in_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |meta_in_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta._
+       |meta_in_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |member_in_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike
+       |member_in_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; deprecated ?
+       |member_in_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike
+       |member_and_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike
+       |member_and_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; deprecated ?
+       |member_and_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike
+       |sub_in_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |sub_in_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
+       |sub_in_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |meta_and_sub 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |meta_and_sub 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokenizers._
+       |meta_and_sub 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized
+       |obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |meta_and_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |meta_and_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._
+       |meta_and_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj_and_meta 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj_and_meta 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._
+       |obj_and_meta 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |meta_in_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |meta_in_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._
+       |meta_in_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj_in_meta 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj_in_meta 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._
+       |obj_in_meta 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |sub_and_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |sub_and_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
+       |sub_and_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj_and_sub 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj_and_sub 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
+       |obj_and_sub 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |sub_in_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |sub_in_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
+       |sub_in_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj_in_sub 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
+       |obj_in_sub 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
+       |obj_in_sub 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized"""
+      .stripMargin
   }
 
   check(Row(
@@ -1502,63 +1503,64 @@ class ImplicitScopeSuite extends FunSuite {
     Some("parsers"),
     obj = Some("ParserImplicits"),
   )) {
-    """|none 2.12: error
-       |none 2.13: error
+    """|none 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |none 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; prefix XtensionParseInputLikeDeprecated; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
        |none 3: error
-       |meta 2.12: error
-       |meta 2.13: error
-       |meta 3: error
-       |member 2.12: error
-       |member 2.13: error
+       |meta 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
        |member 3: error
-       |sub 2.12: error
-       |sub 2.13: error
-       |sub 3: error
-       |meta_and_tok 2.12: error
-       |meta_and_tok 2.13: error
-       |meta_and_tok 3: error
-       |meta_in_tok 2.12: error
-       |meta_in_tok 2.13: error
-       |meta_in_tok 3: error
-       |member_in_tok 2.12: error
-       |member_in_tok 2.13: error
+       |sub 2.12: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub 2.13: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_tok 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_in_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_in_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_in_tok 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member_in_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member_in_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
        |member_in_tok 3: error
-       |member_and_tok 2.12: error
-       |member_and_tok 2.13: error
+       |member_and_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member_and_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
        |member_and_tok 3: error
-       |sub_in_tok 2.12: error
-       |sub_in_tok 2.13: error
-       |sub_in_tok 3: error
-       |meta_and_sub 2.12: error
-       |meta_and_sub 2.13: error
-       |meta_and_sub 3: error
-       |obj 2.12: error
-       |obj 2.13: error
-       |obj 3: error
-       |meta_and_obj 2.12: error
-       |meta_and_obj 2.13: error
-       |meta_and_obj 3: error
-       |obj_and_meta 2.12: error
-       |obj_and_meta 2.13: error
-       |obj_and_meta 3: error
-       |meta_in_obj 2.12: error
-       |meta_in_obj 2.13: error
-       |meta_in_obj 3: error
-       |obj_in_meta 2.12: error
-       |obj_in_meta 2.13: error
-       |obj_in_meta 3: error
-       |sub_and_obj 2.12: error
-       |sub_and_obj 2.13: error
-       |sub_and_obj 3: error
-       |obj_and_sub 2.12: error
-       |obj_and_sub 2.13: error
-       |obj_and_sub 3: error
-       |sub_in_obj 2.12: error
-       |sub_in_obj 2.13: error
-       |sub_in_obj 3: error
-       |obj_in_sub 2.12: error
-       |obj_in_sub 2.13: error
-       |obj_in_sub 3: error""".stripMargin
+       |sub_in_tok 2.12: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub_in_tok 2.13: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub_in_tok 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_sub 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_sub 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._, scala.meta.parsers._; prefix XtensionParseInputLikeDeprecated; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_sub 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |meta_and_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |meta_and_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._
+       |meta_and_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj_and_meta 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj_and_meta 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._
+       |obj_and_meta 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |meta_in_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |meta_in_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._
+       |meta_in_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj_in_meta 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj_in_meta 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._
+       |obj_in_meta 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |sub_and_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |sub_and_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._
+       |sub_and_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj_and_sub 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj_and_sub 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._
+       |obj_and_sub 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |sub_in_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |sub_in_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._
+       |sub_in_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj_in_sub 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
+       |obj_in_sub 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._
+       |obj_in_sub 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]"""
+      .stripMargin
   }
 
   check(Row(
@@ -1568,45 +1570,46 @@ class ImplicitScopeSuite extends FunSuite {
     view = true,
     next = Some("XtensionTokenizeDialectInput"),
   )) {
-    """|none 2.12: error
-       |none 2.13: error; prefix XtensionDialectApply
+    """|none 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |none 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; prefix XtensionDialectApply, XtensionTokenizeDialectInput; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
        |none 3: error
-       |meta 2.12: error
-       |meta 2.13: error
-       |meta 3: error
-       |member 2.12: error
-       |member 2.13: error
-       |member 3: error
-       |sub 2.12: error
-       |sub 2.13: error
-       |sub 3: error
-       |meta_and_tok 2.12: error
-       |meta_and_tok 2.13: error
-       |meta_and_tok 3: error
-       |meta_in_tok 2.12: error
-       |meta_in_tok 2.13: error
-       |meta_in_tok 3: error
-       |member_in_tok 2.12: error
-       |member_in_tok 2.13: error
-       |member_in_tok 3: error
-       |member_and_tok 2.12: error
-       |member_and_tok 2.13: error
-       |member_and_tok 3: error
-       |sub_in_tok 2.12: error
-       |sub_in_tok 2.13: error
-       |sub_in_tok 3: error
-       |sub2 2.12: error
-       |sub2 2.13: error
+       |meta 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |meta 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |meta 3: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |member 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |member 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |member 3: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |sub 2.12: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionTokenizersDialectApply.apply
+       |sub 2.13: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionTokenizersDialectApply.apply
+       |sub 3: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizersDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |meta_and_tok 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |meta_and_tok 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |meta_and_tok 3: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |meta_in_tok 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |meta_in_tok 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |meta_in_tok 3: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |member_in_tok 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |member_in_tok 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |member_in_tok 3: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |member_and_tok 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |member_and_tok 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |member_and_tok 3: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |sub_in_tok 2.12: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionTokenizersDialectApply.apply
+       |sub_in_tok 2.13: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionTokenizersDialectApply.apply
+       |sub_in_tok 3: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizersDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |sub2 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionParsersDialectInput.apply
+       |sub2 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.tokenizers.Tokenized; prefix XtensionTokenizeDialectInput; deprecated XtensionTokenizeDialectInput.tokenize, XtensionParsersDialectInput.apply
        |sub2 3: error
-       |member2 2.12: error
-       |member2 2.13: error
-       |member2 3: error
-       |member3 2.12: error
-       |member3 2.13: error
-       |member3 3: error
-       |meta_and_sub 2.12: error
-       |meta_and_sub 2.13: error
-       |meta_and_sub 3: error""".stripMargin
+       |member2 2.12: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionTokenizersDialectApply.apply
+       |member2 2.13: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionTokenizersDialectApply.apply
+       |member2 3: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizersDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |member3 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionTokenizersDialectApply.apply
+       |member3 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionTokenizersDialectApply.apply
+       |member3 3: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionTokenizersDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizersDialectApply.apply, XtensionTokenizeDialectInput.tokenize
+       |meta_and_sub 2.12: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |meta_and_sub 2.13: ok; pick scala.meta.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._; prefix XtensionTokenizeDialectInput; deprecated XtensionTokenizeDialectInput.tokenize, XtensionDialectApply.apply
+       |meta_and_sub 3: ok; pick scala.meta.tokenizers.XtensionTokenizeDialectInput, scala.meta.XtensionDialectApply; type scala.meta.tokenizers.Tokenized; deprecated XtensionDialectApply.apply, XtensionTokenizeDialectInput.tokenize"""
+      .stripMargin
   }
 
   check(Row(
@@ -1616,45 +1619,46 @@ class ImplicitScopeSuite extends FunSuite {
     view = true,
     next = Some("XtensionParseDialectInput"),
   )) {
-    """|none 2.12: error
-       |none 2.13: error; prefix XtensionDialectApply
+    """|none 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |none 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; prefix XtensionDialectApply, XtensionParseDialectInput; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
        |none 3: error
-       |meta 2.12: error
-       |meta 2.13: error
-       |meta 3: error
-       |member 2.12: error
-       |member 2.13: error
-       |member 3: error
-       |sub 2.12: error
-       |sub 2.13: error
-       |sub 3: error
-       |meta_and_tok 2.12: error
-       |meta_and_tok 2.13: error
-       |meta_and_tok 3: error
-       |meta_in_tok 2.12: error
-       |meta_in_tok 2.13: error
-       |meta_in_tok 3: error
-       |member_in_tok 2.12: error
-       |member_in_tok 2.13: error
-       |member_in_tok 3: error
-       |member_and_tok 2.12: error
-       |member_and_tok 2.13: error
-       |member_and_tok 3: error
-       |sub_in_tok 2.12: error
-       |sub_in_tok 2.13: error
-       |sub_in_tok 3: error
-       |sub2 2.12: error
-       |sub2 2.13: error
+       |meta 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |meta 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |meta 3: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionDialectApply.apply, XtensionParseDialectInput.parse
+       |member 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |member 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |member 3: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionDialectApply.apply, XtensionParseDialectInput.parse
+       |sub 2.12: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionParsersDialectInput.apply
+       |sub 2.13: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionParsersDialectInput.apply
+       |sub 3: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParsersDialectInput.apply, XtensionParseDialectInput.parse
+       |meta_and_tok 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |meta_and_tok 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |meta_and_tok 3: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionDialectApply.apply, XtensionParseDialectInput.parse
+       |meta_in_tok 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |meta_in_tok 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |meta_in_tok 3: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionDialectApply.apply, XtensionParseDialectInput.parse
+       |member_in_tok 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |member_in_tok 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |member_in_tok 3: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionDialectApply.apply, XtensionParseDialectInput.parse
+       |member_and_tok 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |member_and_tok 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |member_and_tok 3: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionDialectApply.apply, XtensionParseDialectInput.parse
+       |sub_in_tok 2.12: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionParsersDialectInput.apply
+       |sub_in_tok 2.13: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionParsersDialectInput.apply
+       |sub_in_tok 3: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParsersDialectInput.apply, XtensionParseDialectInput.parse
+       |sub2 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionTokenizersDialectApply.apply
+       |sub2 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.tokenizers.XtensionTokenizersDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; prefix XtensionParseDialectInput; deprecated XtensionParseDialectInput.parse, XtensionTokenizersDialectApply.apply
        |sub2 3: error
-       |member2 2.12: error
-       |member2 2.13: error
-       |member2 3: error
-       |member3 2.12: error
-       |member3 2.13: error
-       |member3 3: error
-       |meta_and_sub 2.12: error
-       |meta_and_sub 2.13: error
-       |meta_and_sub 3: error""".stripMargin
+       |member2 2.12: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionParsersDialectInput.apply
+       |member2 2.13: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionParsersDialectInput.apply
+       |member2 3: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.parsers.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParsersDialectInput.apply, XtensionParseDialectInput.parse
+       |member3 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionParsersDialectInput.apply
+       |member3 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionParsersDialectInput.apply
+       |member3 3: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionParsersDialectInput; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParsersDialectInput.apply, XtensionParseDialectInput.parse
+       |meta_and_sub 2.12: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |meta_and_sub 2.13: ok; pick scala.meta.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._; prefix XtensionParseDialectInput; deprecated XtensionParseDialectInput.parse, XtensionDialectApply.apply
+       |meta_and_sub 3: ok; pick scala.meta.parsers.XtensionParseDialectInput, scala.meta.XtensionDialectApply; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated XtensionDialectApply.apply, XtensionParseDialectInput.parse"""
+      .stripMargin
   }
 
   check(Row(
@@ -1662,36 +1666,36 @@ class ImplicitScopeSuite extends FunSuite {
     List("tokens.Tokens.listTokenToInput"),
     Some("tokens"),
   )) {
-    """|none 2.12: error
-       |none 2.13: error
-       |none 3: error
-       |meta 2.12: error
-       |meta 2.13: error
-       |meta 3: error
-       |member 2.12: ok; type Unit
-       |member 2.13: ok; type Unit
-       |member 3: ok; type Unit
-       |sub 2.12: error
-       |sub 2.13: error
-       |sub 3: error
-       |meta_and_tok 2.12: error
-       |meta_and_tok 2.13: error
-       |meta_and_tok 3: error
-       |meta_in_tok 2.12: error
-       |meta_in_tok 2.13: error
-       |meta_in_tok 3: error
-       |member_in_tok 2.12: ok; type Unit
-       |member_in_tok 2.13: ok; type Unit
-       |member_in_tok 3: ok; type Unit
-       |member_and_tok 2.12: ok; type Unit
-       |member_and_tok 2.13: ok; type Unit
-       |member_and_tok 3: ok; type Unit
-       |sub_in_tok 2.12: error
-       |sub_in_tok 2.13: error
-       |sub_in_tok 3: error
-       |meta_and_sub 2.12: error
-       |meta_and_sub 2.13: error
-       |meta_and_sub 3: error""".stripMargin
+    """|none 2.12: ok; type Unit
+       |none 2.13: ok; type Unit
+       |none 3: ok; type Unit
+       |meta 2.12: ok; type Unit; unused scala.meta._
+       |meta 2.13: ok; type Unit; unused scala.meta._
+       |meta 3: ok; type Unit
+       |member 2.12: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput
+       |member 2.13: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |member 3: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub 2.12: ok; type Unit; unused scala.meta.tokens._
+       |sub 2.13: ok; type Unit; unused scala.meta.tokens._
+       |sub 3: ok; type Unit; unused scala.meta.tokens._
+       |meta_and_tok 2.12: ok; type Unit; unused scala.meta._
+       |meta_and_tok 2.13: ok; type Unit; unused scala.meta._
+       |meta_and_tok 3: ok; type Unit
+       |meta_in_tok 2.12: ok; type Unit; unused scala.meta._
+       |meta_in_tok 2.13: ok; type Unit; unused scala.meta._
+       |meta_in_tok 3: ok; type Unit
+       |member_in_tok 2.12: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput
+       |member_in_tok 2.13: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |member_in_tok 3: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput
+       |member_and_tok 2.12: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput
+       |member_and_tok 2.13: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |member_and_tok 3: ok; type Unit; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_in_tok 2.12: ok; type Unit; unused scala.meta.tokens._
+       |sub_in_tok 2.13: ok; type Unit; unused scala.meta.tokens._
+       |sub_in_tok 3: ok; type Unit; unused scala.meta.tokens._
+       |meta_and_sub 2.12: ok; type Unit; unused scala.meta._, scala.meta.tokens._
+       |meta_and_sub 2.13: ok; type Unit; unused scala.meta._, scala.meta.tokens._
+       |meta_and_sub 3: ok; type Unit; unused scala.meta.tokens._""".stripMargin
   }
 
   check(Row(
@@ -1766,63 +1770,63 @@ class ImplicitScopeSuite extends FunSuite {
     Some("tokenizers"),
     obj = Some("TokenizerImplicits"),
   )) {
-    """|none 2.12: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |none 2.13: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; prefix XtensionTokenizeInputLikeDeprecated; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |none 3: error
-       |meta 2.12: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta 2.13: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta 3: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |member 2.12: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |member 2.13: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; prefix XtensionTokenizeInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |member 3: error
-       |sub 2.12: ok; pick scala.meta.tokenizers.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |sub 2.13: ok; pick scala.meta.tokenizers.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |sub 3: ok; pick scala.meta.tokenizers.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_and_tok 2.12: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_and_tok 2.13: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_and_tok 3: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_in_tok 2.12: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_in_tok 2.13: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_in_tok 3: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |member_in_tok 2.12: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |member_in_tok 2.13: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; prefix XtensionTokenizeInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |member_in_tok 3: error
-       |member_and_tok 2.12: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |member_and_tok 2.13: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike; prefix XtensionTokenizeInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |member_and_tok 3: error
-       |sub_in_tok 2.12: ok; pick scala.meta.tokenizers.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |sub_in_tok 2.13: ok; pick scala.meta.tokenizers.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |sub_in_tok 3: ok; pick scala.meta.tokenizers.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_and_sub 2.12: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_and_sub 2.13: ok; pick scala.meta.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokenizers._; prefix XtensionTokenizeInputLikeDeprecated; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |meta_and_sub 3: ok; pick scala.meta.tokenizers.XtensionTokenizeInputLikeDeprecated; type scala.meta.tokenizers.Tokenized; deprecated DeprecatedApi.XtensionTokenizeInputLikeDeprecated
-       |obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |meta_and_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |meta_and_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._
-       |meta_and_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj_and_meta 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj_and_meta 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._
-       |obj_and_meta 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |meta_in_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |meta_in_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._
-       |meta_in_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj_in_meta 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj_in_meta 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._
-       |obj_in_meta 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |sub_and_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |sub_and_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
-       |sub_and_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj_and_sub 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj_and_sub 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
-       |obj_and_sub 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |sub_in_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |sub_in_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
-       |sub_in_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj_in_sub 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized
-       |obj_in_sub 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._
-       |obj_in_sub 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized"""
+    """|none 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |none 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |none 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |meta 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |member 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput
+       |member 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |member 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput
+       |sub 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |sub 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_and_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_and_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |meta_and_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_in_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_in_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |meta_in_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |member_in_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput
+       |member_in_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |member_in_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput
+       |member_and_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput
+       |member_and_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |member_and_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.XtensionTokenizeInputLike, scala.meta.tokens.Tokens.listTokenToInput
+       |sub_in_tok 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_in_tok 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |sub_in_tok 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_and_sub 2.12: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_and_sub 2.13: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokenizers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |meta_and_sub 3: ok; pick scala.meta.internal.tokens.InternalToken.XtensionTokenizeInputLike; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_and_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_and_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |meta_and_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_and_meta 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_and_meta 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj_and_meta 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_in_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_in_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |meta_in_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_in_meta 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_in_meta 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj_in_meta 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_and_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_and_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |sub_and_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_and_sub 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_and_sub 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj_and_sub 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_in_obj 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_in_obj 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |sub_in_obj 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_in_sub 2.12: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_in_sub 2.13: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokenizers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj_in_sub 3: ok; pick scala.meta.TokenizerImplicits.XtensionTokenizeInputLikeImplicit; type scala.meta.tokenizers.Tokenized; unused scala.meta.tokens.Tokens.listTokenToInput"""
       .stripMargin
   }
 
@@ -1832,63 +1836,63 @@ class ImplicitScopeSuite extends FunSuite {
     Some("parsers"),
     obj = Some("ParserImplicits"),
   )) {
-    """|none 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |none 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; prefix XtensionParseInputLikeDeprecated; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+    """|none 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |none 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
        |none 3: error
-       |meta 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |member 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |member 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike, scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike, scala.meta.tokens.Tokens.listTokenToInput; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
        |member 3: error
-       |sub 2.12: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |sub 2.13: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |sub 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_and_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_and_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_and_tok 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_in_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_in_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_in_tok 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |member_in_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |member_in_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub 2.12: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub 2.13: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_tok 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_in_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_in_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_in_tok 3: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member_in_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike, scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member_in_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike, scala.meta.tokens.Tokens.listTokenToInput; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
        |member_in_tok 3: error
-       |member_and_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |member_and_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member_and_tok 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike, scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |member_and_tok 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.XtensionParseInputLike, scala.meta.tokens.Tokens.listTokenToInput; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
        |member_and_tok 3: error
-       |sub_in_tok 2.12: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |sub_in_tok 2.13: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |sub_in_tok 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_and_sub 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_and_sub 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._, scala.meta.parsers._; prefix XtensionParseInputLikeDeprecated; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |meta_and_sub 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
-       |obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |meta_and_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |meta_and_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._
-       |meta_and_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj_and_meta 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj_and_meta 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._
-       |obj_and_meta 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |meta_in_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |meta_in_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._
-       |meta_in_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj_in_meta 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj_in_meta 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._
-       |obj_in_meta 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |sub_and_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |sub_and_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._
-       |sub_and_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj_and_sub 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj_and_sub 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._
-       |obj_and_sub 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |sub_in_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |sub_in_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._
-       |sub_in_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj_in_sub 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]
-       |obj_in_sub 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._
-       |obj_in_sub 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]"""
+       |sub_in_tok 2.12: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub_in_tok 2.13: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |sub_in_tok 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_sub 2.12: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_sub 2.13: ok; pick scala.meta.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._, scala.meta.parsers._, scala.meta.tokens.Tokens.listTokenToInput; prefix XtensionParseInputLikeDeprecated; deprecated ?, DeprecatedApi.XtensionParseInputLikeDeprecated
+       |meta_and_sub 3: ok; pick scala.meta.parsers.XtensionParseInputLikeDeprecated; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated DeprecatedApi.XtensionParseInputLikeDeprecated
+       |obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_and_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_and_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |meta_and_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_and_meta 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_and_meta 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj_and_meta 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_in_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |meta_in_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |meta_in_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_in_meta 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_in_meta 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj_in_meta 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_and_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_and_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |sub_and_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_and_sub 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_and_sub 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj_and_sub 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_in_obj 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |sub_in_obj 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |sub_in_obj 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_in_sub 2.12: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput
+       |obj_in_sub 2.13: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.parsers._, scala.meta.tokens.Tokens.listTokenToInput; deprecated ?
+       |obj_in_sub 3: ok; pick scala.meta.ParserImplicits.XtensionParseInputLikeImplicit; type scala.meta.parsers.Parsed[scala.meta.Term]; unused scala.meta.tokens.Tokens.listTokenToInput"""
       .stripMargin
   }
 
