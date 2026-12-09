@@ -693,8 +693,14 @@ private[meta] final class ScannerTokens(
         case (_: RegionHasParamMark | _: RegionTemplateDecl | _: RegionCaseExpr) :: _ => false
         case Nil => (treeType ne classOf[Term.Param]) && (treeType ne classOf[Type.Param])
         case _ => true
-      }) && !precedesTypedName(prevNonTrivia(prevPos)) &&
-      isColonLambdaSameLine(nextNonHTriviaAt(currPos)) && !isInTypeDecl(prevPos)
+      }) && !precedesTypedName(prevPos) && isColonLambdaSameLine(nextNonHTriviaAt(currPos)) &&
+      !isInTypeDecl(prevPos)
+
+    def isFewerBracesColon(sepRegions: List[SepRegion]): Boolean = sepRegions match {
+      case (_: RegionBracket | _: RegionHasParamMark) :: _ => false
+      case (_: RegionParen) :: (_: RegionHasParamMark) :: _ => false
+      case _ => isFewerBracesPrefixAt(nonTriviaBeforePrev)
+    }
 
     def getLineIndent: Int = // compute if curr is not followed by newline
       if (nextIndent >= 0) -1 else countIndent(currPos, skipNonTrivia = true)
@@ -881,6 +887,8 @@ private[meta] final class ScannerTokens(
       case _ => currRef(sepRegions)
     }
 
+    def nonTriviaBeforePrev: Int = prevNonTriviaAt(prevPos)
+
     /** whether `curr` continues the class or the template of a `new` expression */
     def continuesNew: Boolean = curr match {
       case _: Ident | _: Unquote | _: KwThis | _: KwSuper => prev match {
@@ -890,7 +898,7 @@ private[meta] final class ScannerTokens(
       case _: Dot => prev match {
           case _: Ident | _: Unquote | _: KwThis | _: KwSuper => true
           case _: RightBracket => // the qualifier of `super[T]` is one name
-            val open = prevNonTriviaAt(prevNonTriviaAt(prevPos))
+            val open = prevNonTriviaAt(nonTriviaBeforePrev)
             tokens(open).is[LeftBracket] && prevNonTrivia(open).is[KwSuper]
           case _ => false
         }
@@ -920,7 +928,7 @@ private[meta] final class ScannerTokens(
           case _ =>
             val ends = curr.is[CloseDelim] || // check if expression continues past EOL
               prevToken.is[AtEOL] && !prevToken.is[InfixLF] &&
-              !continuesAfterEol(prevNonTriviaAt(prevPos), curr, countIndent(currPos), rs)
+              !continuesAfterEol(nonTriviaBeforePrev, curr, countIndent(currPos), rs)
             if (ends) rs else regions
         }
       case (r: RegionParen) :: RegionForMaybeParens :: rs if curr.is[LeftArrow] =>
@@ -1237,13 +1245,9 @@ private[meta] final class ScannerTokens(
                */
               case _: Colon =>
                 def isFewerBraces(indented: Boolean): Boolean = dialect.allowFewerBraces && {
-                  val maybeRefineDcl = indented && next.isAny[KwVal, KwDef, KwType, Semicolon]
-                  (maybeRefineDcl ||
-                    (sepRegions match {
-                      case (_: RegionBracket | _: RegionHasParamMark) :: _ => false
-                      case (_: RegionParen) :: (_: RegionHasParamMark) :: _ => false
-                      case _ => true
-                    })) && isFewerBracesPrefix(prevNonTrivia(prevPos), allowUnquote = maybeRefineDcl)
+                  if (indented && next.isAny[KwVal, KwDef, KwType, Semicolon]) // refined decl
+                    isFewerBracesPrefix(prevNonTrivia(prevPos), allowUnquote = true)
+                  else isFewerBracesColon(sepRegions)
                 }
                 sepRegions match {
                   case (r: RegionTemplateDecl) :: rs =>
@@ -1514,9 +1518,12 @@ private[meta] final class ScannerTokens(
     case _ => false
   }
 
+  private def isFewerBracesPrefixAt(pos: Int): Boolean = isFewerBracesPrefix(tokens.getOrNull(pos))
+
   /** whether `name: T` after `token` types `name`: a self type, a parameter, a pattern */
   private def precedesTypedName(token: Token): Boolean = token
     .isAny[LeftBrace, Colon, KwImplicit, KwCase]
+  private def precedesTypedName(idx: Int): Boolean = precedesTypedName(prevNonTrivia(idx))
 
   /** whether the line to `pos` declares a type outside delimiters, so a colon is a context bound */
   private def isInTypeDecl(pos: Int): Boolean = {
