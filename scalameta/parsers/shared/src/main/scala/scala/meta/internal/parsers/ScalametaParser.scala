@@ -4793,7 +4793,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         case _: RightParen => argss.isEmpty
         case t: Ident => !ahead(peek[Colon]) &&
           !(isAlphaId(t) && isParamModifierRun(peekIndex, nameColonOK = false))
-        case _: At => false
+        case _: At | _: KwVal | _: KwVar => false
         case _ => !isModifier(peekIndex)
       }
       def maybeBody() = {
