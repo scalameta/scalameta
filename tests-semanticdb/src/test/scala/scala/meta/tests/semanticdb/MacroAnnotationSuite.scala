@@ -3568,11 +3568,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |@example.KeepClass class B { def f(x: Int) = s"$x".length; def g(x: Int) = s"$x".toInt + List(x).sum }
        |""".stripMargin,
     if (ScalaVersion.is212)
-      """|[1:26..1:26):  => *.apply
-         |  apply => scala/StringContext.apply().
-         |[1:56..1:56):  => *.apply
-         |  apply => scala/StringContext.apply().
-         |[1:56..1:61): s"$x" => augmentString(*)
+      """|[1:56..1:61): s"$x" => augmentString(*)
          |  augmentString => scala/Predef.augmentString().
          |[1:70..1:74): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
@@ -3592,11 +3588,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |""".stripMargin
     else
-      """|[1:26..1:26):  => *.apply
-         |  apply => scala/StringContext.apply().
-         |[1:56..1:56):  => *.apply
-         |  apply => scala/StringContext.apply().
-         |[1:70..1:74): List => *.apply[Int]
+      """|[1:70..1:74): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
          |[1:70..1:81): List(x).sum => *(IntIsIntegral)

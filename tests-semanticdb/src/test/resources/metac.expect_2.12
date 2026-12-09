@@ -1984,7 +1984,7 @@ Text => non-empty
 Language => Scala
 Symbols => 13 entries
 Occurrences => 40 entries
-Synthetics => 6 entries
+Synthetics => 4 entries
 
 Symbols:
 example/ImplicitConversion# => class ImplicitConversion extends AnyRef { +11 decls }
@@ -2068,10 +2068,6 @@ Synthetics:
   Int => scala/Int#
 [19:15..19:22): message => string2Number(*)
   string2Number => example/ImplicitConversion#string2Number().
-[22:2..22:2):  => *.apply
-  apply => scala/StringContext.apply().
-[23:2..23:2):  => *.apply
-  apply => scala/StringContext.apply().
 [23:2..25:16): s"""Hello
      |$message
      |$number""" => augmentString(*)
@@ -3163,7 +3159,6 @@ Text => non-empty
 Language => Scala
 Symbols => 25 entries
 Occurrences => 11 entries
-Synthetics => 1 entries
 
 Symbols:
 example/Issue2882. => final object Issue2882 extends AnyRef { +2 decls }
@@ -3250,10 +3245,6 @@ Occurrences:
 [5:21..5:21):  => java/lang/Exception#`<init>`(+1).
 [5:22..5:23): s => scala/StringContext#s().
 [5:32..5:35): msg => example/Issue2882.FooFailure#`<init>`().(msg)
-
-Synthetics:
-[5:22..5:22):  => *.apply
-  apply => scala/StringContext.apply().
 
 semanticdb/integration/src/main/scala/example/Issue4505.scala
 -------------------------------------------------------------
