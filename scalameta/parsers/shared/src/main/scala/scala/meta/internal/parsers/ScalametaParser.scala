@@ -3778,15 +3778,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
           case annot :: Nil => annot
           case _ => fail(currToken, "end of file")
         }
-      case _: KwPrivate => privateModifier()
-      case _: KwProtected => protectedModifier()
-      case _: KwImplicit => atCurPosNext(Mod.Implicit())
-      case _: KwFinal => atCurPosNext(Mod.Final())
-      case _: KwSealed => atCurPosNext(Mod.Sealed())
-      case _: KwOverride => atCurPosNext(Mod.Override())
+      case t: ModifierKeyword => modifier(t, isLocal = false)
       case _: KwCase => atCurPosNext(Mod.Case())
-      case _: KwAbstract => atCurPosNext(Mod.Abstract())
-      case _: KwLazy => atCurPosNext(Mod.Lazy())
       case _: KwVal if !dialect.allowUnquotes =>
         markTreeEnd(currIndex)
         atCurPosNext(Mod.ValParam())
