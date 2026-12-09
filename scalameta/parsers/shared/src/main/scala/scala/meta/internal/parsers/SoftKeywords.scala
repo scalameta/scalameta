@@ -29,6 +29,10 @@ class SoftKeywords(dialect: Dialect) {
   object KwTracked extends KwMod(dialect.allowTrackedParameters, Mod.Tracked())
   object KwInto extends KwMod(dialect.allowParameterTypeConversions, Mod.Into())
 
+  final class KwModUnknown(kw: String) extends KwModBase {
+    def mod(): Mod.Soft = Mod.SoftUnknown(kw)
+  }
+
   object KwAs extends IsWithName(dialect.allowAsForImportRename, "as")
   object KwDerives extends IsWithName(dialect.allowDerives, "derives")
   object KwEnd extends IsWithName(dialect.allowEndMarker, "end")

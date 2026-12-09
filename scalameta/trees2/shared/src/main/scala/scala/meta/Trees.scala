@@ -1778,6 +1778,9 @@ object Mod {
     final def kw: String = "into"
   }
 
+  @ast
+  class SoftUnknown(kw: String @nonEmpty) extends Soft
+
 }
 
 @branch
