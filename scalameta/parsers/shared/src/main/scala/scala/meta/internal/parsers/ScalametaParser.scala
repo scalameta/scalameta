@@ -5144,7 +5144,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   val templateStat: PartialFunction[Token, Stat] = {
     case _: KwImport => importStmt()
     case _: KwExport => exportStmt()
-    case _ if isDefIntro(currIndex, isLocal = false) => nonLocalDefOrDcl()
+    case _ if isDefIntro(currIndex) => nonLocalDefOrDcl()
     case t: Unquote => unquote[Stat](t)
     case t: Ellipsis => ellipsis[Stat](t, 1)
     case _ if isAtEndMarker() => endMarker()
@@ -5192,7 +5192,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         if (at[Underscore] || at[Ident] && (getSoftModifier(currIndex, afterMod = true) eq null))
           implicitClosure(BlockStat)
         else localDef(atPos(implicitPos)(Mod.Implicit()))
-      case t if !isNonlocalModifier(t) && isDefIntro(currIndex) => localDef(null)
+      case t if !isNonlocalModifier(t) && isDefIntro(currIndex, isLocal = true) => localDef(null)
       case _ if isAtEndMarker() => endMarker()
       case _ if isIdentOrExprIntro(currToken) =>
         stat(expr(location = BlockStat, allowRepeated = allowRepeated))
