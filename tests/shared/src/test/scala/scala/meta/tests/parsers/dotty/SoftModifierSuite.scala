@@ -2,11 +2,10 @@ package scala.meta.tests.parsers.dotty
 
 import scala.meta.*
 
-class LanguageExtensionsSuite extends BaseDottySuite {
-
-  override protected implicit val dialect: Dialect = dialects.Scala3.withAllowTrackedParameters(true)
+class SoftModifierSuite extends BaseDottySuite {
 
   test("tracked modifier for val param of class") {
+    implicit val dialect: Dialect = dialects.Scala3Future
     val code = """|class Vec(tracked val size: Int)""".stripMargin
     val tree = Defn.Class(
       Nil,
@@ -24,16 +23,19 @@ class LanguageExtensionsSuite extends BaseDottySuite {
   }
 
   test("tracked modifier for non-val param of class") {
+    implicit val dialect: Dialect = dialects.Scala3Future
     val code = """|class Vec(tracked size: Int)""".stripMargin
     runTestError[Stat](code, "tracked")
   }
 
   test("tracked modifier for a def parameter") {
+    implicit val dialect: Dialect = dialects.Scala3Future
     val code = """|def foo(tracked x: Int) = x""".stripMargin
     runTestError[Stat](code, "tracked")
   }
 
   test("tracked modifier for a def") {
+    implicit val dialect: Dialect = dialects.Scala3Future
     val code = """|tracked def foo(x: Int) = x""".stripMargin
     val tree = Defn
       .Def(List(Mod.Tracked()), tname("foo"), Nil, List(List(tparam("x", "Int"))), None, tname("x"))
