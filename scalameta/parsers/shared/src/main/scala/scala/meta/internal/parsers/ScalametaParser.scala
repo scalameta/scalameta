@@ -3774,14 +3774,17 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       case _: KwVar if !dialect.allowUnquotes =>
         markTreeEnd(currIndex)
         atCurPosNext(Mod.VarParam())
-      case t: Ident => t.text match {
+      case t: Ident =>
+        val id = t.text
+        def modUnknown(): Mod.SoftUnknown = atCurPosNext(Mod.SoftUnknown(id))
+        id match {
           case "+" => atCurPosNext(Mod.Covariant())
           case "-" => atCurPosNext(Mod.Contravariant())
-          case "valparam" => if (dialect.allowUnquotes) atCurPosNext(Mod.ValParam()) else fail(t)
-          case "varparam" => if (dialect.allowUnquotes) atCurPosNext(Mod.VarParam()) else fail(t)
-          case text if isAlphaId(t) =>
-            val kwMod = soft.asKwMod(text)
-            if (null eq kwMod) fail(t) else atCurPosNext(kwMod.mod())
+          case "valparam" => if (dialect.allowUnquotes) atCurPosNext(Mod.ValParam()) else modUnknown()
+          case "varparam" => if (dialect.allowUnquotes) atCurPosNext(Mod.VarParam()) else modUnknown()
+          case _ if isAlphaId(t) =>
+            val kwMod = soft.asKwMod(id)
+            if (null eq kwMod) modUnknown() else atCurPosNext(kwMod.mod())
           case _ => fail(t)
         }
       case t => fail(t)
@@ -3845,7 +3848,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
               val kwMod = getSoftParamModifier(currIndex)
               if (null ne kwMod) kwMod.mod() else null
             }
-          else getSoftModifier(currIndex) match {
+          else getSoftModifier(currIndex, afterMod = buf.nonEmpty, inTemplate = !isLocal) match {
             case null => null
             case soft.KwOpen if isLocal => badModifier(t, isLocal = true)
             case kwMod => kwMod.mod()
@@ -3971,7 +3974,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     val numAnnots = mods.length
     modifiersBuf(mods, isParams = true)
     val hasExplicitMods = mods.view.drop(numAnnots).exists {
-      case _: Mod.Quasi | _: Mod.Erased | _: Mod.Inline => false
+      case _: Mod.Quasi | _: Mod.Erased | _: Mod.Inline | _: Mod.SoftUnknown => false
       case m: Mod.Private => m.within.is[Name.Anonymous]
       case m: Mod.Protected => m.within.is[Name.Anonymous]
       case _ => true
@@ -4788,7 +4791,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         // explained here:
         // https://github.com/lampepfl/dotty/blob/675ae0c6440d5527150d650ad45d20fda5e03e69/compiler/src/dotty/tools/dotc/parsing/Parsers.scala#L2581
         case _: RightParen => argss.isEmpty
-        case _: Ident => !ahead(peek[Colon])
+        case t: Ident => !ahead(peek[Colon]) &&
+          !(isAlphaId(t) && isParamModifierRun(peekIndex, nameColonOK = false))
         case _: At => false
         case _ => !isModifier(peekIndex)
       }
@@ -5140,7 +5144,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   val templateStat: PartialFunction[Token, Stat] = {
     case _: KwImport => importStmt()
     case _: KwExport => exportStmt()
-    case _ if isDefIntro(currIndex) => nonLocalDefOrDcl()
+    case _ if isDefIntro(currIndex, inTemplate = true) => nonLocalDefOrDcl()
     case t: Unquote => unquote[Stat](t)
     case t: Ellipsis => ellipsis[Stat](t, 1)
     case _ if isAtEndMarker() => endMarker()
@@ -5168,7 +5172,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       modifiersBuf(buf, isLocal = true)
     }
     if (mods.forall {
-        case _: Mod.Implicit | _: Mod.Lazy | _: Mod.Inline | _: Mod.Infix | _: Mod.Annot => true
+        case _: Mod.Implicit | _: Mod.Lazy | _: Mod.Inline | _: Mod.Infix | _: Mod.Annot |
+            _: Mod.SoftUnknown => true
         case _ => false
       }) defOrDclOrSecondaryCtor(mods)
     else tmplDef(mods)
@@ -5184,7 +5189,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
       case _: KwImplicit =>
         val implicitPos = currIndex
         next()
-        if (at[Underscore] || at[Ident] && (getSoftModifier(currIndex) eq null))
+        if (at[Underscore] || at[Ident] && (getSoftModifier(currIndex, afterMod = true) eq null))
           implicitClosure(BlockStat)
         else localDef(atPos(implicitPos)(Mod.Implicit()))
       case t if !isNonlocalModifier(t) && isDefIntro(currIndex) => localDef(null)

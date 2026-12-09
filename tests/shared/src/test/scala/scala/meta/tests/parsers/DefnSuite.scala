@@ -279,13 +279,13 @@ class DefnSuite extends ParseSuite {
     ))
   }
 
-  test("inline def in a block, scala213")(
-    intercept[parsers.ParseException](blockStat("inline def x = 42")),
-  )
+  test("inline def in a block, scala213")(assertTree(blockStat("inline def x = 42"))(
+    Defn.Def(List(Mod.SoftUnknown("inline")), tname("x"), Nil, Nil, None, int(42)),
+  ))
 
-  test("infix def in a block, scala213")(
-    intercept[parsers.ParseException](blockStat("infix def x = 42")),
-  )
+  test("infix def in a block, scala213")(assertTree(blockStat("infix def x = 42"))(
+    Defn.Def(List(Mod.SoftUnknown("infix")), tname("x"), Nil, Nil, None, int(42)),
+  ))
 
   test("#3210") {
     val code =

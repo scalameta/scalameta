@@ -26,7 +26,7 @@ class ReflectionSuite extends TreeSuiteBase {
     val sym = symbolOf[scala.meta.Tree]
     assert(sym.isRoot)
     val root = sym.asRoot
-    assertEquals((root.allBranches.length, root.allLeafs.length), (79, 497))
+    assertEquals((root.allBranches.length, root.allLeafs.length), (79, 499))
   }
 
   test("branch extractors") {

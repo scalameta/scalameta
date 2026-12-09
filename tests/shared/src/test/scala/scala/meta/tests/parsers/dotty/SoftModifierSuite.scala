@@ -9,92 +9,146 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("unknown name before def") {
     val code = "x def f = 1"
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestAssert[Stat](code)(Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)))
   }
 
   test("two unknown names before def") {
     val code = "x y def f = 1"
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestAssert[Stat](code)(
+      Defn.Def(List(Mod.SoftUnknown("x"), Mod.SoftUnknown("y")), tname("f"), Nil, Nil, None, int(1)),
+    )
   }
 
   test("private, then an unknown name, before def") {
     val code = "private x def f = 1"
-    runTestError[Stat](code, "expected start of definition")
+    runTestAssert[Stat](code)(
+      Defn.Def(List(Mod.Private(anon), Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)),
+    )
   }
 
   test("unknown name, then inline, before def") {
     val code = "x inline def f = 1"
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestAssert[Stat](code)(
+      Defn.Def(List(Mod.SoftUnknown("x"), Mod.Inline()), tname("f"), Nil, Nil, None, int(1)),
+    )
   }
 
   test("unknown name before val") {
     val code = "x val a = 1"
-    runTestError[Stat](code, "`;` expected but `val` found")
+    runTestAssert[Stat](code)(Defn.Val(List(Mod.SoftUnknown("x")), List(patvar("a")), None, int(1)))
   }
 
   test("unknown name before var") {
     val code = "x var a = 1"
-    runTestError[Stat](code, "`;` expected but `var` found")
+    runTestAssert[Stat](code)(
+      Defn.Var(List(Mod.SoftUnknown("x")), List(patvar("a")), None, Some(int(1))),
+    )
   }
 
   test("unknown name before type") {
     val code = "x type T = Int"
-    runTestError[Stat](code, "`;` expected but `type` found")
+    runTestAssert[Stat](code)(Defn.Type(List(Mod.SoftUnknown("x")), pname("T"), Nil, pname("Int")))
   }
 
   test("unknown name before class") {
     val code = "x class A"
-    runTestError[Stat](code, "`;` expected but `class` found")
+    runTestAssert[Stat](code)(
+      Defn.Class(List(Mod.SoftUnknown("x")), pname("A"), Nil, EmptyCtor(), tplNoBody()),
+    )
   }
 
   test("unknown name before trait") {
     val code = "x trait A"
-    runTestError[Stat](code, "`;` expected but `trait` found")
+    runTestAssert[Stat](code)(
+      Defn.Trait(List(Mod.SoftUnknown("x")), pname("A"), Nil, EmptyCtor(), tplNoBody()),
+    )
   }
 
   test("unknown name before object") {
     val code = "x object A"
-    runTestError[Stat](code, "`;` expected but `object` found")
+    runTestAssert[Stat](code)(Defn.Object(List(Mod.SoftUnknown("x")), tname("A"), tplNoBody()))
   }
 
   test("unknown name before case class") {
     val code = "x case class A()"
-    runTestError[Stat](code, "`;` expected but `case` found")
+    runTestAssert[Stat](code)(
+      Defn.Class(List(Mod.SoftUnknown("x"), Mod.Case()), pname("A"), Nil, ctorp(), tplNoBody()),
+    )
   }
 
   test("unknown name before enum") {
     val code = "x enum E { case A }"
-    runTestError[Stat](code, "`;` expected but `enum` found")
+    runTestAssert[Stat](code)(Defn.Enum(
+      List(Mod.SoftUnknown("x")),
+      pname("E"),
+      Nil,
+      EmptyCtor(),
+      tpl(Defn.EnumCase(Nil, tname("A"), Nil, EmptyCtor(), Nil)),
+    ))
   }
 
   test("unknown name before given") {
     val code = "x given A = a"
-    runTestError[Stat](code, "`;` expected but `given` found")
+    runTestAssert[Stat](code)(
+      Defn.GivenAlias(List(Mod.SoftUnknown("x")), anon, Nil, Nil, pname("A"), tname("a")),
+    )
   }
 
   test("unknown name, then opaque, before type") {
     val code = "x opaque type T = Int"
-    runTestError[Stat](code, "`;` expected but `type` found")
+    runTestAssert[Stat](code)(
+      Defn.Type(List(Mod.SoftUnknown("x"), Mod.Opaque()), pname("T"), Nil, pname("Int")),
+    )
   }
 
   test("unknown name before a local def") {
     val code = "{ x def f = 1; f }"
-    runTestError[Stat](code, "`}` expected but `def` found")
+    val layout =
+      """|{
+         |  x def f = 1
+         |  f
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(
+      blk(Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)), tname("f")),
+    )
   }
 
   test("unknown name before def in an object") {
     val code = "object O { x def f = 1 }"
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestAssert[Stat](code)(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1))),
+    ))
   }
 
   test("unknown name before def in an enum body") {
     val code = "enum E { case A; x def f = 1 }"
-    runTestError[Stat](code, "`;` expected but `def` found")
+    val layout =
+      """|enum E {
+         |  case A
+         |  x def f = 1
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Enum(
+      Nil,
+      pname("E"),
+      Nil,
+      EmptyCtor(),
+      tpl(
+        Defn.EnumCase(Nil, tname("A"), Nil, EmptyCtor(), Nil),
+        Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)),
+      ),
+    ))
   }
 
   test("unknown name before def in a package body") {
     val code = "package p { x def f = 1 }"
-    runTestError[Source](code, "illegal start of definition `identifier`")
+    val layout =
+      """|package p
+         |x def f = 1""".stripMargin
+    runTestAssert[Source](code, layout)(Source(List(
+      Pkg(tname("p"), List(Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)))),
+    )))
   }
 
   test("unknown name on its own line before def in a block") {
@@ -109,13 +163,24 @@ class SoftModifierSuite extends BaseDottySuite {
   test("unknown name before a local def, scala213") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "{ x def f = 1; f }"
-    runTestError[Stat](code, "`}` expected but `def` found")
+    val layout =
+      """|{
+         |  x def f = 1
+         |  f
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(
+      blk(Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)), tname("f")),
+    )
   }
 
   test("unknown name before def in an object, scala213") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "object O { x def f = 1 }"
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestAssert[Stat](code)(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1))),
+    ))
   }
 
   test("name, given, name, scala213") {
@@ -127,7 +192,11 @@ class SoftModifierSuite extends BaseDottySuite {
   test("unknown name before def in an object, scala212") {
     implicit val dialect: Dialect = dialects.Scala212
     val code = "object O { x def f = 1 }"
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestAssert[Stat](code)(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1))),
+    ))
   }
 
   test("one-line match with literal patterns") {
@@ -158,17 +227,28 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("inline, then an unknown name, before def") {
     val code = "inline x def f = 1"
-    runTestError[Stat](code, "`inline` must be followed by an `if` or a `match`")
+    runTestAssert[Stat](code)(
+      Defn.Def(List(Mod.Inline(), Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)),
+    )
   }
 
   test("open, then an unknown name, before class") {
     val code = "open x class A"
-    runTestError[Stat](code, "`;` expected but `class` found")
+    runTestAssert[Stat](code)(
+      Defn.Class(List(Mod.Open(), Mod.SoftUnknown("x")), pname("A"), Nil, EmptyCtor(), tplNoBody()),
+    )
   }
 
   test("transparent inline, then an unknown name, before def") {
     val code = "transparent inline x def f = 1"
-    runTestError[Stat](code, "expected start of definition")
+    runTestAssert[Stat](code)(Defn.Def(
+      List(Mod.Transparent(), Mod.Inline(), Mod.SoftUnknown("x")),
+      tname("f"),
+      Nil,
+      Nil,
+      None,
+      int(1),
+    ))
   }
 
   test("inline, a name, then match") {
@@ -184,7 +264,15 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("implicit, then an unknown name, before a local def") {
     val code = "{ implicit x def f = 1; f }"
-    runTestError[Stat](code, "`=>` expected but `def` found")
+    val layout =
+      """|{
+         |  implicit x def f = 1
+         |  f
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(blk(
+      Defn.Def(List(Mod.Implicit(), Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)),
+      tname("f"),
+    ))
   }
 
   test("implicit, a name and an arrow in a block") {
@@ -198,7 +286,15 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("unknown names before a local class and a local type") {
     val code = "{ x class A; x type T = Int }"
-    runTestError[Stat](code, "`}` expected but `class` found")
+    val layout =
+      """|{
+         |  x class A
+         |  x type T = Int
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(blk(
+      Defn.Class(List(Mod.SoftUnknown("x")), pname("A"), Nil, EmptyCtor(), tplNoBody()),
+      Defn.Type(List(Mod.SoftUnknown("x")), pname("T"), Nil, pname("Int")),
+    ))
   }
 
   test("end val and end given at the end of their lines") {
@@ -236,7 +332,11 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("unknown name before def in an extension body") {
     val code = "extension (a: A) x def f = 1"
-    runTestError[Stat](code, "Extension without extension method")
+    runTestAssert[Stat](code)(Defn.ExtensionGroup(
+      Nil,
+      List(List(tparam("a", "A"))),
+      Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)),
+    ))
   }
 
   test("unknown name before defs in an indented extension body") {
@@ -245,12 +345,31 @@ class SoftModifierSuite extends BaseDottySuite {
          |  x def f = 1
          |  def g = 2
          |""".stripMargin
-    runTestError[Stat](code, "`;` expected but `def` found")
+    val layout =
+      """|extension (a: A) {
+         |  x def f = 1
+         |  def g = 2
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.ExtensionGroup(
+      Nil,
+      List(List(tparam("a", "A"))),
+      blk(
+        Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)),
+        Defn.Def(Nil, tname("g"), Nil, Nil, None, int(2)),
+      ),
+    ))
   }
 
   test("annotation, then an unknown name, before def") {
     val code = "@ann x def f = 1"
-    runTestError[Stat](code, "expected start of definition")
+    runTestAssert[Stat](code)(Defn.Def(
+      List(Mod.Annot(init(pname("ann"))), Mod.SoftUnknown("x")),
+      tname("f"),
+      Nil,
+      Nil,
+      None,
+      int(1),
+    ))
   }
 
   test("annotation before def") {
@@ -275,17 +394,29 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("unknown name, then private, before def") {
     val code = "x private def f = 1"
-    runTestError[Stat](code, "`;` expected but `private` found")
+    runTestAssert[Stat](code)(
+      Defn.Def(List(Mod.SoftUnknown("x"), Mod.Private(anon)), tname("f"), Nil, Nil, None, int(1)),
+    )
   }
 
   test("unknown name, then final, before class") {
     val code = "x final class A"
-    runTestError[Stat](code, "`;` expected but `final` found")
+    runTestAssert[Stat](code)(
+      Defn.Class(List(Mod.SoftUnknown("x"), Mod.Final()), pname("A"), Nil, EmptyCtor(), tplNoBody()),
+    )
   }
 
   test("unknown name, then lazy, before a local val") {
     val code = "{ x lazy val a = 1; a }"
-    runTestError[Stat](code, "`}` expected but `lazy` found")
+    val layout =
+      """|{
+         |  x lazy val a = 1
+         |  a
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(blk(
+      Defn.Val(List(Mod.SoftUnknown("x"), Mod.Lazy()), List(patvar("a")), None, int(1)),
+      tname("a"),
+    ))
   }
 
   test("unknown name before def in a given body after with") {
@@ -293,7 +424,15 @@ class SoftModifierSuite extends BaseDottySuite {
       """|given Foo with
          |  x def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestAssert[Stat](code, "given Foo with { x def f = 1 }")(Defn.Given(
+      Nil,
+      anon,
+      None,
+      tpl(
+        List(init(pname("Foo"))),
+        List(Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1))),
+      ),
+    ))
   }
 
   test("unknown name before def in a class body after with") {
@@ -301,7 +440,7 @@ class SoftModifierSuite extends BaseDottySuite {
       """|class C extends A with
          |  x def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestError[Stat](code, "`identifier` expected but `indent` found")
   }
 
   test("def in a class body after with") {
@@ -315,13 +454,23 @@ class SoftModifierSuite extends BaseDottySuite {
   test("unknown name, then lazy, before a local val, scala213") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "{ x lazy val a = 1; a }"
-    runTestError[Stat](code, "`}` expected but `lazy` found")
+    val layout =
+      """|{
+         |  x lazy val a = 1
+         |  a
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(blk(
+      Defn.Val(List(Mod.SoftUnknown("x"), Mod.Lazy()), List(patvar("a")), None, int(1)),
+      tname("a"),
+    ))
   }
 
   test("unknown name before class at the top level, scala213") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "x class A"
-    runTestError[Source](code, "illegal start of definition `identifier`")
+    runTestAssert[Source](code)(Source(
+      List(Defn.Class(List(Mod.SoftUnknown("x")), pname("A"), Nil, EmptyCtor(), tplNoBody())),
+    ))
   }
 
   test("unknown name before class after a class, scala213") {
@@ -330,7 +479,10 @@ class SoftModifierSuite extends BaseDottySuite {
       """|class B
          |x class A
          |""".stripMargin
-    runTestError[Source](code, "illegal start of definition `identifier`")
+    runTestAssert[Source](code)(Source(List(
+      Defn.Class(Nil, pname("B"), Nil, EmptyCtor(), tplNoBody()),
+      Defn.Class(List(Mod.SoftUnknown("x")), pname("A"), Nil, EmptyCtor(), tplNoBody()),
+    )))
   }
 
   test("private and an unknown name, then def on the next line") {
@@ -339,7 +491,11 @@ class SoftModifierSuite extends BaseDottySuite {
          |  private x
          |  def f = 1
          |}""".stripMargin
-    runTestError[Stat](code, "expected start of definition")
+    runTestAssert[Stat](code, "object O { private x def f = 1 }")(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Def(List(Mod.Private(anon), Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1))),
+    ))
   }
 
   test("annotation and an unknown name, then def on the next line") {
@@ -348,7 +504,18 @@ class SoftModifierSuite extends BaseDottySuite {
          |  @ann x
          |  def f = 1
          |}""".stripMargin
-    runTestError[Stat](code, "expected start of definition")
+    runTestAssert[Stat](code, "object O { @ann x def f = 1 }")(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Def(
+        List(Mod.Annot(init(pname("ann"))), Mod.SoftUnknown("x")),
+        tname("f"),
+        Nil,
+        Nil,
+        None,
+        int(1),
+      )),
+    ))
   }
 
   test("number and a name at a line end, then an unknown name before def") {
@@ -357,12 +524,35 @@ class SoftModifierSuite extends BaseDottySuite {
          |  val d = 5 seconds
          |  x def f = 1
          |}""".stripMargin
-    runTestError[Stat](code, "`}` expected but `def` found")
+    val layout =
+      """|{
+         |  val d = 5 seconds
+         |
+         |  x def f = 1
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(blk(
+      Defn.Val(Nil, List(patvar("d")), None, tpostfix(int(5), "seconds")),
+      Defn.Def(List(Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1)),
+    ))
   }
 
   test("unknown name before an enum case") {
     val code = "enum E { case A; x case B }"
-    runTestError[Stat](code, "`;` expected but `case` found")
+    val layout =
+      """|enum E {
+         |  case A
+         |  x case B
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Enum(
+      Nil,
+      pname("E"),
+      Nil,
+      EmptyCtor(),
+      tpl(
+        Defn.EnumCase(Nil, tname("A"), Nil, EmptyCtor(), Nil),
+        Defn.EnumCase(List(Mod.SoftUnknown("x")), tname("B"), Nil, EmptyCtor(), Nil),
+      ),
+    ))
   }
 
   test("one-line match with name patterns") {
@@ -425,19 +615,31 @@ class SoftModifierSuite extends BaseDottySuite {
          |  inline x
          |  def f = 1
          |}""".stripMargin
-    runTestError[Stat](code, "`inline` must be followed by an `if` or a `match`")
+    runTestAssert[Stat](code, "object O { inline x def f = 1 }")(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Def(List(Mod.Inline(), Mod.SoftUnknown("x")), tname("f"), Nil, Nil, None, int(1))),
+    ))
   }
 
   test("inline before def, scala213") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "object O { inline def f = 1 }"
-    runTestError[Stat](code, "`;` expected but `def` found")
+    runTestAssert[Stat](code)(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Def(List(Mod.SoftUnknown("inline")), tname("f"), Nil, Nil, None, int(1))),
+    ))
   }
 
   test("open before class, scala213") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "object O { open class A }"
-    runTestError[Stat](code, "`;` expected but `class` found")
+    runTestAssert[Stat](code)(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Class(List(Mod.SoftUnknown("open")), pname("A"), Nil, EmptyCtor(), tplNoBody())),
+    ))
   }
 
   test("number and a name at a line end, then an unknown name, then def on the next line") {
@@ -538,37 +740,81 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("unknown name before a def parameter") {
     val code = "def f(x a: A) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam(List(Mod.SoftUnknown("x")), "a", "A"))),
+      None,
+      int(1),
+    ))
   }
 
   test("unknown name before a later def parameter") {
     val code = "def f(a: A, x b: B) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("a", "A"), tparam(List(Mod.SoftUnknown("x")), "b", "B"))),
+      None,
+      int(1),
+    ))
   }
 
   test("unknown name before a using parameter") {
     val code = "def f(using x a: A) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam(List(Mod.Using(), Mod.SoftUnknown("x")), "a", "A"))),
+      None,
+      int(1),
+    ))
   }
 
   test("unknown name before a val class parameter") {
     val code = "class C(x val a: A)"
-    runTestError[Stat](code, "`)` expected but `val` found")
+    runTestAssert[Stat](code)(Defn.Class(
+      Nil,
+      pname("C"),
+      Nil,
+      ctorp(tparam(List(Mod.SoftUnknown("x"), Mod.ValParam()), "a", "A")),
+      tplNoBody(),
+    ))
   }
 
   test("unknown name before a class parameter") {
     val code = "class C(x a: A)"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(
+      Defn
+        .Class(Nil, pname("C"), Nil, ctorp(tparam(List(Mod.SoftUnknown("x")), "a", "A")), tplNoBody()),
+    )
   }
 
   test("annotation, then an unknown name, before a def parameter") {
     val code = "def f(@ann x a: A) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam(List(Mod.Annot(init(pname("ann"))), Mod.SoftUnknown("x")), "a", "A"))),
+      None,
+      int(1),
+    ))
   }
 
   test("implicit, then an unknown name, before a def parameter") {
     val code = "def f(implicit x a: A) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam(List(Mod.Implicit(), Mod.SoftUnknown("x")), "a", "A"))),
+      None,
+      int(1),
+    ))
   }
 
   test("using, then three names in a parameter clause") {
@@ -579,12 +825,23 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("unknown name before a using parameter of a given") {
     val code = "given foo(using x a: A): B = b"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.GivenAlias(
+      Nil,
+      tname("foo"),
+      Nil,
+      List(List(tparam(List(Mod.Using(), Mod.SoftUnknown("x")), "a", "A"))),
+      pname("B"),
+      tname("b"),
+    ))
   }
 
   test("unknown name before an extension parameter") {
     val code = "extension (x a: A) def g = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.ExtensionGroup(
+      Nil,
+      List(List(tparam(List(Mod.SoftUnknown("x")), "a", "A"))),
+      Defn.Def(Nil, tname("g"), Nil, Nil, None, int(1)),
+    ))
   }
 
   test("two def parameters") {
@@ -595,24 +852,45 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("unknown name before a parameter of a given with an arrow") {
     val code = "given (x a: A) => B = b"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.GivenAlias(
+      Nil,
+      anon,
+      Nil,
+      List(List(tparam(List(Mod.SoftUnknown("x")), "a", "A"))),
+      pname("B"),
+      tname("b"),
+    ))
   }
 
   test("private, then an unknown name, before a val class parameter") {
     val code = "class C(private x val a: A)"
-    runTestError[Stat](code, "`val` expected but `identifier` found")
+    runTestAssert[Stat](code)(Defn.Class(
+      Nil,
+      pname("C"),
+      Nil,
+      ctorp(tparam(List(Mod.Private(anon), Mod.SoftUnknown("x"), Mod.ValParam()), "a", "A")),
+      tplNoBody(),
+    ))
   }
 
   test("unknown name before a def parameter, scala213") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "def f(x a: A) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam(List(Mod.SoftUnknown("x")), "a", "A"))),
+      None,
+      int(1),
+    ))
   }
 
   test("using before a def parameter, scala213") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "def f(using a: A) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    val param = tparam(List(Mod.SoftUnknown("using")), "a", "A")
+    runTestAssert[Stat](code)(Defn.Def(Nil, tname("f"), Nil, List(List(param)), None, int(1)))
   }
 
   test("annotated def parameter") {
@@ -623,22 +901,50 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("unknown name, then private, before a val class parameter") {
     val code = "class C(x private val a: A)"
-    runTestError[Stat](code, "`)` expected but `private` found")
+    runTestAssert[Stat](code)(Defn.Class(
+      Nil,
+      pname("C"),
+      Nil,
+      ctorp(tparam(List(Mod.SoftUnknown("x"), Mod.Private(anon), Mod.ValParam()), "a", "A")),
+      tplNoBody(),
+    ))
   }
 
   test("inline, then an unknown name, before a def parameter") {
     val code = "def f(inline x a: A) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam(List(Mod.Inline(), Mod.SoftUnknown("x")), "a", "A"))),
+      None,
+      int(1),
+    ))
   }
 
   test("unknown name, then erased, before a def parameter") {
     val code = "def f(x erased a: A) = 1"
-    runTestError[Stat](code, "`)` expected but `:` found")
+    runTestAssert[Stat](code)(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam(List(Mod.SoftUnknown("x"), Mod.Erased()), "a", "A"))),
+      None,
+      int(1),
+    ))
   }
 
   test("constructor annotation, then an unknown name before a val parameter") {
     val code = "class C @ann (x val a: A)"
-    runTestError[Stat](code, "`)` expected but `val` found")
+    runTestAssert[Stat](code)(Defn.Class(
+      Nil,
+      pname("C"),
+      Nil,
+      ctorp(
+        Mod.Annot(init(pname("ann"))),
+      )(tparam(List(Mod.SoftUnknown("x"), Mod.ValParam()), "a", "A")),
+      tplNoBody(),
+    ))
   }
 
   test("constructor annotation, then parens holding two names and a type") {
@@ -652,22 +958,41 @@ class SoftModifierSuite extends BaseDottySuite {
   test("constructor annotation, then tracked before a val parameter, scala3future") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "class C @ann (tracked val a: A)"
-    runTestError[Stat](code, "`)` expected but `val` found")
+    runTestAssert[Stat](code)(Defn.Class(
+      Nil,
+      pname("C"),
+      Nil,
+      ctorp(Mod.Annot(init(pname("ann"))))(tparam(List(Mod.Tracked(), Mod.ValParam()), "a", "A")),
+      tplNoBody(),
+    ))
   }
 
   test("unknown name before a backquoted def parameter") {
     val code = "def f(x `a`: A) = 1"
-    runTestError[Stat](code, "`identifier` expected but `:` found")
+    runTestAssert[Stat](code, "def f(x a: A) = 1")(Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam(List(Mod.SoftUnknown("x")), "a", "A"))),
+      None,
+      int(1),
+    ))
   }
 
   test("tracked before a val class parameter") {
     val code = "class C(tracked val a: A)"
-    runTestError[Stat](code, "`)` expected but `val` found")
+    runTestAssert[Stat](code)(Defn.Class(
+      Nil,
+      pname("C"),
+      Nil,
+      ctorp(tparam(List(Mod.SoftUnknown("tracked"), Mod.ValParam()), "a", "A")),
+      tplNoBody(),
+    ))
   }
 
   test("unknown name in the modifier entry point") {
     val code = "x"
-    runTestError[Mod](code, "modifier expected but identifier found")
+    runTestAssert[Mod](code)(Mod.SoftUnknown("x"))
   }
 
   test("opaque in the modifier entry point, scala3future") {
@@ -683,7 +1008,7 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("valparam in the modifier entry point") {
     val code = "valparam"
-    runTestError[Mod](code, "modifier expected but identifier found")
+    runTestAssert[Mod](code)(Mod.SoftUnknown("valparam"))
   }
 
   test("into in the modifier entry point, scala3future") {

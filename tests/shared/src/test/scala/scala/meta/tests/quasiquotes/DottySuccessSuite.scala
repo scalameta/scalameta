@@ -679,6 +679,16 @@ $unquoted */ def g = 1""",
     assertTree(s"{\n$printed\n}".parse[Term].get)(blk(Term.Apply(f, Term.ArgClause(List(tname("x"))))))
   }
 
+  test("unknown soft modifier quasiquotes") {
+    @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
+    val dialect: Dialect = null
+    import dialects.Scala3
+    val x = Mod.SoftUnknown("x")
+    assertTree(q"x def f = 1")(Defn.Def(List(x), tname("f"), Nil, Nil, None, int(1)))
+    assertTree(param"x a: A")(tparam(List(x), "a", "A"))
+    assertTree(mod"x")(x)
+  }
+
   test("soft modifier quasiquotes, scala3future") {
     @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
     val dialect: Dialect = null
