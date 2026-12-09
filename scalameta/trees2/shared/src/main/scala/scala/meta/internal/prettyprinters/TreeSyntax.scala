@@ -88,11 +88,13 @@ object TreeSyntax {
       .nnHas(c => c.hasNewlinesAfter || c.hasNewlines) && sameInParens(t)
 
     private def pAfterColon(og: TreeSyntacticGroup, t: Tree, okParens: Boolean) = {
-      val force = okParens &&
-        (t match {
-          case _: Type.ByNameType | _: Type.Repeated => false // does not take parens
-          case _ => ownBegComments(t).nnHas(_.hasNewlines)
-        })
+      val force = t match {
+        case _ if !okParens => false
+        case _: Type.ByNameType | _: Type.Repeated => false // does not take parens
+        case _ =>
+          val begComments = ownBegComments(t)
+          (begComments ne null) && begComments.hasNewlines
+      }
       p(og, t, force = force)
     }
 
