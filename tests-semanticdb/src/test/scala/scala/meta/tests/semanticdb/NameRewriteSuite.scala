@@ -1583,6 +1583,150 @@ class NameRewriteSuite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  synthetics(
+    "an s interpolation",
+    """|package n6a
+       |object O { val x = 1; def a = s"a $x" }
+       |""".stripMargin,
+    """|[1:30..1:30):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "a raw interpolation",
+    """|package n6b
+       |object O { val x = 1; def b = raw"\n$x" }
+       |""".stripMargin,
+    """|[1:30..1:30):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "an f interpolation",
+    """|package n6c
+       |object O { val x = 1; def c = f"$x" }
+       |""".stripMargin,
+    """|[1:30..1:30):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |[1:30..1:35): f"$x" => *[Any]
+       |  Any => scala/Any#
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "an interpolator of an implicit class",
+    """|package n6d
+       |object O { val x = 1; implicit class Ctx(sc: StringContext) { def my(args: Any*) = 1 }; def d = my"a $x" }
+       |""".stripMargin,
+    """|[1:96..1:96):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |[1:96..1:104): my"a $x" => Ctx(*)
+       |  Ctx => n6d/O.Ctx().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "an interpolation inside an interpolation",
+    """|package n6e
+       |object O { val x = 1; def i = s"${s"$x"}" }
+       |""".stripMargin,
+    """|[1:30..1:30):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |[1:34..1:34):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "an interpolation without arguments",
+    """|package n6f
+       |object O { def h = s"abc" }
+       |""".stripMargin,
+    """|[1:19..1:19):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |""".stripMargin,
+  )
+
+  if (ScalaVersion.is213) synthetics(
+    "an interpolation in a pattern",
+    """|package n6g
+       |object O { def k(o: Any) = o match { case s"a$y" => y; case _ => "" } }
+       |""".stripMargin,
+    """|[1:42..1:42):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |[1:42..1:48): s"a$y" => *.unapplySeq
+       |  unapplySeq => scala/StringContext#s.unapplySeq().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "a symbol literal",
+    """|package n6h
+       |object O { def s = 'foo }
+       |""".stripMargin,
+    """|[1:19..1:19):  => *.apply
+       |  apply => scala/Symbol.apply().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "a written StringContext",
+    """|package n6i
+       |object O { val x = 1; def g = StringContext("a", "").s(x) }
+       |""".stripMargin,
+    """|[1:30..1:43): StringContext => *.apply
+       |  apply => scala/StringContext.apply().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "a written Symbol",
+    """|package n6j
+       |object O { def t = Symbol("x") }
+       |""".stripMargin,
+    """|[1:19..1:25): Symbol => *.apply
+       |  apply => scala/Symbol.apply().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "a tuple literal",
+    """|package n6k
+       |object O { def b = (1, 2) }
+       |""".stripMargin,
+    "",
+  )
+
+  synthetics(
+    "an interpolator that is an object with an apply",
+    """|package n6l
+       |object O { val x = 1; implicit class Ctx(sc: StringContext) { object my { def apply(args: Any*) = 1 } }; def d = my"a $x" }
+       |""".stripMargin,
+    """|[1:113..1:113):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |[1:113..1:121): my"a $x" => *.apply
+       |  apply => n6l/O.Ctx#my.apply().
+       |[1:113..1:121): my"a $x" => Ctx(*)
+       |  Ctx => n6l/O.Ctx().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "an interpolator of an implicit class in a pattern",
+    """|package n6m
+       |object O { implicit class R(sc: StringContext) { object my { def unapplySeq(s: String): Option[Seq[String]] = None } }; def k(o: String) = o match { case my"a$y" => y; case _ => "" } }
+       |""".stripMargin,
+    """|[1:154..1:154):  => *.apply
+       |  apply => scala/StringContext.apply().
+       |[1:154..1:161): my"a$y" => *.unapplySeq
+       |  unapplySeq => n6m/O.R#my.unapplySeq().
+       |[1:154..1:161): my"a$y" => R(*)
+       |  R => n6m/O.R().
+       |""".stripMargin,
+  )
+
   occurrences(
     "references through renamed imports",
     """|object n7a { def b = 1; class B; object O; type T = Int; case class K(i: Int); var v = 1 }
