@@ -93,7 +93,7 @@ class ExportImportSuite extends BaseDottySuite {
       List(Mod.Case()),
       pname("A"),
       Nil,
-      ctorp(Nil),
+      ctorp(),
       tpl(Export(List(Importer(Term.This(Name("A")), List(Importee.Name(Name("value"))))))),
     )
     runTestAssert[Stat](code, layout)(tree)

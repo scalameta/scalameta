@@ -82,7 +82,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
   }
 
   object EmptyCtor {
-    def apply() = Ctor.Primary(Nil, anon, Seq.empty[Term.ParamClause])
+    def apply(mods: List[Mod] = Nil) = Ctor.Primary(mods, anon, Seq.empty[Term.ParamClause])
 
     def unapply(tree: Tree): Boolean = tree match {
       case Ctor.Primary(Nil, Name.Anonymous(), Nil) => true
@@ -105,10 +105,14 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
   final val phName = meta.Name.Placeholder()
   final val ctor = EmptyCtor()
   final def ctorp(lp: Term.Param*): Ctor.Primary = ctorp(lp.toList)
-  final def ctorp(lp: List[Term.Param], lps: List[Term.Param]*): Ctor.Primary = Ctor
-    .Primary(Nil, anon, lp :: lps.toList)
-  final def ctorp(mod: Mod.ParamsType, lp: Term.Param*): Ctor.Primary = Ctor
-    .Primary(Nil, anon, Term.ParamClause(lp.toList, Option(mod)) :: Nil)
+  final def ctorp(mod: Mod, mods: Mod*)(lp: Term.Param*): Ctor.Primary =
+    ctorp(mod :: mods.toList, lp.toList)
+  final def ctorp(lp: List[Term.Param], lps: List[Term.Param]*): Ctor.Primary = ctorp(Nil, lp, lps*)
+  final def ctorp(mods: List[Mod], lp: List[Term.Param], lps: List[Term.Param]*): Ctor.Primary =
+    Ctor.Primary(mods, anon, lp :: lps.toList)
+  final def ctorp(mod: Mod.ParamsType, lp: Term.Param*): Ctor.Primary = ctorp(Nil, mod, lp*)
+  final def ctorp(mods: List[Mod], mod: Mod.ParamsType, lp: Term.Param*): Ctor.Primary = Ctor
+    .Primary(mods, anon, Term.ParamClause(lp.toList, Option(mod)) :: Nil)
   final val slf = meta.Self(anon, None)
   final def self(name: meta.Name, tpe: Option[Type] = None): meta.Self = meta.Self(name, tpe)
   final def self(name: meta.Name, tpe: Type): meta.Self = self(name, Option(tpe))

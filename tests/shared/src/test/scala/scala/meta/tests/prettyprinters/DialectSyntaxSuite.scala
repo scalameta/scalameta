@@ -184,13 +184,8 @@ class DialectSyntaxSuite extends TreeSuiteBase {
 
   test("trait parameters require allowTraitParameters") {
     // the guard fires on ctor MODS, not on the params themselves
-    def tree(mods: List[Mod]) = Defn.Trait(
-      Nil,
-      pname("A"),
-      noPpc,
-      Ctor.Primary(mods, anon, List(tpc(tparam("a", pname("Int"))))),
-      tplNoBody(),
-    )
+    def tree(mods: List[Mod]) = Defn
+      .Trait(Nil, pname("A"), noPpc, ctorp(mods, List(tparam("a", pname("Int")))), tplNoBody())
     val treeWithMods = tree(List(Mod.Private(anon)))
     val e = intercept[UnsupportedOperationException](treeWithMods.reprint(dialects.Scala213))
     assert(e.getMessage.contains("doesn't support trait parameters"))

@@ -1489,7 +1489,7 @@ class SuccessSuite extends TreeSuiteBase {
       List(Mod.Private(anon), Mod.Final()),
       pname("Q"),
       List(pparam("T"), pparam("W")),
-      Ctor.Primary(List(Mod.Protected(anon)), anon, List(List(tparam("x", "X"), tparam("x", "Y")))),
+      ctorp(Mod.Protected(anon))(tparam("x", "X"), tparam("x", "Y")),
       tpl(List(init("F")), List(Defn.Def(Nil, tname("m"), Nil, Nil, None, int(42)))),
     ))
   }
@@ -1639,7 +1639,7 @@ class SuccessSuite extends TreeSuiteBase {
     val mods = List(mod"private")
     val paramss = List(List(param"x: X", param"x: Y"))
     assertTree(q"..$mods def this(...$paramss)")(
-      Ctor.Primary(List(Mod.Private(anon)), anon, List(List(tparam("x", "X"), tparam("x", "Y")))),
+      ctorp(Mod.Private(anon))(tparam("x", "X"), tparam("x", "Y")),
     )
   }
 

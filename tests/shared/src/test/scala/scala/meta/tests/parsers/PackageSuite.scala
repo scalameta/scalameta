@@ -110,7 +110,7 @@ class PackageSuite extends ParseSuite {
       tname("foo"),
       List(
         Import(List(Importer(tname("bar"), List(Importee.Name(Name("baz")))))),
-        Defn.Class(Nil, pname("Qux"), Nil, ctorp(Nil), tplNoBody()),
+        Defn.Class(Nil, pname("Qux"), Nil, ctorp(), tplNoBody()),
       ),
     )))
     runTestAssert[Source](code, layout)(tree)
