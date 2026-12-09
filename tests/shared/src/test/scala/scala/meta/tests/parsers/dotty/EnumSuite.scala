@@ -64,6 +64,10 @@ class EnumSuite extends BaseDottySuite {
     Defn.Enum(Nil, pname("C"), Nil, ctor, tpl(List(init("T"), init("R")), List(RGCase))),
   ))
 
+  test("enum-case-as-stat")(
+    runTestAssert[Stat]("case R")(Defn.EnumCase(Nil, tname("R"), Nil, EmptyCtor(), Nil)),
+  )
+
   test("enum-generics")(runTestAssert[Stat]("enum C[X, Y] { case R, G }")(
     Defn.Enum(Nil, pname("C"), List(pparam("X"), pparam("Y")), ctor, tpl(RGCase)),
   ))
