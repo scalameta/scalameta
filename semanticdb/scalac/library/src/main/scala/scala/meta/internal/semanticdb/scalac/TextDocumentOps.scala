@@ -2770,14 +2770,22 @@ trait TextDocumentOps {
           def resPos(pos: s.Range) = res(pos.toSemanticOriginal, pos)
           val qual = gt.qualifier
           if (isSyntheticForName(gt) && isAdded(gt)) res(cachedForOrOrig(qual), srange(qual))
-          else if (isSyntheticOtherName(gt) && isAdded(gt)) resPos(srange(qual))
-          else if (gt.pos.isTransparent && !qual.pos.isRange && isOpAssignCall(gt)) // a(i) += v
+          else if (isSyntheticOtherName(gt) && isAdded(gt)) {
+            val qpos = posOf(qual)
+            // skip if `apply` is not in the code but generated for a literal such as `s"..."` or `'x`
+            if (qpos.isRange || !isLiteralAt(qpos.pointOrElse(-1))) resPos(srange(qpos)) else null
+          } else if (gt.pos.isTransparent && !qual.pos.isRange && isOpAssignCall(gt)) // a(i) += v
             resPos(srange(gt)) // `a`'s range is moved to `a.update` instead
           else if (isOtherName(gt.name) && gt.pos.isRange) {
             val wpos = MyDocumentTraverser.movedQualifierPos(qual)
             // a written name follows its qualifier; an added select ends with the qualifier
             if (wpos.isRange && wpos.end == gt.pos.end) resPos(srange(wpos)) else null
           } else null
+        }
+
+        private def isLiteralAt(offset: Int): Boolean = null ne mstartOf[m.Tree](offset) {
+          case t @ (_: m.Lit | _: m.Term.Interpolate | _: m.Pat.Interpolate) => t
+          case _ => null
         }
 
         /** whether scalac adds the call `gt`: `update`, or an unwritten `apply` */

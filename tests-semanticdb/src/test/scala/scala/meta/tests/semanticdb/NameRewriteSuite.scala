@@ -1468,18 +1468,14 @@ class NameRewriteSuite extends SemanticdbSuite {
   checkSection(
     "selections on a Dynamic in other expressions: synthetics",
     dynamicInExpressions,
-    """|[11:2..11:2):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |[12:7..12:12): d.foo => Text.generate[n5u](*)
+    """|[12:7..12:12): d.foo => Text.generate[n5u](*)
        |  Text => sourcecode/Text.
        |  generate => sourcecode/TextMacros#generate().
        |  n5u => _empty_/n5u#
        |""".stripMargin,
     "Synthetics",
     ScalaVersion.Scala212 ->
-      """|[11:2..11:2):  => *.apply
-         |  apply => scala/StringContext.apply().
-         |[12:7..12:8): d => Text.generate[n5u](*)
+      """|[12:7..12:8): d => Text.generate[n5u](*)
          |  Text => sourcecode/Text.
          |  generate => sourcecode/TextMacros#generate().
          |  n5u => _empty_/n5u#
@@ -1588,9 +1584,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6a
        |object O { val x = 1; def a = s"a $x" }
        |""".stripMargin,
-    """|[1:30..1:30):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |""".stripMargin,
+    "",
   )
 
   synthetics(
@@ -1598,9 +1592,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6b
        |object O { val x = 1; def b = raw"\n$x" }
        |""".stripMargin,
-    """|[1:30..1:30):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |""".stripMargin,
+    "",
   )
 
   synthetics(
@@ -1608,9 +1600,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6c
        |object O { val x = 1; def c = f"$x" }
        |""".stripMargin,
-    """|[1:30..1:30):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |[1:30..1:35): f"$x" => *[Any]
+    """|[1:30..1:35): f"$x" => *[Any]
        |  Any => scala/Any#
        |""".stripMargin,
   )
@@ -1620,9 +1610,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6d
        |object O { val x = 1; implicit class Ctx(sc: StringContext) { def my(args: Any*) = 1 }; def d = my"a $x" }
        |""".stripMargin,
-    """|[1:96..1:96):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |[1:96..1:104): my"a $x" => Ctx(*)
+    """|[1:96..1:104): my"a $x" => Ctx(*)
        |  Ctx => n6d/O.Ctx().
        |""".stripMargin,
   )
@@ -1632,11 +1620,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6e
        |object O { val x = 1; def i = s"${s"$x"}" }
        |""".stripMargin,
-    """|[1:30..1:30):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |[1:34..1:34):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |""".stripMargin,
+    "",
   )
 
   synthetics(
@@ -1644,9 +1628,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6f
        |object O { def h = s"abc" }
        |""".stripMargin,
-    """|[1:19..1:19):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |""".stripMargin,
+    "",
   )
 
   if (ScalaVersion.is213) synthetics(
@@ -1654,9 +1636,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6g
        |object O { def k(o: Any) = o match { case s"a$y" => y; case _ => "" } }
        |""".stripMargin,
-    """|[1:42..1:42):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |[1:42..1:48): s"a$y" => *.unapplySeq
+    """|[1:42..1:48): s"a$y" => *.unapplySeq
        |  unapplySeq => scala/StringContext#s.unapplySeq().
        |""".stripMargin,
   )
@@ -1666,9 +1646,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6h
        |object O { def s = 'foo }
        |""".stripMargin,
-    """|[1:19..1:19):  => *.apply
-       |  apply => scala/Symbol.apply().
-       |""".stripMargin,
+    "",
   )
 
   synthetics(
@@ -1704,9 +1682,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6l
        |object O { val x = 1; implicit class Ctx(sc: StringContext) { object my { def apply(args: Any*) = 1 } }; def d = my"a $x" }
        |""".stripMargin,
-    """|[1:113..1:113):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |[1:113..1:121): my"a $x" => *.apply
+    """|[1:113..1:121): my"a $x" => *.apply
        |  apply => n6l/O.Ctx#my.apply().
        |[1:113..1:121): my"a $x" => Ctx(*)
        |  Ctx => n6l/O.Ctx().
@@ -1718,9 +1694,7 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|package n6m
        |object O { implicit class R(sc: StringContext) { object my { def unapplySeq(s: String): Option[Seq[String]] = None } }; def k(o: String) = o match { case my"a$y" => y; case _ => "" } }
        |""".stripMargin,
-    """|[1:154..1:154):  => *.apply
-       |  apply => scala/StringContext.apply().
-       |[1:154..1:161): my"a$y" => *.unapplySeq
+    """|[1:154..1:161): my"a$y" => *.unapplySeq
        |  unapplySeq => n6m/O.R#my.unapplySeq().
        |[1:154..1:161): my"a$y" => R(*)
        |  R => n6m/O.R().
