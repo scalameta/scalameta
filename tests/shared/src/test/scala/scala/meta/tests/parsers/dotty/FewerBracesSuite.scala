@@ -489,12 +489,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |  foo :
          |  bar
          |""".stripMargin
-    runTestError[Stat](
-      code,
-      """|<input>:2: error: expected fewer-braces method body
-         |  foo :
-         |      ^""".stripMargin,
-    )
+    val layout = "object a { foo: bar }"
+    val tree = Defn.Object(Nil, tname("a"), tpl(Term.Ascribe(tname("foo"), pname("bar"))))
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("#3164 empty argument 3")(
@@ -28294,7 +28291,22 @@ class FewerBracesSuite extends BaseDottySuite {
          |    Int => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `indent` found")
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(
+          Pat.Typed(patvar("e"), pname("Int").toBuilder.begComment(Seq("// c")).result()),
+          None,
+          tname("e"),
+        ),
+      ),
+    )
+    runTestAssert[Stat](code)(tree)
   }
 
   test(
@@ -28306,7 +28318,28 @@ class FewerBracesSuite extends BaseDottySuite {
          |  Int => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case e: // c
+         |    Int => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(
+          Pat.Typed(patvar("e"), pname("Int").toBuilder.begComment(Seq("// c")).result()),
+          None,
+          tname("e"),
+        ),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern: a colon at the end of the line, the type on a deeper line") {
@@ -28316,7 +28349,20 @@ class FewerBracesSuite extends BaseDottySuite {
          |    Int => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `indent` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case e: Int => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(tname("x"), Case(Pat.Typed(patvar("e"), pname("Int")), None, tname("e"))),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern: a colon and a block comment that ends on the next line at column 0") {
@@ -28326,7 +28372,28 @@ class FewerBracesSuite extends BaseDottySuite {
          |*/ Int => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case e: ( /* c
+         |*/ Int) => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(
+          Pat.Typed(patvar("e"), pname("Int").toBuilder.begComment(Seq("/* c\n*/")).result()),
+          None,
+          tname("e"),
+        ),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern: a colon and a comment at the end of the line, a block comment and the type at column 0") {
@@ -28336,7 +28403,28 @@ class FewerBracesSuite extends BaseDottySuite {
          |/* b */ Int => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case e: // a
+         |    /* b */ Int => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(
+          Pat.Typed(patvar("e"), pname("Int").toBuilder.begComment(Seq("// a", "/* b */")).result()),
+          None,
+          tname("e"),
+        ),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern: a colon at the end of the line, a block comment and the type at column 0") {
@@ -28346,7 +28434,31 @@ class FewerBracesSuite extends BaseDottySuite {
          |/* c */ Int => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case e:
+         |    /* c */ Int => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(
+          Pat.Typed(
+            patvar("e"),
+            pname("Int").toBuilder.begComment(detachedComments("/* c */")).result(),
+          ),
+          None,
+          tname("e"),
+        ),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test(
@@ -28357,7 +28469,20 @@ class FewerBracesSuite extends BaseDottySuite {
          |  case e:
          |    Int => e
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `indent` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case e: Int => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(tname("x"), Case(Pat.Typed(patvar("e"), pname("Int")), None, tname("e"))),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern in a catch case: a colon at the end of the line, the type on a deeper line") {
@@ -28367,7 +28492,23 @@ class FewerBracesSuite extends BaseDottySuite {
          |    Exception => 1
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `indent` found")
+    val layout =
+      """|def f = try g() catch {
+         |  case e: Exception => 1
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      None,
+      Term.Try(
+        tapply(tname("g")),
+        Some(Term.CasesBlock(List(Case(Pat.Typed(patvar("e"), pname("Exception")), None, lit(1))))),
+        None,
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test(
@@ -28379,7 +28520,18 @@ class FewerBracesSuite extends BaseDottySuite {
          |    Int => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `indent` found")
+    val layout =
+      """|val f: PartialFunction[Any, Int] = {
+         |  case e: Int => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Val(
+      Nil,
+      List(patvar("f")),
+      Some(papply("PartialFunction", "Any", "Int")),
+      Term.PartialFunction(List(Case(Pat.Typed(patvar("e"), pname("Int")), None, tname("e")))),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern in an extractor: a colon at the end of the line, the type on a deeper line") {
@@ -28389,7 +28541,23 @@ class FewerBracesSuite extends BaseDottySuite {
          |    Int) => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `indent` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case Some(e: Int) => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(Pat.Extract(tname("Some"), List(Pat.Typed(patvar("e"), pname("Int")))), None, tname("e")),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern in an extractor: a colon and a comment at the end of the line, the type at the column of `case`") {
@@ -28399,7 +28567,33 @@ class FewerBracesSuite extends BaseDottySuite {
          |  Int) => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case Some(
+         |    e: // c
+         |      Int
+         |  ) => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(
+          Pat.Extract(
+            tname("Some"),
+            List(Pat.Typed(patvar("e"), pname("Int").toBuilder.begComment(Seq("// c")).result())),
+          ),
+          None,
+          tname("e"),
+        ),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern in a tuple: a colon at the end of the line, the type on a deeper line") {
@@ -28409,7 +28603,23 @@ class FewerBracesSuite extends BaseDottySuite {
          |    Int) => e
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `indent` found")
+    val layout =
+      """|def f(x: Any) = x match {
+         |  case (a, e: Int) => e
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(Pat.Tuple(List(patvar("a"), Pat.Typed(patvar("e"), pname("Int")))), None, tname("e")),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("typed pattern: a wildcard, a colon and a comment at the end of the line, the type on a deeper line") {
@@ -28467,27 +28677,18 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|trait A {
-         |  s {
-         |    // c
-         |    B => {
-         |      def f = 1
-         |    }
-         |  }
-         |}
+      """|trait A { s: ( // c
+         |  B) => def f = 1 }
          |""".stripMargin
     val tree = Defn.Trait(
       Nil,
       pname("A"),
       Nil,
       ctor,
-      tpl(tapply(
-        tname("s"),
-        blk(
-          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
-            .begComment(Seq("// c")).result(),
-        ),
-      )),
+      tpl(
+        self("s", pname("B").toBuilder.begComment(Seq("// c")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
     )
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -28500,27 +28701,18 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|trait A {
-         |  this {
-         |    // c
-         |    B => {
-         |      def f = 1
-         |    }
-         |  }
-         |}
+      """|trait A { this: ( // c
+         |  B) => def f = 1 }
          |""".stripMargin
     val tree = Defn.Trait(
       Nil,
       pname("A"),
       Nil,
       ctor,
-      tpl(tapply(
-        Term.This(anon),
-        blk(
-          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
-            .begComment(Seq("// c")).result(),
-        ),
-      )),
+      tpl(
+        self(Name.This(), pname("B").toBuilder.begComment(Seq("// c")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
     )
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -28533,7 +28725,21 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = 1
          |}
          |""".stripMargin
-    runTestError[Stat](code, "expected fewer-braces method body")
+    val layout =
+      """|trait A { s: ( // c
+         |  B) => def f = 1 }
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(
+        self("s", pname("B").toBuilder.begComment(Seq("// c")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("self type: a name, a colon and a block comment that ends on the next line at column 0") {
@@ -28544,27 +28750,18 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|trait A {
-         |  s {
-         |    /* c
-         |*/ B => {
-         |      def f = 1
-         |    }
-         |  }
-         |}
+      """|trait A { s: ( /* c
+         |*/ B) => def f = 1 }
          |""".stripMargin
     val tree = Defn.Trait(
       Nil,
       pname("A"),
       Nil,
       ctor,
-      tpl(tapply(
-        tname("s"),
-        blk(
-          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
-            .begComment(Seq("/* c\n*/")).result(),
-        ),
-      )),
+      tpl(
+        self("s", pname("B").toBuilder.begComment(Seq("/* c\n*/")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
     )
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -28577,27 +28774,18 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|trait A {
-         |  s {
-         |    /* c */
-         |    B => {
-         |      def f = 1
-         |    }
-         |  }
-         |}
+      """|trait A { s: ( /* c */
+         |  B) => def f = 1 }
          |""".stripMargin
     val tree = Defn.Trait(
       Nil,
       pname("A"),
       Nil,
       ctor,
-      tpl(tapply(
-        tname("s"),
-        blk(
-          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
-            .begComment(Seq("/* c */")).result(),
-        ),
-      )),
+      tpl(
+        self("s", pname("B").toBuilder.begComment(Seq("/* c */")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
     )
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -28609,7 +28797,21 @@ class FewerBracesSuite extends BaseDottySuite {
          |  B =>
          |  def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "expected fewer-braces method body")
+    val layout =
+      """|trait A { s: ( // c
+         |  B) => def f = 1 }
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(
+        self("s", pname("B").toBuilder.begComment(Seq("// c")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("self type in a `new` body: a name, a colon and a comment at the end of the line, the type at column 0") {
@@ -28620,24 +28822,13 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|new A {
-         |  s {
-         |    // c
-         |    B => {
-         |      def f = 1
-         |    }
-         |  }
-         |}
+      """|new A { s: ( // c
+         |  B) => def f = 1 }
          |""".stripMargin
     val tree = Term.NewAnonymous(tpl(
       List(init("A")),
-      List(tapply(
-        tname("s"),
-        blk(
-          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
-            .begComment(Seq("// c")).result(),
-        ),
-      )),
+      self("s", pname("B").toBuilder.begComment(Seq("// c")).result()),
+      Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
     ))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -28675,7 +28866,21 @@ class FewerBracesSuite extends BaseDottySuite {
          |  case A
          |}
          |""".stripMargin
-    runTestError[Stat](code, "expected fewer-braces method body")
+    val layout =
+      """|enum E { s: ( // c
+         |  B) => case A }
+         |""".stripMargin
+    val tree = Defn.Enum(
+      Nil,
+      pname("E"),
+      Nil,
+      ctor,
+      tpl(
+        self("s", pname("B").toBuilder.begComment(Seq("// c")).result()),
+        Defn.EnumCase(Nil, tname("A"), Nil, ctor, Nil),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("self type in a braceless trait: `this`, a colon and a comment at the end of the line, the type at the column of `this`") {
@@ -28685,7 +28890,21 @@ class FewerBracesSuite extends BaseDottySuite {
          |  B =>
          |  def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "expected fewer-braces method body")
+    val layout =
+      """|trait A { this: ( // c
+         |  B) => def f = 1 }
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(
+        self(Name.This(), pname("B").toBuilder.begComment(Seq("// c")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("self type: a name and a colon at the end of the first line of an object body, a lambda at the column of the name") {
@@ -28696,14 +28915,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|object O {
-         |  foo {
-         |    x => x
-         |  }
-         |}
+      """|object O { foo: x => x }
          |""".stripMargin
-    val tree = Defn
-      .Object(Nil, tname("O"), tpl(tapply(tname("foo"), blk(tfunc(tparam("x"))(tname("x"))))))
+    val tree = Defn.Object(Nil, tname("O"), tpl(self("foo", pname("x")), tname("x")))
     runTestAssert[Stat](code, layout)(tree)
   }
 
@@ -28715,27 +28929,18 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|trait A {
-         |  s {
-         |    // a
-         |    /* b */ B => {
-         |      def f = 1
-         |    }
-         |  }
-         |}
+      """|trait A { s: ( // a
+         |/* b */ B) => def f = 1 }
          |""".stripMargin
     val tree = Defn.Trait(
       Nil,
       pname("A"),
       Nil,
       ctor,
-      tpl(tapply(
-        tname("s"),
-        blk(
-          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
-            .begComment(Seq("// a", "/* b */")).result(),
-        ),
-      )),
+      tpl(
+        self("s", pname("B").toBuilder.begComment(Seq("// a", "/* b */")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
     )
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -28750,26 +28955,18 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|trait A {
-         |  s {
-         |    /* c */ B => {
-         |      def f = 1
-         |    }
-         |  }
-         |}
+      """|trait A { s: (
+         |/* c */ B) => def f = 1 }
          |""".stripMargin
     val tree = Defn.Trait(
       Nil,
       pname("A"),
       Nil,
       ctor,
-      tpl(tapply(
-        tname("s"),
-        blk(
-          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
-            .begComment(Seq("/* c */")).result(),
-        ),
-      )),
+      tpl(
+        self("s", pname("B").toBuilder.begComment(detachedComments("/* c */")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
     )
     runTestAssert[Stat](code, layout)(tree)
   }

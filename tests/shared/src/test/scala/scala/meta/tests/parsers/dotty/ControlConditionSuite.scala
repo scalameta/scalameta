@@ -11870,12 +11870,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|object O {
-         |  self {
-         |    B => {
-         |      def g = 1
-         |    }
-         |  }
+      """|object O { self: B =>
+         |  def g = 1
          |  def f = if (c && foo {
          |    z && w
          |  }) 1 else 2
@@ -11885,7 +11881,8 @@ class ControlConditionSuite extends BaseDottySuite {
       Nil,
       tname("O"),
       tpl(
-        tapply(tname("self"), blk(tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("g"), Nil, None, int(1)))))),
+        self("self", pname("B")),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
         Defn.Def(
           Nil,
           tname("f"),
@@ -11959,12 +11956,8 @@ class ControlConditionSuite extends BaseDottySuite {
           |}
           |""".stripMargin
     val layout =
-      """|object O {
-         |  self {
-         |    B => {
-         |      def g = 1
-         |    }
-         |  }
+      """|object O { self: B =>
+         |  def g = 1
          |  def f = if (c && foo {
          |    z && w
          |  }) 1 else 2
@@ -11974,7 +11967,8 @@ class ControlConditionSuite extends BaseDottySuite {
       Nil,
       tname("O"),
       tpl(
-        tapply(tname("self"), blk(tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("g"), Nil, None, int(1)))))),
+        self("self", pname("B")),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
         Defn.Def(
           Nil,
           tname("f"),
@@ -12048,11 +12042,34 @@ class ControlConditionSuite extends BaseDottySuite {
          |  then 1 else 2
          |}
          |""".stripMargin
-    val error =
-      """|<input>:2: error: `identifier` expected but `\n\n` found
-         |  self:
-         |       ^""".stripMargin
-    runTestError[Source](code, error)
+    val layout =
+      """|object O { self: B =>
+         |  def g = 1
+         |  def f = if (c && foo {
+         |    z && w
+         |  }) 1 else 2
+         |}
+         |""".stripMargin
+    val tree = Source(List(Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(
+        self("self", pname("B")),
+        Defn.Def(Nil, tname("g"), Nil, None, int(1)),
+        Defn.Def(
+          Nil,
+          tname("f"),
+          Nil,
+          None,
+          tif(
+            tinfix(tname("c"), "&&", tapply(tname("foo"), blk(tinfix(tname("z"), "&&", tname("w"))))),
+            int(1),
+            int(2),
+          ),
+        ),
+      ),
+    )))
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("leading infix after a colon argument: a name and a colon at the end of the first line of an object body in braces indented with tabs, a type and an arrow on a deeper next line, the argument in a condition, `&&` between the columns of the type and the line after it") {
@@ -12796,13 +12813,10 @@ class ControlConditionSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layoutCRLF =
-      """|class O {
-         |  self {
-         |    /*
-         |*/ B => {
-         |      def g = 1
-         |    }
-         |  }
+      """|class O { self: (
+         |/*
+         |*/ B) =>
+         |  def g = 1
          |  def f = if (c && foo {
          |    z && w
          |  }) 1 else 2
@@ -12830,7 +12844,7 @@ class ControlConditionSuite extends BaseDottySuite {
       ),
     )))
     val parsed = source(code)
-    assertNotEquals(parsed.structure, tree.structure)
+    assertEquals(parsed.structure, tree.structure)
     assertNoDiff(parsed.reprint, layoutCRLF)
     assertNoDiff(source(code.replace("\n", "\r\n")).reprint.replace("\r\n", "\n"), layoutCRLF)
   }

@@ -697,8 +697,12 @@ private[meta] final class ScannerTokens(
       !isInTypeDecl(prevPos)
 
     def isFewerBracesColon(sepRegions: List[SepRegion]): Boolean = sepRegions match {
-      case (_: RegionBracket | _: RegionHasParamMark) :: _ => false
-      case (_: RegionParen) :: (_: RegionHasParamMark) :: _ => false
+      case (_: RegionBracket | _: RegionHasParamMark | _: RegionCaseExprPat) :: _ => false
+      case (_: RegionParen) :: (_: RegionHasParamMark | _: RegionCaseExprPat) :: _ => false
+      case _ :: (_: RegionTemplateBody) :: _ =>
+        val namePos = nonTriviaBeforePrev
+        (!precedesTypedName(namePos) || nextIndent > countIndent(namePos, skipNonTrivia = true)) &&
+        isFewerBracesPrefixAt(namePos)
       case _ => isFewerBracesPrefixAt(nonTriviaBeforePrev)
     }
 
@@ -1240,7 +1244,8 @@ private[meta] final class ScannerTokens(
                *       RegionDefMark
                *     - cast within an argument expression: doesn't allow newline as it can then be
                *       confused with a fewer-braces invocation
-               *     - within self-type: not allowed by the compiler
+               *     - within self-type: excluded unless the next line is deeper than the name
+               *     - within case pattern: excluded
                *   - after fewer-braces method call: will apply if not handled otherwise
                */
               case _: Colon =>
