@@ -483,15 +483,19 @@ class FewerBracesSuite extends BaseDottySuite {
        |             ^""".stripMargin,
   ))
 
-  test("#3164 empty argument 2")(runTestError[Stat](
-    """|object a:
-       |  foo :
-       |  bar
-       |""".stripMargin,
-    """|<input>:2: error: expected fewer-braces method body
-       |  foo :
-       |      ^""".stripMargin,
-  ))
+  test("#3164 empty argument 2") {
+    val code =
+      """|object a:
+         |  foo :
+         |  bar
+         |""".stripMargin
+    runTestError[Stat](
+      code,
+      """|<input>:2: error: expected fewer-braces method body
+         |  foo :
+         |      ^""".stripMargin,
+    )
+  }
 
   test("#3164 empty argument 3")(
     runTestAssert[Stat](
@@ -28278,6 +28282,557 @@ class FewerBracesSuite extends BaseDottySuite {
           Some(tapply(tselect("xs", "exists"), blk(tfunc(tparam("z"))(tname("z"))))),
           int(1),
         ),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("typed pattern: a colon and a comment at the end of the line, the type on a deeper line") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case e: // c
+         |    Int => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `indent` found")
+  }
+
+  test(
+    "typed pattern: a colon and a comment at the end of the line, the type at the column of `case`",
+  ) {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case e: // c
+         |  Int => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
+  test("typed pattern: a colon at the end of the line, the type on a deeper line") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case e:
+         |    Int => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `indent` found")
+  }
+
+  test("typed pattern: a colon and a block comment that ends on the next line at column 0") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case e: /* c
+         |*/ Int => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
+  test("typed pattern: a colon and a comment at the end of the line, a block comment and the type at column 0") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case e: // a
+         |/* b */ Int => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
+  test("typed pattern: a colon at the end of the line, a block comment and the type at column 0") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case e:
+         |/* c */ Int => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
+  test(
+    "typed pattern in a braceless match: a colon at the end of the line, the type on a deeper line",
+  ) {
+    val code =
+      """|def f(x: Any) = x match
+         |  case e:
+         |    Int => e
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `indent` found")
+  }
+
+  test("typed pattern in a catch case: a colon at the end of the line, the type on a deeper line") {
+    val code =
+      """|def f = try g() catch {
+         |  case e:
+         |    Exception => 1
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `indent` found")
+  }
+
+  test(
+    "typed pattern in a partial function: a colon at the end of the line, the type on a deeper line",
+  ) {
+    val code =
+      """|val f: PartialFunction[Any, Int] = {
+         |  case e:
+         |    Int => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `indent` found")
+  }
+
+  test("typed pattern in an extractor: a colon at the end of the line, the type on a deeper line") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case Some(e:
+         |    Int) => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `indent` found")
+  }
+
+  test("typed pattern in an extractor: a colon and a comment at the end of the line, the type at the column of `case`") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case Some(e: // c
+         |  Int) => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
+  test("typed pattern in a tuple: a colon at the end of the line, the type on a deeper line") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case (a, e:
+         |    Int) => e
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `indent` found")
+  }
+
+  test("typed pattern: a wildcard, a colon and a comment at the end of the line, the type on a deeper line") {
+    val code =
+      """|def f(x: Any) = x match {
+         |  case _: // c
+         |    Exception => 1
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      tname("f"),
+      Nil,
+      List(List(tparam("x", "Any"))),
+      None,
+      tmatch(
+        tname("x"),
+        Case(
+          Pat.Typed(Pat.Wildcard(), pname("Exception").toBuilder.begComment(Seq("// c")).result()),
+          None,
+          lit(1),
+        ),
+      ),
+    )
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test(
+    "ascription: a literal, a colon and a comment at the end of the line, the type on a deeper line",
+  ) {
+    val code =
+      """|object O {
+         |  val y = 1: // c
+         |    Int
+         |}
+         |""".stripMargin
+    val tree = Defn.Object(
+      Nil,
+      tname("O"),
+      tpl(Defn.Val(
+        Nil,
+        List(patvar("y")),
+        None,
+        Term.Ascribe(lit(1), pname("Int").toBuilder.begComment(Seq("// c")).result()),
+      )),
+    )
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test("self type: a name, a colon and a comment at the end of the line, the type at column 0") {
+    val code =
+      """|trait A { s: // c
+         |B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait A {
+         |  s {
+         |    // c
+         |    B => {
+         |      def f = 1
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(tapply(
+        tname("s"),
+        blk(
+          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
+            .begComment(Seq("// c")).result(),
+        ),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("self type: `this`, a colon and a comment at the end of the line, the type at column 0") {
+    val code =
+      """|trait A { this: // c
+         |B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait A {
+         |  this {
+         |    // c
+         |    B => {
+         |      def f = 1
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(tapply(
+        Term.This(anon),
+        blk(
+          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
+            .begComment(Seq("// c")).result(),
+        ),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("self type: a name on its own line, a colon and a comment at the end of the line, the type at the column of the name") {
+    val code =
+      """|trait A {
+         |  s: // c
+         |  B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "expected fewer-braces method body")
+  }
+
+  test("self type: a name, a colon and a block comment that ends on the next line at column 0") {
+    val code =
+      """|trait A { s: /* c
+         |*/ B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait A {
+         |  s {
+         |    /* c
+         |*/ B => {
+         |      def f = 1
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(tapply(
+        tname("s"),
+        blk(
+          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
+            .begComment(Seq("/* c\n*/")).result(),
+        ),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("self type: a name, a colon and a block comment at the end of the line, the type at column 0") {
+    val code =
+      """|trait A { s: /* c */
+         |B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait A {
+         |  s {
+         |    /* c */
+         |    B => {
+         |      def f = 1
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(tapply(
+        tname("s"),
+        blk(
+          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
+            .begComment(Seq("/* c */")).result(),
+        ),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("self type in a braceless trait: a name, a colon and a comment at the end of the line, the type at the column of the name") {
+    val code =
+      """|trait A:
+         |  s: // c
+         |  B =>
+         |  def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "expected fewer-braces method body")
+  }
+
+  test("self type in a `new` body: a name, a colon and a comment at the end of the line, the type at column 0") {
+    val code =
+      """|new A { s: // c
+         |B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|new A {
+         |  s {
+         |    // c
+         |    B => {
+         |      def f = 1
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Term.NewAnonymous(tpl(
+      List(init("A")),
+      List(tapply(
+        tname("s"),
+        blk(
+          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
+            .begComment(Seq("// c")).result(),
+        ),
+      )),
+    ))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test(
+    "lambda in a block: a name, a colon and a comment at the end of the line, the type at column 0",
+  ) {
+    val code =
+      """|f { x: // c
+         |Int => x
+         |}
+         |""".stripMargin
+    val layout =
+      """|f {
+         |  x {
+         |    // c
+         |    Int => x
+         |  }
+         |}
+         |""".stripMargin
+    val tree = tapply(
+      tname("f"),
+      blk(tapply(
+        tname("x"),
+        blk(tfunc(tparam("Int"))(tname("x")).toBuilder.begComment(Seq("// c")).result()),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("self type in an enum body: a name, a colon and a comment at the end of the line, the type at column 0") {
+    val code =
+      """|enum E { s: // c
+         |B =>
+         |  case A
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "expected fewer-braces method body")
+  }
+
+  test("self type in a braceless trait: `this`, a colon and a comment at the end of the line, the type at the column of `this`") {
+    val code =
+      """|trait A:
+         |  this: // c
+         |  B =>
+         |  def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "expected fewer-braces method body")
+  }
+
+  test("self type: a name and a colon at the end of the first line of an object body, a lambda at the column of the name") {
+    val code =
+      """|object O {
+         |  foo:
+         |  x => x
+         |}
+         |""".stripMargin
+    val layout =
+      """|object O {
+         |  foo {
+         |    x => x
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Defn
+      .Object(Nil, tname("O"), tpl(tapply(tname("foo"), blk(tfunc(tparam("x"))(tname("x"))))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("self type: a name, a colon and a comment at the end of the line, a block comment and the type at column 0") {
+    val code =
+      """|trait A { s: // a
+         |/* b */ B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait A {
+         |  s {
+         |    // a
+         |    /* b */ B => {
+         |      def f = 1
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(tapply(
+        tname("s"),
+        blk(
+          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
+            .begComment(Seq("// a", "/* b */")).result(),
+        ),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test(
+    "self type: a name and a colon at the end of the line, a block comment and the type at column 0",
+  ) {
+    val code =
+      """|trait A { s:
+         |/* c */ B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait A {
+         |  s {
+         |    /* c */ B => {
+         |      def f = 1
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(tapply(
+        tname("s"),
+        blk(
+          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
+            .begComment(Seq("/* c */")).result(),
+        ),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("self type: a name, a colon and a comment at the end of the line, the type on a deeper line") {
+    val code =
+      """|trait A { s: // c
+         |    B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait A {
+         |  s {
+         |    // c
+         |    B => {
+         |      def f = 1
+         |    }
+         |  }
+         |}
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(tapply(
+        tname("s"),
+        blk(
+          tfunc(tparam("B"))(blk(Defn.Def(Nil, tname("f"), Nil, None, lit(1)))).toBuilder
+            .begComment(Seq("// c")).result(),
+        ),
+      )),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("self type in a braceless trait: a name, a colon and a comment at the end of the line, the type on a deeper line") {
+    val code =
+      """|trait A:
+         |  s: // c
+         |    B =>
+         |  def f = 1
+         |""".stripMargin
+    val layout =
+      """|trait A {
+         |  s { // c
+         |    B =>
+         |  }
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(
+        tapply(
+          tname("s"),
+          blk(tfunc(tparam("B"))(Term.Block(Nil)).toBuilder.begComment(Seq("// c")).result()),
+        ),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
       ),
     )
     runTestAssert[Stat](code, layout)(tree)
