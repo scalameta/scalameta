@@ -19,6 +19,8 @@ abstract class ParseSuite extends TreeSuiteBase with CommonTrees {
   implicit def parseType(code: String)(implicit dialect: Dialect): Type = tpe(code)
   implicit def parsePat(code: String)(implicit dialect: Dialect): Pat = pat(code)
   implicit def parseCaseTree(code: String)(implicit dialect: Dialect): Case = parseCase(code)
+  implicit def parseMod(code: String)(implicit dialect: Dialect): Mod =
+    parseRule(code, Parse.parseMod)
 
   // This should eventually be replaced by DiffAssertions.assertNoDiff
   def assertSameLines(actual: String, expected: String)(implicit loc: munit.Location) = {
