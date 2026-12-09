@@ -7005,6 +7005,30 @@ class CommentSuite extends ParseSuite {
     )("end Type.Name: // c1")
   }
 
+  test("self type: typed self, ASLC between the colon and the type") {
+    val code =
+      """|trait A { s: // c
+         |  B =>
+         |  def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait A { s: // c
+         |  B => def f = 1 }
+         |""".stripMargin
+    val tree = Defn.Trait(
+      Nil,
+      pname("A"),
+      Nil,
+      ctor,
+      tpl(
+        self("s", pname("B").toBuilder.begComment(Seq("// c")).result()),
+        Defn.Def(Nil, tname("f"), Nil, None, lit(1)),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
   test("args: DSLC between an arg and the comma") {
     val code =
       """|object A {
