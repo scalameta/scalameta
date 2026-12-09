@@ -4,6 +4,29 @@ import scala.meta.*
 
 class SoftModifierSuite extends BaseDottySuite {
 
+  test("opaque in the modifier entry point, scala3future") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "opaque"
+    runTestError[Mod](code, "modifier expected but identifier found")
+  }
+
+  test("into in the modifier entry point, scala3future") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "into"
+    runTestError[Mod](code, "modifier expected but identifier found")
+  }
+
+  test("tracked in the modifier entry point, scala3future") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "tracked"
+    runTestError[Mod](code, "modifier expected but identifier found")
+  }
+
+  test("using in the modifier entry point") {
+    val code = "using"
+    runTestError[Mod](code, "modifier expected but identifier found")
+  }
+
   test("tracked modifier for val param of class") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = """|class Vec(tracked val size: Int)""".stripMargin
