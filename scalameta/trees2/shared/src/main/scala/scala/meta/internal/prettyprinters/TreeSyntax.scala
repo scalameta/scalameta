@@ -93,7 +93,11 @@ object TreeSyntax {
         case _: Type.ByNameType | _: Type.Repeated => false // does not take parens
         case _ =>
           val begComments = ownBegComments(t)
-          (begComments ne null) && begComments.hasNewlines
+          (begComments ne null) &&
+          (begComments.hasNewlines ||
+            // with fewer braces, a self's type on a deeper line reads back as a colon argument
+            dialect.allowFewerBraces && t.parent.is[Self] &&
+            (begComments.hasNewlinesBeforeLast || begComments.hasNewlinesAfter))
       }
       p(og, t, force = force)
     }
