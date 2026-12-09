@@ -569,7 +569,14 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("one-line match with erased at the end of a case body") {
     val code = "x match { case 1 => erased case y => y }"
-    runTestError[Stat](code, "`}` expected but `=>` found")
+    val layout =
+      """|x match {
+         |  case 1 => erased
+         |  case y => y
+         |}""".stripMargin
+    val tree =
+      tmatch(tname("x"), Case(int(1), None, tname("erased")), Case(patvar("y"), None, tname("y")))
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("one-line match with open at the end of a case body") {
@@ -586,7 +593,14 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("one-line match with infix at the end of a case body") {
     val code = "x match { case 1 => infix case y => y }"
-    runTestError[Stat](code, "`}` expected but `=>` found")
+    val layout =
+      """|x match {
+         |  case 1 => infix
+         |  case y => y
+         |}""".stripMargin
+    val tree =
+      tmatch(tname("x"), Case(int(1), None, tname("infix")), Case(patvar("y"), None, tname("y")))
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("one-line match with inline at the end of a case body") {
@@ -604,7 +618,14 @@ class SoftModifierSuite extends BaseDottySuite {
   test("one-line match with tracked at the end of a case body, scala3future") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "x match { case 1 => tracked case y => y }"
-    runTestError[Stat](code, "`}` expected but `=>` found")
+    val layout =
+      """|x match {
+         |  case 1 => tracked
+         |  case y => y
+         |}""".stripMargin
+    val tree =
+      tmatch(tname("x"), Case(int(1), None, tname("tracked")), Case(patvar("y"), None, tname("y")))
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("braceless match with open at the end of a case line") {
@@ -632,7 +653,17 @@ class SoftModifierSuite extends BaseDottySuite {
          |  case 1 => erased
          |  case Some(y) => y
          |""".stripMargin
-    runTestError[Stat](code, "`outdent` expected but `=>` found")
+    val layout =
+      """|x match {
+         |  case 1 => erased
+         |  case Some(y) => y
+         |}""".stripMargin
+    val tree = tmatch(
+      tname("x"),
+      Case(int(1), None, tname("erased")),
+      Case(Pat.Extract(tname("Some"), List(patvar("y"))), None, tname("y")),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("one-line match with erased at the end of a case body, then a wildcard") {
@@ -654,7 +685,14 @@ class SoftModifierSuite extends BaseDottySuite {
          |    erased
          |  case y => y
          |}""".stripMargin
-    runTestError[Stat](code, "`}` expected but `=>` found")
+    val layout =
+      """|x match {
+         |  case 1 => erased
+         |  case y => y
+         |}""".stripMargin
+    val tree =
+      tmatch(tname("x"), Case(int(1), None, tname("erased")), Case(patvar("y"), None, tname("y")))
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("one-line match with return open at the end of a case body, then a wildcard") {
@@ -676,7 +714,19 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("one-line match with return open at the end of a case body") {
     val code = "x match { case 1 => return open case y => y }"
-    runTestError[Stat](code, "`}` expected but `identifier` found")
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    return open
+         |  case y =>
+         |    y
+         |}""".stripMargin
+    val tree = tmatch(
+      tname("x"),
+      Case(int(1), None, Term.Return(tname("open"))),
+      Case(patvar("y"), None, tname("y")),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("one-line match with into at the end of a case body") {
@@ -693,7 +743,13 @@ class SoftModifierSuite extends BaseDottySuite {
 
   test("one-line partial function with erased at the end of a case body") {
     val code = "f { case 1 => erased case y => y }"
-    runTestError[Stat](code, "`}` expected but `=>` found")
+    val layout =
+      """|f {
+         |  case 1 => erased
+         |  case y => y
+         |}""".stripMargin
+    val cases = List(Case(int(1), None, tname("erased")), Case(patvar("y"), None, tname("y")))
+    runTestAssert[Stat](code, layout)(tapply(tname("f"), Term.PartialFunction(cases)))
   }
 
   test("braceless match with a leading infix operator before erased at the end of a case body") {
@@ -707,12 +763,11 @@ class SoftModifierSuite extends BaseDottySuite {
     val layout =
       """|x match {
          |  case 1 =>
-         |    a
-         |    +erased
+         |    a + erased
          |  case y =>
          |    y
          |}""".stripMargin
-    val body = blk(tname("a"), Term.ApplyUnary(tname("+"), tname("erased")))
+    val body = tinfix(tname("a"), tname("+"), tname("erased"))
     val tree = tmatch(tname("x"), Case(int(1), None, body), Case(patvar("y"), None, tname("y")))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -725,7 +780,23 @@ class SoftModifierSuite extends BaseDottySuite {
          |    erased
          |  case B
          |""".stripMargin
-    runTestError[Stat](code, "expected start of definition")
+    val layout =
+      """|enum E {
+         |  case A
+         |  def f = erased
+         |  case B
+         |}""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Enum(
+      Nil,
+      pname("E"),
+      Nil,
+      EmptyCtor(),
+      tpl(
+        Defn.EnumCase(Nil, tname("A"), Nil, EmptyCtor(), Nil),
+        Defn.Def(Nil, tname("f"), Nil, Nil, None, tname("erased")),
+        Defn.EnumCase(Nil, tname("B"), Nil, EmptyCtor(), Nil),
+      ),
+    ))
   }
 
   test("name, extension, parenthesized name") {
