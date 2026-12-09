@@ -112,13 +112,9 @@ class TemplateSuite extends ParseSuite {
     Class(Nil, pname("C"), Nil, ctorp(tparam("x", "Int")), tplNoBody()),
   ))
 
-  test("class C private(x: Int)")(assertTree(templStat("class C private(x: Int)"))(Class(
-    Nil,
-    pname("C"),
-    Nil,
-    Ctor.Primary(Mod.Private(anon) :: Nil, anon, (tparam("x", "Int") :: Nil) :: Nil),
-    tplNoBody(),
-  )))
+  test("class C private(x: Int)")(assertTree(templStat("class C private(x: Int)"))(
+    Class(Nil, pname("C"), Nil, ctorp(Mod.Private(anon))(tparam("x", "Int")), tplNoBody()),
+  ))
 
   test("class C(val x: Int)")(assertTree(templStat("class C(val x: Int)"))(
     Class(Nil, pname("C"), Nil, ctorp(tparam(Mod.ValParam() :: Nil, "x", "Int")), tplNoBody()),
@@ -258,7 +254,7 @@ class TemplateSuite extends ParseSuite {
       Nil,
       ctor,
       tpl(
-        Defn.Class(List(Mod.Case()), pname("Foo"), Nil, ctorp(Nil), tplNoBody()),
+        Defn.Class(List(Mod.Case()), pname("Foo"), Nil, ctorp(), tplNoBody()),
         blk(tapplytype(tname("deriveEncoder"), pname("Foo"))),
         blk(tapplytype(tname("deriveEncoder"), pname("Foo"))),
       ),

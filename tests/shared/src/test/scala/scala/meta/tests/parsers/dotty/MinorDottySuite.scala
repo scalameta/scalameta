@@ -614,7 +614,7 @@ class MinorDottySuite extends BaseDottySuite {
       List(Mod.Case()),
       pname("A"),
       List(pparam("T")),
-      Ctor.Primary(Mod.Private(anon) :: Nil, anon, Seq.empty),
+      EmptyCtor(Mod.Private(anon) :: Nil),
       tplNoBody(),
     ))
   }
@@ -1044,11 +1044,7 @@ class MinorDottySuite extends BaseDottySuite {
       Nil,
       pname("Baz1"),
       Nil,
-      Ctor.Primary(
-        List(Mod.Annot(init("deprecated"))),
-        anon,
-        List(List(tparam(List(Mod.Implicit()), "c", "C"))),
-      ),
+      ctorp(Mod.Annot(init("deprecated")))(tparam(List(Mod.Implicit()), "c", "C")),
       tplNoBody(),
     )),
   )
@@ -1059,7 +1055,7 @@ class MinorDottySuite extends BaseDottySuite {
         Nil,
         pname("Baz1"),
         Nil,
-        Ctor.Primary(List(Mod.Annot(init("deprecated"))), anon, List(List(tparam("c", "C")))),
+        ctorp(Mod.Annot(init("deprecated")))(tparam("c", "C")),
         tplNoBody(),
       ),
     ),
@@ -1073,11 +1069,9 @@ class MinorDottySuite extends BaseDottySuite {
       Nil,
       pname("Baz1"),
       Nil,
-      Ctor.Primary(
-        List(Mod.Annot(init("deprecated"))),
-        anon,
-        List(List(Term.Param(Nil, tname("c"), Some(pname("C")), Some(tname("some"))))),
-      ),
+      ctorp(
+        Mod.Annot(init("deprecated")),
+      )(Term.Param(Nil, tname("c"), Some(pname("C")), Some(tname("some")))),
       tplNoBody(),
     )),
   )
@@ -1090,11 +1084,7 @@ class MinorDottySuite extends BaseDottySuite {
       Nil,
       pname("Baz1"),
       Nil,
-      Ctor.Primary(
-        List(Mod.Annot(init("deprecated", List(tname("foo"))))),
-        anon,
-        List(List(tparam("c", "C"))),
-      ),
+      ctorp(Mod.Annot(init("deprecated", List(tname("foo")))))(tparam("c", "C")),
       tplNoBody(),
     )),
   )

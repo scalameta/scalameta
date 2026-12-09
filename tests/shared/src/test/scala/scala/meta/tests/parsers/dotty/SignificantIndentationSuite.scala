@@ -2786,7 +2786,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
       Nil,
       ctor,
       tpl(
-        Defn.Class(List(Mod.Case()), pname("Foo"), Nil, ctorp(Nil), tplNoBody()),
+        Defn.Class(List(Mod.Case()), pname("Foo"), Nil, ctorp(), tplNoBody()),
         blk(tapplytype(tname("deriveEncoder"), pname("Foo"))),
         blk(tapplytype(tname("deriveEncoder"), pname("Foo"))),
       ),

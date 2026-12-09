@@ -255,7 +255,7 @@ class EnumSuite extends BaseDottySuite {
       enumWithCase("E", Defn.EnumCase(Nil, tname("A"), Nil, ctor, Nil)),
     )
     runTestAssert[Stat]("enum E { case A() }")(
-      enumWithCase("E", Defn.EnumCase(Nil, tname("A"), Nil, ctorp(Nil), Nil)),
+      enumWithCase("E", Defn.EnumCase(Nil, tname("A"), Nil, ctorp(), Nil)),
     )
   }
 
@@ -279,7 +279,7 @@ class EnumSuite extends BaseDottySuite {
   test("case-generic") {
     val generic = pparam("X", bounds(cb = List(pname("Ord"))))
     runTestAssert[Stat]("enum E { case A[X: Ord]() }")(
-      enumWithCase("E", Defn.EnumCase(Nil, tname("A"), List(generic), ctorp(Nil), Nil)),
+      enumWithCase("E", Defn.EnumCase(Nil, tname("A"), List(generic), ctorp(), Nil)),
     )
     runTestAssert[Stat]("enum E { case A[X: Ord] }")(
       enumWithCase("E", Defn.EnumCase(Nil, tname("A"), List(generic), ctor, Nil)),
