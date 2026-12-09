@@ -150,13 +150,9 @@ abstract class ParseSuite extends TreeSuiteBase with CommonTrees {
       parser: String => T,
       loc: munit.Location,
   ): Unit = {
-    val error = intercept[inputs.InputException] {
-      val result = parser(code)
-      throw new ParseException(
-        Position.None,
-        s"Statement $code should not parse! Got result ${result.structure}",
-      )
-    }
+    val error =
+      try fail(s"Statement $code should not parse! Got result ${parser(code).structure}")
+      catch { case e: inputs.InputException => e }
     val obtained = error.getMessage().nl2lf
     assert(obtained.contains(expected), s"Expected [$obtained] to contain [$expected].")
   }
