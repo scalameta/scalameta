@@ -35,7 +35,9 @@ class LanguageExtensionsSuite extends BaseDottySuite {
 
   test("tracked modifier for a def") {
     val code = """|tracked def foo(x: Int) = x""".stripMargin
-    runTestError[Stat](code, "tracked")
+    val tree = Defn
+      .Def(List(Mod.Tracked()), tname("foo"), Nil, List(List(tparam("x", "Int"))), None, tname("x"))
+    runTestAssert[Stat](code)(tree)
   }
 
 }
