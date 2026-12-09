@@ -30,7 +30,6 @@ private[meta] final class ScannerTokens(
   implicit class XtensionTokenClass(token: Token) {
 
     def isClassOrObject = token.isAny[KwClass, KwObject]
-    def isClassOrObjectOrEnum = isClassOrObject || token.is[Ident] && dialect.allowEnums
 
     def asString: String =
       s"[${token.getClass.getSimpleName}@${token.end}]${token.syntax.replace("\n", "")}"
@@ -111,7 +110,7 @@ private[meta] final class ScannerTokens(
   def getSoftModifier(
       index: Int,
       afterMod: Boolean = false,
-      inTemplate: Boolean = false,
+      isLocal: Boolean = true, // soft mods are more frequently local
   ): soft.KwModBase = {
     @inline
     def nextIsDclIntroOrModifierOr(f: Token => Boolean): Boolean = {
@@ -139,7 +138,7 @@ private[meta] final class ScannerTokens(
           case soft.KwOpen | soft.KwInfix | soft.KwErased | soft.KwTracked =>
             isDefIntro(nextNonTriviaAt(index))
           case null if soft.KwEnd.unapply(t.value) && isEndMarkerIntro(index) => false
-          case _ => isModifierRun(index, afterMod, inTemplate)
+          case _ => isModifierRun(index, afterMod, isLocal)
         }
         if (!ok) null else if (null ne mod) mod else new soft.KwModUnknown(t.value)
       case _ => null
@@ -149,23 +148,25 @@ private[meta] final class ScannerTokens(
   /**
    * Whether the alphaids after `index` end at a token that only starts a definition.
    * @param afterMod
-   *   a modifier or an annotation of the definition precedes, so the names may cross line ends
-   * @param inTemplate
-   *   at a statement of a template body, where `case` and a name start an enum case
+   *   true if there's a modifier or an annotation before
+   * @param isLocal
+   *   not at a statement of a template body, where `case` and a name start an enum case
    */
   @tailrec
-  private def isModifierRun(index: Int, afterMod: Boolean, inTemplate: Boolean): Boolean = {
+  private def isModifierRun(index: Int, afterMod: Boolean, isLocal: Boolean): Boolean = {
     val next = if (afterMod) nextNonTriviaAt(index) else nextAt(index, isHTriviaNoNL)
     tokens(next) match {
       case _: ModifierKeyword | _: DeclBegKeyword | _: TmplBegKeyword => true
-      case _: KwCase => nextNonTrivia(next) match {
-          case _: KwClass | _: KwObject => true
-          case _: Ident => inTemplate && dialect.allowEnums
-          case _ => false
-        }
-      case t: Ident => isAlphaId(t) && isModifierRun(next, afterMod, inTemplate)
+      case _: KwCase => isCaseDefnIntro(next, isLocal)
+      case t: Ident => isAlphaId(t) && isModifierRun(next, afterMod, isLocal)
       case _ => false
     }
+  }
+
+  private def isCaseDefnIntro(index: Int, isLocal: Boolean): Boolean = nextNonTrivia(index) match {
+    case _: KwClass | _: KwObject => true
+    case _: Ident => !isLocal && dialect.allowEnums
+    case _ => false
   }
 
   def getSoftParamModifier(index: Int): soft.KwModBase = tokens(index) match {
@@ -214,19 +215,18 @@ private[meta] final class ScannerTokens(
   }
 
   @tailrec
-  final def isDefIntro(index: Int, inTemplate: Boolean = false): Boolean = tokens(index) match {
-    case _: Unquote | _: Ellipsis => isDefIntro(nextNonTriviaAt(index), inTemplate)
-    case _ => isDclIntro(index) || isTemplateIntro(index, inTemplate)
+  final def isDefIntro(index: Int, isLocal: Boolean = true): Boolean = tokens(index) match {
+    case _: Unquote | _: Ellipsis => isDefIntro(nextNonTriviaAt(index), isLocal)
+    case _ => isDclIntro(index) || isTemplateIntro(index, isLocal)
   }
 
   @tailrec
-  final def isTemplateIntro(index: Int, inTemplate: Boolean = false): Boolean =
-    tokens(index) match {
-      case _: At | _: TmplBegKeyword => true
-      case _: Unquote => isTemplateIntro(nextNonTriviaAt(index), inTemplate)
-      case _: KwCase => nextNonTrivia(index).isClassOrObjectOrEnum
-      case _ => isModifier(index, inTemplate)
-    }
+  final def isTemplateIntro(index: Int, isLocal: Boolean = true): Boolean = tokens(index) match {
+    case _: At | _: TmplBegKeyword => true
+    case _: Unquote => isTemplateIntro(nextNonTriviaAt(index), isLocal)
+    case _: KwCase => isCaseDefnIntro(index, isLocal = false)
+    case _ => isModifier(index, isLocal)
+  }
 
   @tailrec
   final def isDclIntro(index: Int): Boolean = tokens(index) match {
@@ -239,8 +239,8 @@ private[meta] final class ScannerTokens(
   def isKwExtension(index: Int): Boolean = soft.KwExtension(tokens(index)) && nextNonTrivia(index)
     .isAny[LeftParen, LeftBracket]
 
-  def isModifier(index: Int, inTemplate: Boolean = false): Boolean = tokens(index)
-    .is[ModifierKeyword] || (getSoftModifier(index, inTemplate = inTemplate) ne null)
+  def isModifier(index: Int, isLocal: Boolean = true): Boolean = tokens(index)
+    .is[ModifierKeyword] || (getSoftModifier(index, isLocal = isLocal) ne null)
 
   def isNonlocalModifier(token: Token): Boolean = token match {
     case _: KwPrivate | _: KwProtected | _: KwOverride | soft.KwOpen() => true

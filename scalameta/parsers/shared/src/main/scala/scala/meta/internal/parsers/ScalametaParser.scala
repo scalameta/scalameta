@@ -3848,7 +3848,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
               val kwMod = getSoftParamModifier(currIndex)
               if (null ne kwMod) kwMod.mod() else null
             }
-          else getSoftModifier(currIndex, afterMod = buf.nonEmpty, inTemplate = !isLocal) match {
+          else getSoftModifier(currIndex, afterMod = buf.nonEmpty, isLocal = isLocal) match {
             case null => null
             case soft.KwOpen if isLocal => badModifier(t, isLocal = true)
             case kwMod => kwMod.mod()
@@ -5144,7 +5144,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
   val templateStat: PartialFunction[Token, Stat] = {
     case _: KwImport => importStmt()
     case _: KwExport => exportStmt()
-    case _ if isDefIntro(currIndex, inTemplate = true) => nonLocalDefOrDcl()
+    case _ if isDefIntro(currIndex, isLocal = false) => nonLocalDefOrDcl()
     case t: Unquote => unquote[Stat](t)
     case t: Ellipsis => ellipsis[Stat](t, 1)
     case _ if isAtEndMarker() => endMarker()
