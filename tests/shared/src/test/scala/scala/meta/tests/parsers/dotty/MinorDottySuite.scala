@@ -1089,6 +1089,35 @@ class MinorDottySuite extends BaseDottySuite {
     )),
   )
 
+  test("class Baz1 @deprecated (val c: C)") {
+    val code = "class Baz1 @deprecated (val c: C)"
+    val error =
+      """|<input>:1: error: illegal start of simple expression
+         |class Baz1 @deprecated (val c: C)
+         |                        ^""".stripMargin
+    runTestError[Stat](code, error)
+  }
+
+  test("class Baz1 @deprecated (private val c: C)") {
+    val code = "class Baz1 @deprecated (private val c: C)"
+    runTestAssert[Stat](code)(Defn.Class(
+      Nil,
+      pname("Baz1"),
+      Nil,
+      ctorp(Mod.Annot(init("deprecated")))(tparam(List(Mod.Private(anon), Mod.ValParam()), "c", "C")),
+      tplNoBody(),
+    ))
+  }
+
+  test("class Baz1 @deprecated (var c: C)") {
+    val code = "class Baz1 @deprecated (var c: C)"
+    val error =
+      """|<input>:1: error: illegal start of simple expression
+         |class Baz1 @deprecated (var c: C)
+         |                        ^""".stripMargin
+    runTestError[Stat](code, error)
+  }
+
   test("expr with annotation on the next line")(runTestError[Source](
     """|object A {
        |  a:
