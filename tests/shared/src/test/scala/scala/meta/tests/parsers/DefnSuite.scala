@@ -279,9 +279,13 @@ class DefnSuite extends ParseSuite {
     ))
   }
 
-  test("inline is not allowed")(intercept[parsers.ParseException](blockStat("inline def x = 42")))
+  test("inline def in a block, scala213")(
+    intercept[parsers.ParseException](blockStat("inline def x = 42")),
+  )
 
-  test("infix is not allowed")(intercept[parsers.ParseException](blockStat("infix def x = 42")))
+  test("infix def in a block, scala213")(
+    intercept[parsers.ParseException](blockStat("infix def x = 42")),
+  )
 
   test("#3210") {
     val code =
