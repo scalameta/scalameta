@@ -1384,25 +1384,14 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = foo(
          |    // d
-         |    x.y
+         |    (x.y
          |    // c
          |
-         |      + b
+         |    ) + b
          |  )
          |}
          |""".stripMargin,
-      reprinted = Seq("beg Term.ApplyInfix, Term.Select, Term.Name: // d", "beg Term.Name: // c"),
-      twice =
-        """|object A {
-           |  def f = foo(
-           |    // d
-           |    x.y
-           |      // c
-           |
-           |      + b
-           |  )
-           |}
-           |""".stripMargin,
+      reprinted = Seq("beg Term.ApplyInfix, Term.Select: // d", "end Term.Select, Term.Name: // c"),
     )("beg Term.ApplyInfix, Term.Select, Term.Name: // d", "end Term.Select, Term.Name: // c")
   }
 
@@ -1422,24 +1411,13 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  def f = foo(
-         |    a
+         |    (a
          |    // c
          |
-         |      + b
+         |    ) + b
          |  )
          |}
          |""".stripMargin,
-      reprinted = Seq("beg Term.Name: // c"),
-      twice =
-        """|object A {
-           |  def f = foo(
-           |    a
-           |      // c
-           |
-           |      + b
-           |  )
-           |}
-           |""".stripMargin,
     )("end Term.Name: // c")
   }
 

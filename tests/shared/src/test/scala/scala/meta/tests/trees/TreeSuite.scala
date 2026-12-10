@@ -313,6 +313,8 @@ class TreeSuite extends TreeSuiteBase {
     assertEquals(List(mlc0, mlc1, mlc2, slc0).map(_.hasBlankAfter), List(false, false, true, false))
     assertEquals(List(mlc1, mlc0).hasNewlinesAfter, false)
     assertEquals(List(mlc0, mlc1).hasNewlinesAfter, true)
+    assertEquals(List(mlc2, mlc1).hasBlankAfter, false)
+    assertEquals(List(mlc1, mlc2).hasBlankAfter, true)
     assertEquals(List(mlc1).hasNewlinesBeforeLast, false)
     assertEquals(List(mlc0, mlc0).hasNewlinesBeforeLast, false)
     assertEquals(List(mlc1, mlc0).hasNewlinesBeforeLast, true)
@@ -334,6 +336,9 @@ class TreeSuite extends TreeSuiteBase {
     assertEquals(all.map(_.hasNewlinesBeforeLast), List(false, true, true, true, false))
     assertEquals(all.map(_.hasNewlinesAfter), List(false, false, false, false, true))
     assertEquals(all.map(_.hasNewlinesBeforeOrAfter), List(false, true, true, false, true))
+    assertEquals(all.map(_.hasBlankAfter), List(false, false, false, false, false))
+    assertEquals(comments(0, 2, 0).hasBlankAfter, false)
+    assertEquals(comments(0, 0, 2).hasBlankAfter, true)
   }
 
 }

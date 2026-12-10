@@ -1212,7 +1212,7 @@ object TreeSyntax {
       }
       val opBlank = opBlankInText || opBlankAfterComment && !ignoreBlankAfterComment
       // an operator may start a line after the lhs, so its comments need no parens
-      if (dialect.allowInfixOperatorAfterNL && !opBlank &&
+      if (dialect.allowInfixOperatorAfterNL && !opBlank && !lhsEnd.nnHas(hasBlankBeforeOrAfter) &&
         (t.op.is[Quasi] || t.op.value.isIdentSymbolicNonBackquotedInfixOperator) &&
         (!lhsBlankAfterComment || ignoreBlankAfterComment) && !lhsEnd.nnHas(hasBlankLine))
         m(sg, s(p(sg, t.lhs), rest))
@@ -1566,6 +1566,10 @@ object TreeSyntax {
     .exists(x => x.hasBlankAfter || x.parts.exists(_.value.hasBlankLine))
   private def hasBlankAround(c: Tree.Comments): Boolean = c.hasBlankBefore || hasBlankAmong(c)
   private def hasBlankAfter(c: Tree.Comments): Boolean = c.values.exists(_.hasBlankAfter)
+
+  /** Blank before, or blank after with a detached comment */
+  private def hasBlankBeforeOrAfter(c: Tree.Comments): Boolean = c.hasBlankBefore ||
+    c.hasNewlinesBeforeLast && c.hasBlankAfter
 
   private val sharesBegCommentWithParent: Tree => Boolean =
     x => x.begComment.isDefined && (ownBegComments(x) eq null)
