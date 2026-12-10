@@ -723,6 +723,23 @@ class TargetedSuite extends SemanticdbSuite {
     "Synthetics",
   )
 
+  checkSection(
+    "an implicit Manifest that scalac builds",
+    """|package ui
+       |object I {
+       |  def m[T: Manifest] = 1
+       |  val a = m[List[Int]]
+       |}
+       |""".stripMargin,
+    """|[3:10..3:22): m[List[Int]] => *(classType(List[Int], Int))
+       |  classType => scala/reflect/ManifestFactory.classType(+1).
+       |  List => scala/collection/immutable/List#
+       |  Int => scala/Int#
+       |  Int => scala/reflect/ManifestFactory.Int.
+       |""".stripMargin,
+    "Synthetics",
+  )
+
   private val conversionOfNamedArguments =
     """|package uh
        |import scala.language.implicitConversions
