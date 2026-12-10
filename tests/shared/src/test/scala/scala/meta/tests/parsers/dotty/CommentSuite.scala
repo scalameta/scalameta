@@ -1674,6 +1674,270 @@ class CommentSuite extends BaseDottySuite {
     )
   }
 
+  test("infix in args: DSLC indented under the operand, blank line, leading operator") {
+    val code =
+      """|def f = foo(
+         |  a
+         |    // c
+         |
+         |  + b
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = foo(
+         |  a
+         |  // c
+         |
+         |    + b
+         |)
+         |""".stripMargin,
+      reprinted = Seq("beg Term.Name: // c"),
+      twice =
+        """|def f = foo(
+           |  a
+           |    // c
+           |
+           |    + b
+           |)
+           |""".stripMargin,
+    )("end Term.Name: // c")
+  }
+
+  test("infix in args: blank line, DSLC indented under the operand, leading operator") {
+    val code =
+      """|def f = foo(
+         |  a
+         |
+         |    // c
+         |  + b
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = foo(
+         |  a
+         |
+         |    // c
+         |    + b
+         |)
+         |""".stripMargin,
+      reprinted = Seq("beg Term.Name: // c"),
+      twice =
+        """|def f = foo(
+           |  a
+           |    // c
+           |    + b
+           |)
+           |""".stripMargin,
+    )("end Term.Name: // c")
+  }
+
+  test("infix in args: ASLC, blank line, DSLC indented under the operand, leading operator") {
+    val code =
+      """|def f = foo(
+         |  a // x
+         |
+         |    // c
+         |  + b
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = foo(
+         |  a // x
+         |
+         |    // c
+         |    + b
+         |)
+         |""".stripMargin,
+      reprinted = Seq("end Term.Name: // x", "beg Term.Name: // c"),
+    )(
+      """|end Term.Name: // x
+         |
+         |    // c""".stripMargin,
+    )
+  }
+
+  test("infix in args: DSLC indented under the operand, blank line, DSLC, leading operator") {
+    val code =
+      """|def f = foo(
+         |  a
+         |    // c
+         |
+         |    // d
+         |  + b
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = foo(
+         |  a
+         |    // c
+         |
+         |    // d
+         |    + b
+         |)
+         |""".stripMargin,
+      reprinted = Seq(
+        """|beg Term.Name: // c
+           |
+           |    // d""".stripMargin,
+      ),
+    )(
+      """|end Term.Name: // c
+         |
+         |    // d""".stripMargin,
+    )
+  }
+
+  test("infix in args: parenthesized operand, DSLC indented under it, blank line, leading operator") {
+    val code =
+      """|def f = foo(
+         |  (a || x)
+         |    // c
+         |
+         |  + b
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = foo(
+         |  (a || x
+         |  // c
+         |
+         |  ) + b
+         |)
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
+    )("end Term.ApplyInfix: // c")
+  }
+
+  test("infix in args: ASLC, DSLC indented under the operand, blank line, leading operator") {
+    val code =
+      """|def f = foo(
+         |  a // x
+         |    // c
+         |
+         |  + b
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = foo(
+         |  a // x
+         |  // c
+         |
+         |    + b
+         |)
+         |""".stripMargin,
+      reprinted = Seq("end Term.Name: // x", "beg Term.Name: // c"),
+      twice =
+        """|def f = foo(
+           |  a // x
+           |    // c
+           |
+           |    + b
+           |)
+           |""".stripMargin,
+    )(
+      """|end Term.Name: // x
+         |    // c""".stripMargin,
+    )
+  }
+
+  test("nested infix in args: DSLC indented under the operand, blank line, leading operator") {
+    val code =
+      """|def f = foo(
+         |  a + x
+         |    // c
+         |
+         |  + b
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = foo(
+         |  a + x
+         |  // c
+         |
+         |    + b
+         |)
+         |""".stripMargin,
+      reprinted = Seq("beg Term.Name: // c"),
+      twice =
+        """|def f = foo(
+           |  a + x
+           |    // c
+           |
+           |    + b
+           |)
+           |""".stripMargin,
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
+  }
+
+  test("type infix in type args: DSLC indented under the operand, blank line, leading operator") {
+    val code =
+      """|type T = F[
+         |  A
+         |    // c
+         |
+         |  | B
+         |]
+         |""".stripMargin
+    checkComments(
+      code,
+      """|type T = F[
+         |  A
+         |  // c
+         |
+         |    | B
+         |]
+         |""".stripMargin,
+      reprinted = Seq("beg Type.Name: // c"),
+      twice =
+        """|type T = F[
+           |  A
+           |    // c
+           |
+           |    | B
+           |]
+           |""".stripMargin,
+    )("end Type.Name: // c")
+  }
+
+  test("pattern infix in parens: DSLC indented under the operand, blank line, leading operator") {
+    val code =
+      """|def f = x match {
+         |  case (
+         |    a
+         |      // c
+         |
+         |    :: b
+         |  ) => 1
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = x match {
+         |  case a
+         |  // c
+         |
+         |    :: b => 1
+         |}
+         |""".stripMargin,
+      reprinted = Seq("beg Term.Name: // c"),
+      twice =
+        """|def f = x match {
+           |  case a
+           |    // c
+           |
+           |    :: b => 1
+           |}
+           |""".stripMargin,
+    )("end Pat.Var, Term.Name: // c")
+  }
+
   test("infix in parens in the first arg: MLC, operand, MLC with a blank line, leading operator on the next line") {
     val code =
       """|def f = foo((/* c */ a

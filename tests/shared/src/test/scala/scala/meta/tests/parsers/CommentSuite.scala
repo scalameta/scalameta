@@ -1366,6 +1366,83 @@ class CommentSuite extends ParseSuite {
     )("beg Term.ApplyInfix, Term.Select, Term.Name: // d", "end Term.Select, Term.Name: // c")
   }
 
+  test("infix in args: DSLC before it, DSLC indented under a selection lhs, then a blank line, leading operator, Scala213Source3") {
+    implicit val dialect: Dialect = dialects.Scala213Source3
+    val code =
+      """|object A {
+         |  def f = foo(
+         |    // d
+         |    x.y
+         |      // c
+         |
+         |    + b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = foo(
+         |    // d
+         |    x.y
+         |    // c
+         |
+         |      + b
+         |  )
+         |}
+         |""".stripMargin,
+      reprinted = Seq("beg Term.ApplyInfix, Term.Select, Term.Name: // d", "beg Term.Name: // c"),
+      twice =
+        """|object A {
+           |  def f = foo(
+           |    // d
+           |    x.y
+           |      // c
+           |
+           |      + b
+           |  )
+           |}
+           |""".stripMargin,
+    )("beg Term.ApplyInfix, Term.Select, Term.Name: // d", "end Term.Select, Term.Name: // c")
+  }
+
+  test("infix in args: DSLC indented under the operand, then a blank line, leading operator, Scala213Source3") {
+    implicit val dialect: Dialect = dialects.Scala213Source3
+    val code =
+      """|object A {
+         |  def f = foo(
+         |    a
+         |      // c
+         |
+         |    + b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = foo(
+         |    a
+         |    // c
+         |
+         |      + b
+         |  )
+         |}
+         |""".stripMargin,
+      reprinted = Seq("beg Term.Name: // c"),
+      twice =
+        """|object A {
+           |  def f = foo(
+           |    a
+           |      // c
+           |
+           |      + b
+           |  )
+           |}
+           |""".stripMargin,
+    )("end Term.Name: // c")
+  }
+
   test("infix arg in parens: MLC, then a blank line before the operand") {
     val code =
       """|object A {
