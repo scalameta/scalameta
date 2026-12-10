@@ -4115,6 +4115,45 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  synthetics(
+    "partial functions with a guard, nested, and in a guard",
+    """|object t276 {
+       |  val pa: PartialFunction[Int, Int] = { case x if x > 0 => x }
+       |  val pb: PartialFunction[Int, PartialFunction[Int, Int]] = { case x => { case y => x + y } }
+       |  def has(p: PartialFunction[Int, Int]) = true
+       |  val pc: PartialFunction[Int, Int] = { case x if has({ case 1 => x }) => x }
+       |}
+       |""".stripMargin,
+    """|[1:38..1:62): { case x if x > 0 => x } => *.apply
+       |  apply => scala/Function1#apply().
+       |[2:60..2:93): { case x => { case y => x + y } } => *.apply
+       |  apply => scala/Function1#apply().
+       |[2:72..2:91): { case y => x + y } => *.apply
+       |  apply => scala/Function1#apply().
+       |[4:38..4:77): { case x if has({ case 1 => x }) => x } => *.apply
+       |  apply => scala/Function1#apply().
+       |[4:54..4:69): { case 1 => x } => *.apply
+       |  apply => scala/Function1#apply().
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "a written applyOrElse, a function of cases and a partial function lambda calling its parameter",
+    """|class t277 extends PartialFunction[Int, Int] {
+       |  def apply(x: Int) = x
+       |  def isDefinedAt(x: Int) = x > 0
+       |  override def applyOrElse[A1 <: Int, B1 >: Int](x: A1, default: A1 => B1): B1 = default(x)
+       |  val f: ((Int, Int)) => Int = { case (a, b) => a }
+       |  val pg: PartialFunction[Int => Int, Int] = g => g match { case _ => g(1) }
+       |}
+       |""".stripMargin,
+    """|[3:81..3:88): default => *.apply
+       |  apply => scala/Function1#apply().
+       |[5:70..5:71): g => *.apply
+       |  apply => scala/Function1#apply().
+       |""".stripMargin,
+  )
+
   if (ScalaVersion.is213) symbols(
     "eta-expansions of a partial function",
     """|object t202 {
