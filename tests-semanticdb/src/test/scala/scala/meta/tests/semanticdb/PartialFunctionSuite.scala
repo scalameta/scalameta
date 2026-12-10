@@ -3095,8 +3095,6 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
          |  Int => scala/Int#
-         |[1:26..1:41): { case x => x } => *.apply
-         |  apply => scala/Function1#apply().
          |[2:10..2:14): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
@@ -3114,10 +3112,6 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
          |  Int => scala/Int#
-         |[2:26..2:46): { case x: Int => x } => *.apply
-         |  apply => scala/Function1#apply().
-         |[3:43..3:80): { case x => List(x).map(y => y + 1) } => *.apply
-         |  apply => scala/Function1#apply().
          |[3:55..3:59): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
@@ -3137,8 +3131,6 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:10..1:45): List(1).collect { case x => x }.map => *[Int]
          |  Int => scala/Int#
-         |[1:26..1:41): { case x => x } => *.apply
-         |  apply => scala/Function1#apply().
          |[2:10..2:14): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
@@ -3146,10 +3138,6 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[2:10..2:50): List(1).collect { case x: Int => x }.map => *[Int]
          |  Int => scala/Int#
-         |[2:26..2:46): { case x: Int => x } => *.apply
-         |  apply => scala/Function1#apply().
-         |[3:43..3:80): { case x => List(x).map(y => y + 1) } => *.apply
-         |  apply => scala/Function1#apply().
          |[3:55..3:59): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
@@ -4097,9 +4085,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |  val pe: PartialFunction[Int, Int] = { case x => x }
        |}
        |""".stripMargin,
-    """|[6:38..6:53): { case x => x } => *.apply
-       |  apply => scala/Function1#apply().
-       |""".stripMargin,
+    "",
   )
 
   synthetics(
@@ -4110,9 +4096,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |  val pc: PartialFunction[Int, Int] = { case 1 => 2 }
        |}
        |""".stripMargin,
-    """|[3:38..3:53): { case 1 => 2 } => *.apply
-       |  apply => scala/Function1#apply().
-       |""".stripMargin,
+    "",
   )
 
   synthetics(
@@ -4124,17 +4108,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |  val pc: PartialFunction[Int, Int] = { case x if has({ case 1 => x }) => x }
        |}
        |""".stripMargin,
-    """|[1:38..1:62): { case x if x > 0 => x } => *.apply
-       |  apply => scala/Function1#apply().
-       |[2:60..2:93): { case x => { case y => x + y } } => *.apply
-       |  apply => scala/Function1#apply().
-       |[2:72..2:91): { case y => x + y } => *.apply
-       |  apply => scala/Function1#apply().
-       |[4:38..4:77): { case x if has({ case 1 => x }) => x } => *.apply
-       |  apply => scala/Function1#apply().
-       |[4:54..4:69): { case 1 => x } => *.apply
-       |  apply => scala/Function1#apply().
-       |""".stripMargin,
+    "",
   )
 
   synthetics(
@@ -4230,9 +4204,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |  val pf: PartialFunction[Int, Int] = foo _
        |}
        |""".stripMargin,
-    """|[2:38..2:41): foo => *.apply
-       |  apply => scala/Function1#apply().
-       |""".stripMargin,
+    "",
   )
 
   if (ScalaVersion.is213) symbols(

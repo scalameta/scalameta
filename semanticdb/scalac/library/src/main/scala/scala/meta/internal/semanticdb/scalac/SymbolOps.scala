@@ -365,6 +365,13 @@ trait SymbolOps {
       method.owner.isSyntheticPartialFunctionClass
     }
 
+    /** whether it is the `default` parameter that scalac adds to a partial function */
+    def isPartialFunctionDefaultParam: Boolean = sym.isSynthetic && sym.isValueParameter && {
+      val method = sym.owner
+      method.name == g.nme.applyOrElse && (method.firstParam ne sym) &&
+      method.owner.isSyntheticPartialFunctionClass
+    }
+
     def isPartialFunctionLambdaParamPlaceholder: Boolean = { // is it `_` in `_ + 1`?
       val gpos = sym.pos
       gpos.isDefined && {

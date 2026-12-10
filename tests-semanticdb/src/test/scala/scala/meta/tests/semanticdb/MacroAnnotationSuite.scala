@@ -4608,8 +4608,6 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
          |  Int => scala/Int#
-         |[1:119..1:147): { case List(a, b) => a + b } => *.apply
-         |  apply => scala/Function1#apply().
          |[1:126..1:130): List => *.unapplySeq[Int]
          |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
          |  Int => scala/Int#
@@ -4644,8 +4642,6 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[1:107..1:118): xss.collect => *[Int]
          |  Int => scala/Int#
-         |[1:119..1:147): { case List(a, b) => a + b } => *.apply
-         |  apply => scala/Function1#apply().
          |[1:126..1:130): List => *.unapplySeq[Int]
          |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
          |  Int => scala/Int#
@@ -5557,9 +5553,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |@example.KeepClass class T { def f(xs: List[String]) = xs.map((_: String).toInt); def g(xs: List[String]) = xs.map(_.toInt.max(1)); def h(xs: List[String]) = xs.map(x => (x, x)).map(_._1.toInt) }
        |""".stripMargin,
     if (ScalaVersion.is212)
-      """|[1:51..1:77): { case _: Exception => 0 } => *.apply
-         |  apply => scala/Function1#apply().
-         |[1:99..1:100): h => *.apply
+      """|[1:99..1:100): h => *.apply
          |  apply => scala/Function1#apply().
          |[2:118..2:119): h => *.apply
          |  apply => scala/Function1#apply().
@@ -5677,9 +5671,7 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  augmentString => scala/Predef.augmentString().
          |""".stripMargin
     else
-      """|[1:51..1:77): { case _: Exception => 0 } => *.apply
-         |  apply => scala/Function1#apply().
-         |[1:99..1:100): h => *.apply
+      """|[1:99..1:100): h => *.apply
          |  apply => scala/Function1#apply().
          |[2:118..2:119): h => *.apply
          |  apply => scala/Function1#apply().
