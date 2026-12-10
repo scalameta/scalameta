@@ -1,6 +1,7 @@
 package scala.meta.tests.parsers
 
 import scala.meta.*
+import scala.meta.tokenizers.TokenizerOptions
 
 class CommentSuite extends ParseSuite {
 
@@ -5233,6 +5234,294 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin
     checkComments(code)("end Defn.Def, Lit.Int: // c")
+  }
+
+  test("block: DSLC at column 0 between statements") {
+    val code =
+      """|object O {
+         |  def f = {
+         |    a
+         |// c
+         |    b
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f = {
+         |    a
+         |    // c
+         |    b
+         |  }
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("template: blank line, DSLC at column 0, statement") {
+    val code =
+      """|object O {
+         |  a
+         |
+         |// c
+         |  b
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  a
+         |
+         |  // c
+         |  b
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("template: blank line, DSLC at column 0, statement, grouped whitespace") {
+    val code =
+      """|object O {
+         |  a
+         |
+         |// c
+         |  b
+         |}
+         |""".stripMargin
+    TokenizerOptions.global.withValue(TokenizerOptions.default.withGroupWhitespace(true))(
+      checkComments(
+        code,
+        """|object O {
+           |  a
+           |
+           |  // c
+           |  b
+           |}
+           |""".stripMargin,
+      )("beg Term.Name: // c"),
+    )
+  }
+
+  test("template: DSLC at column 0 between definitions") {
+    val code =
+      """|class A {
+         |  def f = 1
+         |// c
+         |  def g = 2
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|class A {
+         |  def f = 1
+         |  // c
+         |  def g = 2
+         |}
+         |""".stripMargin,
+    )("beg Defn.Def: // c")
+  }
+
+  test("extends: DSLC at column 0, with on the next line") {
+    val code =
+      """|class A extends B
+         |// with C
+         |  with D
+         |""".stripMargin
+    checkComments(
+      code,
+      """|class A extends B
+         |  // with C
+         |  with D
+         |""".stripMargin,
+    )("beg Init, Type.Name: // with C")
+  }
+
+  test("match: DSLC at column 0 between cases") {
+    val code =
+      """|object O {
+         |  def f = x match {
+         |    case 1 => a
+         |// case 2 => b
+         |    case 3 => c
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f = x match {
+         |    case 1 => a
+         |    // case 2 => b
+         |    case 3 => c
+         |  }
+         |}
+         |""".stripMargin,
+    )("beg Case: // case 2 => b")
+  }
+
+  test("args: DSLC at column 0 between arguments") {
+    val code =
+      """|object O {
+         |  foo(
+         |    a,
+         |// b,
+         |    c
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  foo(
+         |    a,
+         |    // b,
+         |    c
+         |  )
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // b,")
+  }
+
+  test("empty block: DSLC at column 0") {
+    val code =
+      """|object O {
+         |  def f = {
+         |// a
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f = {
+         |    // a
+         |  }
+         |}
+         |""".stripMargin,
+    )("end Term.Block: // a")
+  }
+
+  test("if: DSLC at column 0 before else, in a method") {
+    val code =
+      """|object O {
+         |  def f =
+         |    if (a) b
+         |// c
+         |    else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f = if (a) b
+         |  // c
+         |  else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("select chain: DSLC at column 0 before a dot") {
+    val code =
+      """|object O {
+         |  x
+         |    .foo
+         |// .bar
+         |    .baz
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  x.foo
+         |  // .bar
+         |  .baz
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // .bar")
+  }
+
+  test("infix: DSLC at column 0 after a trailing operator") {
+    val code =
+      """|object O {
+         |  a &&
+         |// b &&
+         |    c
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  a &&
+         |    // b &&
+         |    c
+         |}
+         |""".stripMargin,
+    )("beg Term.ArgClause, Term.Name: // b &&")
+  }
+
+  test("if: DSLC at column 0 before the closing paren") {
+    val code =
+      """|object O {
+         |  if (
+         |    a &&
+         |      b
+         |// && c
+         |  ) d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a && b
+         |    // && c
+         |  ) d
+         |}
+         |""".stripMargin,
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // && c")
+  }
+
+  test("for: DSLC at column 0 between generators") {
+    val code =
+      """|object O {
+         |  for {
+         |    a <- x
+         |// b <- y
+         |    c <- z
+         |  } yield a
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  for {
+         |    a <- x
+         |    // b <- y
+         |    c <- z
+         |  } yield a
+         |}
+         |""".stripMargin,
+    )("beg Enumerator.Generator, Pat.Var, Term.Name: // b <- y")
+  }
+
+  test("annotation: DSLC at column 0 before the definition") {
+    val code =
+      """|object O {
+         |  @deprecated
+         |// @inline
+         |  def f = 1
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  @deprecated
+         |  // @inline
+         |  def f = 1
+         |}
+         |""".stripMargin,
+    )("end Mod.Annot: // @inline")
   }
 
   test("class: type params, DSLC before the closing bracket") {
