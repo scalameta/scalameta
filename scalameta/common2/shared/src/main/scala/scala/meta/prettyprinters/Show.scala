@@ -23,6 +23,9 @@ private[meta] object Show {
     private var afterEOL = 0
     // text that emits only if a character follows it
     private var delay: CharSequence = _
+
+    /** Whether the next text that starts a line goes at column 0, not at the indentation. */
+    private var atColumn0 = false
     private var stack: List[Result] = Nil
 
     /**
@@ -147,7 +150,7 @@ private[meta] object Show {
       if (wasNL) indentPending(p) else if (!hasDelay) emitPending(p) // the separator replaces it
       appendDelay()
       if (wasNL) {
-        sb.append(indentation)
+        if (atColumn0) atColumn0 = false else sb.append(indentation)
         afterEOL = 0
       }
     }
@@ -252,7 +255,9 @@ private[meta] object Show {
                 }
               },
             )
-          case Comment(res) => maybePush(res)
+          case c: Comment =>
+            atColumn0 = c.column0 && wasNL
+            maybePush(c.res)
           case LeadingComments(res, breakAtLineStart, under) =>
             val atLineStart = withPending(sb.length == 0 || sb.charAt(sb.length - 1) == '\n')
             if (atLineStart) {
@@ -421,8 +426,8 @@ private[meta] object Show {
     override def desc: String = s"Keyword($value)"
   }
 
-  final case class Comment(res: Result) extends Result {
-    override def desc: String = s"Comment(r=${res.desc})"
+  final case class Comment(res: Result, column0: Boolean = false) extends Result {
+    override def desc: String = s"Comment(c0=$column0, r=${res.desc})"
   }
 
   /* comments before a tree, then a newline if they start a line and the last ends it, else a

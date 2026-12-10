@@ -4371,7 +4371,7 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = z
-         |  // c
+         |// c
          |  && w
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -4390,7 +4390,7 @@ class CommentSuite extends BaseDottySuite {
       """|def f = foo {
          |  z
          |}
-         |  // c
+         |// c
          |  && w
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -4407,7 +4407,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  x
-         |  // c
+         |// c
          |  y
          |}
          |""".stripMargin,
@@ -4445,7 +4445,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f =
-         |    // c
+         |// c
          |    z
          |}
          |""".stripMargin,
@@ -4465,7 +4465,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  // c
+         |// c
          |  else d
          |}
          |""".stripMargin,
@@ -4484,7 +4484,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = a
-         |  // c
+         |// c
          |  def g = 1
          |}
          |""".stripMargin,
@@ -8239,7 +8239,7 @@ class CommentSuite extends BaseDottySuite {
       """|class A(
          |  val
          |
-         |    // c
+         |// c
          |
          |    x: Int
          |)
@@ -8261,7 +8261,7 @@ class CommentSuite extends BaseDottySuite {
       """|enum E(
          |  val
          |
-         |    // c
+         |// c
          |
          |    x: Int
          |) { case A extends E(1) }
@@ -9692,7 +9692,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|class A extends B
          |
-         |  // c
+         |// c
          |
          |  with C
          |""".stripMargin,
@@ -9714,12 +9714,6 @@ class CommentSuite extends BaseDottySuite {
          |  with C
          |""".stripMargin,
       reprinted = Seq("beg Init, Type.Name: // c"),
-      twice =
-        """|class A extends B
-           |  // c
-           |
-           |  with C
-           |""".stripMargin,
     )("end Init: // c")
   }
 
@@ -9735,7 +9729,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|case class A(x: Int) derives Eq,
          |
-         |  // c
+         |// c
          |
          |  Show
          |""".stripMargin,
@@ -9757,7 +9751,7 @@ class CommentSuite extends BaseDottySuite {
       """|enum E {
          |  case A,
          |
-         |    // c
+         |// c
          |
          |    B
          |}
@@ -9781,7 +9775,7 @@ class CommentSuite extends BaseDottySuite {
          |  def f[
          |    T: {A,
          |
-         |      // c
+         |// c
          |
          |      B}
          |  ] = 1
@@ -9854,7 +9848,7 @@ class CommentSuite extends BaseDottySuite {
       """|import a.{
          |  given,
          |
-         |  // c
+         |// c
          |
          |  *
          |}
@@ -9957,7 +9951,7 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|class A extends B
-         |  // c
+         |// c
          |  derives C
          |""".stripMargin,
     )("beg Type.Name: // c")
@@ -10329,7 +10323,7 @@ class CommentSuite extends BaseDottySuite {
       """|class A
          |  // c1
          |  extends B
-         |  // c2
+         |// c2
          |  {
          |    def f = 1
          |  }

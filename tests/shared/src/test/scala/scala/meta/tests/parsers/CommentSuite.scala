@@ -4961,7 +4961,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|class A private
          |
-         |  // c
+         |// c
          |
          |  (x: Int)
          |""".stripMargin,
@@ -4981,7 +4981,7 @@ class CommentSuite extends ParseSuite {
       """|class A(
          |  implicit val
          |
-         |    // c
+         |// c
          |
          |    x: Int
          |)
@@ -5002,7 +5002,7 @@ class CommentSuite extends ParseSuite {
       """|class A(
          |  val
          |
-         |    // c
+         |// c
          |
          |    x: Int
          |)
@@ -5023,7 +5023,7 @@ class CommentSuite extends ParseSuite {
       """|class A(
          |  var
          |
-         |    // c
+         |// c
          |
          |    x: Int
          |)
@@ -5127,7 +5127,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O extends Ord[
          |  Int
-         |  // c
+         |// c
          |]
          |""".stripMargin,
     )("end Type.Name: // c")
@@ -5251,7 +5251,7 @@ class CommentSuite extends ParseSuite {
       """|object O {
          |  def f = {
          |    a
-         |    // c
+         |// c
          |    b
          |  }
          |}
@@ -5273,7 +5273,7 @@ class CommentSuite extends ParseSuite {
       """|object O {
          |  a
          |
-         |  // c
+         |// c
          |  b
          |}
          |""".stripMargin,
@@ -5295,7 +5295,7 @@ class CommentSuite extends ParseSuite {
         """|object O {
            |  a
            |
-           |  // c
+           |// c
            |  b
            |}
            |""".stripMargin,
@@ -5315,7 +5315,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|class A {
          |  def f = 1
-         |  // c
+         |// c
          |  def g = 2
          |}
          |""".stripMargin,
@@ -5331,7 +5331,7 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|class A extends B
-         |  // with C
+         |// with C
          |  with D
          |""".stripMargin,
     )("beg Init, Type.Name: // with C")
@@ -5352,7 +5352,7 @@ class CommentSuite extends ParseSuite {
       """|object O {
          |  def f = x match {
          |    case 1 => a
-         |    // case 2 => b
+         |// case 2 => b
          |    case 3 => c
          |  }
          |}
@@ -5375,7 +5375,7 @@ class CommentSuite extends ParseSuite {
       """|object O {
          |  foo(
          |    a,
-         |    // b,
+         |// b,
          |    c
          |  )
          |}
@@ -5395,7 +5395,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  def f = {
-         |    // a
+         |// a
          |  }
          |}
          |""".stripMargin,
@@ -5415,7 +5415,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  // c
+         |// c
          |  else d
          |}
          |""".stripMargin,
@@ -5435,7 +5435,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  x.foo
-         |  // .bar
+         |// .bar
          |  .baz
          |}
          |""".stripMargin,
@@ -5454,7 +5454,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  a &&
-         |    // b &&
+         |// b &&
          |    c
          |}
          |""".stripMargin,
@@ -5475,7 +5475,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  if (a && b
-         |    // && c
+         |// && c
          |  ) d
          |}
          |""".stripMargin,
@@ -5497,7 +5497,7 @@ class CommentSuite extends ParseSuite {
       """|object O {
          |  for {
          |    a <- x
-         |    // b <- y
+         |// b <- y
          |    c <- z
          |  } yield a
          |}
@@ -5517,7 +5517,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  @deprecated
-         |  // @inline
+         |// @inline
          |  def f = 1
          |}
          |""".stripMargin,
@@ -5534,10 +5534,9 @@ class CommentSuite extends ParseSuite {
       code,
       """|class A[
          |  T, U
-         |  // c
+         |// c
          |]
          |""".stripMargin,
-      reprinted = Seq("end Type.Param, Type.Name: // c"),
     )("end Type.Param: // c")
   }
 
@@ -5792,7 +5791,7 @@ class CommentSuite extends ParseSuite {
       """|class A
          |  // c1
          |  extends B
-         |  // c2
+         |// c2
          |  {
          |    def f = 1
          |  }
@@ -9645,7 +9644,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|class A {
          |  self: X =>
-         |  // c
+         |// c
          |}
          |""".stripMargin,
     )("end Self: // c")
@@ -10029,7 +10028,7 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|class A
-         |  // c1
+         |// c1
          |
          |  extends B
          |""".stripMargin,
@@ -10674,10 +10673,9 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  def f = g(x) // c1
-         |  // c2
+         |// c2
          |}
          |""".stripMargin,
-      reprinted = Seq("end Defn.Def, Term.Apply, Term.ArgClause: // c1\n  // c2"),
     )("end Defn.Def, Term.Apply, Term.ArgClause: // c1\n// c2")
   }
 
