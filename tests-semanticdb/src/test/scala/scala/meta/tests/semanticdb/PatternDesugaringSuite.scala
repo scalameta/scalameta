@@ -1070,19 +1070,7 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |local21 => synthetic param x1: Int
          |  Int => scala/Int#
          |""".stripMargin,
-    """|[24:38..34:3): {
-       |    case x if {
-       |          val (a // c
-       |            : Int) = 1
-       |          val (b
-       |            : Int) = 1
-       |          val ( // c
-       |            c: Int) = 1
-       |          a + b + c
-       |        } > x => x
-       |  } => *.apply
-       |  apply => scala/Function1#apply().
-       |""".stripMargin,
+    "",
   )
 
   occurrences(

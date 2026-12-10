@@ -2770,6 +2770,9 @@ trait TextDocumentOps {
           def resPos(pos: s.Range) = res(pos.toSemanticOriginal, pos)
           val qual = gt.qualifier
           if (isSyntheticForName(gt) && isAdded(gt)) res(cachedForOrOrig(qual), srange(qual))
+          // skip the call of `default` that scalac adds to a partial function
+          else if (gt.name == g.nme.apply && qual.isInstanceOf[g.Ident] &&
+            qual.symbol.isPartialFunctionDefaultParam) null
           else if (isSyntheticOtherName(gt) && isAdded(gt)) {
             val qpos = posOf(qual)
             // skip if `apply` is not in the code but generated for a literal such as `s"..."` or `'x`

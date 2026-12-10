@@ -13536,8 +13536,6 @@ class QualifierSuite extends SemanticdbSuite {
              |[17:118..17:134): q.immutable.List => *.apply[Nothing]
              |  apply => <List.apply().>
              |  Nothing => scala/Nothing#
-             |[18:13..18:125): { case 0 => scala.List(1); case 1 => scala.List(); case 2 => q.immutable.List(1); case _ => q.immutable.List() } => *.apply
-             |  apply => scala/Function1#apply().
              |[18:25..18:35): scala.List => *.apply[Int]
              |  apply => <List.apply().>
              |  Int => scala/Int#
@@ -13844,8 +13842,6 @@ class QualifierSuite extends SemanticdbSuite {
          |[17:118..17:134): q.immutable.List => *.apply[Nothing]
          |  apply => <List.apply().>
          |  Nothing => scala/Nothing#
-         |[18:13..18:125): { case 0 => scala.List(1); case 1 => scala.List(); case 2 => q.immutable.List(1); case _ => q.immutable.List() } => *.apply
-         |  apply => scala/Function1#apply().
          |[18:25..18:35): scala.List => *.apply[Int]
          |  apply => <List.apply().>
          |  Int => scala/Int#

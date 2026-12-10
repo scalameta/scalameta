@@ -3240,8 +3240,6 @@ class NameRewriteSuite extends SemanticdbSuite {
              |  Int => scala/Int#
              |[16:100..16:110): List.apply => *[Nothing]
              |  Nothing => scala/Nothing#
-             |[17:13..17:101): { case 0 => List(1); case 1 => List(); case 2 => List.apply(1); case _ => List.apply() } => *.apply
-             |  apply => scala/Function1#apply().
              |[17:25..17:29): List => *.apply[Int]
              |  apply => <List.apply().>
              |  Int => scala/Int#
@@ -3508,8 +3506,6 @@ class NameRewriteSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[16:100..16:110): List.apply => *[Nothing]
          |  Nothing => scala/Nothing#
-         |[17:13..17:101): { case 0 => List(1); case 1 => List(); case 2 => List.apply(1); case _ => List.apply() } => *.apply
-         |  apply => scala/Function1#apply().
          |[17:25..17:29): List => *.apply[Int]
          |  apply => <List.apply().>
          |  Int => scala/Int#
@@ -8425,10 +8421,6 @@ class NameRewriteSuite extends SemanticdbSuite {
              |  Int => scala/Int#
              |[2:56..2:62): :: Nil => *[Int]
              |  Int => scala/Int#
-             |[3:37..5:3): {
-             |    case x if (example.ConstantExpansion.one(K) :: Nil).nonEmpty => x
-             |  } => *.apply
-             |  apply => scala/Function1#apply().
              |[4:15..4:44): example.ConstantExpansion.one => *[Int]
              |  Int => scala/Int#
              |[4:48..4:54): :: Nil => *[Int]
@@ -8439,10 +8431,6 @@ class NameRewriteSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |[2:56..2:62): :: Nil => *[Int]
          |  Int => scala/Int#
-         |[3:37..5:3): {
-         |    case x if (example.ConstantExpansion.one(K) :: Nil).nonEmpty => x
-         |  } => *.apply
-         |  apply => scala/Function1#apply().
          |[4:15..4:44): example.ConstantExpansion.one => *[Int]
          |  Int => scala/Int#
          |[4:48..4:54): :: Nil => *[Int]
