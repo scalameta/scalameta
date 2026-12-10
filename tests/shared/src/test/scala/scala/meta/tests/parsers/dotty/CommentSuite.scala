@@ -4361,6 +4361,136 @@ class CommentSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(Defn.Def(Nil, tname("f"), Nil, None, body))
   }
 
+  test("infix: DSLC at column 0, leading operator on the next line") {
+    val code =
+      """|def f =
+         |  z
+         |// c
+         |  && w
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = z
+         |  // c
+         |  && w
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("colon argument: DSLC at column 0, leading operator on the next line") {
+    val code =
+      """|def f =
+         |  foo:
+         |    z
+         |// c
+         |  && w
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = foo {
+         |  z
+         |}
+         |  // c
+         |  && w
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("colon body: DSLC at column 0 between statements") {
+    val code =
+      """|object O:
+         |  x
+         |// c
+         |  y
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  x
+         |  // c
+         |  y
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("colon body: MLC at column 0 between statements") {
+    val code =
+      """|object O:
+         |  x
+         |/* c
+         | * d */
+         |  y
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  x
+         |  /* c
+         | * d */
+         |  y
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: /* c\n * d */")
+  }
+
+  test("def: DSLC at column 0, body on the next line") {
+    val code =
+      """|object O:
+         |  def f =
+         |// c
+         |    z
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f =
+         |    // c
+         |    z
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("braceless if in a def: DSLC at column 0 before an outdented else") {
+    val code =
+      """|object O:
+         |  def f =
+         |    if a then
+         |      b
+         |// c
+         |    else d
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f = if (a) b
+         |  // c
+         |  else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("def body: DSLC at column 0, outdent to the next def") {
+    val code =
+      """|object O:
+         |  def f =
+         |    a
+         |// c
+         |  def g = 1
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f = a
+         |  // c
+         |  def g = 1
+         |}
+         |""".stripMargin,
+    )("beg Defn.Def: // c")
+  }
+
   test("case body: DSLC, blank line, first statement") {
     val code =
       """|x match {

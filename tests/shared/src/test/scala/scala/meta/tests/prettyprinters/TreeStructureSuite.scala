@@ -91,6 +91,26 @@ class TreeStructureSuite extends ParseSuite {
        |""".stripMargin
   }
 
+  test("parsed block with a line comment at column 0") {
+    val tree = term(
+      """|{
+         |  a
+         |// c
+         |  b
+         |}
+         |""".stripMargin,
+    )
+    assertNoDiff(
+      tree.structure,
+      """|Term.Block(List(
+         |  Term.Name("a"),
+         |  // c
+         |  Term.Name("b")
+         |))
+         |""".stripMargin,
+    )
+  }
+
   test("built name with two line comments after it") {
     val tree = Term.Name.newBuilder("a").endComment(Seq("// c1", "// c2")).result()
     assertNoDiff(
