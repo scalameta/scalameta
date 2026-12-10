@@ -32,4 +32,20 @@ class Issue1866Suite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  // an implicit conversion that a call returns
+  synthetics(
+    """|package w2
+       |import scala.language.implicitConversions
+       |class C {
+       |  implicit def viaPoly[T]: List[T] => Option[T] = _.headOption
+       |  def l: List[Int] = Nil
+       |  val a: Option[Int] = l
+       |}
+       |""".stripMargin,
+    """|[5:23..5:24): l => viaPoly.apply(*)
+       |  viaPoly => w2/C#viaPoly().
+       |  apply => scala/Function1#apply().
+       |""".stripMargin,
+  )
+
 }

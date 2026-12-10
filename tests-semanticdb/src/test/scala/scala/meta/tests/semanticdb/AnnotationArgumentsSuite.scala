@@ -129,11 +129,20 @@ class AnnotationArgumentsSuite extends FunSuite {
          |  @sk(new KI(1)) def newInner = 1
          |  @sk(K.kn[Int]) def typeApplyCompanion = 1
          |  @sk(K.kt[Int](1)) def typeApplyCall = 1
+         |  @sk(K.kt(1)) def inferredTypeApplyCall = 1
+         |  @sk(Array("a")) def implicitTag = 1
          |  @sk(K.kc(1)(2)) def curried = 1
          |  @sk(K.kd(K.kv)) def companionNested = 1
          |  @sk(K.kd(C.v)) def companionMixed = 1
          |  @sk(K.KO.f(1)) def nestedObject = 1
          |  @sk(K.ks(1).kd(2)) def applyQualifier = 1
+         |  @sk(1.max(2)) def viewQualifier = 1
+         |  @sk(K.ks(1).kv) def selectQualifier = 1
+         |  @sk(K.kg[Int].kd(2)) def typeApplyQualifier = 1
+         |  @sk(K.kg[Int].kv) def typeApplySelectQualifier = 1
+         |  @sk(K.ks(C.v).kd(2)) def outsideQualifier = 1
+         |  @sk(Seq(1).head) def seqHead = 1
+         |  @sa(1, s"a${C.v}b") def interpolatedSuffix = 1
          |  def dependent(x: Int): Int @sk(x) = x
          |  @sk(K.kn[issue1672.Color]) def missingTypeArg = 1
          |  implicit final val n = 1
@@ -173,6 +182,7 @@ class AnnotationArgumentsSuite extends FunSuite {
          |  def kt[T](t: T) = 1
          |  def kc(a: Int)(b: Int) = a
          |  def ks(i: Int): K.type = K
+         |  def kg[T]: K.type = K
          |  object KO { def f(i: Int) = i }
          |}
          |""".stripMargin +
@@ -788,6 +798,16 @@ class AnnotationArgumentsSuite extends FunSuite {
     "@p/sk#(sel(p/K., p/K.kn().)[scala/Int#])",
   ))
 
+  test("implicit argument of an argument")(check(
+    "p/K#implicitTag().",
+    """@p/sk#(scala/Array.apply().(MacroExpansionTree(ApplyTree(IdTree(scala/reflect/package.materializeClassTag().),Vector(),0),TypeRef(Empty,scala/reflect/ClassTag#,Vector(TypeRef(Empty,java/lang/String#,Vector()))))))""",
+    "@p/sk#(<?>)",
+  ))
+
+  test("companion call with inferred type arguments")(
+    check("p/K#inferredTypeApplyCall().", "@p/sk#(p/K.kt().(1))", "@p/sk#(p/K.kt().(1))"),
+  )
+
   test("companion type application call argument")(
     check("p/K#typeApplyCall().", "@p/sk#(p/K.kt().(1))", "@p/sk#(p/K.kt().(1))"),
   )
@@ -817,6 +837,41 @@ class AnnotationArgumentsSuite extends FunSuite {
     "@p/sk#(sel(p/K.ks()., p/K.kd().)(2))",
     "@p/sk#(sel(p/K.ks()., p/K.kd().)(2))",
   ))
+
+  test("member of a call argument")(check("p/K#selectQualifier().", "@p/sk#(p/K.kv.)"))
+
+  test("call on a view argument")(check(
+    "p/K#viewQualifier().",
+    "@p/sk#(sel(scala/LowPriorityImplicits#intWrapper()., scala/runtime/RichInt#max().)(2))",
+    "@p/sk#(<?>)",
+  ))
+
+  test("member of a type application argument")(
+    check("p/K#typeApplySelectQualifier().", "@p/sk#(p/K.kv.)"),
+  )
+
+  test("call on a call argument that refers to another object")(
+    check("p/K#outsideQualifier().", "@p/sk#(sel(p/K.ks()., p/K.kd().)(2))"),
+  )
+
+  test("interpolated argument with a suffix")(check(
+    "p/K#interpolatedSuffix().",
+    if (ScalaVersion.is212)
+      "@p/sa#(1, sel(scala/StringContext.apply()., scala/StringContext#s().)(p/C.v.))"
+    else """@p/sa#(1, sel(java/lang/String#`+`()., java/lang/String#`+`().)("b"))""",
+    "@p/sa#(1, <?>)",
+  ))
+
+  test("member of a library call argument")(check(
+    "p/K#seqHead().",
+    if (ScalaVersion.is212) "@p/sk#(scala/collection/IterableLike#head().)"
+    else "@p/sk#(scala/collection/IterableOps#head().)",
+    "@p/sk#(<?>)",
+  ))
+
+  test("call on a type application argument")(
+    check("p/K#typeApplyQualifier().", "@p/sk#(sel(p/K.kg()., p/K.kd().)(2))"),
+  )
 
   test("return type, parameter argument")(
     check("p/K#dependent().", "@p/sk#(p/K#dependent().(x))", "@p/sk#(p/K#dependent().(x))"),
