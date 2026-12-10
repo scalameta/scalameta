@@ -1707,7 +1707,15 @@ object TreeSyntax {
       t: Tree.Comment,
       pre: Show.Result = spn(),
       post: Show.Result = spc,
-  ): Show.Result = s(pre, Show.Comment(r(t.parts.map(_.value))), post)
+      layout: Boolean = true,
+  ): Show.Result = s(pre, Show.Comment(r(t.parts.map(_.value)), layout && fillsLine(t)), post)
+
+  /** Whether a `//` comment fills its source line from column 0, as an IDE comments out a line. */
+  private def fillsLine(t: Tree.Comment): Boolean = t.origin match {
+    case o: Origin.Parsed => t.isSingleline && o.allInputTokens().getOrNull(o.begTokenIdx - 1)
+        .isInstanceOf[T.AtEOLorF]
+    case _ => false
+  }
 
   private def printComments(t: Tree.Comments): Show.Result = printComments(t.values)
   private def printComments(xs: List[Tree.Comment]): Show.Result =
@@ -1746,11 +1754,11 @@ object TreeSyntax {
     if (count > 1) blank() else if (count > 0) n() else none
   // the structure printer keeps one comment per line
   private def printBegCommentsPlain(t: Tree.Comments): Show.Result =
-    s(s(t.values.map(x => printComment(x, pre = n(), post = s()))*), n())
+    s(s(t.values.map(x => printComment(x, pre = n(), post = s(), layout = false))*), n())
 
   private def printEndCommentsPlain(t: Tree.Comments): Show.Result = {
-    val rest = t.values.tail.map(x => printComment(x, pre = n(), post = s()))
-    s(printComment(t.values.head), s(rest*), n())
+    val rest = t.values.tail.map(x => printComment(x, pre = n(), post = s(), layout = false))
+    s(printComment(t.values.head, layout = false), s(rest*), n())
   }
 
   // the leading comments `xs` of the tree that follows, with `newlines` before them
