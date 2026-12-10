@@ -354,13 +354,15 @@ trait SymbolOps {
     def isPartialFunctionLambdaClass: Boolean = sym.isSynthetic && sym.isAnonymousClass &&
       partialFunctionParamFromClass.isPartialFunctionLambdaAnyParam
 
+    /** whether it is a `PartialFunction` class that scalac generates */
+    def isSyntheticPartialFunctionClass: Boolean = sym.isSynthetic && sym.isAnonymousClass &&
+      sym.isSubClass(g.definitions.AbstractPartialFunctionClass)
+
     // `A1` of `applyOrElse[A1 <: T, B1]` in a `PartialFunction` class that scalac generates
     def isPartialFunctionArgType: Boolean = sym.isTypeParameter && {
       val method = sym.owner
-      val cls = method.owner
       method.name == g.nme.applyOrElse && method.typeParams.headOption.contains(sym) &&
-      cls.isSynthetic && cls.isAnonymousClass &&
-      cls.isSubClass(g.definitions.AbstractPartialFunctionClass)
+      method.owner.isSyntheticPartialFunctionClass
     }
 
     def isPartialFunctionLambdaParamPlaceholder: Boolean = { // is it `_` in `_ + 1`?
