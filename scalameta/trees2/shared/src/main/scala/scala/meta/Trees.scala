@@ -245,6 +245,7 @@ object Tree extends InternalTreeXtensions {
 
     private[meta] implicit class ImplicitComments(private val self: List[Comment]) extends AnyVal {
       final def hasNewlinesAfter: Boolean = self.last.hasNewlinesAfter
+      final def hasBlankAfter: Boolean = self.last.hasBlankAfter
 
       @tailrec
       final def hasNewlinesBeforeLast: Boolean = self match {
@@ -270,6 +271,7 @@ object Tree extends InternalTreeXtensions {
     final def hasNewlinesAfter: Boolean = values.hasNewlinesAfter
     final def hasNewlinesBeforeOrAfter: Boolean = isDetached || hasNewlinesAfter
     final def hasNewlines: Boolean = values.hasNewlines
+    final def hasBlankAfter: Boolean = values.hasBlankAfter
   }
 
 }

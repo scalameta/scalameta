@@ -1686,21 +1686,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = foo(
-         |  a
+         |  (a
          |  // c
          |
-         |    + b
+         |  ) + b
          |)
          |""".stripMargin,
-      reprinted = Seq("beg Term.Name: // c"),
-      twice =
-        """|def f = foo(
-           |  a
-           |    // c
-           |
-           |    + b
-           |)
-           |""".stripMargin,
     )("end Term.Name: // c")
   }
 
@@ -1716,20 +1707,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = foo(
-         |  a
+         |  (a
          |
          |    // c
-         |    + b
+         |  ) + b
          |)
          |""".stripMargin,
-      reprinted = Seq("beg Term.Name: // c"),
-      twice =
-        """|def f = foo(
-           |  a
-           |    // c
-           |    + b
-           |)
-           |""".stripMargin,
     )("end Term.Name: // c")
   }
 
@@ -1825,21 +1808,16 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = foo(
-         |  a // x
+         |  (a // x
          |  // c
          |
-         |    + b
+         |  ) + b
          |)
          |""".stripMargin,
-      reprinted = Seq("end Term.Name: // x", "beg Term.Name: // c"),
-      twice =
-        """|def f = foo(
-           |  a // x
-           |    // c
-           |
-           |    + b
-           |)
-           |""".stripMargin,
+      reprinted = Seq(
+        """|end Term.Name: // x
+           |  // c""".stripMargin,
+      ),
     )(
       """|end Term.Name: // x
          |    // c""".stripMargin,
@@ -1858,21 +1836,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = foo(
-         |  a + x
+         |  (a + x
          |  // c
          |
-         |    + b
+         |  ) + b
          |)
          |""".stripMargin,
-      reprinted = Seq("beg Term.Name: // c"),
-      twice =
-        """|def f = foo(
-           |  a + x
-           |    // c
-           |
-           |    + b
-           |)
-           |""".stripMargin,
     )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
@@ -1888,21 +1857,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|type T = F[
-         |  A
+         |  (A
          |  // c
          |
-         |    | B
+         |  ) | B
          |]
          |""".stripMargin,
-      reprinted = Seq("beg Type.Name: // c"),
-      twice =
-        """|type T = F[
-           |  A
-           |    // c
-           |
-           |    | B
-           |]
-           |""".stripMargin,
     )("end Type.Name: // c")
   }
 
@@ -1920,21 +1880,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = x match {
-         |  case a
+         |  case (a
          |  // c
          |
-         |    :: b => 1
+         |  ) :: b => 1
          |}
          |""".stripMargin,
-      reprinted = Seq("beg Term.Name: // c"),
-      twice =
-        """|def f = x match {
-           |  case a
-           |    // c
-           |
-           |    :: b => 1
-           |}
-           |""".stripMargin,
     )("end Pat.Var, Term.Name: // c")
   }
 
