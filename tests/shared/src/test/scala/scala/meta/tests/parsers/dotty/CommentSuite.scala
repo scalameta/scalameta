@@ -9498,19 +9498,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  val l: Logger^{}
-         |  /* c */
-         |    = ???
+         |  val l: Logger^{
+         |    /* c */
+         |  } = ???
          |}
          |""".stripMargin,
-      reprinted = Seq("end Type.Capturing, Type.CapturesSet: /* c */"),
-      twice =
-        """|object O {
-           |  val l: Logger^{}
-           |    /* c */
-           |    = ???
-           |}
-           |""".stripMargin,
     )("end Type.CapturesSet: /* c */")
   }
 
@@ -9523,9 +9515,8 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { val l: Logger^{} /* c */ = ??? }
+      """|object O { val l: Logger^{ /* c */ } = ??? }
          |""".stripMargin,
-      reprinted = Seq("end Type.Capturing, Type.CapturesSet: /* c */"),
     )("end Type.CapturesSet: /* c */")
   }
 

@@ -611,7 +611,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
           }
         case b: Tree.Block => b.allElems
         case b: Member.Tuple => b.args
-        case b: Type.CapturesSet => b.values
         case b: Member.SyntaxValuesClause => b.values
         case _ => Nil
       }
