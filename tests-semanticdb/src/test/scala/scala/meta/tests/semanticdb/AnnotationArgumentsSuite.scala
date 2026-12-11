@@ -124,6 +124,7 @@ class AnnotationArgumentsSuite extends FunSuite {
          |  @sa({ val z = 2; z }, "a") def block = 1
          |  @sa(if (C.v > 0) 1 else 2, "a") def ifArg = 1
          |  @sa(1, s"a${C.v}") def interpolated = 1
+         |  @sa(1, f"a${C.v}%d") def formatted = 1
          |  @sk((x: Int) => x) def lambda = 1
          |  class KI(i: Int)
          |  @sk(new KI(1)) def newInner = 1
@@ -252,6 +253,7 @@ class AnnotationArgumentsSuite extends FunSuite {
     case t: s.AssignTree => render(t.lhs) + " = " + render(t.rhs)
     case t: s.IdTree => t.symbol
     case t: s.LiteralTree => s.Print.constant(t.constant)
+    case t: s.MacroExpansionTree => s"(`macro-expandee` : ${render(t.tpe)})"
     case t: s.SelectTree => s"sel(${render(t.qualifier)}, ${t.id.fold("<?>")(render)})"
     case t: s.TypeApplyTree => render(t.function) + t.typeArguments.map(render)
         .mkString("[", ", ", "]")
@@ -788,6 +790,14 @@ class AnnotationArgumentsSuite extends FunSuite {
     "@p/sa#(1, <?>)",
   ))
 
+  test("formatted argument")(check(
+    "p/K#formatted().",
+    if (ScalaVersion.is212) "@p/sa#(1, (`macro-expandee` : scala/Predef.String#))"
+    else
+      """@p/sa#(1, sel(scala/collection/StringOps#`<init>`().("a%d"), scala/collection/StringOps#format().)(p/C.v.))""",
+    "@p/sa#(1, <?>)",
+  ))
+
   test("function argument")(check("p/K#lambda().", "@p/sk#(<?>)"))
 
   test("new inner class argument")(
@@ -800,13 +810,11 @@ class AnnotationArgumentsSuite extends FunSuite {
     "@p/sk#(sel(p/K., p/K.kn().)[scala/Int#])",
   ))
 
-  test("implicit argument of an argument") {
-    check(
-      "p/K#implicitTag().",
-      """@p/sk#(sel(scala/Array., scala/Array.apply().)[java/lang/String#]("a")(MacroExpansionTree(ApplyTree(TypeApplyTree(SelectTree(IdTree(scala/reflect/package.),Some(IdTree(scala/reflect/package.materializeClassTag().))),Vector(TypeRef(Empty,java/lang/String#,Vector()))),Vector(),0),TypeRef(Empty,scala/reflect/ClassTag#,Vector(TypeRef(Empty,java/lang/String#,Vector()))))))""",
-      "@p/sk#(<?>)",
-    )
-  }
+  test("implicit argument of an argument")(check(
+    "p/K#implicitTag().",
+    """@p/sk#(sel(scala/Array., scala/Array.apply().)[java/lang/String#]("a")((`macro-expandee` : scala/reflect/ClassTag#[java/lang/String#])))""",
+    "@p/sk#(<?>)",
+  ))
 
   test("companion call with inferred type arguments")(check(
     "p/K#inferredTypeApplyCall().",

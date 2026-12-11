@@ -8761,4 +8761,85 @@ class TargetedSuite extends SemanticdbSuite {
     }
   }
 
+  checkSection(
+    "implicit arguments from a blackbox, a whitebox and a nested macro",
+    """|import example.MacroImplicits._
+       |object mi1 {
+       |  def black(implicit b: Black[Int]) = b
+       |  def white(implicit w: White[Int]) = w
+       |  def nested(implicit n: Nested[Int]) = n
+       |  def plain(implicit p: Plain[Int]) = p
+       |  black
+       |  white
+       |  nested
+       |  plain
+       |  Nested.gen[Int]
+       |}
+       |""".stripMargin,
+    """|[6:2..6:7): black => *((`macro-expandee` : Black[Int]))
+       |  Black => example/MacroImplicits.Black#
+       |  Int => scala/Int#
+       |[7:2..7:7): white => *(<?>)
+       |[8:2..8:8): nested => *(<init>())
+       |  <init> => example/MacroImplicits.Nested#`<init>`().
+       |[9:2..9:7): plain => *(Plain.gen[Int]((`macro-expandee` : Black[Int])))
+       |  Plain => example/MacroImplicits.Plain.
+       |  gen => example/MacroImplicits.Plain.gen().
+       |  Int => scala/Int#
+       |  Black => example/MacroImplicits.Black#
+       |[10:2..10:17): Nested.gen[Int] => *((`macro-expandee` : Black[Int]))
+       |  Black => example/MacroImplicits.Black#
+       |  Int => scala/Int#
+       |""".stripMargin,
+    "Synthetics",
+  )
+
+  checkSection(
+    "implicit argument from the TypeTag materializer",
+    """|object mi2 {
+       |  val t = scala.reflect.runtime.universe.typeTag[Int]
+       |}
+       |""".stripMargin,
+    """|[1:10..1:53): scala.reflect.runtime.universe.typeTag[Int] => *((`macro-expandee` : universe.TypeTag[Int]))
+       |  universe => scala/reflect/runtime/package.universe.
+       |  TypeTag => scala/reflect/api/TypeTags#TypeTag#
+       |  Int => scala/Int#
+       |""".stripMargin,
+    "Synthetics",
+  )
+
+  checkSection(
+    "implicit arguments from a library macro and from a macro that expands to another",
+    """|object mi3 {
+       |  def line(implicit l: sourcecode.Line) = l
+       |  def fwd(implicit f: example.MacroImplicits.Fwd[Int]) = f
+       |  line
+       |  fwd
+       |}
+       |""".stripMargin,
+    """|[3:2..3:6): line => *((`macro-expandee` : Line))
+       |  Line => sourcecode/Line#
+       |[4:2..4:5): fwd => *((`macro-expandee` : Fwd[Int]))
+       |  Fwd => example/MacroImplicits.Fwd#
+       |  Int => scala/Int#
+       |""".stripMargin,
+    "Synthetics",
+  )
+
+  checkSection(
+    "implicit arguments from macros of a view and of a parent constructor",
+    """|import example.MacroImplicits.Views._
+       |object mi4 {
+       |  val v = 1.viewed
+       |  class IntBox extends example.MacroImplicits.Box[Int]
+       |}
+       |""".stripMargin,
+    """|[2:10..2:11): 1 => toViewed(*)((`macro-expandee` : Black[Int]))
+       |  toViewed => example/MacroImplicits.Views.toViewed().
+       |  Black => example/MacroImplicits.Black#
+       |  Int => scala/Int#
+       |""".stripMargin,
+    "Synthetics",
+  )
+
 }
