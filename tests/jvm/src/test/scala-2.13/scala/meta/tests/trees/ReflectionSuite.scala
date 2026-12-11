@@ -199,7 +199,6 @@ class ReflectionSuite extends TreeSuiteBase {
          |List[scala.meta.Stat]
          |List[scala.meta.Term.Name]
          |List[scala.meta.Term.Param]
-         |List[scala.meta.Term.Ref]
          |List[scala.meta.Term]
          |List[scala.meta.Tree.Comment]
          |List[scala.meta.Type.Param]

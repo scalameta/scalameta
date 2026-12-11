@@ -226,7 +226,7 @@ trait CommonTrees extends CommonTrees.LowPriorityDefinitions {
   final def ppolyfunc(params: Type.Param*)(body: Type) = Type.PolyFunction(params.toList, body)
 
   final def pcap(tpe: Type): Type.Capturing = Type.Capturing(tpe, Type.CapturesAny())
-  final def pcap(tpe: Type, caps: Term.Ref*): Type.Capturing = Type
+  final def pcap(tpe: Type, caps: Term*): Type.Capturing = Type
     .Capturing(tpe, Type.CapturesSet(caps.toList))
   final def pcap(tpe: String): Type.Capturing = pcap(pname(tpe))
   final def pcap(tpe: String, caps: String*): Type.Capturing =

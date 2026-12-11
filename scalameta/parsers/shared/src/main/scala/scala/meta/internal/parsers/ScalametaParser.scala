@@ -1551,29 +1551,28 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
 
     private def typeCaptures(needCaret: Boolean, allowCaptures: Boolean): Type.Captures =
       if (allowCaptures && dialect.allowCaptureChecking) {
-        def ifCaret[A](thenPart: => A, elsePart: => A): A = currToken match {
-          case t: Ident if t.text == "^" =>
-            next()
-            thenPart
-          case _ => elsePart
+        def nextIfCaret(): Boolean = nextIf(currToken match {
+          case t: Ident => t.text == "^"
+          case _ => false
+        })
+        def captureRef(): Term = {
+          val startPos = currIndex
+          path() match {
+            case x: Term.Name if nextIfCaret() => autoEndPos(startPos)(Term.CapSetName(x.value))
+            case x => simpleExprRest(x, canApply = false, startPos = startPos)(Location.NoStat)
+          }
         }
         def capturesOnBrace(): Type.Captures =
           if (!acceptOpt[LeftBrace]) null
           else autoEndPos(prevIndex)(Type.CapturesSet(
-            if (acceptOpt[RightBrace]) Nil
-            else inBracesAfterOpen(commaSeparated(path() match {
-              case x: Term.Name => ifCaret(autoEndPos(x)(Term.CapSetName(x.value)), x)
-              case x => x
-            })),
+            if (acceptOpt[RightBrace]) Nil else inBracesAfterOpen(commaSeparated(captureRef())),
           ))
         if (!needCaret) capturesOnBrace()
-        else ifCaret(
-          capturesOnBrace() match {
-            case null => atCurPosEmpty(Type.CapturesAny())
-            case x => x
-          },
-          null,
-        )
+        else if (nextIfCaret()) capturesOnBrace() match {
+          case null => atCurPosEmpty(Type.CapturesAny())
+          case x => x
+        }
+        else null
       } else null
 
     private def withTypeCapturesOpt(startPos: Int, needCaret: Boolean, allowCaptures: Boolean = true)(
