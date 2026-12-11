@@ -359,6 +359,38 @@ class Scala3PositionSuite extends BasePositionSuite {
        |""".stripMargin,
   )
 
+  checkPositionsWithDialect[Stat](dialects.Scala3Future)(
+    "type F = [T] -> T -> Option[T]",
+    """|Type.ParamClause type F @@= [T] -> T -> Option[T] [7::7)
+       |Type.PolyFunction [T] -> T -> Option[T] [9:[T] -> T -> Option[T]:30)
+       |Type.ParamClause [T] [9:[T]:12)
+       |Type.ParamClause type F = [T@@] -> T -> Option[T] [11::11)
+       |Type.Bounds type F = [T@@] -> T -> Option[T] [11::11)
+       |Type.PureFunction T -> Option[T] [16:T -> Option[T]:30)
+       |Type.FuncParamClause T [16:T:17)
+       |Type.Apply Option[T] [21:Option[T]:30)
+       |Type.ArgClause [T] [27:[T]:30)
+       |Type.Bounds type F @@= [T] -> T -> Option[T] [7::7)
+       |""".stripMargin,
+    showPosition = true,
+  )
+
+  checkPositionsWithDialect[Stat](dialects.Scala3Future)(
+    "type F = [T] -> (T -> U)^{c}",
+    """|Type.ParamClause type F @@= [T] -> (T -> U)^{c} [7::7)
+       |Type.PolyFunction [T] -> (T -> U)^{c} [9:[T] -> (T -> U)^{c}:28)
+       |Type.ParamClause [T] [9:[T]:12)
+       |Type.ParamClause type F = [T@@] -> (T -> U)^{c} [11::11)
+       |Type.Bounds type F = [T@@] -> (T -> U)^{c} [11::11)
+       |Type.Capturing (T -> U)^{c} [16:(T -> U)^{c}:28)
+       |Type.PureFunction T -> U [17:T -> U:23)
+       |Type.FuncParamClause T [17:T:18)
+       |Type.CapturesSet {c} [25:{c}:28)
+       |Type.Bounds type F @@= [T] -> (T -> U)^{c} [7::7)
+       |""".stripMargin,
+    showPosition = true,
+  )
+
   checkPositions[Stat](
     """|inline def g: Any = inline x match {
        |  case x: String => (x, x)

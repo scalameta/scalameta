@@ -724,34 +724,46 @@ class NewFunctionsSuite extends BaseDottySuite {
   test("polymorphic pure function type") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] -> T -> Option[T]"
-    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+    val layout = "type F = [T] => T -> Option[T]"
+    val body = ppolyfunc(pparam("T"))(purefunc(pname("T"))(papply("Option", "T")))
+    val tree = Defn.Type(Nil, pname("F"), Nil, body)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic pure function type, impure body") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] -> T => Option[T]"
-    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+    val layout = "type F = [T] => T => Option[T]"
+    val body = ppolyfunc(pparam("T"))(pfunc(pname("T"))(papply("Option", "T")))
+    val tree = Defn.Type(Nil, pname("F"), Nil, body)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic function type, pure body") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] => T -> Option[T]"
-    val error = "<input>:1: error: polymorphic function types must have a value parameter"
-    runTestError[Stat](code, error)
+    val layout = "type F = [T] => T -> Option[T]"
+    val body = ppolyfunc(pparam("T"))(purefunc(pname("T"))(papply("Option", "T")))
+    val tree = Defn.Type(Nil, pname("F"), Nil, body)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic function type, pure body with captures") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] => T ->{c} Option[T]"
-    val error = "<input>:1: error: polymorphic function types must have a value parameter"
-    runTestError[Stat](code, error)
+    val layout = "type F = [T] => T ->{c} Option[T]"
+    val body = ppolyfunc(pparam("T"))(pcap(purefunc(pname("T"))(papply("Option", "T")), tname("c")))
+    val tree = Defn.Type(Nil, pname("F"), Nil, body)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic function type, pure context function body") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] => T ?-> Option[T]"
-    val error = "<input>:1: error: polymorphic function types must have a value parameter"
-    runTestError[Stat](code, error)
+    val layout = "type F = [T] => T ?-> Option[T]"
+    val body = ppolyfunc(pparam("T"))(purectxfunc(pname("T"))(papply("Option", "T")))
+    val tree = Defn.Type(Nil, pname("F"), Nil, body)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic function type, -> without pure functions") {
@@ -763,13 +775,24 @@ class NewFunctionsSuite extends BaseDottySuite {
   test("polymorphic pure function type, parameter") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "def map[F[_]](f: [t] -> t -> F[t]): Tuple"
-    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+    val layout = "def map[F[_]](f: [t] => t -> F[t]): Tuple"
+    val tree = Decl.Def(
+      Nil,
+      "map",
+      List(pparam(Nil, "F", List(pparam("_")))),
+      List(List(tparam("f", ppolyfunc(pparam("t"))(purefunc(pname("t"))(papply("F", "t")))))),
+      pname("Tuple"),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic pure function type, body with captures") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] -> T ->{c} Option[T]"
-    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+    val layout = "type F = [T] => T ->{c} Option[T]"
+    val body = ppolyfunc(pparam("T"))(pcap(purefunc(pname("T"))(papply("Option", "T")), tname("c")))
+    val tree = Defn.Type(Nil, pname("F"), Nil, body)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic function type, impure body with captures") {
@@ -789,21 +812,25 @@ class NewFunctionsSuite extends BaseDottySuite {
   test("polymorphic pure function type, pure body with a capture set") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] -> (T -> U)^{c}"
-    val error = "<input>:1: error: expected =>> or =>"
-    runTestError[Stat](code, error)
+    val layout = "type F = [T] => T ->{c} U"
+    val body = ppolyfunc(pparam("T"))(pcap(purefunc(pname("T"))(pname("U")), tname("c")))
+    val tree = Defn.Type(Nil, pname("F"), Nil, body)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic function type, pure body with a capture set") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] => (T -> U)^{c}"
-    val error = "<input>:1: error: polymorphic function types must have a value parameter"
-    runTestError[Stat](code, error)
+    val layout = "type F = [T] => T ->{c} U"
+    val body = ppolyfunc(pparam("T"))(pcap(purefunc(pname("T"))(pname("U")), tname("c")))
+    val tree = Defn.Type(Nil, pname("F"), Nil, body)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("polymorphic function type, not a function") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "type F = [T] -> Option[T]"
-    val error = "<input>:1: error: expected =>> or =>"
+    val error = "<input>:1: error: polymorphic function types must have a value parameter"
     runTestError[Stat](code, error)
   }
 

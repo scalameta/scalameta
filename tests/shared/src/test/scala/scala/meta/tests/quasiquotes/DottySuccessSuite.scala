@@ -275,6 +275,16 @@ class DottySuccessSuite extends TreeSuiteBase {
 
   private val unquoted = q""""x""""
 
+  test("polymorphic pure function type quasiquote") {
+    @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
+    val dialect: Dialect = null
+    import dialects.Scala3Future
+    val tp = pparam("T")
+    val a = pname("T")
+    val b = papply("Option", "T")
+    assertTree(t"[$tp] -> $a -> $b")(ppolyfunc(tp)(purefunc(a)(b)))
+  }
+
   test("comments: an unquote and a line break in a comment on its own line, a statement after it") {
     @nowarn("msg=never used|unused") // hides the implicit dialect of the suite
     val dialect: Dialect = null
