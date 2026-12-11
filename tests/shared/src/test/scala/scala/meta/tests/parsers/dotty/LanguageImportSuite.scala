@@ -1,0 +1,889 @@
+package scala.meta.tests.parsers.dotty
+
+import scala.meta.*
+import scala.meta.tokenizers.TokenizerOptions
+import scala.meta.tokens.Token
+
+class LanguageImportSuite extends BaseDottySuite {
+
+  private def langImport(prefix: Term.Ref, features: String*): Import = Import(List(Importer(
+    Term.Select(prefix, tname("experimental")),
+    features.map(x => Importee.Name(Name.Indeterminate(x))).toList,
+  )))
+
+  private val typeArrow = Defn.Type(Nil, pname("F"), Nil, pinfix("A", "->", "B"))
+  private val typeCapture = Defn.Type(Nil, pname("T"), Nil, pcap("A", "c"))
+
+  test("pureFunctions: language") {
+    val code =
+      """|import language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    runTestAssert[Source](code, Some(code))(Source(
+      List(langImport("language", "pureFunctions"), typeArrow),
+    ))
+  }
+
+  test("pureFunctions: scala.language") {
+    val code =
+      """|import scala.language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val imp = langImport(tselect("scala", "language"), "pureFunctions")
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: _root_.scala.language") {
+    val code =
+      """|import _root_.scala.language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val imp = langImport(tselect("_root_", "scala", "language"), "pureFunctions")
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: second importer") {
+    val code =
+      """|import foo.bar, language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(
+      Importer(tname("foo"), List(Importee.Name(Name.Indeterminate("bar")))),
+      Importer(
+        tselect("language", "experimental"),
+        List(Importee.Name(Name.Indeterminate("pureFunctions"))),
+      ),
+    ))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: after a renamed selector") {
+    val code =
+      """|import language.experimental.{dedentedStringLiterals as d, pureFunctions}
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(Importer(
+      tselect("language", "experimental"),
+      List(
+        Importee.Rename(Name.Indeterminate("dedentedStringLiterals"), Name.Indeterminate("d")),
+        Importee.Name(Name.Indeterminate("pureFunctions")),
+      ),
+    )))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: foo.language") {
+    val code =
+      """|import foo.language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val imp = langImport(tselect("foo", "language"), "pureFunctions")
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: renamed") {
+    val code =
+      """|import language.experimental.pureFunctions as pf
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(Importer(
+      tselect("language", "experimental"),
+      List(Importee.Rename(Name.Indeterminate("pureFunctions"), Name.Indeterminate("pf"))),
+    )))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: no import") {
+    val code =
+      """|type F = A -> B
+         |""".stripMargin
+    runTestAssert[Source](code, Some(code))(Source(List(typeArrow)))
+  }
+
+  test("pureFunctions: in a package") {
+    val code =
+      """|package p
+         |import language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val tree = Source(List(Pkg(tname("p"), List(langImport("language", "pureFunctions"), typeArrow))))
+    runTestAssert[Source](code, Some(code))(tree)
+  }
+
+  test("pureFunctions: in nested packages") {
+    val code =
+      """|package a
+         |package b
+         |import language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val inner = Pkg(tname("b"), List(langImport("language", "pureFunctions"), typeArrow))
+    runTestAssert[Source](code, Some(code))(Source(List(Pkg(tname("a"), List(inner)))))
+  }
+
+  test("pureFunctions: in a package with braces") {
+    val code =
+      """|package p {
+         |  import language.experimental.pureFunctions
+         |  type F = A -> B
+         |}
+         |""".stripMargin
+    val tree = Source(List(Pkg(tname("p"), List(langImport("language", "pureFunctions"), typeArrow))))
+    runTestAssert[Source](code, None)(tree)
+  }
+
+  test("pureFunctions: in an object") {
+    val code =
+      """|object O:
+         |  import language.experimental.pureFunctions
+         |  type F = A -> B
+         |""".stripMargin
+    val layout =
+      """|object O {
+         |  import language.experimental.pureFunctions
+         |  type F = A -> B
+         |}
+         |""".stripMargin
+    val tree = Source(
+      List(Defn.Object(Nil, tname("O"), tpl(langImport("language", "pureFunctions"), typeArrow))),
+    )
+    runTestAssert[Source](code, Some(layout))(tree)
+  }
+
+  test("pureFunctions: in a block") {
+    val code =
+      """|val v = {
+         |  import language.experimental.pureFunctions
+         |  type F = A -> B
+         |  0
+         |}
+         |""".stripMargin
+    val body = blk(langImport("language", "pureFunctions"), typeArrow, lit(0))
+    runTestAssert[Source](code, Some(code))(Source(List(Defn.Val(Nil, List(patvar("v")), None, body))))
+  }
+
+  test("pureFunctions: stat entry point") {
+    val code = "object O { import language.experimental.pureFunctions; type F = A -> B }"
+    val tree = Defn.Object(Nil, tname("O"), tpl(langImport("language", "pureFunctions"), typeArrow))
+    runTestAssert[Stat](code, None)(tree)
+  }
+
+  test("captureChecking: pure function") {
+    val code =
+      """|import language.experimental.captureChecking
+         |type F = A -> B
+         |""".stripMargin
+    runTestAssert[Source](code, Some(code))(Source(
+      List(langImport("language", "captureChecking"), typeArrow),
+    ))
+  }
+
+  test("captureChecking: capture set") {
+    val code =
+      """|import language.experimental.captureChecking
+         |type T = A^{c}
+         |""".stripMargin
+    val error =
+      """|<input>:2: error: illegal start of declaration
+         |type T = A^{c}
+         |            ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("separationChecking: capture set") {
+    val code =
+      """|import language.experimental.separationChecking
+         |type T = A^{c}
+         |""".stripMargin
+    val error =
+      """|<input>:2: error: illegal start of declaration
+         |type T = A^{c}
+         |            ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("safe: capture set") {
+    val code =
+      """|import language.experimental.safe
+         |type T = A^{c}
+         |""".stripMargin
+    val error =
+      """|<input>:2: error: illegal start of declaration
+         |type T = A^{c}
+         |            ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("pureFunctions and captureChecking: two imports") {
+    val code =
+      """|import language.experimental.pureFunctions
+         |import language.experimental.captureChecking
+         |type F = A -> B
+         |type T = A^{c}
+         |""".stripMargin
+    val error =
+      """|<input>:4: error: illegal start of declaration
+         |type T = A^{c}
+         |            ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("pureFunctions and captureChecking: comments in a clause") {
+    val code =
+      """|import language.experimental.{ // c
+         |  pureFunctions, // c
+         |  captureChecking /* c */
+         |}
+         |type T = A^{c}
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: illegal start of declaration
+         |type T = A^{c}
+         |            ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("pureFunctions and captureChecking: clause over lines") {
+    val code =
+      """|import language.experimental.{
+         |  pureFunctions,
+         |  captureChecking
+         |}
+         |type T = A^{c}
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: illegal start of declaration
+         |type T = A^{c}
+         |            ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("captureChecking: capture set, scala3future") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code =
+      """|import language.experimental.captureChecking
+         |type T = A^{c}
+         |""".stripMargin
+    val tree = Source(List(langImport("language", "captureChecking"), typeCapture))
+    runTestAssert[Source](code, Some(code))(tree)
+  }
+
+  test("pureFunctions and modularity: tracked parameter") {
+    val code =
+      """|import language.experimental.{pureFunctions, modularity}
+         |class C(tracked val x: Int)
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(Importer(
+      tselect("language", "experimental"),
+      List(
+        Importee.Name(Name.Indeterminate("pureFunctions")),
+        Importee.Name(Name.Indeterminate("modularity")),
+      ),
+    )))
+    val param = tparam(List(Mod.SoftUnknown("tracked"), Mod.ValParam()), "x", "Int")
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctorp(param), tplNoBody())
+    runTestAssert[Source](code, Some(code))(Source(List(imp, cls, typeArrow)))
+  }
+
+  test("dedentedStringLiterals: dedented string") {
+    val code =
+      """|import language.experimental.dedentedStringLiterals
+         |val s = '''
+         |  a
+         |  '''
+         |""".stripMargin
+    val error =
+      """|<input>:3: error: illegal start of definition `identifier`
+         |  a
+         |  ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("relaxedLambdaSyntax: no flag") {
+    val code =
+      """|import language.experimental.relaxedLambdaSyntax
+         |type F = A -> B
+         |""".stripMargin
+    val imp = langImport("language", "relaxedLambdaSyntax")
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: after a braced importer") {
+    val code =
+      """|import scala.util.{Try, Success}, language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(
+      Importer(
+        tselect("scala", "util"),
+        List(Importee.Name(Name.Indeterminate("Try")), Importee.Name(Name.Indeterminate("Success"))),
+      ),
+      Importer(
+        tselect("language", "experimental"),
+        List(Importee.Name(Name.Indeterminate("pureFunctions"))),
+      ),
+    ))
+    runTestAssert[Source](code, None)(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: after a renamed importer") {
+    val code =
+      """|import scala.util.Try as T, language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(
+      Importer(
+        tselect("scala", "util"),
+        List(Importee.Rename(Name.Indeterminate("Try"), Name.Indeterminate("T"))),
+      ),
+      Importer(
+        tselect("language", "experimental"),
+        List(Importee.Name(Name.Indeterminate("pureFunctions"))),
+      ),
+    ))
+    runTestAssert[Source](code, None)(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: after an arrow rename in a clause") {
+    val code =
+      """|import language.experimental.{dedentedStringLiterals => d, pureFunctions}
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(Importer(
+      tselect("language", "experimental"),
+      List(
+        Importee.Rename(Name.Indeterminate("dedentedStringLiterals"), Name.Indeterminate("d")),
+        Importee.Name(Name.Indeterminate("pureFunctions")),
+      ),
+    )))
+    runTestAssert[Source](code, None)(Source(List(imp, typeArrow)))
+  }
+
+  test("erasedDefinitions: erased parameter, scala30") {
+    implicit val dialect: Dialect = dialects.Scala30
+    val code =
+      """|import language.experimental.erasedDefinitions
+         |def f(erased x: Int) = x
+         |""".stripMargin
+    assertEquals(source(code).collect { case m: Mod.Erased => m.syntax }, Nil)
+  }
+
+  test("pureFunctions: second importer on the next line") {
+    val code =
+      """|import scala.util.chaining.*,
+         |  language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val layout =
+      """|import scala.util.chaining.*, language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(
+      Importer(tselect("scala", "util", "chaining"), List(Importee.Wildcard())),
+      Importer(
+        tselect("language", "experimental"),
+        List(Importee.Name(Name.Indeterminate("pureFunctions"))),
+      ),
+    ))
+    runTestAssert[Source](code, Some(layout))(Source(List(imp, typeArrow)))
+  }
+
+  test("pureFunctions: trailing comment") {
+    val code =
+      """|import language.experimental.pureFunctions // c
+         |type F = A -> B
+         |""".stripMargin
+    val imp = langImport("language", "pureFunctions").toBuilder.endComment(comments("// c")).result()
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("dedentedStringLiterals: renamed") {
+    val code =
+      """|import language.experimental.dedentedStringLiterals as d
+         |val s = '''
+         |  a
+         |  '''
+         |""".stripMargin
+    val error =
+      """|<input>:3: error: illegal start of definition `identifier`
+         |  a
+         |  ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("modularity: in an object") {
+    val code =
+      """|object O:
+         |  import language.experimental.modularity
+         |  class C(tracked val x: Int)
+         |""".stripMargin
+    val layout =
+      """|object O {
+         |  import language.experimental.modularity
+         |  class C(tracked val x: Int)
+         |}
+         |""".stripMargin
+    val imp = langImport("language", "modularity")
+    val param = tparam(List(Mod.SoftUnknown("tracked"), Mod.ValParam()), "x", "Int")
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctorp(param), tplNoBody())
+    runTestAssert[Source](code, Some(layout))(Source(List(Defn.Object(Nil, tname("O"), tpl(imp, cls)))))
+  }
+
+  test("pureFunctions: after a language feature") {
+    val code =
+      """|import language.implicitConversions, language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(
+      Importer(tname("language"), List(Importee.Name(Name.Indeterminate("implicitConversions")))),
+      Importer(
+        tselect("language", "experimental"),
+        List(Importee.Name(Name.Indeterminate("pureFunctions"))),
+      ),
+    ))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("postfixOps: no flag") {
+    val code =
+      """|import scala.language.postfixOps
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(
+      List(Importer(tselect("scala", "language"), List(Importee.Name(Name.Indeterminate("postfixOps"))))),
+    )
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("postfixOps and experimental: no flag") {
+    val code =
+      """|import scala.language.{postfixOps, experimental}
+         |type F = A -> B
+         |""".stripMargin
+    val imp = Import(List(Importer(
+      tselect("scala", "language"),
+      List(
+        Importee.Name(Name.Indeterminate("postfixOps")),
+        Importee.Name(Name.Indeterminate("experimental")),
+      ),
+    )))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("experimental: no flag") {
+    val code =
+      """|import language.experimental
+         |type F = A -> B
+         |""".stripMargin
+    val imp =
+      Import(List(Importer(tname("language"), List(Importee.Name(Name.Indeterminate("experimental"))))))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+  }
+
+  test("deprecated.symbolLiterals: no flag") {
+    val code =
+      """|import scala.language.deprecated.symbolLiterals
+         |val s = 'sym
+         |""".stripMargin
+    val imp = Import(List(Importer(
+      tselect("scala", "language", "deprecated"),
+      List(Importee.Name(Name.Indeterminate("symbolLiterals"))),
+    )))
+    val sym = Defn.Val(Nil, List(patvar("s")), None, Term.QuotedMacroExpr(tname("sym")))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, sym)))
+  }
+
+  test("pureFunctions: the caller's dialect") {
+    val code =
+      """|import language.experimental.pureFunctions
+         |type F = A  ->  B
+         |""".stripMargin
+    val tree = source(code)
+    val text = code.lf2nl
+    assertEquals(tree.origin.dialectOpt, Some(dialect))
+    assertEquals(tree.syntax, text)
+    assertEquals(tree.printSyntaxFor(dialect), code)
+    assertEquals(tree.maybeParse.get, tree)
+    assertEquals(tree.tokenizeFor(dialect), tree.tokens)
+  }
+
+  private def lastDialect(code: String)(implicit dialect: Dialect): Dialect = source(code).tokens
+    .last.dialect
+
+  test("pureFunctions: after a given importer") {
+    val code =
+      """|import a.given, language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    assertEquals(lastDialect(code).allowPureFunctions, false)
+  }
+
+  test("pureFunctions: after a given with type arguments") {
+    val code =
+      """|import a.{given Map[K, V]}, language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    assertEquals(lastDialect(code).allowPureFunctions, false)
+  }
+
+  test("pureFunctions: after a rename to an underscore") {
+    val code =
+      """|import language.experimental.{dedentedStringLiterals => _, pureFunctions}
+         |type F = A -> B
+         |""".stripMargin
+    assertEquals(lastDialect(code).allowPureFunctions, false)
+  }
+
+  test("pureFunctions: before a renamed captureChecking") {
+    val code =
+      """|import language.experimental.{pureFunctions, captureChecking as cc}
+         |type F = A -> B
+         |""".stripMargin
+    val obtained = lastDialect(code)
+    assertEquals(obtained.allowPureFunctions, false)
+    assertEquals(obtained.allowCaptureChecking, false)
+  }
+
+  test("pureFunctions: an import that ends a block") {
+    val code =
+      """|val v = { import language.experimental.pureFunctions }
+         |type F = A -> B
+         |""".stripMargin
+    assertEquals(lastDialect(code).allowPureFunctions, false)
+  }
+
+  test("pureFunctions: a comment in the path") {
+    val code =
+      """|import language./* c */experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    assertEquals(lastDialect(code).allowPureFunctions, false)
+  }
+
+  test("experimental.macros: scala213") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val code =
+      """|import scala.language.experimental.macros
+         |object O { def f: Int = macro g }
+         |""".stripMargin
+    assertEquals(lastDialect(code), dialect)
+  }
+
+  test("pureFunctions: token dialects") {
+    def load(code: String) = source(code).tokens
+    val imported = load(
+      """|import language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin,
+    )
+    assertEquals(imported.last.dialect.allowPureFunctions, false)
+    assertEquals(imported.head.dialect, dialect)
+    val renamed = load(
+      """|import language.experimental.pureFunctions as pf
+         |type F = A -> B
+         |""".stripMargin,
+    )
+    assertEquals(renamed.last.dialect, dialect)
+    val unmapped = load(
+      """|import scala.language.postfixOps
+         |type F = A -> B
+         |""".stripMargin,
+    )
+    assertEquals(unmapped.last.dialect, dialect)
+  }
+
+  private val blankLinesCode =
+    """|import language.experimental.pureFunctions
+       |type F = A -> B
+       |
+       |
+       |type G = A -> B
+       |""".stripMargin
+
+  test("pureFunctions: dialect of line ends, granular") {
+    val tokens = source(blankLinesCode).tokens
+    val obtained = tokens.collect { case t: Token.LF => t.dialect.allowPureFunctions }
+    assertEquals(obtained.toList, List(false, false, false, false, false))
+  }
+
+  test("pureFunctions: dialect of line ends, grouped")(
+    TokenizerOptions.global.withValue(TokenizerOptions.default.withGroupWhitespace(true)) {
+      val tokens = source(blankLinesCode).tokens
+      val obtained = tokens.collect { case t: Token.MultiNL => t.dialect.allowPureFunctions }
+      assertEquals(obtained.toList, List(false))
+    },
+  )
+
+  test("pureFunctions: ammonite") {
+    val code =
+      """|object A
+         |@
+         |import language.experimental.pureFunctions
+         |type F = A -> B
+         |""".stripMargin
+    assertEquals(ammonite(code).sources.last.stats.last.structure, typeArrow.structure)
+  }
+
+  private def sourceVersionImport(version: String) =
+    Import(List(Importer(tselect("scala", "language"), List(Importee.Name(Name.Indeterminate(version))))))
+
+  private def namedArgCode(version: String) = s"""|import scala.language.`$version`
+                                                  |val y = o g (x = 1)
+                                                  |""".stripMargin
+
+  private def valY(rhs: Term) = Defn.Val(Nil, List(patvar("y")), None, rhs)
+
+  private val ogX = tinfix(tname("o"), "g", Term.Assign(tname("x"), lit(1)))
+
+  private val xsMapX = Term.Ascribe(tselect("xs", "map"), pfunc(pname("x"))(pname("x")))
+
+  private val typeT = Defn.Type(Nil, pname("T"), Nil, Type.TypedParam("a", "Int", Nil), noBounds)
+
+  test("source version 3.3: fewer braces, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val code =
+      """|import scala.language.`3.3`
+         |val y = xs.map: x =>
+         |  x
+         |""".stripMargin
+    runTestAssert[Source](code, None)(Source(List(sourceVersionImport("3.3"), valY(xsMapX))))
+  }
+
+  test("source version 3.2: fewer braces, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val tree = Term.Ascribe(tselect("xs", "map"), pfunc(pname("x"))(pname("x")))
+    val code =
+      """|import scala.language.`3.2`
+         |val y = xs.map: x =>
+         |  x
+         |""".stripMargin
+    runTestAssert[Source](code, None)(Source(List(sourceVersionImport("3.2"), valY(tree))))
+  }
+
+  test("source version 3.6: context bound and given, scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val code =
+      """|import scala.language.`3.6`
+         |def f[A: Ord as ord](a: A) = a
+         |given Ord[Int]:
+         |  def x = 1
+         |""".stripMargin
+    val error =
+      """|<input>:3: error: abstract givens cannot be anonymous
+         |given Ord[Int]:
+         |      ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("source version 3.7: named argument, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    runTestAssert[Source](namedArgCode("3.7"), None)(Source(
+      List(sourceVersionImport("3.7"), valY(ogX)),
+    ))
+  }
+
+  test("source version future: named tuple type, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|import scala.language.`future`
+         |type T = (a: Int)
+         |""".stripMargin
+    runTestAssert[Source](code, None)(Source(List(sourceVersionImport("future"), typeT)))
+  }
+
+  test("source version 3.13: named argument, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    runTestAssert[Source](namedArgCode("3.13"), None)(Source(
+      List(sourceVersionImport("3.13"), valY(ogX)),
+    ))
+  }
+
+  test("source version 3.7-migration: named argument, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val tree = tinfix(tname("o"), "g", Term.Assign(tname("x"), lit(1)))
+    runTestAssert[Source](namedArgCode("3.7-migration"), None)(Source(
+      List(sourceVersionImport("3.7-migration"), valY(tree)),
+    ))
+  }
+
+  test("source version 3.3: named argument, scala3") {
+    val tree = tinfix(tname("o"), "g", Term.Tuple(List(Term.Assign(tname("x"), lit(1)))))
+    runTestAssert[Source](namedArgCode("3.3"), None)(Source(
+      List(sourceVersionImport("3.3"), valY(tree)),
+    ))
+  }
+
+  test("source version 3.6: named argument, scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val tree = tinfix(tname("o"), "g", Term.Assign(tname("x"), lit(1)))
+    runTestAssert[Source](namedArgCode("3.6"), None)(Source(
+      List(sourceVersionImport("3.6"), valY(tree)),
+    ))
+  }
+
+  test("source version 3.5: context bound, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val code =
+      """|import scala.language.`3.5`
+         |def f[A: Ord as ord](a: A) = a
+         |""".stripMargin
+    assertEquals(source(code).collect { case t: Type.BoundsAlias => t }, Nil)
+  }
+
+  test("source version future, no backquotes: named tuple type, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|import scala.language.future
+         |type T = (a: Int)
+         |""".stripMargin
+    runTestAssert[Source](code, None)(Source(List(sourceVersionImport("future"), typeT)))
+  }
+
+  test("postfixOps: fewer braces, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val tree = Term.Ascribe(tselect("xs", "map"), pfunc(pname("x"))(pname("x")))
+    val code =
+      """|import scala.language.postfixOps
+         |val y = xs.map: x =>
+         |  x
+         |""".stripMargin
+    val imp = Import(
+      List(Importer(tselect("scala", "language"), List(Importee.Name(Name.Indeterminate("postfixOps"))))),
+    )
+    runTestAssert[Source](code, None)(Source(List(imp, valY(tree))))
+  }
+
+  test("source version future-migration: named argument, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val tree = tinfix(tname("o"), "g", Term.Assign(tname("x"), lit(1)))
+    runTestAssert[Source](namedArgCode("future-migration"), None)(Source(
+      List(sourceVersionImport("future-migration"), valY(tree)),
+    ))
+  }
+
+  test("source version 3.0-migration: fewer braces, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val tree = Term.Ascribe(tselect("xs", "map"), pfunc(pname("x"))(pname("x")))
+    val code =
+      """|import scala.language.`3.0-migration`
+         |val y = xs.map: x =>
+         |  x
+         |""".stripMargin
+    runTestAssert[Source](code, None)(Source(List(sourceVersionImport("3.0-migration"), valY(tree))))
+  }
+
+  test("source version 3.6: clause interleaving, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val code =
+      """|import scala.language.`3.6`
+         |def f[A](a: A)[B](b: B) = a
+         |""".stripMargin
+    val error =
+      """|<input>:2: error: `=` expected but `[` found
+         |def f[A](a: A)[B](b: B) = a
+         |              ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("source version 3.5: clause interleaving, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val code =
+      """|import scala.language.`3.5`
+         |def f[A](a: A)[B](b: B) = a
+         |""".stripMargin
+    val error =
+      """|<input>:2: error: `=` expected but `[` found
+         |def f[A](a: A)[B](b: B) = a
+         |              ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("source version 3.7-migration: fewer braces, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val code =
+      """|import scala.language.`3.7-migration`
+         |val y = xs.map: x =>
+         |  x
+         |""".stripMargin
+    runTestAssert[Source](code, None)(Source(List(sourceVersionImport("3.7-migration"), valY(xsMapX))))
+  }
+
+  test("source version 3.7-migration: named tuple type, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val tree = Defn.Type(Nil, pname("T"), Nil, Type.TypedParam("a", "Int", Nil), noBounds)
+    val code =
+      """|import scala.language.`3.7-migration`
+         |type T = (a: Int)
+         |""".stripMargin
+    runTestAssert[Source](code, None)(Source(List(sourceVersionImport("3.7-migration"), tree)))
+  }
+
+  test("source version future-migration: fewer braces, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val code =
+      """|import scala.language.`future-migration`
+         |val y = xs.map: x =>
+         |  x
+         |""".stripMargin
+    runTestAssert[Source](code, None)(Source(
+      List(sourceVersionImport("future-migration"), valY(xsMapX)),
+    ))
+  }
+
+  test("source version 3.6-migration: context bound and given, scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val code =
+      """|import scala.language.`3.6-migration`
+         |def f[A: Ord as ord](a: A) = a
+         |given Ord[Int]:
+         |  def x = 1
+         |""".stripMargin
+    val error =
+      """|<input>:3: error: abstract givens cannot be anonymous
+         |given Ord[Int]:
+         |      ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("source version 3.6-migration: clause interleaving, scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val code =
+      """|import scala.language.`3.6-migration`
+         |def f[A](a: A)[B](b: B) = a
+         |""".stripMargin
+    val error =
+      """|<input>:2: error: `=` expected but `[` found
+         |def f[A](a: A)[B](b: B) = a
+         |              ^""".stripMargin
+    runTestError[Source](code, error)
+  }
+
+  test("experimental.fewerBraces: scala32") {
+    implicit val dialect: Dialect = dialects.Scala32
+    val code =
+      """|import language.experimental.fewerBraces
+         |val y = xs.map: x =>
+         |  x
+         |""".stripMargin
+    val imp = Import(List(Importer(
+      tselect("language", "experimental"),
+      List(Importee.Name(Name.Indeterminate("fewerBraces"))),
+    )))
+    runTestAssert[Source](code, None)(Source(List(imp, valY(xsMapX))))
+  }
+
+  test("experimental.namedTuples: scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val code =
+      """|import scala.language.experimental.namedTuples
+         |type T = (a: Int)
+         |""".stripMargin
+    val imp = Import(List(Importer(
+      tselect("scala", "language", "experimental"),
+      List(Importee.Name(Name.Indeterminate("namedTuples"))),
+    )))
+    runTestAssert[Source](code, None)(Source(List(imp, typeT)))
+  }
+
+}
