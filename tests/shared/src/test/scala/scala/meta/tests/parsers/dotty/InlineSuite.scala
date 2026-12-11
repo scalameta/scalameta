@@ -329,6 +329,78 @@ class InlineSuite extends BaseDottySuite {
     )(Defn.Trait(List(Mod.Transparent()), pname("S"), Nil, ctor, tplNoBody())),
   )
 
+  test("inline-trait") {
+    val code = "inline trait S[T](x: T)"
+    runTestError[Stat](code, "<input>:1: error: `;` expected but `trait` found")
+  }
+
+  test("transparent-inline-trait") {
+    val code = "transparent inline trait S"
+    runTestError[Stat](code, "<input>:1: error: `;` expected but `trait` found")
+  }
+
+  test("inline-trait-in-template") {
+    val code =
+      """|object O {
+         |  inline trait S
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "<input>:2: error: `;` expected but `trait` found")
+  }
+
+  test("sealed-inline-trait") {
+    val code = "sealed inline trait S"
+    runTestError[Stat](code, "<input>:1: error:")
+  }
+
+  test("inline-class") {
+    val code = "inline class C"
+    runTestError[Stat](code, "<input>:1: error: `;` expected but `class` found")
+  }
+
+  test("inline-object") {
+    val code = "inline object O"
+    runTestError[Stat](code, "<input>:1: error: `;` expected but `object` found")
+  }
+
+  test("inline-trait-newline") {
+    val code =
+      """|inline
+         |trait S""".stripMargin
+    val layout = "inline"
+    val tree = tname("inline")
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("inline-private-trait") {
+    val code = "inline private trait S"
+    val tree = Defn.Trait(List(Mod.Inline(), Mod.Private(anon)), pname("S"), Nil, ctor, tplNoBody())
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test("inline-open-trait") {
+    val code = "inline open trait S"
+    val tree = Defn.Trait(List(Mod.Inline(), Mod.Open()), pname("S"), Nil, ctor, tplNoBody())
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test("inline-trait-with-body") {
+    val code =
+      """|inline trait S[T: Specialized](val x: T) extends B:
+         |  def f: T = x
+         |""".stripMargin
+    runTestError[Stat](code, "<input>:1: error: `;` expected but `trait` found")
+  }
+
+  test("inline-trait-local") {
+    val code =
+      """|def f = {
+         |  inline trait S
+         |  1
+         |}""".stripMargin
+    runTestError[Stat](code, "<input>:2: error: `}` expected but `trait` found")
+  }
+
   test("transparent-inline-with-constant") {
     runTestAssert[Stat](
       """|transparent inline def f: String =
