@@ -605,7 +605,8 @@ object TreeSyntax {
         s(w(mods, " "), variance, t.name, t.tparamClause, t.bounds)
       case t: Type.Block => s(w(r(t.typeDefs, "; "), "; "), t.tpe)
       case _: Type.CapturesAny => s()
-      case t: Type.CapturesSet => s("{", rsep(t.values), "}")
+      case t: Type.CapturesSet =>
+        if (t.isEmpty) emptyBlock(t, comments) else s("{", rsep(t.values), "}")
       case t: Type.Capturing => t.tpe match {
           case tpe: Type.FunctionLikeType => s(tpe)
           case tpe => s(tpe, "^", t.caps)
