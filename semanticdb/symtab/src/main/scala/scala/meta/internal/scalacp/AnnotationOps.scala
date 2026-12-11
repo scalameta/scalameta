@@ -118,7 +118,8 @@ trait AnnotationOps {
     case TYPEAPPLYtree :: _ :: fun :: targs =>
       val sfun = qualifierTree(fun)
       if (sfun eq s.NoTree) s.NoTree else s.TypeApplyTree(sfun, targs.map(treeType))
-    case (SELECTtree | IDENTtree | THIStree) :: _ :: sym :: _ => idTree(sym)
+    case SELECTtree :: _ :: sym :: _ => idTree(sym)
+    case (IDENTtree | THIStree) :: _ :: sym :: _ => idTree(sym)
     case _ => s.NoTree
   }
 
@@ -127,40 +128,40 @@ trait AnnotationOps {
     case SELECTtree :: _ :: sym :: qual :: _ => entryRefs(qual) match {
         case NEWtree :: _ => idTree(sym)
         case qref :: qrefs =>
-          val qsym = treeSymbol(qref, qrefs)
+          val qsym = qualifierTreeSymbol(qref, qrefs)
           if (qsym < 0) s.NoTree
           else if (isOwner(qsym, sym)) idTree(sym)
-          else {
-            val squal = idTreeOrNull(qsym)
-            if (squal eq null) s.NoTree
-            else {
-              val sid = idTreeOrNull(sym)
-              if (sid eq null) s.NoTree else s.SelectTree(squal, Some(sid))
-            }
-          }
+          else selectTree(idTree(qsym), sym)
         case _ => s.NoTree
       }
     case ref :: refs =>
-      val sym = treeSymbol(ref, refs)
+      val sym = qualifierTreeSymbol(ref, refs)
       if (sym < 0) s.NoTree else idTree(sym)
     case _ => s.NoTree
   }
 
   @tailrec // scalac's `Tree.symbol`
-  private def treeSymbol(ref: Int, refs: List[Int]): Int = ref match {
+  private def qualifierTreeSymbol(ref: Int, refs: List[Int]): Int = ref match {
     case SELECTtree | IDENTtree | THIStree => refs match {
         case _ :: sym :: _ => sym
         case _ => -1
       }
     case APPLYtree | TYPEAPPLYtree => refs match {
         case _ :: fun :: _ => entryRefs(fun) match {
-            case ref :: refs => treeSymbol(ref, refs)
+            case ref :: refs => qualifierTreeSymbol(ref, refs)
             case _ => -1
           }
         case _ => -1
       }
     case _ => -1
   }
+
+  private def selectTree(qual: s.Tree, sym: Int): s.Tree =
+    if (qual eq s.NoTree) s.NoTree
+    else {
+      val id = idTreeOrNull(sym)
+      if (id eq null) s.NoTree else s.SelectTree(qual, Some(id))
+    }
 
   private def isOwner(owner: Int, sym: Int): Boolean = parseEntry(sym) match {
     case x: Symbol => x.parent match {
