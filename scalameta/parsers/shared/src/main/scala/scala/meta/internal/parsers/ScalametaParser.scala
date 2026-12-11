@@ -1470,10 +1470,12 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
         case _: TypeLambdaArrow =>
           next()
           Type.Lambda(quants, typeIndentedOpt())
-        case t: RightArrow =>
+        case t @ (_: RightArrow | soft.KwPureFunctionArrow()) =>
           next()
           typeIndentedOpt() match {
-            case tpe: Type.FunctionType => Type.PolyFunction(quants, tpe)
+            case tpe: Type.ParamFunctionType => Type.PolyFunction(quants, tpe)
+            case tpe @ Type.Capturing(_: Type.PureFunctionType, _: Type.CapturesSet) => Type
+                .PolyFunction(quants, tpe)
             case _ => syntaxError("polymorphic function types must have a value parameter", at = t)
           }
         case t => syntaxError("expected =>> or =>", at = t)
