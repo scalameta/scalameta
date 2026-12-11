@@ -331,12 +331,17 @@ class InlineSuite extends BaseDottySuite {
 
   test("inline-trait") {
     val code = "inline trait S[T](x: T)"
-    runTestError[Stat](code, "<input>:1: error: `;` expected but `trait` found")
+    val layout = "inline trait S[T](x: T)"
+    val tree = Defn
+      .Trait(List(Mod.Inline()), pname("S"), List(pparam("T")), ctorp(tparam("x", "T")), tplNoBody())
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("transparent-inline-trait") {
     val code = "transparent inline trait S"
-    runTestError[Stat](code, "<input>:1: error: `;` expected but `trait` found")
+    val layout = "transparent inline trait S"
+    val tree = Defn.Trait(List(Mod.Transparent(), Mod.Inline()), pname("S"), Nil, ctor, tplNoBody())
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("inline-trait-in-template") {
@@ -345,12 +350,17 @@ class InlineSuite extends BaseDottySuite {
          |  inline trait S
          |}
          |""".stripMargin
-    runTestError[Stat](code, "<input>:2: error: `;` expected but `trait` found")
+    val layout = "object O { inline trait S }"
+    val tree = Defn
+      .Object(Nil, tname("O"), tpl(Defn.Trait(List(Mod.Inline()), pname("S"), Nil, ctor, tplNoBody())))
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("sealed-inline-trait") {
     val code = "sealed inline trait S"
-    runTestError[Stat](code, "<input>:1: error:")
+    val layout = "sealed inline trait S"
+    val tree = Defn.Trait(List(Mod.Sealed(), Mod.Inline()), pname("S"), Nil, ctor, tplNoBody())
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("inline-class") {
@@ -367,8 +377,8 @@ class InlineSuite extends BaseDottySuite {
     val code =
       """|inline
          |trait S""".stripMargin
-    val layout = "inline"
-    val tree = tname("inline")
+    val layout = "inline trait S"
+    val tree = Defn.Trait(List(Mod.Inline()), pname("S"), Nil, ctor, tplNoBody())
     runTestAssert[Stat](code, layout)(tree)
   }
 
@@ -389,7 +399,15 @@ class InlineSuite extends BaseDottySuite {
       """|inline trait S[T: Specialized](val x: T) extends B:
          |  def f: T = x
          |""".stripMargin
-    runTestError[Stat](code, "<input>:1: error: `;` expected but `trait` found")
+    val layout = "inline trait S[T: Specialized](val x: T) extends B { def f: T = x }"
+    val tree = Defn.Trait(
+      List(Mod.Inline()),
+      pname("S"),
+      List(pparam("T", bounds(cb = List("Specialized")))),
+      ctorp(tparamval("x", "T")),
+      tpl(List(init("B")), List(Defn.Def(Nil, "f", Nil, Nil, Some(pname("T")), tname("x")))),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("inline-trait-local") {
@@ -398,7 +416,20 @@ class InlineSuite extends BaseDottySuite {
          |  inline trait S
          |  1
          |}""".stripMargin
-    runTestError[Stat](code, "<input>:2: error: `}` expected but `trait` found")
+    val layout =
+      """|def f = {
+         |  inline trait S
+         |  1
+         |}""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      "f",
+      Nil,
+      Nil,
+      None,
+      blk(Defn.Trait(List(Mod.Inline()), pname("S"), Nil, ctor, tplNoBody()), int(1)),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("transparent-inline-with-constant") {
