@@ -689,6 +689,13 @@ $unquoted */ def g = 1""",
     assertTree(mod"x")(x)
   }
 
+  test("inline trait quasiquote") {
+    @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
+    val dialect: Dialect = null
+    import dialects.Scala3
+    assertTree(q"inline trait S")(Defn.Trait(List(Mod.Inline()), pname("S"), Nil, ctor, tplNoBody()))
+  }
+
   test("soft modifier quasiquotes, scala3future") {
     @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
     val dialect: Dialect = null

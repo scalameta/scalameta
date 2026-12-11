@@ -134,7 +134,8 @@ private[meta] final class ScannerTokens(
           case soft.KwTransparent => nextIsDclIntroOrModifierOr(_.isAny[KwTrait, KwClass])
           case soft.KwOpaque => nextIsDclIntroOrModifierOr(_ => false)
           case soft.KwInto => nextIsClassOrObjectOrOpaqueType
-          case soft.KwInline => nextIsDclIntroOrModifierOr(matchesAfterInlineMatchMod)
+          case soft.KwInline =>
+            nextIsDclIntroOrModifierOr(x => x.is[KwTrait] || matchesAfterInlineMatchMod(x))
           case soft.KwOpen | soft.KwInfix | soft.KwErased | soft.KwTracked =>
             isDefIntro(nextNonTriviaAt(index), isLocal)
           case null if soft.KwEnd.unapply(t.value) && isEndMarkerIntro(index) => false
