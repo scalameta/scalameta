@@ -9486,6 +9486,49 @@ class CommentSuite extends BaseDottySuite {
     )("beg Term.Name: // c")
   }
 
+  test("capture set: empty, MLC on its own line") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code =
+      """|object O {
+         |  val l: Logger^{
+         |    /* c */
+         |  } = ???
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  val l: Logger^{}
+         |  /* c */
+         |    = ???
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Type.Capturing, Type.CapturesSet: /* c */"),
+      twice =
+        """|object O {
+           |  val l: Logger^{}
+           |    /* c */
+           |    = ???
+           |}
+           |""".stripMargin,
+    )("end Type.CapturesSet: /* c */")
+  }
+
+  test("capture set: empty, MLC inside") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code =
+      """|object O {
+         |  val l: Logger^{/* c */} = ???
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O { val l: Logger^{} /* c */ = ??? }
+         |""".stripMargin,
+      reprinted = Seq("end Type.Capturing, Type.CapturesSet: /* c */"),
+    )("end Type.CapturesSet: /* c */")
+  }
+
   test("quoted type block: MLC after a semicolon") {
     val code =
       """|object O {
