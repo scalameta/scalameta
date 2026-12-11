@@ -97,6 +97,8 @@ object Mima {
     exclude[FinalClassProblem]("tokens.Tokens"),
     // FunctionType: the extractor no longer returns the private `params`
     exclude[IncompatibleSignatureProblem]("Type#FunctionType.unapply"),
+    // TODO: Type.CapturesSet is experimental, remove this after release
+    exclude[IncompatibleSignatureProblem]("Type#CapturesSet*"),
   )
 
 }

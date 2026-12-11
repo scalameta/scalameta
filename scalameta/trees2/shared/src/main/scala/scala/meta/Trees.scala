@@ -1057,7 +1057,7 @@ object Type {
   class CapturesAny() extends Captures
 
   @ast
-  class CapturesSet(values: List[Term.Ref]) extends Captures with Member.SyntaxValuesClause
+  class CapturesSet(values: List[Term]) extends Captures with Member.SyntaxValuesClause
 
   @ast
   class Capturing(
