@@ -721,4 +721,26 @@ $unquoted */ def g = 1""",
     assertTree(t"A^{x.$n}")(pcap(pname("A"), tselect("x", "y")))
   }
 
+  test("capture set with a restricted capability") {
+    @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
+    val dialect: Dialect = null
+    import dialects.Scala3Future
+    val x = tname("x")
+    val c = pname("C")
+    assertTree(t"A^{$x.only[$c]}")(pcap(pname("A"), tapplytype(tselect(x, "only"), c)))
+  }
+
+  test("capture set with an unquoted list of capabilities") {
+    @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
+    val dialect: Dialect = null
+    import dialects.Scala3Future
+    val t"A^{..$xs}" = t"A^{x.only[C], y}"
+    val refs: List[Term] = xs
+    assertEquals(
+      refs.map(_.structure),
+      List(tapplytype(tselect("x", "only"), pname("C")), tname("y")).map(_.structure),
+    )
+    assertTree(t"B^{..$xs}")(pcap(pname("B"), refs*))
+  }
+
 }

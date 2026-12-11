@@ -6595,6 +6595,30 @@ class Scala3PositionSuite extends BasePositionSuite {
          |""".stripMargin,
       showPosition = true,
     )
+
+    checkPositions[Stat](
+      "def f(x: A^): B^{x.only[caps.Control].except[D], y.only[C].rd}",
+      """|Member.ParamClauseGroup (x: A^) [5:(x: A^):12)
+         |Type.ParamClause def f@@(x: A^): B^{x.only[caps.Control].except[D], y.only[C].rd} [5::5)
+         |Term.ParamClause (x: A^) [5:(x: A^):12)
+         |Type.Capturing A^ [9:A^:11)
+         |Type.CapturesAny def f(x: A^@@): B^{x.only[caps.Control].except[D], y.only[C].rd} [11::11)
+         |Type.Capturing B^{x.only[caps.Control].except[D], y.only[C].rd} [14:B^{x.only[caps.Control].except[D], y.only[C].rd}:62)
+         |Type.CapturesSet {x.only[caps.Control].except[D], y.only[C].rd} [16:{x.only[caps.Control].except[D], y.only[C].rd}:62)
+         |Term.ApplyType x.only[caps.Control].except[D] [17:x.only[caps.Control].except[D]:47)
+         |Term.Select x.only[caps.Control].except [17:x.only[caps.Control].except:44)
+         |Term.ApplyType x.only[caps.Control] [17:x.only[caps.Control]:37)
+         |Term.Select x.only [17:x.only:23)
+         |Type.ArgClause [caps.Control] [23:[caps.Control]:37)
+         |Type.Select caps.Control [24:caps.Control:36)
+         |Type.ArgClause [D] [44:[D]:47)
+         |Term.Select y.only[C].rd [49:y.only[C].rd:61)
+         |Term.ApplyType y.only[C] [49:y.only[C]:58)
+         |Term.Select y.only [49:y.only:55)
+         |Type.ArgClause [C] [55:[C]:58)
+         |""".stripMargin,
+      showPosition = true,
+    )
   }
 
   test("#4497") {
