@@ -721,6 +721,92 @@ class NewFunctionsSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  test("polymorphic pure function type") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] -> T -> Option[T]"
+    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+  }
+
+  test("polymorphic pure function type, impure body") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] -> T => Option[T]"
+    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+  }
+
+  test("polymorphic function type, pure body") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] => T -> Option[T]"
+    val error = "<input>:1: error: polymorphic function types must have a value parameter"
+    runTestError[Stat](code, error)
+  }
+
+  test("polymorphic function type, pure body with captures") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] => T ->{c} Option[T]"
+    val error = "<input>:1: error: polymorphic function types must have a value parameter"
+    runTestError[Stat](code, error)
+  }
+
+  test("polymorphic function type, pure context function body") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] => T ?-> Option[T]"
+    val error = "<input>:1: error: polymorphic function types must have a value parameter"
+    runTestError[Stat](code, error)
+  }
+
+  test("polymorphic function type, -> without pure functions") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val code = "type F = [T] -> T => Option[T]"
+    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+  }
+
+  test("polymorphic pure function type, parameter") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def map[F[_]](f: [t] -> t -> F[t]): Tuple"
+    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+  }
+
+  test("polymorphic pure function type, body with captures") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] -> T ->{c} Option[T]"
+    runTestError[Stat](code, "<input>:1: error: expected =>> or =>")
+  }
+
+  test("polymorphic function type, impure body with captures") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] => (T => U)^{c}"
+    val error = "<input>:1: error: polymorphic function types must have a value parameter"
+    runTestError[Stat](code, error)
+  }
+
+  test("polymorphic function type, pure body capturing any") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] => (T -> U)^"
+    val error = "<input>:1: error: polymorphic function types must have a value parameter"
+    runTestError[Stat](code, error)
+  }
+
+  test("polymorphic pure function type, pure body with a capture set") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] -> (T -> U)^{c}"
+    val error = "<input>:1: error: expected =>> or =>"
+    runTestError[Stat](code, error)
+  }
+
+  test("polymorphic function type, pure body with a capture set") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] => (T -> U)^{c}"
+    val error = "<input>:1: error: polymorphic function types must have a value parameter"
+    runTestError[Stat](code, error)
+  }
+
+  test("polymorphic function type, not a function") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "type F = [T] -> Option[T]"
+    val error = "<input>:1: error: expected =>> or =>"
+    runTestError[Stat](code, error)
+  }
+
   test("#4226 brackets") {
     val code =
       """|def foo =
