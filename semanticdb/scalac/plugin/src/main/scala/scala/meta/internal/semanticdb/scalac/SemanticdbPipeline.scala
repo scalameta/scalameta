@@ -73,7 +73,7 @@ trait SemanticdbPipeline extends SemanticdbOps {
 
       def saveSemanticdbForCompilationUnit(unit: g.CompilationUnit): Unit =
         try {
-          if (unit.isIgnored || !unit.source.isInSourceroot()) return
+          if (unit.isIgnored || !isInSourceroot(unit.source)) return
           val sdoc = unit.toTextDocument
           if (config.diagnostics.isOn) typerStoredMessages(unit) = storedMessages
           sdoc.save(config.targetroot)
@@ -113,13 +113,13 @@ trait SemanticdbPipeline extends SemanticdbOps {
         if (unit.isIgnored) return
         try if (config.diagnostics.isOn) {
             val gdiagnostics = unit.hijackedDiagnostics(typerStoredMessages.remove(unit).getOrElse(0))
-            if (gdiagnostics.hasNext && unit.source.isInSourceroot()) {
+            if (gdiagnostics.hasNext && isInSourceroot(unit.source)) {
               // the index from typer is gone, so index the source again
               val mtrees = unit.toMtrees
               val diagnostics = gdiagnostics.toDiagnostics(mtrees.mstart).toIndexedSeq.sorted
               val sdoc = s.TextDocument(
                 schema = s.Schema.SEMANTICDB4,
-                uri = unit.source.toUri,
+                uri = toUri(unit.source),
                 language = s.Language.SCALA,
                 buildTarget = config.buildTarget,
                 diagnostics = diagnostics,

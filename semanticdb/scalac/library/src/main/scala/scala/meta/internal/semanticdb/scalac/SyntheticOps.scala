@@ -4,60 +4,55 @@ import scala.meta as m
 
 trait SyntheticOps {
   self: SemanticdbOps =>
+
   import m.internal.semanticdb as s
   import s.Implicits.*
 
-  implicit class XtensionGTreeSTree(gTree: g.Tree) {
+  val toSemanticTree: g.Tree => s.Tree = {
+    case gTree: g.Apply => s.ApplyTree(
+        function = toSemanticQualifierTree(gTree.fun),
+        arguments = gTree.args.map(toSemanticTree),
+      )
+    case gTree: g.TypeApply => s.TypeApplyTree(
+        function = toSemanticQualifierTree(gTree.fun),
+        typeArguments = gTree.args.map(toSemanticTreeTpe),
+      )
+    case gTree: g.Select => toSemanticId(gTree)
+    case gTree: g.Ident => toSemanticId(gTree)
+    case gTree: g.This => toSemanticId(gTree)
+    case gTree: g.Literal => toTree(gTree.value)
+    case AssignOrNamedArg(lhs, rhs) => s
+        .AssignTree(lhs = toSemanticTree(lhs), rhs = toSemanticTree(rhs))
+    case gTree: g.Typed =>
+      val att = attachmentOf(gTree, MacroExpansionTag)
+      if (null ne att) s.MacroExpansionTree(
+        beforeExpansion =
+          if (att.expandee.pos.isRange) toSemanticOriginal(att.expandee)
+          else toSemanticTree(att.expandee),
+        tpe = toSemanticTpe(gTree.tpt.tpe),
+      )
+      else s.NoTree
+    case _ => s.NoTree
+  }
 
-    def toSemanticTree: s.Tree = gTree match {
-      case gTree: g.Apply => s.ApplyTree(
-          function = gTree.fun.toSemanticQualifierTree,
-          arguments = gTree.args.map(_.toSemanticTree),
-        )
-      case gTree: g.TypeApply => s.TypeApplyTree(
-          function = gTree.fun.toSemanticQualifierTree,
-          typeArguments = gTree.args.map(_.tpe.toSemanticTpe),
-        )
-      case gTree: g.Select => gTree.toSemanticId
-      case gTree: g.Ident => gTree.toSemanticId
-      case gTree: g.This => gTree.toSemanticId
-      case gTree: g.Literal => toTree(gTree.value)
-      case AssignOrNamedArg(lhs, rhs) => s
-          .AssignTree(lhs = lhs.toSemanticTree, rhs = rhs.toSemanticTree)
-      case gTree: g.Typed =>
-        val att = attachmentOf(gTree, MacroExpansionTag)
-        if (null ne att) s.MacroExpansionTree(
-          beforeExpansion =
-            if (att.expandee.pos.isRange) att.expandee.toSemanticOriginal
-            else att.expandee.toSemanticTree,
-          tpe = gTree.tpt.tpe.toSemanticTpe,
-        )
-        else s.NoTree
-      case _ => s.NoTree
-    }
+  def toSemanticQualifierTree(gTree: g.Tree): s.Tree = gTree match {
+    case sel: g.Select =>
+      val id = toSemanticId(sel)
+      val qual = sel.qualifier
+      if (qual.isInstanceOf[g.New] || sel.symbol.owner == qual.symbol) id
+      else s.SelectTree(qualifier = toSemanticId(qual), id = Some(id))
+    case _ => toSemanticId(gTree)
+  }
 
-    def toSemanticQualifierTree: s.Tree = {
-      val id = gTree.toSemanticId
-      gTree match {
-        case sel: g.Select =>
-          val qual = sel.qualifier
-          if (qual.isInstanceOf[g.New] || sel.symbol.owner == qual.symbol) id
-          else s.SelectTree(qualifier = qual.toSemanticId, id = Some(id))
-        case _ => id
-      }
-    }
+  def toSemanticId(gTree: g.Tree): s.IdTree = s.IdTree(symbol = toSemantic(gTree.symbol))
 
-    def toSemanticId: s.IdTree = s.IdTree(symbol = gTree.symbol.toSemantic)
+  def toMeta(gTree: g.Tree): m.Position = toMeta(gTree.pos)
+  def toRange(gTree: g.Tree): s.Range = toMeta(gTree).toRange
+  def toSemanticOriginal(gTree: g.Tree): s.OriginalTree = toRange(gTree).toSemanticOriginal
 
-    def toMeta: m.Position = gTree.pos.toMeta
-    def toRange: s.Range = toMeta.toRange
-    def toSemanticOriginal: s.OriginalTree = toRange.toSemanticOriginal
-
-    def hasSyntheticSymbol: Boolean = gTree.symbol match {
-      case s: g.Symbol => s.isSynthetic
-      case _ => false
-    }
-
+  def hasSyntheticSymbol(gTree: g.Tree): Boolean = gTree.symbol match {
+    case s: g.Symbol => s.isSynthetic
+    case _ => false
   }
 
 }

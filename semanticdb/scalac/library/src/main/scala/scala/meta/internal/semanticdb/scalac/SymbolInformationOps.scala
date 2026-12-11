@@ -16,13 +16,13 @@ trait SymbolInformationOps {
   implicit class XtensionGSymbolMSymbolInformation(gsym0: g.Symbol) {
 
     private val gsym: g.Symbol =
-      if (gsym0.isJavaClass) gsym0.companionClass
+      if (isJavaClass(gsym0)) gsym0.companionClass
       else if (gsym0.isModuleClass) gsym0.asClass.module
       else if (gsym0.isTypeSkolem) gsym0.deSkolemize
       else gsym0
 
     // scalac copies the method of a Java SAM into a SAM class, with its JAVA flag
-    private val isJava = gsym.hasFlag(gf.JAVA) && !gsym.owner.isSamClass
+    private val isJava = gsym.hasFlag(gf.JAVA) && !isSamClass(gsym.owner)
 
     private def language: s.Language =
       if (gsym.hasPackageFlag) l.SCALA
@@ -32,7 +32,7 @@ trait SymbolInformationOps {
 
     private[meta] def kind: s.SymbolInformation.Kind = gsym match {
       // term symbols
-      case _ if gsym.isSelfParameter => k.SELF_PARAMETER
+      case _ if isSelfParameter(gsym) => k.SELF_PARAMETER
       // MIXEDIN shares the bit of EXISTENTIAL, but mixin runs after the phases we read
       case _ if gsym.isTerm && gsym.hasFlag(gf.EXISTENTIAL) => k.LOCAL
       case gsym: MethodSymbol =>
@@ -53,7 +53,7 @@ trait SymbolInformationOps {
       // type symbols
       case gsym: ClassSymbol =>
         if (gsym.isTrait) if (gsym.isJavaDefined) k.INTERFACE else k.TRAIT
-        else if (gsym.isClassfileAnnotation) k.INTERFACE
+        else if (isClassfileAnnotation(gsym)) k.INTERFACE
         else k.CLASS
       case gsym: TypeSymbol => if (gsym.isParameter) k.TYPE_PARAMETER else k.TYPE
 
@@ -89,14 +89,14 @@ trait SymbolInformationOps {
         if (gsym.hasFlag(gf.FINAL) || gsym.hasFlag(gf.JAVA_ENUM)) flip(p.FINAL)
         if (gsym.hasFlag(gf.JAVA_ENUM)) flip(p.ENUM)
         if (gsym.hasFlag(gf.STATIC) && !gsym.hasFlag(gf.INTERFACE)) flip(p.STATIC)
-        if (gsym.isDefaultMethod) flip(p.DEFAULT)
+        if (isDefaultMethod(gsym)) flip(p.DEFAULT)
       } else {
         // SYNTHETIC is emitted for Scala symbols only here; Java enum values/valueOf are
         // marked in javacp (metac emits no SymbolInformation for them). Self parameters
         // carry the synthetic flag even when written in source (`self =>`), but the spec
         // grants them no properties, so exclude them.
-        if (!gsym.isSelfParameter && gsym.isSynthetic &&
-          (!gsym.isPartialFunctionLambdaParam || gsym.isPartialFunctionLambdaParamPlaceholder) ||
+        if (!isSelfParameter(gsym) && gsym.isSynthetic &&
+          (!isPartialFunctionLambdaParam(gsym) || isPartialFunctionLambdaParamPlaceholder(gsym)) ||
           isClassEvidence) flip(p.SYNTHETIC)
         if (gsym.hasFlag(gf.ABSOVERRIDE)) {
           flip(p.ABSTRACT)
@@ -112,7 +112,7 @@ trait SymbolInformationOps {
         if (gsym.hasFlag(gf.CASE) && (gsym.isClass || gsym.isModule)) flip(p.CASE)
         if (gsym.isType && gsym.hasFlag(gf.CONTRAVARIANT)) flip(p.CONTRAVARIANT)
         if (gsym.isType && gsym.hasFlag(gf.COVARIANT)) flip(p.COVARIANT)
-        if (kind.isLocal || gsym.isUsefulField) if (gsym.isMutable) flip(p.VAR) else flip(p.VAL)
+        if (kind.isLocal || isUsefulField(gsym)) if (gsym.isMutable) flip(p.VAR) else flip(p.VAL)
         if (gsym.isGetter || gsym.isSetter) if (gsym.isStable) flip(p.VAL) else flip(p.VAR)
         if (gsym.isParameter && gsym.owner.isPrimaryConstructor) {
           val gaccessor = gsym.owner.owner.info.decl(gsym.name)
@@ -121,7 +121,7 @@ trait SymbolInformationOps {
           else ()
         }
         if (gsym.isPrimaryConstructor) flip(p.PRIMARY)
-        if (gsym.isDefaultParameter) flip(p.DEFAULT)
+        if (isDefaultParameter(gsym)) flip(p.DEFAULT)
       }
       flags
     }
@@ -134,8 +134,8 @@ trait SymbolInformationOps {
         val name = gsym.decodedName
         if (name.startsWith("_$")) dn.Anonymous
         else if (gsym.isType && name.startsWith("?$")) dn.QuestionMark
-        else if (gsym.isPackageObject || gsym.isPackageObjectClass) gsym.owner.symbolName
-        else gsym.symbolName
+        else if (gsym.isPackageObject || gsym.isPackageObjectClass) symbolName(gsym.owner)
+        else symbolName(gsym)
       }
 
     private def sig(linkMode: LinkMode): s.Signature =
@@ -151,7 +151,7 @@ trait SymbolInformationOps {
             preprocess(gsym.info)
           } else if (gsym.isModule) gsym.moduleClass.info
           else gsym.info
-        val ssig = gsig.toSemanticSig(linkMode, gsym)
+        val ssig = toSemanticSig(gsig, linkMode, gsym)
         ssig match {
           case ssig: s.MethodSignature =>
             if (gsym.isConstructor) ssig.copy(returnType = s.NoType)
@@ -169,18 +169,18 @@ trait SymbolInformationOps {
             } else ssig
           case ssig: s.ValueSignature =>
             if (kind.isLocal) ssig
-            else if (gsym.isScalacField) {
+            else if (isScalacField(gsym)) {
               val stparams = Some(s.Scope())
               val sparamss = Nil
               val sret = ssig.tpe
               s.MethodSignature(stparams, sparamss, sret)
-            } else if (gsym.isSelfParameter) gsym.owner.self.toSemanticTpe match {
+            } else if (isSelfParameter(gsym)) toSemanticTpe(selfType(gsym.owner)) match {
               case s.NoType => s.NoSignature
               case stpe => s.ValueSignature(stpe)
             }
             else ssig
           case ssig: s.ClassSignature =>
-            if (gsym.isClassfileAnnotation) {
+            if (isClassfileAnnotation(gsym)) {
               val parents1 = ssig.parents.flatMap {
                 case s.TypeRef(s.NoType, ks.Annotation, Nil) =>
                   Some(s.TypeRef(s.NoType, ks.Object, Nil))
@@ -228,13 +228,13 @@ trait SymbolInformationOps {
           else if (gsym.isProtected) s.ProtectedAccess()
           else s.PublicAccess()
         else {
-          val ssym = gsym.privateWithin.ssym
+          val ssym = self.ssym(gsym.privateWithin)
           if (gsym.isProtected) s.ProtectedWithinAccess(ssym) else s.PrivateWithinAccess(ssym)
         }
     }
 
     def overriddenSymbols: List[String] =
-      if (self.config.overrides.isOn) gsym.allOverriddenSymbols.map(_.toSemantic) else Nil
+      if (self.config.overrides.isOn) gsym.allOverriddenSymbols.map(toSemantic) else Nil
 
     def toSymbolInfo(linkMode: LinkMode, ssym: String): s.SymbolInformation = s.SymbolInformation(
       symbol = ssym,
@@ -249,7 +249,7 @@ trait SymbolInformationOps {
     )
 
     def toSymbolInformation(linkMode: LinkMode): s.SymbolInformation =
-      toSymbolInfo(linkMode, gsym.ssym)
+      toSymbolInfo(linkMode, ssym(gsym))
 
   }
 

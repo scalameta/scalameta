@@ -1,8 +1,6 @@
 package scala.meta.internal.semanticdb.scalac
 
 import scala.meta.internal.io.*
-import scala.meta.internal.semanticdb.Implicits.*
-import scala.meta.internal.semanticdb.Range
 import scala.meta.io.{AbsolutePath, RelativePath}
 
 import java.net.{URI, URLEncoder}
@@ -20,77 +18,68 @@ trait InputOps {
 
   import InputOps.*
 
-  implicit class XtensionGSourceFileInput(gsource: GSourceFile) {
-
-    def isInSourceroot(): Boolean = gsource.file match {
-      case gfile: GPlainFile =>
-        val gpath = gfile.file.toPath
-        !gpath.isAbsolute || config.fileInSourceRoot(gpath).isDefined
-      case _: VirtualFile => true // Would anyone go to the trouble of building a VirtualFile that's outside of sourceroot?
-      case _ => false
-    }
-
-    def toUri: String = toInput match {
-      case input: m.Input.File => config.uriRelativeToSourceRoot(input.path).toString
-      case input: m.Input.VirtualFile => input.path
-      case _ => ""
-    }
-
-    def toText: String = toInput match {
-      case _: m.Input.File => "" // slim mode, don't embed contents
-      case input: m.Input.VirtualFile if config.text.isOn => input.value
-      case _ => ""
-    }
-
-    def toMD5: String =
-      if (config.md5.isOff) ""
-      else {
-        val md5 = MessageDigest.getInstance("MD5")
-        val bytes = UTF_8.encode(CharBuffer.wrap(toInput.chars))
-        md5.update(bytes)
-        Hex.bytesToHex(md5.digest())
-      }
-
-    def hasInput: Boolean = gsource.file match {
-      case _: GPlainFile => true
-      case _: VirtualFile => true
-      case _ => false
-    }
-
-    def toInput: m.Input = {
-      val entry = sourceEntry(gsource)
-      if (null eq entry.input) entry.input = gsource.file match {
-        case gfile: GPlainFile =>
-          if (config.text.isOn) {
-            val path = m.AbsolutePath(gfile.file)
-            val label = config.uriRelativeToSourceRoot(path).toString
-            // NOTE: Can't use gsource.content because it's preprocessed by scalac.
-            val contents = FileIO.slurp(path, UTF_8)
-            m.Input.VirtualFile(label, contents)
-          } else m.Input.File(gfile.file)
-        case gfile: VirtualFile =>
-          val uri = URLEncoder.encode(gfile.path, UTF_8.name)
-          m.Input.VirtualFile(uri, gsource.content.mkString)
-        case _ => m.Input.None
-      }
-      entry.input
-    }
-
+  def isInSourceroot(gsource: GSourceFile): Boolean = gsource.file match {
+    case gfile: GPlainFile =>
+      val gpath = gfile.file.toPath
+      !gpath.isAbsolute || config.fileInSourceRoot(gpath).isDefined
+    case _: VirtualFile => true // Would anyone go to the trouble of building a VirtualFile that's outside of sourceroot?
+    case _ => false
   }
 
-  implicit class XtensionGPositionMPosition(pos: GPosition) {
+  def toUri(gsource: GSourceFile): String = toInput(gsource) match {
+    case input: m.Input.File => config.uriRelativeToSourceRoot(input.path).toString
+    case input: m.Input.VirtualFile => input.path
+    case _ => ""
+  }
 
-    def toMeta: m.Position = {
-      // NOTE: Even with -Yrangepos enabled we cannot be guaranteed that all positions are
-      // range positions. In the case we encounter a non-range position we assume start == end.
-      val input = pos.source.toInput
-      if (input == m.Input.None) m.Position.None
-      else if (!pos.isDefined) m.Position.None
-      else if (pos.isRange) m.Position.Range(input, pos.start, pos.end)
-      else m.Position.Range(input, pos.point, pos.point)
+  def toText(gsource: GSourceFile): String = toInput(gsource) match {
+    case _: m.Input.File => "" // slim mode, don't embed contents
+    case input: m.Input.VirtualFile if config.text.isOn => input.value
+    case _ => ""
+  }
+
+  def toMD5(gsource: GSourceFile): String =
+    if (config.md5.isOff) ""
+    else {
+      val md5 = MessageDigest.getInstance("MD5")
+      val bytes = UTF_8.encode(CharBuffer.wrap(toInput(gsource).chars))
+      md5.update(bytes)
+      Hex.bytesToHex(md5.digest())
     }
 
-    def toSRange: Range = toMeta.toRange
+  def hasInput(gsource: GSourceFile): Boolean = gsource.file match {
+    case _: GPlainFile => true
+    case _: VirtualFile => true
+    case _ => false
+  }
+
+  def toInput(gsource: GSourceFile): m.Input = {
+    val entry = sourceEntry(gsource)
+    if (null eq entry.input) entry.input = gsource.file match {
+      case gfile: GPlainFile =>
+        if (config.text.isOn) {
+          val path = m.AbsolutePath(gfile.file)
+          val label = config.uriRelativeToSourceRoot(path).toString
+          // NOTE: Can't use gsource.content because it's preprocessed by scalac.
+          val contents = FileIO.slurp(path, UTF_8)
+          m.Input.VirtualFile(label, contents)
+        } else m.Input.File(gfile.file)
+      case gfile: VirtualFile =>
+        val uri = URLEncoder.encode(gfile.path, UTF_8.name)
+        m.Input.VirtualFile(uri, gsource.content.mkString)
+      case _ => m.Input.None
+    }
+    entry.input
+  }
+
+  def toMeta(pos: GPosition): m.Position = {
+    // NOTE: Even with -Yrangepos enabled we cannot be guaranteed that all positions are
+    // range positions. In the case we encounter a non-range position we assume start == end.
+    val input = toInput(pos.source)
+    if (input == m.Input.None) m.Position.None
+    else if (!pos.isDefined) m.Position.None
+    else if (pos.isRange) m.Position.Range(input, pos.start, pos.end)
+    else m.Position.Range(input, pos.point, pos.point)
   }
 
 }

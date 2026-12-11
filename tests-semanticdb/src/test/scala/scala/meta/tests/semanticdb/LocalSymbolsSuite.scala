@@ -5208,7 +5208,7 @@ class LocalSymbolsSuite extends FunSuite {
     import ops.*
     val x = run.units.next().body
       .collect { case t: pc.ValDef if t.name.toString == "x" => t.symbol }
-    assertEquals(x.map(_.toSemantic), List("local0"))
+    assertEquals(x.map(toSemantic), List("local0"))
   }
 
   // a compiler that stops after typer, as Metals runs it
@@ -5229,7 +5229,7 @@ class LocalSymbolsSuite extends FunSuite {
     ops.config = ops.config.copy(sourceroot = AbsolutePath(dir))
     import ops.*
     def locals(name: String): List[String] = unit.body
-      .collect { case t: pc.ValDef if t.name.toString == name => t.symbol.toSemantic }
+      .collect { case t: pc.ValDef if t.name.toString == name => toSemantic(t.symbol) }
     def document: s.TextDocument = unit.toTextDocument
 
     // the document of the body that `rewrite` returns; the index reads that body
@@ -5248,7 +5248,7 @@ class LocalSymbolsSuite extends FunSuite {
       val syms = mutable.LinkedHashSet.empty[pc.Symbol]
       unit.body
         .foreach(t => if (t.tpe != null) t.tpe.foreach(tpe => syms ++= tpe.typeArgs.map(_.typeSymbol)))
-      syms.toList.filter(_.hasFlag(scala.reflect.internal.Flags.EXISTENTIAL)).map(_.toSemantic)
+      syms.toList.filter(_.hasFlag(scala.reflect.internal.Flags.EXISTENTIAL)).map(toSemantic)
     }
 
   }

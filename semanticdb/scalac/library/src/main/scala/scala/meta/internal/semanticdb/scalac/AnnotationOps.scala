@@ -14,11 +14,11 @@ trait AnnotationOps {
         if (gann.args.nonEmpty) {
           val gtemps = gann.args.iterator.map(_.symbol).filter(isArtifact)
           val original = originalFromArgs(gtemps)
-          gann.args.map(valueOf(_, original).toSemanticTree)
+          gann.args.map(x => toSemanticTree(valueOf(x, original)))
         } else gann.assocs.map { case (gname, garg) =>
           s.AssignTree(s.IdTree(gname.toString()), toTree(garg))
         }
-      s.AnnotationTree(gann.atp.toSemanticTpe, args)
+      s.AnnotationTree(toSemanticTpe(gann.atp), args)
     }
 
     private def isArtifact(gsym: g.Symbol): Boolean = (gsym ne null) && gsym.isArtifact
@@ -62,8 +62,8 @@ trait AnnotationOps {
   }
 
   private[scalac] def toTree(garg: g.Constant): s.Tree = garg.value match {
-    case x: g.Symbol => s.IdTree(x.toSemantic)
-    case x: g.Type => toTree(x.toSemanticTpe)
+    case x: g.Symbol => s.IdTree(toSemantic(x))
+    case x: g.Type => toTree(toSemanticTpe(x))
     case x => s.Constant.opt(x).fold[s.Tree](s.NoTree)(s.LiteralTree.apply)
   }
 
