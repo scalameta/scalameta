@@ -1056,6 +1056,7 @@ object Type {
   @ast
   class CapturesAny() extends Captures
 
+  // a capability with a filter, such as `f.only[C]`, is not a `Term.Ref`
   @ast
   class CapturesSet(values: List[Term]) extends Captures with Member.SyntaxValuesClause
 
