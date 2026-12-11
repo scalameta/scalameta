@@ -64,4 +64,15 @@ abstract class BasePositionSuite extends ParseSuite {
     assertPositions(tree, expected, showPosition = showPosition, showFieldName = showFieldName)
   }
 
+  def checkPositionsWithDialect[T <: Tree: Parse: ClassTag](dialect: Dialect)(
+      code: TestOptions,
+      expected: String,
+      expectedTokens: String = "",
+      showPosition: Boolean = false,
+      showFieldName: Boolean = false,
+  )(implicit loc: Location): Unit = {
+    implicit val d: Dialect = dialect
+    checkPositions[T](code, expected, expectedTokens, showPosition, showFieldName)
+  }
+
 }
