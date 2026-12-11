@@ -1000,10 +1000,11 @@ class NameRewriteSuite extends SemanticdbSuite {
          |  x => local1
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
-         |[21:2..21:26): for (x <- b.foo) yield x => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+         |[21:2..21:26): for (x <- b.foo) yield x => *(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+         |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
-         |  ClassTag => scala/reflect/ClassTag#
          |  Int => scala/Int#
+         |  ClassTag => scala/reflect/ClassTag#
          |[21:12..21:13): b => intArrayOps(*)
          |  intArrayOps => scala/Predef.intArrayOps().
          |[21:12..21:13): b => *(Int)
@@ -9032,8 +9033,10 @@ class NameRewriteSuite extends SemanticdbSuite {
              |  v => _empty_/n76.v().
              |[14:12..14:18): x +: r => toS(*)
              |  toS => _empty_/n76.toS().
-             |[15:20..15:33): 1 +: Array(2) => *(fallbackCanBuildFrom(dummyImplicit))
+             |[15:20..15:33): 1 +: Array(2) => *(Array.fallbackCanBuildFrom[Int](dummyImplicit))
+             |  Array => scala/Array.
              |  fallbackCanBuildFrom => scala/FallbackArrayBuilding#fallbackCanBuildFrom().
+             |  Int => scala/Int#
              |  dummyImplicit => scala/Predef.DummyImplicit.dummyImplicit().
              |[15:22..15:33): +: Array(2) => *[Int, Seq[Int]]
              |  Int => scala/Int#

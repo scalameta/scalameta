@@ -731,10 +731,12 @@ class TargetedSuite extends SemanticdbSuite {
        |  val a = m[List[Int]]
        |}
        |""".stripMargin,
-    """|[3:10..3:22): m[List[Int]] => *(classType(List[Int], Int))
+    """|[3:10..3:22): m[List[Int]] => *(ManifestFactory.classType[List[Int]](List[Int], Int))
+       |  ManifestFactory => scala/reflect/ManifestFactory.
        |  classType => scala/reflect/ManifestFactory.classType(+1).
-       |  List => scala/collection/immutable/List#
+       |  List => scala/package.List#
        |  Int => scala/Int#
+       |  List => scala/collection/immutable/List#
        |  Int => scala/reflect/ManifestFactory.Int.
        |""".stripMargin,
     "Synthetics",
@@ -6839,10 +6841,11 @@ class TargetedSuite extends SemanticdbSuite {
          |[14:4..14:9): a ++= => *[Int, Array[Int]]
          |  Int => scala/Int#
          |  Array => scala/Array#
-         |[14:4..14:18): a ++= Array(2) => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+         |[14:4..14:18): a ++= Array(2) => *(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+         |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
-         |  ClassTag => scala/reflect/ClassTag#
          |  Int => scala/Int#
+         |  ClassTag => scala/reflect/ClassTag#
          |[14:10..14:15): Array => *.apply
          |  apply => scala/Array.apply(+5).
          |[14:10..14:18): Array(2) => intArrayOps(*)
@@ -6854,10 +6857,11 @@ class TargetedSuite extends SemanticdbSuite {
          |[20:2..20:9): y.r ++= => *[Int, Array[Int]]
          |  Int => scala/Int#
          |  Array => scala/Array#
-         |[20:2..20:18): y.r ++= Array(2) => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+         |[20:2..20:18): y.r ++= Array(2) => *(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+         |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
-         |  ClassTag => scala/reflect/ClassTag#
          |  Int => scala/Int#
+         |  ClassTag => scala/reflect/ClassTag#
          |[20:10..20:15): Array => *.apply
          |  apply => scala/Array.apply(+5).
          |[20:10..20:18): Array(2) => intArrayOps(*)

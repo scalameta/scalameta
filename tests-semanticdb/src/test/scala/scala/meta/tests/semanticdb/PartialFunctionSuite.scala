@@ -22989,8 +22989,10 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |[1:31..1:35): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
-       |[1:31..1:45): List(x).sorted => *(ordered(<?>))
+       |[1:31..1:45): List(x).sorted => *(Ordering.ordered[Int](<?>))
+       |  Ordering => scala/math/Ordering.
        |  ordered => scala/math/LowPriorityOrderingImplicits#ordered().
+       |  Int => scala/Int#
        |[1:31..1:45): List(x).sorted => *[Int]
        |  Int => scala/Int#
        |[2:10..2:14): List => *.apply[Int]
@@ -23015,8 +23017,10 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |[3:51..3:55): List => *.apply[Int]
        |  apply => scala/collection/IterableFactory#apply().
        |  Int => scala/Int#
-       |[3:51..3:65): List(y).sorted => *(ordered(<?>))
+       |[3:51..3:65): List(y).sorted => *(Ordering.ordered[Int](<?>))
+       |  Ordering => scala/math/Ordering.
        |  ordered => scala/math/LowPriorityOrderingImplicits#ordered().
+       |  Int => scala/Int#
        |[3:51..3:65): List(y).sorted => *[Int]
        |  Int => scala/Int#
        |""".stripMargin,
@@ -24748,8 +24752,10 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |[1:10..1:26): Array(1).collect => *[Int, ArraySeq[Int]]
        |  Int => scala/Int#
        |  ArraySeq => scala/collection/mutable/ArraySeq#
-       |[1:10..1:56): Array(1).collect(x => x match { case y => x }) => *(fallbackCanBuildFrom(dummyImplicit))
+       |[1:10..1:56): Array(1).collect(x => x match { case y => x }) => *(Array.fallbackCanBuildFrom[Int](dummyImplicit))
+       |  Array => scala/Array.
        |  fallbackCanBuildFrom => scala/FallbackArrayBuilding#fallbackCanBuildFrom().
+       |  Int => scala/Int#
        |  dummyImplicit => scala/Predef.DummyImplicit.dummyImplicit().
        |[2:10..2:15): Array => *.apply
        |  apply => scala/Array.apply(+5).
@@ -24758,10 +24764,11 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |[2:10..2:22): Array(1).map => *[Int, Array[Int]]
        |  Int => scala/Int#
        |  Array => scala/Array#
-       |[2:10..2:52): Array(1).map(x => x match { case y => x }) => *(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+       |[2:10..2:52): Array(1).map(x => x match { case y => x }) => *(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+       |  Array => scala/Array.
        |  canBuildFrom => scala/Array.canBuildFrom().
-       |  ClassTag => scala/reflect/ClassTag#
        |  Int => scala/Int#
+       |  ClassTag => scala/reflect/ClassTag#
        |""".stripMargin,
   )
 

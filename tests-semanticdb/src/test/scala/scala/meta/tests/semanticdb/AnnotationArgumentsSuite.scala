@@ -769,9 +769,11 @@ class AnnotationArgumentsSuite extends FunSuite {
     """@p/sa#(<?>, "a")""",
   ))
 
-  test("type application argument")(
-    check("p/K#typeApply().", """@p/sa#(scala/Predef.identity().(1), "a")""", """@p/sa#(<?>, "a")"""),
-  )
+  test("type application argument")(check(
+    "p/K#typeApply().",
+    """@p/sa#(sel(scala/Predef., scala/Predef.identity().)[scala/Int#](1), "a")""",
+    """@p/sa#(<?>, "a")""",
+  ))
 
   test("this argument")(check("p/K#self().", "@p/sk#(p/K#)", "@p/sk#(p/K#)"))
   test("this argument in an object")(check("p/K.selfObject().", "@p/sk#(p/K.)", "@p/sk#(p/K.)"))
@@ -781,7 +783,7 @@ class AnnotationArgumentsSuite extends FunSuite {
   test("interpolated argument")(check(
     "p/K#interpolated().",
     if (ScalaVersion.is212)
-      "@p/sa#(1, sel(scala/StringContext.apply()., scala/StringContext#s().)(p/C.v.))"
+      """@p/sa#(1, sel(sel(scala/StringContext., scala/StringContext.apply().)("a", ""), scala/StringContext#s().)(p/C.v.))"""
     else "@p/sa#(1, sel(, java/lang/String#`+`().)(p/C.v.))",
     "@p/sa#(1, <?>)",
   ))
@@ -798,23 +800,31 @@ class AnnotationArgumentsSuite extends FunSuite {
     "@p/sk#(sel(p/K., p/K.kn().)[scala/Int#])",
   ))
 
-  test("implicit argument of an argument")(check(
-    "p/K#implicitTag().",
-    """@p/sk#(scala/Array.apply().(MacroExpansionTree(ApplyTree(IdTree(scala/reflect/package.materializeClassTag().),Vector(),0),TypeRef(Empty,scala/reflect/ClassTag#,Vector(TypeRef(Empty,java/lang/String#,Vector()))))))""",
-    "@p/sk#(<?>)",
+  test("implicit argument of an argument") {
+    check(
+      "p/K#implicitTag().",
+      """@p/sk#(sel(scala/Array., scala/Array.apply().)[java/lang/String#]("a")(MacroExpansionTree(ApplyTree(TypeApplyTree(SelectTree(IdTree(scala/reflect/package.),Some(IdTree(scala/reflect/package.materializeClassTag().))),Vector(TypeRef(Empty,java/lang/String#,Vector()))),Vector(),0),TypeRef(Empty,scala/reflect/ClassTag#,Vector(TypeRef(Empty,java/lang/String#,Vector()))))))""",
+      "@p/sk#(<?>)",
+    )
+  }
+
+  test("companion call with inferred type arguments")(check(
+    "p/K#inferredTypeApplyCall().",
+    "@p/sk#(sel(p/K., p/K.kt().)[scala/Int#](1))",
+    "@p/sk#(sel(p/K., p/K.kt().)[scala/Int#](1))",
   ))
 
-  test("companion call with inferred type arguments")(
-    check("p/K#inferredTypeApplyCall().", "@p/sk#(p/K.kt().(1))", "@p/sk#(p/K.kt().(1))"),
-  )
+  test("companion type application call argument")(check(
+    "p/K#typeApplyCall().",
+    "@p/sk#(sel(p/K., p/K.kt().)[scala/Int#](1))",
+    "@p/sk#(sel(p/K., p/K.kt().)[scala/Int#](1))",
+  ))
 
-  test("companion type application call argument")(
-    check("p/K#typeApplyCall().", "@p/sk#(p/K.kt().(1))", "@p/sk#(p/K.kt().(1))"),
-  )
-
-  test("companion curried call argument")(
-    check("p/K#curried().", "@p/sk#(p/K.kc().(2))", "@p/sk#(p/K.kc().(2))"),
-  )
+  test("companion curried call argument")(check(
+    "p/K#curried().",
+    "@p/sk#(sel(p/K., p/K.kc().)(1)(2))",
+    "@p/sk#(sel(p/K., p/K.kc().)(1)(2))",
+  ))
 
   test("companion call with a companion argument")(check(
     "p/K#companionNested().",
@@ -834,43 +844,52 @@ class AnnotationArgumentsSuite extends FunSuite {
 
   test("call on a call argument")(check(
     "p/K#applyQualifier().",
-    "@p/sk#(sel(p/K.ks()., p/K.kd().)(2))",
-    "@p/sk#(sel(p/K.ks()., p/K.kd().)(2))",
+    "@p/sk#(sel(sel(p/K., p/K.ks().)(1), p/K.kd().)(2))",
+    "@p/sk#(sel(sel(p/K., p/K.ks().)(1), p/K.kd().)(2))",
   ))
 
-  test("member of a call argument")(check("p/K#selectQualifier().", "@p/sk#(p/K.kv.)"))
+  test("member of a call argument")(
+    check("p/K#selectQualifier().", "@p/sk#(sel(sel(p/K., p/K.ks().)(1), p/K.kv.))"),
+  )
 
   test("call on a view argument")(check(
     "p/K#viewQualifier().",
-    "@p/sk#(sel(scala/LowPriorityImplicits#intWrapper()., scala/runtime/RichInt#max().)(2))",
+    "@p/sk#(sel(sel(scala/Predef., scala/LowPriorityImplicits#intWrapper().)(1), scala/runtime/RichInt#max().)(2))",
     "@p/sk#(<?>)",
   ))
 
-  test("member of a type application argument")(
-    check("p/K#typeApplySelectQualifier().", "@p/sk#(p/K.kv.)"),
-  )
+  test("member of a type application argument")(check(
+    "p/K#typeApplySelectQualifier().",
+    "@p/sk#(sel(sel(p/K., p/K.kg().)[scala/Int#], p/K.kv.))",
+  ))
 
-  test("call on a call argument that refers to another object")(
-    check("p/K#outsideQualifier().", "@p/sk#(sel(p/K.ks()., p/K.kd().)(2))"),
-  )
+  test("call on a call argument that refers to another object")(check(
+    "p/K#outsideQualifier().",
+    "@p/sk#(sel(sel(p/K., p/K.ks().)(p/C.v.), p/K.kd().)(2))",
+    "@p/sk#(<?>)",
+  ))
 
   test("interpolated argument with a suffix")(check(
     "p/K#interpolatedSuffix().",
     if (ScalaVersion.is212)
-      "@p/sa#(1, sel(scala/StringContext.apply()., scala/StringContext#s().)(p/C.v.))"
-    else """@p/sa#(1, sel(java/lang/String#`+`()., java/lang/String#`+`().)("b"))""",
+      """@p/sa#(1, sel(sel(scala/StringContext., scala/StringContext.apply().)("a", "b"), scala/StringContext#s().)(p/C.v.))"""
+    else """@p/sa#(1, sel(sel(, java/lang/String#`+`().)(p/C.v.), java/lang/String#`+`().)("b"))""",
     "@p/sa#(1, <?>)",
   ))
 
-  test("member of a library call argument")(check(
-    "p/K#seqHead().",
-    if (ScalaVersion.is212) "@p/sk#(scala/collection/IterableLike#head().)"
-    else "@p/sk#(scala/collection/IterableOps#head().)",
-    "@p/sk#(<?>)",
-  ))
+  test("member of a library call argument") {
+    check(
+      "p/K#seqHead().",
+      if (ScalaVersion.is212)
+        "@p/sk#(sel(sel(scala/collection/Seq., scala/collection/generic/GenericCompanion#apply().)[scala/Int#](1), scala/collection/IterableLike#head().))"
+      else
+        "@p/sk#(sel(sel(scala/package.Seq., scala/collection/SeqFactory.Delegate#apply().)[scala/Int#](1), scala/collection/IterableOps#head().))",
+      "@p/sk#(<?>)",
+    )
+  }
 
   test("call on a type application argument")(
-    check("p/K#typeApplyQualifier().", "@p/sk#(sel(p/K.kg()., p/K.kd().)(2))"),
+    check("p/K#typeApplyQualifier().", "@p/sk#(sel(sel(p/K., p/K.kg().)[scala/Int#], p/K.kd().)(2))"),
   )
 
   test("return type, parameter argument")(
