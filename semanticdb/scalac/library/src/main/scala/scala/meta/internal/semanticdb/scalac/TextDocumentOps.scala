@@ -282,7 +282,7 @@ trait TextDocumentOps {
 
       // scalac drops `implicit` from a partial function lambda's parameter
       def isImplicitPartialFunctionLambdaParam(gs: g.Symbol): Boolean =
-        gs.isPartialFunctionLambdaParam && {
+        isPartialFunctionLambdaParam(gs) && {
           val t = mpartialFunctionLambdaParam(gs)
           (null ne t) && t.mods.exists(_.is[m.Mod.Implicit])
         }
@@ -312,8 +312,8 @@ trait TextDocumentOps {
           case _ => null
         }
       def partialFunctionLambdaPos(gcls: g.Symbol): m.Position = {
-        val gparam = gcls.partialFunctionParamFromClass
-        if (!gparam.isPartialFunctionLambdaAnyParam) null
+        val gparam = partialFunctionParamFromClass(gcls)
+        if (!isPartialFunctionLambdaAnyParam(gparam)) null
         else mpartialFunctionLambdaOf(gparam) match {
           case null => null
           case t => t.pos
@@ -332,7 +332,7 @@ trait TextDocumentOps {
           mdef: m.Position,
           map: mutable.Map[m.Position, Occurrence],
       ) = {
-        val ssym = gsym.toSemantic
+        val ssym = toSemantic(gsym)
         if (ssym == Symbols.None) null
         else {
           // keep the definition of each nested lambda that starts at this position
@@ -359,12 +359,14 @@ trait TextDocumentOps {
           // the method takes the lambda's parameters, also in its result type
           val gparams = gt.vparams.map(_.symbol)
           val gtpe = gmethod.info
-          val gsig = g.MethodType(gparams, gtpe.resultType.substSym(gtpe.params, gparams))
-            .toSemanticSig(SymlinkChildren)
+          val gsig = toSemanticSig(
+            g.MethodType(gparams, gtpe.resultType.substSym(gtpe.params, gparams)),
+            SymlinkChildren,
+          )
           // for an existential type, like `G[_]`, scalac does not find the overridden method
           val overrides =
             if (config.overrides.isOn) {
-              val samOverrides = (sam.sam :: sam.sam.allOverriddenSymbols).map(_.toSemantic)
+              val samOverrides = (sam.sam :: sam.sam.allOverriddenSymbols).map(toSemantic)
               (info.overriddenSymbols ++ samOverrides).distinct
             } else info.overriddenSymbols
           symbols(info.symbol) = info.copy(signature = gsig, overriddenSymbols = overrides)
@@ -402,8 +404,8 @@ trait TextDocumentOps {
       def addPatOccurrenceFromSemantic(mpos: m.Position, ssym: String): Unit =
         if (ssym != Symbols.None) mpatoccurrences(mpos) = Occurrence(ssym, Role.DEFINITION)
 
-      def saveSymbol(gs: g.Symbol): Unit = if (gs.isUsefulSymbolInformation) saveSymbolDo(gs)
-      def saveSymbolDo(gs: g.Symbol): Unit = saveSymbolFromSemantic(gs, gs.toSemantic)
+      def saveSymbol(gs: g.Symbol): Unit = if (isUsefulSymbolInformation(gs)) saveSymbolDo(gs)
+      def saveSymbolDo(gs: g.Symbol): Unit = saveSymbolFromSemantic(gs, toSemantic(gs))
       def saveSymbolFromSemantic(gs: g.Symbol, ssym: String): s.SymbolInformation = {
         val gdecl = if (ssym.isLocal) localDeclaration(ssym, gs) else gs
         val info0 = gdecl.toSymbolInfo(SymlinkChildren, ssym)
@@ -416,8 +418,8 @@ trait TextDocumentOps {
       // a synthetic can include a parameter that has no occurrence
       def shouldNotSaveSymbol(gsym: g.Symbol, isInSynthetic: Boolean = false): Boolean =
         config.symbols.isNone || gsym == null || gsym.hasPackageFlag ||
-          gsym.isUselessSymbolInformation || gsym.isTemporary ||
-          !isInSynthetic && gsym.isHiddenParameter
+          isUselessSymbolInformation(gsym) || isTemporary(gsym) ||
+          !isInSynthetic && isHiddenParameter(gsym)
       def shouldNotSaveSemanticSymbol(ssym: String): Boolean = ssym == Symbols.None ||
         config.symbols.isLocalOnly && !ssym.isLocal
 
@@ -493,7 +495,7 @@ trait TextDocumentOps {
             gtrees.head match {
               case g.Apply(f: g.Select, _)
                   if gpos.samePointAs(f.pos) && f.name == gsym.setterName =>
-                return f.symbol.toSemantic == ssetter
+                return toSemantic(f.symbol) == ssetter
               case _ =>
             }
             gtrees = gtrees.tail
@@ -506,14 +508,14 @@ trait TextDocumentOps {
          * name does not define `gsym` if scalac added `gsym` or its method, such as a default
          * getter. scalac marks such a parameter or method as synthetic.
          */
-        private def isDerivedParam(mname: m.Name, gsym: g.Symbol): Boolean = gsym
-          .hasAllFlags(gf.PARAM, gf.SYNTHETIC) &&
-          (mname.parent match {
-            case Some(p: m.Member.Param) if p.name eq mname =>
-              val gowner = gsym.owner
-              gowner.isMethod && !gowner.isSynthetic
-            case _ => false
-          })
+        private def isDerivedParam(mname: m.Name, gsym: g.Symbol): Boolean =
+          hasAllFlags(gsym, gf.PARAM, gf.SYNTHETIC) &&
+            (mname.parent match {
+              case Some(p: m.Member.Param) if p.name eq mname =>
+                val gowner = gsym.owner
+                gowner.isMethod && !gowner.isSynthetic
+              case _ => false
+            })
 
         /** whether a macro built the tree at `gpos` */
         private def isExpansion(gpos: g.Position): Boolean = gpos.isOffset && {
@@ -787,7 +789,7 @@ trait TextDocumentOps {
 
         private def trySymbolDefinition(gsym: g.Symbol): Unit = {
           if (shouldNotSaveSymbol(gsym)) return
-          val symbol = gsym.toSemantic
+          val symbol = toSemantic(gsym)
           if (shouldNotSaveSemanticSymbol(symbol)) return
           val symInfo = saveSymbolFromSemantic(gsym, symbol)
 
@@ -795,7 +797,7 @@ trait TextDocumentOps {
             val gpos = gsym.pos
             if (gsym.isAnonymousClass && gpos.isDefined && !isExpansion(gpos)) {
               val mpos = partialFunctionLambdaPos(gsym)
-              val mdef = if (mpos ne null) mpos else gpos.focus.toMeta
+              val mdef = if (mpos ne null) mpos else toMeta(gpos.focus)
               addOccurrenceFromSemantic(mdef, symbol, Role.DEFINITION)
             }
             val gprim = gsym.primaryConstructor
@@ -807,7 +809,7 @@ trait TextDocumentOps {
             saveSymbol(gsetter)
             gsetter.info.paramss.flatten.foreach(saveSymbol)
           }
-          if (gsym.isUsefulField && gsym.isMutable) {
+          if (isUsefulField(gsym) && gsym.isMutable) {
             val setterInfos = Synthetics.setterInfos(symInfo, SymlinkChildren)
             setterInfos.foreach(info => symbols(info.symbol) = info)
           }
@@ -826,8 +828,8 @@ trait TextDocumentOps {
         private def withCtorParam(gsym: g.Symbol, ssym: String): String =
           if (!gsym.isParamAccessor) ssym
           else gsym.owner.primaryConstructor.info.paramss.flatten
-            .find(_.symbolName == gsym.symbolName)
-            .fold(ssym)(gparam => Symbols.Multi(ssym, gparam.toSemantic))
+            .find(x => symbolName(x) == symbolName(gsym))
+            .fold(ssym)(gparam => Symbols.Multi(ssym, toSemantic(gparam)))
         /* if scalac builds a tree of its own at a name, such as the tuple of a `for` at a binder,
          * the tree has another name. If the language rewrites a name, such as `x = 1` into `x_=`,
          * scalac derives the new name from the written one */
@@ -856,9 +858,9 @@ trait TextDocumentOps {
             val gself = gsym0.thisSym
             if ((gself ne gsym0) && gself.nameString == mtree.value) return success(mtree, gself)
           }
-          if (gsym0.isUselessOccurrence) return
+          if (isUselessOccurrence(gsym0)) return
           // a parameter that scalac adds has the position of the one it copies
-          if (mtree.isDefinition && gsym0.isAddedParameter) return
+          if (mtree.isDefinition && isAddedParameter(gsym0)) return
           if (gsym0.isImplicitPrimitiveConversion(mtree)) return
           // scalac puts the constructor of `@a.B` at `a`
           if (gsym0.isConstructor && mtree.isInstanceOf[m.Term.Name]) return
@@ -871,7 +873,7 @@ trait TextDocumentOps {
             if (!ssym.isMulti && isReadOfSetter(gtree, ssym) ||
               // a written parameter also defines the parameters that a macro copies from it (#1327)
               prev.role == Role.DEFINITION && isDerivedParam(mtree, gsym0)) {
-              val sother = gsym0.toSemantic
+              val sother = toSemantic(gsym0)
               if (sother != Symbols.None && !ssym.containsSymbol(sother))
                 occurrences(pos) = prev.copy(symbol = Symbols.Multi(ssym, sother))
             }
@@ -880,17 +882,17 @@ trait TextDocumentOps {
 
           val gsym =
             if (gsym0.isConstructor && !mtree.isAny[m.Name.Anonymous, m.Name.This]) gsym0.owner
-            else if (gsym0.isPartialFunctionLambdaAnyParam) gsym0.partialFunctionParamFromAnyParam
+            else if (isPartialFunctionLambdaAnyParam(gsym0)) partialFunctionParamFromAnyParam(gsym0)
             else gsym0
 
           val register: String => Unit =
             if (mtree.isDefinition)
               if (!isValPatName(mtree)) addOccurrenceFromSemantic(pos, _, Role.DEFINITION)
-              else if (gsym.symbolName == mtree.value) addPatOccurrenceFromSemantic(pos, _)
+              else if (symbolName(gsym) == mtree.value) addPatOccurrenceFromSemantic(pos, _)
               else null
             else addOccurrenceFromSemantic(pos, _, Role.REFERENCE)
           if (register eq null) return
-          val symbol = gsym.toSemantic
+          val symbol = toSemantic(gsym)
           if (symbol == Symbols.None) return
 
           register(if (mtree.isDefinition) withCtorParam(gsym, symbol) else symbol)
@@ -926,7 +928,7 @@ trait TextDocumentOps {
           defineUnderscore(findUnderscore(gtree), gtree.symbol)
         private def defineUnderscore(mpos: m.Position, gsym: g.Symbol): Unit = if (mpos ne null) {
           val gdef =
-            if (gsym.isPartialFunctionLambdaAnyParam) gsym.partialFunctionParamFromAnyParam
+            if (isPartialFunctionLambdaAnyParam(gsym)) partialFunctionParamFromAnyParam(gsym)
             else gsym
           addOccurrenceFromSemantic(mpos, saveUnderscore(gdef), Role.DEFINITION)
         }
@@ -958,8 +960,8 @@ trait TextDocumentOps {
         }
         private def saveUnderscore(gsym: g.Symbol): String = {
           // define the getter rather than its field, and never an anonymous self
-          if (gsym.isUseless || gsym.isAnonymousSelfParameter) return Symbols.None
-          val ssym = gsym.toSemantic
+          if (isUseless(gsym) || isAnonymousSelfParameter(gsym)) return Symbols.None
+          val ssym = toSemantic(gsym)
           if (!config.symbols.isNone && !shouldNotSaveSemanticSymbol(ssym))
             saveSymbolFromSemantic(gsym, ssym)
           ssym
@@ -1158,11 +1160,11 @@ trait TextDocumentOps {
           }
 
           gtree match {
-            case _: g.ValDef if gsym.isSelfParameter => tryMstart(gstart)
+            case _: g.ValDef if isSelfParameter(gsym) => tryMstart(gstart)
             case _: g.MemberDef
                 if gsym.hasFlag(Flags.SYNTHETIC | Flags.ARTIFACT) &&
-                  !gsym.isPartialFunctionLambdaParam =>
-              if (!gsym.isSemanticdbLocal && !gsym.isUseless) saveSymbolDo(gsym)
+                  !isPartialFunctionLambdaParam(gsym) =>
+              if (!isSemanticdbLocal(gsym) && !isUseless(gsym)) saveSymbolDo(gsym)
             case _: g.PackageDef => // NOTE: capture PackageDef.pid instead
             case gtree: g.ModuleDef if gtree.name == g.nme.PACKAGE =>
               // NOTE: if a package object comes first in the compilation unit
@@ -1171,7 +1173,7 @@ trait TextDocumentOps {
               success(mnameAt(gpoint), gsym)
             case _: g.DefDef if gsym.isGetter => singleValPat(gsym)
             case _: g.ValDef =>
-              val ggetter = gsym.getterForValDef
+              val ggetter = getterForValDef(gsym)
               if (ggetter == g.NoSymbol) {
                 // FIXME: https://github.com/scalameta/scalameta/issues/1538
                 // Skip the field definition in favor of the associated getter.
@@ -1179,7 +1181,7 @@ trait TextDocumentOps {
                 // resolved to getter symbols both as definition and references.
                 tryMstart(gstart)
                 singleValPat(gsym)
-                if (gsym.isPartialFunctionLambdaParam) mpartialFunctionLambdaParam(gsym) match {
+                if (isPartialFunctionLambdaParam(gsym)) mpartialFunctionLambdaParam(gsym) match {
                   case null =>
                   case mparam =>
                     success(mparam.name, gsym)
@@ -1188,7 +1190,7 @@ trait TextDocumentOps {
                 }
               } else if (genclosing match {
                   // skip if the template of the field contains `ggetter`
-                  case _ :: (t: g.Template) :: _ => t.symbol.owner.isSemanticdbLocal &&
+                  case _ :: (t: g.Template) :: _ => isSemanticdbLocal(t.symbol.owner) &&
                     !gettersFor(t)(ggetter)
                   case _ => false
                 }) {
@@ -1429,7 +1431,7 @@ trait TextDocumentOps {
           resolveTypePath(mtpe, gscope, mtpe.pos.start, skipCurrentRun = false) match {
             case (gpre, gnames @ (_, gsym) :: _) =>
               val gcls =
-                if (gsym.isClass) gsym else gpre.memberInfo(gsym).flatten.dealias.typeSymbol
+                if (gsym.isClass) gsym else flatten(gpre.memberInfo(gsym)).dealias.typeSymbol
               val isParent = gcls == gtpe.typeSymbol
               if (isParent) successes(gnames)
               isParent
@@ -1683,7 +1685,7 @@ trait TextDocumentOps {
         // a `def` and a `val` or `var` of one name are different declarations
         private def isNamedTerm(n: String, isDef: Boolean): g.Symbol => Boolean = {
           val named = isNamed(n, isTerm = true)
-          x => named(x) && x.isDefMethod == isDef
+          x => named(x) && isDefMethod(x) == isDef
         }
         private def findByName(xs: Seq[g.Symbol], n: m.Type.Name): Option[g.Symbol] = xs
           .find(isNamed(n.value, isTerm = false))
@@ -1790,15 +1792,15 @@ trait TextDocumentOps {
         }
         // the source writes no name for the evidence, so define it at the start of its bound
         private def defineEvidence(mtpe: m.Type, gparam: g.Symbol): Unit = {
-          val ssym = gparam.toSemantic
+          val ssym = toSemantic(gparam)
           if (ssym == Symbols.None) return
           // the field of a class parameter shares its definition, as in `withCtorParam`
           val fields = gparam.owner match {
             case gpo if gpo.isPrimaryConstructor =>
               val res = List.newBuilder[String]
               gpo.owner.info.decl(gparam.name).alternatives.foreach(x =>
-                if (x.isParamAccessor && !x.isUselessOccurrence) {
-                  val field = x.toSemantic
+                if (x.isParamAccessor && !isUselessOccurrence(x)) {
+                  val field = toSemantic(x)
                   if (field != Symbols.None && field != ssym) res += field
                 },
               )
@@ -1889,7 +1891,7 @@ trait TextDocumentOps {
             else if (gowner.isModuleClass) gowner.sourceModule
             else gowner
           }
-          val gname = gsym.symbolName
+          val gname = symbolName(gsym)
           if (!isWithin(stat, gowner)) { // the annottee or its companion
             val mname = mdefName(stat)
             if ((null eq mname) || mname.value != gname) null
@@ -2365,7 +2367,7 @@ trait TextDocumentOps {
                 if (mclauses.exists(_.values.exists(_.isInstanceOf[m.Term.Assign]))) {
                   val gowner = gsym.owner
                   val ctorParamss =
-                    if (!gowner.isClassfileAnnotation) gsym.paramss
+                    if (!isClassfileAnnotation(gowner)) gsym.paramss
                     else gowner.info.decls.toList.filter(!_.isConstructor) :: Nil
                   g.foreach2(mclauses.toList, ctorParamss)((mclause, gparams) =>
                     tryNamedClause(mclause.values, gparams),
@@ -2405,7 +2407,7 @@ trait TextDocumentOps {
           case t: g.Annotated if !t.annot.pos.isOpaqueRange => isVisited += t.annot
 
           case t: g.Literal if t.tpe != null && t.tpe.typeSymbol == g.definitions.ClassClass =>
-            val mpos = t.toMeta
+            val mpos = toMeta(t)
             val mposClassOf = stripClassOf(mpos)
             if (mpos ne mposClassOf) {
               addOccurrenceFromSemantic(mposClassOf, ks.PredefClassOf, Role.REFERENCE)
@@ -2430,11 +2432,11 @@ trait TextDocumentOps {
           case t: g.DefDef => processDefDef(t)
 
           case t: g.Bind // skip what scalac added to a lambda's class
-              if t.symbol.isDefaultCaseBinder &&
-                t.symbol.owner.owner.isPartialFunctionLambdaClass =>
+              if isDefaultCaseBinder(t.symbol) &&
+                isPartialFunctionLambdaClass(t.symbol.owner.owner) =>
 
           case t: g.ValDef =>
-            if (t.hasSyntheticSymbol) {
+            if (hasSyntheticSymbol(t)) {
               traverse(t.tpt)
               t.symbol.removeAttachment(ValDefRhsTag)
             }
@@ -2462,7 +2464,7 @@ trait TextDocumentOps {
             isVisited += t.tpt
             isVisited += t.rhs
             processMemberDef(t)
-          } else if (gsym.owner.isPartialFunctionLambdaClass) {
+          } else if (isPartialFunctionLambdaClass(gsym.owner)) {
             // skip what scalac added to a lambda's method, but keep its definition
             trySymbolDefinition(gsym)
             isVisited ++= t.tparams
@@ -2498,7 +2500,7 @@ trait TextDocumentOps {
             if (mpos ne null) mpos else findUnderscore(p)
           }
           t.vparams.foreach(p =>
-            if (!(p.symbol.isSynthetic || p.symbol.hasFreshName)) traverse(p)
+            if (!(p.symbol.isSynthetic || hasFreshName(p.symbol))) traverse(p)
             else if (isUnpacking) {}
             else if (!isGuard) defineUnderscore(findParamUnderscore(p), p.symbol)
             // mark it visited, or traversing the function would define the `_`
@@ -2513,7 +2515,7 @@ trait TextDocumentOps {
         private def processGenericApply(t: g.GenericApply): Unit = t match {
           // skip the cast of a lambda's parameter that scalac adds to the methods of its class
           case t: g.TypeApply if (t.fun match {
-                case g.Select(q: g.Ident, _) => q.symbol.isPartialFunctionLambdaAnyParam &&
+                case g.Select(q: g.Ident, _) => isPartialFunctionLambdaAnyParam(q.symbol) &&
                   q.pos == t.pos
                 case _ => false
               }) => isVisited += t.fun
@@ -2541,7 +2543,7 @@ trait TextDocumentOps {
         private def processRefTree(t: g.RefTree): Unit = t match {
           case t: g.Ident => t.pos match {
               case p: gu.RangePosition if p.start >= p.end => // do nothing, empty identifier (such as empty package)
-              case _ if t.hasSyntheticSymbol && tryRecoverValDefRhs(t.symbol) =>
+              case _ if hasSyntheticSymbol(t) && tryRecoverValDefRhs(t.symbol) =>
               case _ => tryFindMtree(t)
             }
           case t: g.Select =>
@@ -2647,7 +2649,7 @@ trait TextDocumentOps {
           } else tryFindMtree(t)
 
         private def processTemplate(t: g.Template): Unit =
-          if (t.symbol.owner.isPartialFunctionLambdaClass) {
+          if (isPartialFunctionLambdaClass(t.symbol.owner)) {
             // skip what scalac added to a lambda's class
             isVisited ++= t.parents
             isVisited += t.self
@@ -2766,13 +2768,13 @@ trait TextDocumentOps {
 
         private def getSelect(gt: g.Select, usePos: Boolean = true): s.Synthetic = {
           def res(qual: s.Tree, pos: s.Range) =
-            syn(pos, s.SelectTree(qual, Some(gt.toSemanticId)), usePos)
+            syn(pos, s.SelectTree(qual, Some(toSemanticId(gt))), usePos)
           def resPos(pos: s.Range) = res(pos.toSemanticOriginal, pos)
           val qual = gt.qualifier
           if (isSyntheticForName(gt) && isAdded(gt)) res(cachedForOrOrig(qual), srange(qual))
           // skip the call of `default` that scalac adds to a partial function
           else if (gt.name == g.nme.apply && qual.isInstanceOf[g.Ident] &&
-            qual.symbol.isPartialFunctionDefaultParam) null
+            isPartialFunctionDefaultParam(qual.symbol)) null
           else if (isSyntheticOtherName(gt) && isAdded(gt)) {
             val qpos = posOf(qual)
             // skip if `apply` is not in the code but generated for a literal such as `s"..."` or `'x`
@@ -2834,7 +2836,7 @@ trait TextDocumentOps {
         }
 
         private def typeApplyTree(gt: g.TypeApply, fun: s.Tree): s.TypeApplyTree = s
-          .TypeApplyTree(fun, gt.args.map(_.tpe.toSemanticTpe))
+          .TypeApplyTree(fun, gt.args.map(toSemanticTreeTpe))
 
         def opAssignTypeApply(gt: g.TypeApply, mlhs: m.Tree, mop: m.Name): Unit =
           if (hasInferredArgs(gt, inAnnottee)) cached(gt) {
@@ -2856,14 +2858,14 @@ trait TextDocumentOps {
             // a method of a value, like `f.apply`, does not identify the conversion by itself
             case f: g.Select
                 if f.qualifier.symbol != null && !f.qualifier.symbol.isModule &&
-                  !f.qualifier.symbol.hasPackageFlag => f.toSemanticQualifierTree
-            case f => f.toSemanticTree
+                  !f.qualifier.symbol.hasPackageFlag => toSemanticQualifierTree(f)
+            case f => toSemanticTree(f)
           }
           s.ApplyTree(fun, List(arg))
         }
 
         private def getApplyToImplicitArgs(gt: g.ApplyToImplicitArgs, fun: s.Tree): s.ApplyTree = s
-          .ApplyTree(fun, gt.args.map(_.toSemanticTree))
+          .ApplyTree(fun, gt.args.map(toSemanticTree))
 
         private def getApplyToImplicitArgs(gt: g.ApplyToImplicitArgs): s.ApplyTree = {
           val fun = gt.fun match {
@@ -2977,7 +2979,7 @@ trait TextDocumentOps {
 
         private def toParamId(gparam: g.ValDef): s.IdTree = {
           val gsym = gparam.symbol
-          val ssym = gsym.toSemantic
+          val ssym = toSemantic(gsym)
           if (!shouldNotSaveSymbol(gsym, isInSynthetic = true) && !shouldNotSaveSemanticSymbol(ssym))
             saveSymbolFromSemantic(gsym, ssym)
           s.IdTree(ssym)
@@ -2989,7 +2991,7 @@ trait TextDocumentOps {
           case _ => null
         })
 
-        private def srange(gpos: gu.Position): s.Range = gpos.toSRange
+        private def srange(gpos: gu.Position): s.Range = toMeta(gpos).toRange
         private def srange(gt: g.Tree): s.Range = srange(posOf(gt))
 
         private def posOf(gt: g.Tree): gu.Position =
@@ -3027,7 +3029,7 @@ trait TextDocumentOps {
         while (free != freeExistentials.size) {
           free = freeExistentials.size
           foreachDocumentLocal((ssym, gdecl) =>
-            if (!symbols.contains(ssym) && !gdecl.isUseless && !gdecl.isError &&
+            if (!symbols.contains(ssym) && !isUseless(gdecl) && !gdecl.isError &&
               (!gdecl.hasFlag(gf.EXISTENTIAL) || freeExistentials.contains(ssym)))
               saveSymbolFromSemantic(gdecl, ssym),
           )
@@ -3046,9 +3048,9 @@ trait TextDocumentOps {
 
       s.TextDocument(
         schema = s.Schema.SEMANTICDB4,
-        uri = unit.source.toUri,
-        text = unit.source.toText,
-        md5 = unit.source.toMD5,
+        uri = toUri(unit.source),
+        text = toText(unit.source),
+        md5 = toMD5(unit.source),
         language = s.Language.SCALA,
         buildTarget = config.buildTarget,
         symbols = config.symbols match {
@@ -3108,7 +3110,7 @@ trait TextDocumentOps {
         case _ => gu.NoPosition
       }
     // take the val's range: only the compiler puts a reference inside the range of its own val
-    case t: g.Ident if !t.pos.isRange && t.hasSyntheticSymbol =>
+    case t: g.Ident if !t.pos.isRange && hasSyntheticSymbol(t) =>
       val pos = t.symbol.pos
       if (pos.includes(t.pos) && pos.source == t.pos.source) toUnion.union(pos) else gu.NoPosition
     case _ => gu.NoPosition

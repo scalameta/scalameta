@@ -17,7 +17,7 @@ trait DiagnosticOps {
         /* NOTE: gpos could cover an enclosing tree, so look up the innermost one at the caret.
          * See https://github.com/scalameta/scalameta/issues/839 */
         val mtree = mtreeAt(gpos.point)
-        val mpos = if (null eq mtree) gpos.toMeta else mtree.pos
+        val mpos = if (null eq mtree) toMeta(gpos) else mtree.pos
         val sseverity = gseverity match {
           case 0 => s.Diagnostic.Severity.INFORMATION
           case 1 => s.Diagnostic.Severity.WARNING

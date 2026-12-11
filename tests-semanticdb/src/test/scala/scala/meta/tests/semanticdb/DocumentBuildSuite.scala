@@ -97,7 +97,7 @@ class DocumentBuildSuite extends SemanticdbSuite {
     }
 
     def source: AnyRef = unit.source
-    def input: AnyRef = unit.source.toInput
+    def input: AnyRef = toInput(unit.source)
 
     /**
      * reads a tree of a file that has no unit, as Metals does at a symbol of a file that it
@@ -111,7 +111,7 @@ class DocumentBuildSuite extends SemanticdbSuite {
       val other = InteractiveSemanticdb.addCompilationUnit(pc, otherFile, "G.scala")
       pc.typeCheck(other)
       other.body.foreach {
-        case t: pc.ValDef if t.symbol.isLocalToBlock => t.symbol.toSemantic
+        case t: pc.ValDef if t.symbol.isLocalToBlock => toSemantic(t.symbol)
         case _ =>
       }
       other.toTextDocument
@@ -132,17 +132,17 @@ class DocumentBuildSuite extends SemanticdbSuite {
 
     /** the symbols of the unit's local values, outside a document, as Metals asks at a hover */
     def localSymbols: List[String] = unit.body
-      .collect { case t: pc.ValDef if t.symbol.isLocalToBlock => t.symbol.toSemantic }
+      .collect { case t: pc.ValDef if t.symbol.isLocalToBlock => toSemantic(t.symbol) }
 
     /** the symbol of the unit's local value `name`, outside a document */
     def localSymbol(name: String): List[String] = unit.body.collect {
-      case t: pc.ValDef if t.symbol.isLocalToBlock && t.name.toString == name => t.symbol.toSemantic
+      case t: pc.ValDef if t.symbol.isLocalToBlock && t.name.toString == name => toSemantic(t.symbol)
     }
 
     /** the symbols of the unit's binders and local values, outside a document, in tree order */
     def binderSymbols: String = unit.body.collect {
       case t @ (_: pc.Bind | _: pc.ValDef) if t.symbol.isLocalToBlock =>
-        s"${t.symbol.name}=${t.symbol.toSemantic}"
+        s"${t.symbol.name}=${toSemantic(t.symbol)}"
     }.mkString(" ")
 
     def local: pc.Symbol = unit.body
@@ -151,7 +151,7 @@ class DocumentBuildSuite extends SemanticdbSuite {
       .collect { case t: pc.DefDef if t.name.toString == "f" => t.symbol }.head
 
     /** the symbol of method `f`, outside a document, as Metals asks at a hover */
-    def methodSymbol: String = method.toSemantic
+    def methodSymbol: String = toSemantic(method)
 
   }
 
