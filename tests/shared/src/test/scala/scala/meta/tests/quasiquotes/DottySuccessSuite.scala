@@ -705,4 +705,20 @@ $unquoted */ def g = 1""",
     assertTree(mod"tracked")(Mod.Tracked())
   }
 
+  test("capture set with an unquoted list of references") {
+    @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
+    val dialect: Dialect = null
+    import dialects.Scala3Future
+    val refs: List[Term.Ref] = List(tname("x"), tselect("y", "z"))
+    assertTree(t"A^{..$refs}")(pcap(pname("A"), refs*))
+  }
+
+  test("capture set with an unquoted name") {
+    @nowarn("msg=never used|unused") // the val shadows the suite's implicit dialect
+    val dialect: Dialect = null
+    import dialects.Scala3Future
+    val n = Term.Name("y")
+    assertTree(t"A^{x.$n}")(pcap(pname("A"), tselect("x", "y")))
+  }
+
 }

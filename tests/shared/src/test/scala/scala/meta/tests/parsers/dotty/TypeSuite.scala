@@ -702,6 +702,90 @@ class TypeSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  test("capture checking: read-only capability") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.rd}"
+    val layout = "def f(x: A^): B^{x.rd}"
+    val tree = Decl
+      .Def(Nil, "f", Nil, List(List(tparam("x", pcap("A")))), pcap(pname("B"), tselect("x", "rd")))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("capture checking: restricted capability") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def map[U](f: T => U): Try[U]^{this, f.only[Control]}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: capability with an excluded classifier") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.except[Control]}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: restricted capability with an excluded classifier") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.only[caps.Control].except[D]}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: restricted capability after a pure arrow") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B ->{x.only[C]} D"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: read-only restricted capability") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.only[C].rd}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: two excluded classifiers") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.except[C].except[D]}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: root capability with an excluded classifier") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f: A ->{any.except[Control]} B"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: a member named only") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.only}"
+    val layout = "def f(x: A^): B^{x.only}"
+    val tree = Decl
+      .Def(Nil, "f", Nil, List(List(tparam("x", pcap("A")))), pcap(pname("B"), tselect("x", "only")))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("capture checking: an excluded classifier before a restriction") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.except[A].only[B]}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: an excluded classifier without brackets") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.only[C].except}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking: a classifier with type arguments") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code = "def f(x: A^): B^{x.only[List[A]]}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
+  test("capture checking without the pure functions flag: restricted capability") {
+    implicit val dialect: Dialect = dialects.Scala3.withAllowCaptureChecking(true)
+    val code = "def f(x: A^): B^{x.only[C]}"
+    runTestError[Stat](code, "<input>:1: error: `}` expected but `[` found")
+  }
+
   test("scala36 type member context bounds 1") {
     val code =
       """|trait Foo:
