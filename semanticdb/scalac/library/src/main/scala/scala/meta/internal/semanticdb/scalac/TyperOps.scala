@@ -32,6 +32,20 @@ trait TyperOps {
     if (null eq att) null else att.expandee
   }
 
+  /**
+   * the outermost macro call whose whole expansion is `tree`, or `tree` if it is not an expansion
+   */
+  private[scalac] def unexpanded(tree: Tree): Tree = {
+    val expandee = expandeeOf(tree)
+    if ((null eq expandee) || (expandee eq tree)) tree else outermostCall(expandee)
+  }
+
+  @tailrec
+  private def outermostCall(call: Tree): Tree = {
+    val att = attachmentOf(call, ExpansionOfTag)
+    if (null eq att) call else outermostCall(att.expandee)
+  }
+
   private[scalac] def attachmentOf[A >: Null](attachable: g.Attachable, ctag: ClassTag[A]): A = {
     val atts = attachable.attachments
     if (atts.isEmpty) null

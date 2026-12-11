@@ -3759,7 +3759,7 @@ Synthetic(
 <tr>
 <td valign="top" rowspan="1">
 
-Macro expansions
+Implicit arguments from macros
 
   </td>
   <td>
@@ -3777,10 +3777,13 @@ Synthetic(
   ApplyTree(
     OriginalTree(<Array.empty[Int]>),
     List(
-      MacroExpansionTree(
-        IdTree(<ClassTag.Int>),
-        TypeRef(None, <ClassTag>,
-          List(TypeRef(None, <Int>, List())))))))
+      ApplyTree(
+        TypeApplyTree(
+          SelectTree(
+            IdTree(<scala.reflect.package>),
+            Some(IdTree(<package.materializeClassTag>))),
+          List(TypeRef(None, <Int>, List()))),
+        List()))))
 ```
 
   </td>

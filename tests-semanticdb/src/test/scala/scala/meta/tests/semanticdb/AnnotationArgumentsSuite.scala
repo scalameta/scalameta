@@ -812,7 +812,7 @@ class AnnotationArgumentsSuite extends FunSuite {
 
   test("implicit argument of an argument")(check(
     "p/K#implicitTag().",
-    """@p/sk#(sel(scala/Array., scala/Array.apply().)[java/lang/String#]("a")((`macro-expandee` : scala/reflect/ClassTag#[java/lang/String#])))""",
+    """@p/sk#(sel(scala/Array., scala/Array.apply().)[java/lang/String#]("a")(sel(scala/reflect/package., scala/reflect/package.materializeClassTag().)[java/lang/String#]()))""",
     "@p/sk#(<?>)",
   ))
 

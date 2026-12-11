@@ -3208,8 +3208,9 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |  Int => scala/Int#
        |[2:84..2:88): 1 -> => *[String]
        |  String => java/lang/String#
-       |[2:94..2:107): 1 +: Array(2) => *((`macro-expandee` : ClassTag[Int]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[2:94..2:107): 1 +: Array(2) => *(package.materializeClassTag[Int]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  Int => scala/Int#
        |[2:96..2:107): +: Array(2) => *[Int]
        |  Int => scala/Int#
@@ -3240,8 +3241,9 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |  Int => scala/Int#
        |[3:103..3:107): 1 -> => *[String]
        |  String => java/lang/String#
-       |[3:113..3:126): 1 +: Array(2) => *((`macro-expandee` : ClassTag[Int]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[3:113..3:126): 1 +: Array(2) => *(package.materializeClassTag[Int]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  Int => scala/Int#
        |[3:115..3:126): +: Array(2) => *[Int]
        |  Int => scala/Int#
