@@ -460,26 +460,28 @@ class ForSyntheticsSuite extends SemanticdbSuite {
        |}
        |""".stripMargin,
     if (ScalaVersion.is212)
-      """|[1:2..1:31): for { a <- Array(1) } yield a => orig(Array(1)).map[Int, Array[Int]]({(a) => orig(a)})(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+      """|[1:2..1:31): for { a <- Array(1) } yield a => orig(Array(1)).map[Int, Array[Int]]({(a) => orig(a)})(Array.canBuildFrom[Int](package.materializeClassTag[Int]()))
          |  map => scala/collection/TraversableLike#map().
          |  Int => scala/Int#
          |  Array => scala/Array#
          |  a => local0
          |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
-         |  ClassTag => scala/reflect/ClassTag#
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |[1:13..1:18): Array => *.apply
          |  apply => scala/Array.apply(+5).
          |[1:13..1:21): Array(1) => intArrayOps(*)
          |  intArrayOps => scala/Predef.intArrayOps().
-         |[2:2..2:45): for { (a, b) <- Array((1, 2)) } yield a + b => orig(Array((1, 2))).map[Int, Array[Int]]({(x$1) => orig(a + b)})(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+         |[2:2..2:45): for { (a, b) <- Array((1, 2)) } yield a + b => orig(Array((1, 2))).map[Int, Array[Int]]({(x$1) => orig(a + b)})(Array.canBuildFrom[Int](package.materializeClassTag[Int]()))
          |  map => scala/collection/generic/FilterMonadic#map().
          |  Int => scala/Int#
          |  Array => scala/Array#
          |  x$1 => local1
          |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
-         |  ClassTag => scala/reflect/ClassTag#
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |[2:18..2:23): Array => *.apply[Tuple2[Int, Int]]
          |  apply => scala/Array.apply().
          |  Tuple2 => scala/Tuple2#
@@ -489,26 +491,29 @@ class ForSyntheticsSuite extends SemanticdbSuite {
          |  refArrayOps => scala/Predef.refArrayOps().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
-         |[2:18..2:31): Array((1, 2)) => *((`macro-expandee` : ClassTag[Tuple2[Int, Int]]))
-         |  ClassTag => scala/reflect/ClassTag#
+         |[2:18..2:31): Array((1, 2)) => *(package.materializeClassTag[Tuple2[Int, Int]]())
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
          |""".stripMargin
     else
-      """|[1:2..1:31): for { a <- Array(1) } yield a => orig(Array(1)).map[Int]({(a) => orig(a)})((`macro-expandee` : ClassTag[Int]))
+      """|[1:2..1:31): for { a <- Array(1) } yield a => orig(Array(1)).map[Int]({(a) => orig(a)})(package.materializeClassTag[Int]())
          |  map => scala/collection/ArrayOps#map().
          |  Int => scala/Int#
          |  a => local0
-         |  ClassTag => scala/reflect/ClassTag#
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |[1:13..1:18): Array => *.apply
          |  apply => scala/Array.apply(+5).
          |[1:13..1:21): Array(1) => intArrayOps(*)
          |  intArrayOps => scala/Predef.intArrayOps().
-         |[2:2..2:45): for { (a, b) <- Array((1, 2)) } yield a + b => orig(Array((1, 2))).map[Int]({(x$1) => orig(a + b)})((`macro-expandee` : ClassTag[Int]))
+         |[2:2..2:45): for { (a, b) <- Array((1, 2)) } yield a + b => orig(Array((1, 2))).map[Int]({(x$1) => orig(a + b)})(package.materializeClassTag[Int]())
          |  map => scala/collection/ArrayOps.WithFilter#map().
          |  Int => scala/Int#
          |  x$1 => local1
-         |  ClassTag => scala/reflect/ClassTag#
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |[2:18..2:23): Array => *.apply[Tuple2[Int, Int]]
          |  apply => scala/Array.apply().
          |  Tuple2 => scala/Tuple2#
@@ -518,8 +523,9 @@ class ForSyntheticsSuite extends SemanticdbSuite {
          |  refArrayOps => scala/Predef.refArrayOps().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
-         |[2:18..2:31): Array((1, 2)) => *((`macro-expandee` : ClassTag[Tuple2[Int, Int]]))
-         |  ClassTag => scala/reflect/ClassTag#
+         |[2:18..2:31): Array((1, 2)) => *(package.materializeClassTag[Tuple2[Int, Int]]())
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
          |""".stripMargin,
@@ -1195,8 +1201,9 @@ class ForSyntheticsSuite extends SemanticdbSuite {
        |  apply => scala/Array.apply().
        |  Function1 => scala/Function1#
        |  Int => scala/Int#
-       |[1:10..1:30): Array((x: Int) => x) => *((`macro-expandee` : ClassTag[Function1[Int, Int]]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[1:10..1:30): Array((x: Int) => x) => *(package.materializeClassTag[Function1[Int, Int]]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  Function1 => scala/Function1#
        |  Int => scala/Int#
        |""".stripMargin,

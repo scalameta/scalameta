@@ -9,6 +9,10 @@ trait SyntheticOps {
   import s.Implicits.*
 
   val toSemanticTree: g.Tree => s.Tree = {
+    case gTree: g.ApplyToImplicitArgs => s.ApplyTree(
+        function = toSemanticQualifierTree(gTree.fun),
+        arguments = gTree.args.map(toSemanticImplicitArgTree),
+      )
     case gTree: g.Apply => s.ApplyTree(
         function = toSemanticQualifierTree(gTree.fun),
         arguments = gTree.args.map(toSemanticTree),
@@ -37,6 +41,8 @@ trait SyntheticOps {
       else s.NoTree
     case _ => s.NoTree
   }
+
+  val toSemanticImplicitArgTree: g.Tree => s.Tree = gTree => toSemanticTree(unexpanded(gTree))
 
   def toSemanticQualifierTree(gTree: g.Tree): s.Tree = gTree match {
     case sel: g.Select =>

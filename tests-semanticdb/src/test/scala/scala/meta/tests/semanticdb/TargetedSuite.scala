@@ -5731,8 +5731,9 @@ class TargetedSuite extends SemanticdbSuite {
        |  apply => scala/Array.apply().
        |  Array => scala/Array#
        |  Int => scala/Int#
-       |[3:11..3:26): Array(Array(1)) => *((`macro-expandee` : ClassTag[Array[Int]]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[3:11..3:26): Array(Array(1)) => *(package.materializeClassTag[Array[Int]]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  Array => scala/Array#
        |  Int => scala/Int#
        |[3:17..3:22): Array => *.apply
@@ -5880,8 +5881,9 @@ class TargetedSuite extends SemanticdbSuite {
        |  apply => scala/Array.apply().
        |  List => scala/collection/immutable/List#
        |  Int => scala/Int#
-       |[3:11..3:25): Array(List(1)) => *((`macro-expandee` : ClassTag[List[Int]]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[3:11..3:25): Array(List(1)) => *(package.materializeClassTag[List[Int]]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  List => scala/collection/immutable/List#
        |  Int => scala/Int#
        |[3:17..3:21): List => *.apply[Int]
@@ -5908,8 +5910,9 @@ class TargetedSuite extends SemanticdbSuite {
          |  apply => scala/Array.apply().
          |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
-         |[3:11..3:25): Array(List(1)) => *((`macro-expandee` : ClassTag[List[Int]]))
-         |  ClassTag => scala/reflect/ClassTag#
+         |[3:11..3:25): Array(List(1)) => *(package.materializeClassTag[List[Int]]())
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
          |[3:17..3:21): List => *.apply[Int]
@@ -6334,8 +6337,9 @@ class TargetedSuite extends SemanticdbSuite {
     """|[2:13..2:18): Array => *.apply[String]
        |  apply => scala/Array.apply().
        |  String => java/lang/String#
-       |[2:13..2:23): Array("a") => *((`macro-expandee` : ClassTag[String]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[2:13..2:23): Array("a") => *(package.materializeClassTag[String]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  String => java/lang/String#
        |[3:2..3:6): strs => *.update
        |  update => scala/Array#update().
@@ -6537,8 +6541,9 @@ class TargetedSuite extends SemanticdbSuite {
        |  apply => scala/Array.apply().
        |  List => scala/collection/immutable/List#
        |  Int => scala/Int#
-       |[3:11..3:25): Array(List(1)) => *((`macro-expandee` : ClassTag[List[Int]]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[3:11..3:25): Array(List(1)) => *(package.materializeClassTag[List[Int]]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  List => scala/collection/immutable/List#
        |  Int => scala/Int#
        |[3:17..3:21): List => *.apply[Int]
@@ -6596,8 +6601,9 @@ class TargetedSuite extends SemanticdbSuite {
          |  apply => scala/Array.apply().
          |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
-         |[3:11..3:25): Array(List(1)) => *((`macro-expandee` : ClassTag[List[Int]]))
-         |  ClassTag => scala/reflect/ClassTag#
+         |[3:11..3:25): Array(List(1)) => *(package.materializeClassTag[List[Int]]())
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
          |[3:17..3:21): List => *.apply[Int]
@@ -6750,8 +6756,9 @@ class TargetedSuite extends SemanticdbSuite {
        |  intArrayOps => scala/Predef.intArrayOps().
        |[14:4..14:9): a ++= => *[Int]
        |  Int => scala/Int#
-       |[14:4..14:18): a ++= Array(2) => *((`macro-expandee` : ClassTag[Int]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[14:4..14:18): a ++= Array(2) => *(package.materializeClassTag[Int]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  Int => scala/Int#
        |[14:10..14:15): Array => *.apply
        |  apply => scala/Array.apply(+5).
@@ -6761,8 +6768,9 @@ class TargetedSuite extends SemanticdbSuite {
        |  intArrayOps => scala/Predef.intArrayOps().
        |[20:2..20:9): y.r ++= => *[Int]
        |  Int => scala/Int#
-       |[20:2..20:18): y.r ++= Array(2) => *((`macro-expandee` : ClassTag[Int]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[20:2..20:18): y.r ++= Array(2) => *(package.materializeClassTag[Int]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  Int => scala/Int#
        |[20:10..20:15): Array => *.apply
        |  apply => scala/Array.apply(+5).
@@ -6841,11 +6849,12 @@ class TargetedSuite extends SemanticdbSuite {
          |[14:4..14:9): a ++= => *[Int, Array[Int]]
          |  Int => scala/Int#
          |  Array => scala/Array#
-         |[14:4..14:18): a ++= Array(2) => *(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+         |[14:4..14:18): a ++= Array(2) => *(Array.canBuildFrom[Int](package.materializeClassTag[Int]()))
          |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
          |  Int => scala/Int#
-         |  ClassTag => scala/reflect/ClassTag#
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |[14:10..14:15): Array => *.apply
          |  apply => scala/Array.apply(+5).
          |[14:10..14:18): Array(2) => intArrayOps(*)
@@ -6857,11 +6866,12 @@ class TargetedSuite extends SemanticdbSuite {
          |[20:2..20:9): y.r ++= => *[Int, Array[Int]]
          |  Int => scala/Int#
          |  Array => scala/Array#
-         |[20:2..20:18): y.r ++= Array(2) => *(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+         |[20:2..20:18): y.r ++= Array(2) => *(Array.canBuildFrom[Int](package.materializeClassTag[Int]()))
          |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
          |  Int => scala/Int#
-         |  ClassTag => scala/reflect/ClassTag#
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |[20:10..20:15): Array => *.apply
          |  apply => scala/Array.apply(+5).
          |[20:10..20:18): Array(2) => intArrayOps(*)
@@ -8225,8 +8235,9 @@ class TargetedSuite extends SemanticdbSuite {
        |  intArrayOps => scala/Predef.intArrayOps().
        |[4:2..4:11): x.arr :+= => *[Int]
        |  Int => scala/Int#
-       |[4:2..4:13): x.arr :+= 2 => *((`macro-expandee` : ClassTag[Int]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[4:2..4:13): x.arr :+= 2 => *(package.materializeClassTag[Int]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  Int => scala/Int#
        |""".stripMargin,
     "Synthetics",
@@ -8776,19 +8787,29 @@ class TargetedSuite extends SemanticdbSuite {
        |  Nested.gen[Int]
        |}
        |""".stripMargin,
-    """|[6:2..6:7): black => *((`macro-expandee` : Black[Int]))
-       |  Black => example/MacroImplicits.Black#
+    """|[6:2..6:7): black => *(Black.gen[Int])
+       |  Black => example/MacroImplicits.Black.
+       |  gen => example/MacroImplicits.Black.gen().
        |  Int => scala/Int#
-       |[7:2..7:7): white => *(<?>)
-       |[8:2..8:8): nested => *(<init>())
-       |  <init> => example/MacroImplicits.Nested#`<init>`().
-       |[9:2..9:7): plain => *(Plain.gen[Int]((`macro-expandee` : Black[Int])))
+       |[7:2..7:7): white => *(White.gen[Int])
+       |  White => example/MacroImplicits.White.
+       |  gen => example/MacroImplicits.White.gen().
+       |  Int => scala/Int#
+       |[8:2..8:8): nested => *(Nested.gen[Int](Black.gen[Int]))
+       |  Nested => example/MacroImplicits.Nested.
+       |  gen => example/MacroImplicits.Nested.gen().
+       |  Int => scala/Int#
+       |  Black => example/MacroImplicits.Black.
+       |  gen => example/MacroImplicits.Black.gen().
+       |[9:2..9:7): plain => *(Plain.gen[Int](Black.gen[Int]))
        |  Plain => example/MacroImplicits.Plain.
        |  gen => example/MacroImplicits.Plain.gen().
        |  Int => scala/Int#
-       |  Black => example/MacroImplicits.Black#
-       |[10:2..10:17): Nested.gen[Int] => *((`macro-expandee` : Black[Int]))
-       |  Black => example/MacroImplicits.Black#
+       |  Black => example/MacroImplicits.Black.
+       |  gen => example/MacroImplicits.Black.gen().
+       |[10:2..10:17): Nested.gen[Int] => *(Black.gen[Int])
+       |  Black => example/MacroImplicits.Black.
+       |  gen => example/MacroImplicits.Black.gen().
        |  Int => scala/Int#
        |""".stripMargin,
     "Synthetics",
@@ -8800,10 +8821,11 @@ class TargetedSuite extends SemanticdbSuite {
        |  val t = scala.reflect.runtime.universe.typeTag[Int]
        |}
        |""".stripMargin,
-    """|[1:10..1:53): scala.reflect.runtime.universe.typeTag[Int] => *((`macro-expandee` : universe.TypeTag[Int]))
-       |  universe => scala/reflect/runtime/package.universe.
-       |  TypeTag => scala/reflect/api/TypeTags#TypeTag#
+    """|[1:10..1:53): scala.reflect.runtime.universe.typeTag[Int] => *(package.materializeTypeTag[Int](universe))
+       |  package => scala/reflect/api/package.
+       |  materializeTypeTag => scala/reflect/api/package.materializeTypeTag().
        |  Int => scala/Int#
+       |  universe => scala/reflect/runtime/package.universe.
        |""".stripMargin,
     "Synthetics",
   )
@@ -8817,10 +8839,11 @@ class TargetedSuite extends SemanticdbSuite {
        |  fwd
        |}
        |""".stripMargin,
-    """|[3:2..3:6): line => *((`macro-expandee` : Line))
-       |  Line => sourcecode/Line#
-       |[4:2..4:5): fwd => *((`macro-expandee` : Fwd[Int]))
-       |  Fwd => example/MacroImplicits.Fwd#
+    """|[3:2..3:6): line => *(generate)
+       |  generate => sourcecode/LineMacros#generate().
+       |[4:2..4:5): fwd => *(Fwd.gen[Int])
+       |  Fwd => example/MacroImplicits.Fwd.
+       |  gen => example/MacroImplicits.Fwd.gen().
        |  Int => scala/Int#
        |""".stripMargin,
     "Synthetics",
@@ -8834,9 +8857,10 @@ class TargetedSuite extends SemanticdbSuite {
        |  class IntBox extends example.MacroImplicits.Box[Int]
        |}
        |""".stripMargin,
-    """|[2:10..2:11): 1 => toViewed(*)((`macro-expandee` : Black[Int]))
+    """|[2:10..2:11): 1 => toViewed(*)(Black.gen[Int])
        |  toViewed => example/MacroImplicits.Views.toViewed().
-       |  Black => example/MacroImplicits.Black#
+       |  Black => example/MacroImplicits.Black.
+       |  gen => example/MacroImplicits.Black.gen().
        |  Int => scala/Int#
        |""".stripMargin,
     "Synthetics",

@@ -2865,7 +2865,7 @@ trait TextDocumentOps {
         }
 
         private def getApplyToImplicitArgs(gt: g.ApplyToImplicitArgs, fun: s.Tree): s.ApplyTree = s
-          .ApplyTree(fun, gt.args.map(toSemanticTree))
+          .ApplyTree(fun, gt.args.map(toSemanticImplicitArgTree))
 
         private def getApplyToImplicitArgs(gt: g.ApplyToImplicitArgs): s.ApplyTree = {
           val fun = gt.fun match {

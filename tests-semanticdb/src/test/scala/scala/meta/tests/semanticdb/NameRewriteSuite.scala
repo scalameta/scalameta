@@ -961,11 +961,12 @@ class NameRewriteSuite extends SemanticdbSuite {
        |  x => local1
        |  map => scala/collection/WithFilter#map().
        |  Int => scala/Int#
-       |[21:2..21:26): for (x <- b.foo) yield x => orig(b.foo).map[Int]({(x) => orig(x)})((`macro-expandee` : ClassTag[Int]))
+       |[21:2..21:26): for (x <- b.foo) yield x => orig(b.foo).map[Int]({(x) => orig(x)})(package.materializeClassTag[Int]())
        |  map => scala/collection/ArrayOps#map().
        |  Int => scala/Int#
        |  x => local2
-       |  ClassTag => scala/reflect/ClassTag#
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |[21:12..21:17): b.foo => intArrayOps(*)
        |  intArrayOps => scala/Predef.intArrayOps().
        |[21:12..21:17): b.foo => *(Int)
@@ -1000,11 +1001,12 @@ class NameRewriteSuite extends SemanticdbSuite {
          |  x => local1
          |  List => scala/collection/immutable/List.
          |  canBuildFrom => scala/collection/immutable/List.canBuildFrom().
-         |[21:2..21:26): for (x <- b.foo) yield x => *(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+         |[21:2..21:26): for (x <- b.foo) yield x => *(Array.canBuildFrom[Int](package.materializeClassTag[Int]()))
          |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
          |  Int => scala/Int#
-         |  ClassTag => scala/reflect/ClassTag#
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |[21:12..21:13): b => intArrayOps(*)
          |  intArrayOps => scala/Predef.intArrayOps().
          |[21:12..21:13): b => *(Int)
@@ -3971,8 +3973,9 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|[16:11..16:16): Array => *.apply[String]
        |  apply => scala/Array.apply().
        |  String => java/lang/String#
-       |[16:11..16:19): Array(S) => *((`macro-expandee` : ClassTag[String]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[16:11..16:19): Array(S) => *(package.materializeClassTag[String]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  String => java/lang/String#
        |""".stripMargin,
   )
@@ -4072,8 +4075,9 @@ class NameRewriteSuite extends SemanticdbSuite {
     """|[4:10..4:15): Array => *.apply[String]
        |  apply => scala/Array.apply().
        |  String => java/lang/String#
-       |[4:10..4:21): Array(R, T) => *((`macro-expandee` : ClassTag[String]))
-       |  ClassTag => scala/reflect/ClassTag#
+       |[4:10..4:21): Array(R, T) => *(package.materializeClassTag[String]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |  String => java/lang/String#
        |""".stripMargin,
   )
@@ -4324,16 +4328,18 @@ class NameRewriteSuite extends SemanticdbSuite {
           """|[4:50..4:55): Array => *.apply[String]
              |  apply => scala/Array.apply().
              |  String => java/lang/String#
-             |[4:50..4:58): Array(S) => *((`macro-expandee` : ClassTag[String]))
-             |  ClassTag => scala/reflect/ClassTag#
+             |[4:50..4:58): Array(S) => *(package.materializeClassTag[String]())
+             |  package => scala/reflect/package.
+             |  materializeClassTag => scala/reflect/package.materializeClassTag().
              |  String => java/lang/String#
              |""".stripMargin
       },
       """|[4:50..4:55): Array => *.apply[String]
          |  apply => scala/Array.apply().
          |  String => scala/Predef.String#
-         |[4:50..4:58): Array(S) => *((`macro-expandee` : ClassTag[String]))
-         |  ClassTag => scala/reflect/ClassTag#
+         |[4:50..4:58): Array(S) => *(package.materializeClassTag[String]())
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |  String => scala/Predef.String#
          |""".stripMargin,
     ),
@@ -9083,8 +9089,9 @@ class NameRewriteSuite extends SemanticdbSuite {
          |  Predef => scala/Predef.
          |  copyArrayToImmutableIndexedSeq => scala/LowPriorityImplicits2#copyArrayToImmutableIndexedSeq().
          |  Int => scala/Int#
-         |[15:20..15:33): 1 +: Array(2) => *((`macro-expandee` : ClassTag[Int]))
-         |  ClassTag => scala/reflect/ClassTag#
+         |[15:20..15:33): 1 +: Array(2) => *(package.materializeClassTag[Int]())
+         |  package => scala/reflect/package.
+         |  materializeClassTag => scala/reflect/package.materializeClassTag().
          |  Int => scala/Int#
          |[15:22..15:33): +: Array(2) => *[Int]
          |  Int => scala/Int#

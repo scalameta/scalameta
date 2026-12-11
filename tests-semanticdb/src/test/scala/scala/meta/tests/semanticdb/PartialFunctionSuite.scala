@@ -24764,11 +24764,12 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |[2:10..2:22): Array(1).map => *[Int, Array[Int]]
        |  Int => scala/Int#
        |  Array => scala/Array#
-       |[2:10..2:52): Array(1).map(x => x match { case y => x }) => *(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
+       |[2:10..2:52): Array(1).map(x => x match { case y => x }) => *(Array.canBuildFrom[Int](package.materializeClassTag[Int]()))
        |  Array => scala/Array.
        |  canBuildFrom => scala/Array.canBuildFrom().
        |  Int => scala/Int#
-       |  ClassTag => scala/reflect/ClassTag#
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
        |""".stripMargin,
   )
 
