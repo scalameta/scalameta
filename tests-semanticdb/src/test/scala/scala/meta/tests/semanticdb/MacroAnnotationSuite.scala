@@ -4006,8 +4006,10 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/collection/immutable/List.apply().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
-         |[1:18..1:37): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |[1:18..1:37): List((1, 2)).sorted => *(Ordering.Tuple2[Int, Int](Int, Int))
+         |  Ordering => scala/math/Ordering.
          |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/Int#
          |  Int => scala/math/Ordering.Int.
          |[1:18..1:37): List((1, 2)).sorted => *[Tuple2[Int, Int]]
          |  Tuple2 => scala/Tuple2#
@@ -4027,8 +4029,10 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/collection/immutable/List.apply().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
-         |[2:37..2:56): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |[2:37..2:56): List((1, 2)).sorted => *(Ordering.Tuple2[Int, Int](Int, Int))
+         |  Ordering => scala/math/Ordering.
          |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/Int#
          |  Int => scala/math/Ordering.Int.
          |[2:37..2:56): List((1, 2)).sorted => *[Tuple2[Int, Int]]
          |  Tuple2 => scala/Tuple2#
@@ -4050,8 +4054,10 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/collection/IterableFactory#apply().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
-         |[1:18..1:37): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |[1:18..1:37): List((1, 2)).sorted => *(Ordering.Tuple2[Int, Int](Int, Int))
+         |  Ordering => scala/math/Ordering.
          |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/Int#
          |  Int => scala/math/Ordering.Int.
          |[1:18..1:37): List((1, 2)).sorted => *[Tuple2[Int, Int]]
          |  Tuple2 => scala/Tuple2#
@@ -4066,8 +4072,10 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  apply => scala/collection/IterableFactory#apply().
          |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
-         |[2:37..2:56): List((1, 2)).sorted => *(Tuple2(Int, Int))
+         |[2:37..2:56): List((1, 2)).sorted => *(Ordering.Tuple2[Int, Int](Int, Int))
+         |  Ordering => scala/math/Ordering.
          |  Tuple2 => scala/math/Ordering.Tuple2().
+         |  Int => scala/Int#
          |  Int => scala/math/Ordering.Int.
          |[2:37..2:56): List((1, 2)).sorted => *[Tuple2[Int, Int]]
          |  Tuple2 => scala/Tuple2#

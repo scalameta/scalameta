@@ -17,7 +17,10 @@ trait SyntheticOps {
         function = toSemanticQualifierTree(gTree.fun),
         typeArguments = gTree.args.map(toSemanticTreeTpe),
       )
-    case gTree: g.Select => toSemanticId(gTree)
+    case gTree: g.Select =>
+      val qual = toSemanticCallTree(gTree.qualifier)
+      val id = toSemanticId(gTree)
+      if (qual.isEmpty) id else s.SelectTree(qualifier = qual, id = Some(id))
     case gTree: g.Ident => toSemanticId(gTree)
     case gTree: g.This => toSemanticId(gTree)
     case gTree: g.Literal => toTree(gTree.value)
@@ -40,9 +43,17 @@ trait SyntheticOps {
       val id = toSemanticId(sel)
       val qual = sel.qualifier
       if (qual.isInstanceOf[g.New] || sel.symbol.owner == qual.symbol) id
-      else s.SelectTree(qualifier = toSemanticId(qual), id = Some(id))
-    case _ => toSemanticId(gTree)
+      else s.SelectTree(qualifier = toSemanticCallTreeOrId(qual), id = Some(id))
+    case _ => toSemanticCallTreeOrId(gTree)
   }
+
+  def toSemanticCallTreeOrId(gTree: g.Tree): s.Tree = {
+    val res = toSemanticCallTree(gTree)
+    if (res.isEmpty) toSemanticId(gTree) else res
+  }
+
+  private def toSemanticCallTree(gTree: g.Tree): s.Tree =
+    if (gTree.isInstanceOf[g.GenericApply]) toSemanticTree(gTree) else s.NoTree
 
   def toSemanticId(gTree: g.Tree): s.IdTree = s.IdTree(symbol = toSemantic(gTree.symbol))
 

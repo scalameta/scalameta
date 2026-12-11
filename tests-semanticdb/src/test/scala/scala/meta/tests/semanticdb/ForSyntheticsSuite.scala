@@ -460,22 +460,24 @@ class ForSyntheticsSuite extends SemanticdbSuite {
        |}
        |""".stripMargin,
     if (ScalaVersion.is212)
-      """|[1:2..1:31): for { a <- Array(1) } yield a => orig(Array(1)).map[Int, Array[Int]]({(a) => orig(a)})(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+      """|[1:2..1:31): for { a <- Array(1) } yield a => orig(Array(1)).map[Int, Array[Int]]({(a) => orig(a)})(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
          |  map => scala/collection/TraversableLike#map().
          |  Int => scala/Int#
          |  Array => scala/Array#
          |  a => local0
+         |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
          |  ClassTag => scala/reflect/ClassTag#
          |[1:13..1:18): Array => *.apply
          |  apply => scala/Array.apply(+5).
          |[1:13..1:21): Array(1) => intArrayOps(*)
          |  intArrayOps => scala/Predef.intArrayOps().
-         |[2:2..2:45): for { (a, b) <- Array((1, 2)) } yield a + b => orig(Array((1, 2))).map[Int, Array[Int]]({(x$1) => orig(a + b)})(canBuildFrom((`macro-expandee` : ClassTag[Int])))
+         |[2:2..2:45): for { (a, b) <- Array((1, 2)) } yield a + b => orig(Array((1, 2))).map[Int, Array[Int]]({(x$1) => orig(a + b)})(Array.canBuildFrom[Int]((`macro-expandee` : ClassTag[Int])))
          |  map => scala/collection/generic/FilterMonadic#map().
          |  Int => scala/Int#
          |  Array => scala/Array#
          |  x$1 => local1
+         |  Array => scala/Array.
          |  canBuildFrom => scala/Array.canBuildFrom().
          |  ClassTag => scala/reflect/ClassTag#
          |[2:18..2:23): Array => *.apply[Tuple2[Int, Int]]

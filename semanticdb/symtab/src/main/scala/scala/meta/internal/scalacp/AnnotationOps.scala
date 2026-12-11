@@ -118,7 +118,10 @@ trait AnnotationOps {
     case TYPEAPPLYtree :: _ :: fun :: targs =>
       val sfun = qualifierTree(fun)
       if (sfun eq s.NoTree) s.NoTree else s.TypeApplyTree(sfun, targs.map(treeType))
-    case SELECTtree :: _ :: sym :: _ => idTree(sym)
+    case SELECTtree :: _ :: sym :: qual :: _ => entryRefs(qual) match {
+        case qrefs @ (APPLYtree | TYPEAPPLYtree) :: _ => selectTree(treeToTree(qrefs), sym)
+        case _ => idTree(sym)
+      }
     case (IDENTtree | THIStree) :: _ :: sym :: _ => idTree(sym)
     case _ => s.NoTree
   }
@@ -127,6 +130,7 @@ trait AnnotationOps {
   private def qualifierTree(ref: Int): s.Tree = entryRefs(ref) match {
     case SELECTtree :: _ :: sym :: qual :: _ => entryRefs(qual) match {
         case NEWtree :: _ => idTree(sym)
+        case qrefs @ (APPLYtree | TYPEAPPLYtree) :: _ => selectTree(treeToTree(qrefs), sym)
         case qref :: qrefs =>
           val qsym = qualifierTreeSymbol(qref, qrefs)
           if (qsym < 0) s.NoTree
@@ -134,23 +138,16 @@ trait AnnotationOps {
           else selectTree(idTree(qsym), sym)
         case _ => s.NoTree
       }
+    case refs @ (APPLYtree | TYPEAPPLYtree) :: _ => treeToTree(refs)
     case ref :: refs =>
       val sym = qualifierTreeSymbol(ref, refs)
       if (sym < 0) s.NoTree else idTree(sym)
     case _ => s.NoTree
   }
 
-  @tailrec // scalac's `Tree.symbol`
   private def qualifierTreeSymbol(ref: Int, refs: List[Int]): Int = ref match {
     case SELECTtree | IDENTtree | THIStree => refs match {
         case _ :: sym :: _ => sym
-        case _ => -1
-      }
-    case APPLYtree | TYPEAPPLYtree => refs match {
-        case _ :: fun :: _ => entryRefs(fun) match {
-            case ref :: refs => qualifierTreeSymbol(ref, refs)
-            case _ => -1
-          }
         case _ => -1
       }
     case _ => -1

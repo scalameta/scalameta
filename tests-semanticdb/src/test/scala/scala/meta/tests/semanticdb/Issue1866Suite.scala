@@ -42,8 +42,9 @@ class Issue1866Suite extends SemanticdbSuite {
        |  val a: Option[Int] = l
        |}
        |""".stripMargin,
-    """|[5:23..5:24): l => viaPoly.apply(*)
+    """|[5:23..5:24): l => viaPoly[Int].apply(*)
        |  viaPoly => w2/C#viaPoly().
+       |  Int => scala/Int#
        |  apply => scala/Function1#apply().
        |""".stripMargin,
   )

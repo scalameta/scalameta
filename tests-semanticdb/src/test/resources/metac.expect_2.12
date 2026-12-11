@@ -2546,11 +2546,12 @@ Occurrences:
 [14:2..14:5): map => example/Issue1854#map.
 
 Synthetics:
-[8:2..8:10): (x1, x1) => Ordered.orderingToOrdered[Tuple2[Int, Int]](*)(Tuple2(Int, Int))
+[8:2..8:10): (x1, x1) => Ordered.orderingToOrdered[Tuple2[Int, Int]](*)(Ordering.Tuple2[Int, Int](Int, Int))
   Ordered => scala/math/Ordered.
   orderingToOrdered => scala/math/Ordered.orderingToOrdered().
   Tuple2 => scala/Tuple2#
   Int => scala/Int#
+  Ordering => scala/math/Ordering.
   Tuple2 => scala/math/Ordering.Tuple2().
   Int => scala/math/Ordering.Int.
 [14:2..14:5): map => *.update
