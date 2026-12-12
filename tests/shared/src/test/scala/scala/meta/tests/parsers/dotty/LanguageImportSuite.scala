@@ -12,6 +12,7 @@ class LanguageImportSuite extends BaseDottySuite {
   )))
 
   private val typeArrow = Defn.Type(Nil, pname("F"), Nil, pinfix("A", "->", "B"))
+  private val pureArrow = Defn.Type(Nil, pname("F"), Nil, purefunc("A")("B"))
   private val typeCapture = Defn.Type(Nil, pname("T"), Nil, pcap("A", "c"))
 
   test("pureFunctions: language") {
@@ -20,7 +21,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |""".stripMargin
     runTestAssert[Source](code, Some(code))(Source(
-      List(langImport("language", "pureFunctions"), typeArrow),
+      List(langImport("language", "pureFunctions"), pureArrow),
     ))
   }
 
@@ -30,7 +31,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |""".stripMargin
     val imp = langImport(tselect("scala", "language"), "pureFunctions")
-    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, pureArrow)))
   }
 
   test("pureFunctions: _root_.scala.language") {
@@ -39,7 +40,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |""".stripMargin
     val imp = langImport(tselect("_root_", "scala", "language"), "pureFunctions")
-    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, pureArrow)))
   }
 
   test("pureFunctions: second importer") {
@@ -54,7 +55,7 @@ class LanguageImportSuite extends BaseDottySuite {
         List(Importee.Name(Name.Indeterminate("pureFunctions"))),
       ),
     ))
-    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, pureArrow)))
   }
 
   test("pureFunctions: after a renamed selector") {
@@ -69,7 +70,7 @@ class LanguageImportSuite extends BaseDottySuite {
         Importee.Name(Name.Indeterminate("pureFunctions")),
       ),
     )))
-    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, pureArrow)))
   }
 
   test("pureFunctions: foo.language") {
@@ -106,7 +107,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |import language.experimental.pureFunctions
          |type F = A -> B
          |""".stripMargin
-    val tree = Source(List(Pkg(tname("p"), List(langImport("language", "pureFunctions"), typeArrow))))
+    val tree = Source(List(Pkg(tname("p"), List(langImport("language", "pureFunctions"), pureArrow))))
     runTestAssert[Source](code, Some(code))(tree)
   }
 
@@ -117,7 +118,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |import language.experimental.pureFunctions
          |type F = A -> B
          |""".stripMargin
-    val inner = Pkg(tname("b"), List(langImport("language", "pureFunctions"), typeArrow))
+    val inner = Pkg(tname("b"), List(langImport("language", "pureFunctions"), pureArrow))
     runTestAssert[Source](code, Some(code))(Source(List(Pkg(tname("a"), List(inner)))))
   }
 
@@ -128,7 +129,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |  type F = A -> B
          |}
          |""".stripMargin
-    val tree = Source(List(Pkg(tname("p"), List(langImport("language", "pureFunctions"), typeArrow))))
+    val tree = Source(List(Pkg(tname("p"), List(langImport("language", "pureFunctions"), pureArrow))))
     runTestAssert[Source](code, None)(tree)
   }
 
@@ -145,7 +146,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val tree = Source(
-      List(Defn.Object(Nil, tname("O"), tpl(langImport("language", "pureFunctions"), typeArrow))),
+      List(Defn.Object(Nil, tname("O"), tpl(langImport("language", "pureFunctions"), pureArrow))),
     )
     runTestAssert[Source](code, Some(layout))(tree)
   }
@@ -158,13 +159,13 @@ class LanguageImportSuite extends BaseDottySuite {
          |  0
          |}
          |""".stripMargin
-    val body = blk(langImport("language", "pureFunctions"), typeArrow, lit(0))
+    val body = blk(langImport("language", "pureFunctions"), pureArrow, lit(0))
     runTestAssert[Source](code, Some(code))(Source(List(Defn.Val(Nil, List(patvar("v")), None, body))))
   }
 
   test("pureFunctions: stat entry point") {
     val code = "object O { import language.experimental.pureFunctions; type F = A -> B }"
-    val tree = Defn.Object(Nil, tname("O"), tpl(langImport("language", "pureFunctions"), typeArrow))
+    val tree = Defn.Object(Nil, tname("O"), tpl(langImport("language", "pureFunctions"), pureArrow))
     runTestAssert[Stat](code, None)(tree)
   }
 
@@ -174,7 +175,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |""".stripMargin
     runTestAssert[Source](code, Some(code))(Source(
-      List(langImport("language", "captureChecking"), typeArrow),
+      List(langImport("language", "captureChecking"), pureArrow),
     ))
   }
 
@@ -183,11 +184,9 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import language.experimental.captureChecking
          |type T = A^{c}
          |""".stripMargin
-    val error =
-      """|<input>:2: error: illegal start of declaration
-         |type T = A^{c}
-         |            ^""".stripMargin
-    runTestError[Source](code, error)
+    runTestAssert[Source](code, Some(code))(Source(
+      List(langImport("language", "captureChecking"), typeCapture),
+    ))
   }
 
   test("separationChecking: capture set") {
@@ -195,11 +194,9 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import language.experimental.separationChecking
          |type T = A^{c}
          |""".stripMargin
-    val error =
-      """|<input>:2: error: illegal start of declaration
-         |type T = A^{c}
-         |            ^""".stripMargin
-    runTestError[Source](code, error)
+    runTestAssert[Source](code, Some(code))(Source(
+      List(langImport("language", "separationChecking"), typeCapture),
+    ))
   }
 
   test("safe: capture set") {
@@ -207,11 +204,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import language.experimental.safe
          |type T = A^{c}
          |""".stripMargin
-    val error =
-      """|<input>:2: error: illegal start of declaration
-         |type T = A^{c}
-         |            ^""".stripMargin
-    runTestError[Source](code, error)
+    runTestAssert[Source](code, Some(code))(Source(List(langImport("language", "safe"), typeCapture)))
   }
 
   test("pureFunctions and captureChecking: two imports") {
@@ -221,11 +214,9 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |type T = A^{c}
          |""".stripMargin
-    val error =
-      """|<input>:4: error: illegal start of declaration
-         |type T = A^{c}
-         |            ^""".stripMargin
-    runTestError[Source](code, error)
+    val imp1 = langImport("language", "pureFunctions")
+    val imp2 = langImport("language", "captureChecking")
+    runTestAssert[Source](code, Some(code))(Source(List(imp1, imp2, pureArrow, typeCapture)))
   }
 
   test("pureFunctions and captureChecking: comments in a clause") {
@@ -236,11 +227,20 @@ class LanguageImportSuite extends BaseDottySuite {
          |}
          |type T = A^{c}
          |""".stripMargin
-    val error =
-      """|<input>:5: error: illegal start of declaration
+    val layout =
+      """|import language.experimental.{
+         |  // c
+         |  pureFunctions, // c
+         |  captureChecking /* c */
+         |}
          |type T = A^{c}
-         |            ^""".stripMargin
-    runTestError[Source](code, error)
+         |""".stripMargin
+    val pf = Importee.Name.newBuilder(Name.Indeterminate("pureFunctions"))
+      .begComment(comments("// c")).endComment(comments("// c")).result()
+    val cc = Importee.Name.newBuilder(Name.Indeterminate("captureChecking"))
+      .endComment(comments("/* c */")).result()
+    val imp = Import(List(Importer(tselect("language", "experimental"), List(pf, cc))))
+    runTestAssert[Source](code, Some(layout))(Source(List(imp, typeCapture)))
   }
 
   test("pureFunctions and captureChecking: clause over lines") {
@@ -251,11 +251,8 @@ class LanguageImportSuite extends BaseDottySuite {
          |}
          |type T = A^{c}
          |""".stripMargin
-    val error =
-      """|<input>:5: error: illegal start of declaration
-         |type T = A^{c}
-         |            ^""".stripMargin
-    runTestError[Source](code, error)
+    val imp = langImport("language", "pureFunctions", "captureChecking")
+    runTestAssert[Source](code, Some(code))(Source(List(imp, typeCapture)))
   }
 
   test("captureChecking: capture set, scala3future") {
@@ -281,9 +278,9 @@ class LanguageImportSuite extends BaseDottySuite {
         Importee.Name(Name.Indeterminate("modularity")),
       ),
     )))
-    val param = tparam(List(Mod.SoftUnknown("tracked"), Mod.ValParam()), "x", "Int")
+    val param = tparam(List(Mod.Tracked(), Mod.ValParam()), "x", "Int")
     val cls = Defn.Class(Nil, pname("C"), Nil, ctorp(param), tplNoBody())
-    runTestAssert[Source](code, Some(code))(Source(List(imp, cls, typeArrow)))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, cls, pureArrow)))
   }
 
   test("dedentedStringLiterals: dedented string") {
@@ -293,11 +290,10 @@ class LanguageImportSuite extends BaseDottySuite {
          |  a
          |  '''
          |""".stripMargin
-    val error =
-      """|<input>:3: error: illegal start of definition `identifier`
-         |  a
-         |  ^""".stripMargin
-    runTestError[Source](code, error)
+    val tree = Defn.Val(Nil, List(patvar("s")), None, str("a"))
+    runTestAssert[Source](code, Some(code))(Source(
+      List(langImport("language", "dedentedStringLiterals"), tree),
+    ))
   }
 
   test("relaxedLambdaSyntax: no flag") {
@@ -324,7 +320,7 @@ class LanguageImportSuite extends BaseDottySuite {
         List(Importee.Name(Name.Indeterminate("pureFunctions"))),
       ),
     ))
-    runTestAssert[Source](code, None)(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, None)(Source(List(imp, pureArrow)))
   }
 
   test("pureFunctions: after a renamed importer") {
@@ -342,7 +338,7 @@ class LanguageImportSuite extends BaseDottySuite {
         List(Importee.Name(Name.Indeterminate("pureFunctions"))),
       ),
     ))
-    runTestAssert[Source](code, None)(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, None)(Source(List(imp, pureArrow)))
   }
 
   test("pureFunctions: after an arrow rename in a clause") {
@@ -357,7 +353,7 @@ class LanguageImportSuite extends BaseDottySuite {
         Importee.Name(Name.Indeterminate("pureFunctions")),
       ),
     )))
-    runTestAssert[Source](code, None)(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, None)(Source(List(imp, pureArrow)))
   }
 
   test("erasedDefinitions: erased parameter, scala30") {
@@ -366,7 +362,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import language.experimental.erasedDefinitions
          |def f(erased x: Int) = x
          |""".stripMargin
-    assertEquals(source(code).collect { case m: Mod.Erased => m.syntax }, Nil)
+    assertEquals(source(code).collect { case m: Mod.Erased => m.syntax }, List("erased"))
   }
 
   test("pureFunctions: second importer on the next line") {
@@ -386,7 +382,7 @@ class LanguageImportSuite extends BaseDottySuite {
         List(Importee.Name(Name.Indeterminate("pureFunctions"))),
       ),
     ))
-    runTestAssert[Source](code, Some(layout))(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, Some(layout))(Source(List(imp, pureArrow)))
   }
 
   test("pureFunctions: trailing comment") {
@@ -395,7 +391,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |""".stripMargin
     val imp = langImport("language", "pureFunctions").toBuilder.endComment(comments("// c")).result()
-    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, pureArrow)))
   }
 
   test("dedentedStringLiterals: renamed") {
@@ -425,7 +421,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val imp = langImport("language", "modularity")
-    val param = tparam(List(Mod.SoftUnknown("tracked"), Mod.ValParam()), "x", "Int")
+    val param = tparam(List(Mod.Tracked(), Mod.ValParam()), "x", "Int")
     val cls = Defn.Class(Nil, pname("C"), Nil, ctorp(param), tplNoBody())
     runTestAssert[Source](code, Some(layout))(Source(List(Defn.Object(Nil, tname("O"), tpl(imp, cls)))))
   }
@@ -442,7 +438,7 @@ class LanguageImportSuite extends BaseDottySuite {
         List(Importee.Name(Name.Indeterminate("pureFunctions"))),
       ),
     ))
-    runTestAssert[Source](code, Some(code))(Source(List(imp, typeArrow)))
+    runTestAssert[Source](code, Some(code))(Source(List(imp, pureArrow)))
   }
 
   test("postfixOps: no flag") {
@@ -516,7 +512,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import a.given, language.experimental.pureFunctions
          |type F = A -> B
          |""".stripMargin
-    assertEquals(lastDialect(code).allowPureFunctions, false)
+    assertEquals(lastDialect(code).allowPureFunctions, true)
   }
 
   test("pureFunctions: after a given with type arguments") {
@@ -524,7 +520,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import a.{given Map[K, V]}, language.experimental.pureFunctions
          |type F = A -> B
          |""".stripMargin
-    assertEquals(lastDialect(code).allowPureFunctions, false)
+    assertEquals(lastDialect(code).allowPureFunctions, true)
   }
 
   test("pureFunctions: after a rename to an underscore") {
@@ -532,7 +528,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import language.experimental.{dedentedStringLiterals => _, pureFunctions}
          |type F = A -> B
          |""".stripMargin
-    assertEquals(lastDialect(code).allowPureFunctions, false)
+    assertEquals(lastDialect(code).allowPureFunctions, true)
   }
 
   test("pureFunctions: before a renamed captureChecking") {
@@ -541,7 +537,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |""".stripMargin
     val obtained = lastDialect(code)
-    assertEquals(obtained.allowPureFunctions, false)
+    assertEquals(obtained.allowPureFunctions, true)
     assertEquals(obtained.allowCaptureChecking, false)
   }
 
@@ -550,7 +546,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|val v = { import language.experimental.pureFunctions }
          |type F = A -> B
          |""".stripMargin
-    assertEquals(lastDialect(code).allowPureFunctions, false)
+    assertEquals(lastDialect(code).allowPureFunctions, true)
   }
 
   test("pureFunctions: a comment in the path") {
@@ -558,7 +554,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import language./* c */experimental.pureFunctions
          |type F = A -> B
          |""".stripMargin
-    assertEquals(lastDialect(code).allowPureFunctions, false)
+    assertEquals(lastDialect(code).allowPureFunctions, true)
   }
 
   test("experimental.macros: scala213") {
@@ -577,7 +573,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |""".stripMargin,
     )
-    assertEquals(imported.last.dialect.allowPureFunctions, false)
+    assertEquals(imported.last.dialect.allowPureFunctions, true)
     assertEquals(imported.head.dialect, dialect)
     val renamed = load(
       """|import language.experimental.pureFunctions as pf
@@ -604,14 +600,14 @@ class LanguageImportSuite extends BaseDottySuite {
   test("pureFunctions: dialect of line ends, granular") {
     val tokens = source(blankLinesCode).tokens
     val obtained = tokens.collect { case t: Token.LF => t.dialect.allowPureFunctions }
-    assertEquals(obtained.toList, List(false, false, false, false, false))
+    assertEquals(obtained.toList, List(false, true, true, true, true))
   }
 
   test("pureFunctions: dialect of line ends, grouped")(
     TokenizerOptions.global.withValue(TokenizerOptions.default.withGroupWhitespace(true)) {
       val tokens = source(blankLinesCode).tokens
       val obtained = tokens.collect { case t: Token.MultiNL => t.dialect.allowPureFunctions }
-      assertEquals(obtained.toList, List(false))
+      assertEquals(obtained.toList, List(true))
     },
   )
 
@@ -622,7 +618,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |import language.experimental.pureFunctions
          |type F = A -> B
          |""".stripMargin
-    assertEquals(ammonite(code).sources.last.stats.last.structure, typeArrow.structure)
+    assertEquals(ammonite(code).sources.last.stats.last.structure, pureArrow.structure)
   }
 
   private def sourceVersionImport(version: String) =
@@ -634,11 +630,12 @@ class LanguageImportSuite extends BaseDottySuite {
 
   private def valY(rhs: Term) = Defn.Val(Nil, List(patvar("y")), None, rhs)
 
-  private val ogX = tinfix(tname("o"), "g", Term.Assign(tname("x"), lit(1)))
+  private val ogX = tinfix(tname("o"), "g", Term.Tuple(List(Term.Assign(tname("x"), lit(1)))))
 
-  private val xsMapX = Term.Ascribe(tselect("xs", "map"), pfunc(pname("x"))(pname("x")))
+  private val xsMapX = tapply(tselect("xs", "map"), blk(tfunc(tparam("x"))(tname("x"))))
 
-  private val typeT = Defn.Type(Nil, pname("T"), Nil, Type.TypedParam("a", "Int", Nil), noBounds)
+  private val typeT = Defn
+    .Type(Nil, pname("T"), Nil, Type.Tuple(List(Type.TypedParam("a", "Int", Nil))), noBounds)
 
   test("source version 3.3: fewer braces, scala32") {
     implicit val dialect: Dialect = dialects.Scala32
@@ -669,11 +666,25 @@ class LanguageImportSuite extends BaseDottySuite {
          |given Ord[Int]:
          |  def x = 1
          |""".stripMargin
-    val error =
-      """|<input>:3: error: abstract givens cannot be anonymous
-         |given Ord[Int]:
-         |      ^""".stripMargin
-    runTestError[Source](code, error)
+    runTestAssert[Source](code, None)(Source(List(
+      sourceVersionImport("3.6"),
+      Defn.Def(
+        Nil,
+        tname("f"),
+        List(pcg(
+          List(pparam("A", bounds(cb = List(Type.BoundsAlias("ord", "Ord"))))),
+          List(tparam("a", "A")),
+        )),
+        None,
+        tname("a"),
+      ),
+      Defn.Given(
+        Nil,
+        anon,
+        None,
+        tpl(List(init(papply("Ord", "Int"))), tplBody(Defn.Def(Nil, tname("x"), Nil, None, lit(1)))),
+      ),
+    )))
   }
 
   test("source version 3.7: named argument, scala36") {
@@ -779,11 +790,19 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import scala.language.`3.6`
          |def f[A](a: A)[B](b: B) = a
          |""".stripMargin
-    val error =
-      """|<input>:2: error: `=` expected but `[` found
-         |def f[A](a: A)[B](b: B) = a
-         |              ^""".stripMargin
-    runTestError[Source](code, error)
+    runTestAssert[Source](code, None)(Source(List(
+      sourceVersionImport("3.6"),
+      Defn.Def(
+        Nil,
+        tname("f"),
+        List(
+          pcg(List(pparam("A")), List(tparam("a", "A"))),
+          pcg(List(pparam("B")), List(tparam("b", "B"))),
+        ),
+        None,
+        tname("a"),
+      ),
+    )))
   }
 
   test("source version 3.5: clause interleaving, scala32") {
@@ -839,11 +858,25 @@ class LanguageImportSuite extends BaseDottySuite {
          |given Ord[Int]:
          |  def x = 1
          |""".stripMargin
-    val error =
-      """|<input>:3: error: abstract givens cannot be anonymous
-         |given Ord[Int]:
-         |      ^""".stripMargin
-    runTestError[Source](code, error)
+    runTestAssert[Source](code, None)(Source(List(
+      sourceVersionImport("3.6-migration"),
+      Defn.Def(
+        Nil,
+        tname("f"),
+        List(pcg(
+          List(pparam("A", bounds(cb = List(Type.BoundsAlias("ord", "Ord"))))),
+          List(tparam("a", "A")),
+        )),
+        None,
+        tname("a"),
+      ),
+      Defn.Given(
+        Nil,
+        anon,
+        None,
+        tpl(List(init(papply("Ord", "Int"))), tplBody(Defn.Def(Nil, tname("x"), Nil, None, lit(1)))),
+      ),
+    )))
   }
 
   test("source version 3.6-migration: clause interleaving, scala32") {
@@ -852,11 +885,19 @@ class LanguageImportSuite extends BaseDottySuite {
       """|import scala.language.`3.6-migration`
          |def f[A](a: A)[B](b: B) = a
          |""".stripMargin
-    val error =
-      """|<input>:2: error: `=` expected but `[` found
-         |def f[A](a: A)[B](b: B) = a
-         |              ^""".stripMargin
-    runTestError[Source](code, error)
+    runTestAssert[Source](code, None)(Source(List(
+      sourceVersionImport("3.6-migration"),
+      Defn.Def(
+        Nil,
+        tname("f"),
+        List(
+          pcg(List(pparam("A")), List(tparam("a", "A"))),
+          pcg(List(pparam("B")), List(tparam("b", "B"))),
+        ),
+        None,
+        tname("a"),
+      ),
+    )))
   }
 
   test("experimental.fewerBraces: scala32") {

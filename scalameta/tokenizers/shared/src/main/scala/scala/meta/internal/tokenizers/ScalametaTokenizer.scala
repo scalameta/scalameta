@@ -20,7 +20,10 @@ class ScalametaTokenizer(input: Input, initialDialect: Dialect)(implicit
 
   private val scanner = new LegacyScanner(input, initialDialect)
   private val chars = scanner.chars
-  private val dialect: Dialect = initialDialect
+  // the dialect of the next token; it can widen along the input
+  private def dialect: Dialect = scanner.dialect
+  // off for a quasiquote: a widened dialect loses its unquotes
+  private val featureReader = if (initialDialect.allowUnquotes) null else new DialectFeatureReader
 
   def tokenize(): Tokens = {
     scanner.initialize(bof = true)
@@ -31,7 +34,10 @@ class ScalametaTokenizer(input: Input, initialDialect: Dialect)(implicit
     val whitespaceTokenizer: WhitespaceTokenizer = WhitespaceTokenizer(tokens)
 
     @inline
-    def pushToken(token: Token): Unit = tokens.add(token)
+    def pushToken(token: Token): Unit = {
+      tokens.add(token)
+      if (featureReader ne null) scanner.dialect = featureReader.next(token, dialect)
+    }
     pushToken(new Token.BOF(input, dialect))
 
     def nextToken(): LegacyTokenData = {

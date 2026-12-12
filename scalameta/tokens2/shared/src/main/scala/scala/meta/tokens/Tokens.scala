@@ -132,6 +132,12 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
   /** Like `lastOption` but returns `null` instead of an `Option`. See `getOrNull`. */
   def lastOrNull: Token = if (isEmpty) null else get(length - 1)
 
+  /** The dialect of the last token; reflects any dialect overrides in code. */
+  private[meta] def finalDialect(dialect: Dialect): Dialect = {
+    val t = lastOrNull
+    if (null eq t) dialect else t.dialect
+  }
+
   override def toString = scala.meta.internal.prettyprinters.TokensToString(this)
 
   override def segmentLength(p: Token => Boolean, from: Int = 0): Int = skipIf(p, from) - from
