@@ -30,7 +30,7 @@ abstract class BaseTokenizerSuite extends TreeSuiteBase {
     import scala.meta.tests.parsers.MoreHelpers.*
 
     val input = code.asInput
-    val scanner = new LegacyScanner(input = input, dialect = dialect)
+    val scanner = new LegacyScanner(input = input, initialDialect = dialect)
     scanner.initialize()
     val sb = new StringBuilder
     while ({

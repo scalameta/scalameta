@@ -9,22 +9,24 @@ import scala.meta.internal.tokens.Chars.*
 import scala.annotation.{switch, tailrec}
 import scala.collection.mutable
 
-private[meta] final class LegacyScanner(input: Input, dialect: Dialect) {
+private[meta] final class LegacyScanner(input: Input, initialDialect: Dialect) {
 
   import LegacyToken.*
 
   private[tokenizers] val chars = input.chars
 
-  private val unquoteDialect = dialect.unquoteParentDialect
+  private val unquoteDialect = initialDialect.unquoteParentDialect
 
   private val curr: LegacyTokenData = new LegacyTokenData
   private val next: LegacyTokenData = new LegacyTokenData
   private var prev: LegacyTokenData = curr
 
-  private val reader: CharArrayReader = new CharArrayReader(chars, dialect)
+  private val reader: CharArrayReader = new CharArrayReader(chars, initialDialect)
 
   import curr.*
   import reader.*
+
+  private val dialect: Dialect = initialDialect
 
   private[tokenizers] var openComments = -1
 
