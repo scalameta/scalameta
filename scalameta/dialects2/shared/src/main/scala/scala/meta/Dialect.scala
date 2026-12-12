@@ -229,148 +229,222 @@ final class Dialect private[meta] (
   def allowMultilinePrograms: Boolean = unquoteType.isMultiline
 
   def withAllowAtForExtractorVarargs(newValue: Boolean): Dialect =
-    privateCopy(allowAtForExtractorVarargs = newValue)
+    if (newValue == allowAtForExtractorVarargs) this
+    else privateCopy(allowAtForExtractorVarargs = newValue)
+
   @deprecated("unused", ">4.17.3")
   def withAllowCaseClassWithoutParameterList(newValue: Boolean): Dialect = this
-  def withAllowColonForExtractorVarargs(newValue: Boolean): Dialect =
-    privateCopy(allowColonForExtractorVarargs = newValue)
-  def withAllowEmptyInfixArgs(newValue: Boolean): Dialect =
-    privateCopy(allowEmptyInfixArgs = newValue)
 
-  def withAllowEnums(newValue: Boolean): Dialect = privateCopy(allowEnums = newValue)
+  def withAllowColonForExtractorVarargs(newValue: Boolean): Dialect =
+    if (newValue == allowColonForExtractorVarargs) this
+    else privateCopy(allowColonForExtractorVarargs = newValue)
+
+  def withAllowEmptyInfixArgs(newValue: Boolean): Dialect =
+    if (newValue == allowEmptyInfixArgs) this else privateCopy(allowEmptyInfixArgs = newValue)
+
+  def withAllowEnums(newValue: Boolean): Dialect =
+    if (newValue == allowEnums) this else privateCopy(allowEnums = newValue)
+
   def withAllowImplicitByNameParameters(newValue: Boolean): Dialect =
-    privateCopy(allowImplicitByNameParameters = newValue)
-  def withAllowInlineIdents(newValue: Boolean): Dialect = privateCopy(allowInlineIdents = newValue)
-  def withAllowInlineMods(newValue: Boolean): Dialect = privateCopy(allowInlineMods = newValue)
-  def withAllowLiteralTypes(newValue: Boolean): Dialect = privateCopy(allowLiteralTypes = newValue)
+    if (newValue == allowImplicitByNameParameters) this
+    else privateCopy(allowImplicitByNameParameters = newValue)
+
+  def withAllowInlineIdents(newValue: Boolean): Dialect =
+    if (newValue == allowInlineIdents) this else privateCopy(allowInlineIdents = newValue)
+  def withAllowInlineMods(newValue: Boolean): Dialect =
+    if (newValue == allowInlineMods) this else privateCopy(allowInlineMods = newValue)
+  def withAllowLiteralTypes(newValue: Boolean): Dialect =
+    if (newValue == allowLiteralTypes) this else privateCopy(allowLiteralTypes = newValue)
   def withAllowMultilinePrograms(newValue: Boolean): Dialect = ???
   def withAllowPatUnquotes(newValue: Boolean): Dialect = ???
   def withAllowSpliceUnderscores(newValue: Boolean): Dialect =
-    privateCopy(allowSpliceUnderscores = newValue)
+    if (newValue == allowSpliceUnderscores) this else privateCopy(allowSpliceUnderscores = newValue)
   def withAllowTermUnquotes(newValue: Boolean): Dialect = ???
-  def withAllowToplevelTerms(newValue: Boolean): Dialect = privateCopy(allowToplevelTerms = newValue)
+  def withAllowToplevelTerms(newValue: Boolean): Dialect =
+    if (newValue == allowToplevelTerms) this else privateCopy(allowToplevelTerms = newValue)
   def withAllowTrailingCommas(newValue: Boolean): Dialect =
-    privateCopy(allowTrailingCommas = newValue)
+    if (newValue == allowTrailingCommas) this else privateCopy(allowTrailingCommas = newValue)
   def withAllowTraitParameters(newValue: Boolean): Dialect =
-    privateCopy(allowTraitParameters = newValue)
-  def withAllowTypeLambdas(newValue: Boolean): Dialect = privateCopy(allowTypeLambdas = newValue)
-  def withAllowXmlLiterals(newValue: Boolean): Dialect = privateCopy(allowXmlLiterals = newValue)
+    if (newValue == allowTraitParameters) this else privateCopy(allowTraitParameters = newValue)
+  def withAllowTypeLambdas(newValue: Boolean): Dialect =
+    if (newValue == allowTypeLambdas) this else privateCopy(allowTypeLambdas = newValue)
+  def withAllowXmlLiterals(newValue: Boolean): Dialect =
+    if (newValue == allowXmlLiterals) this else privateCopy(allowXmlLiterals = newValue)
+
   def withAllowNumericLiteralUnderscoreSeparators(newValue: Boolean): Dialect =
-    privateCopy(allowNumericLiteralUnderscoreSeparators = newValue)
+    if (newValue == allowNumericLiteralUnderscoreSeparators) this
+    else privateCopy(allowNumericLiteralUnderscoreSeparators = newValue)
+
   def withAllowTryWithAnyExpr(newValue: Boolean): Dialect =
-    privateCopy(allowTryWithAnyExpr = newValue)
-  def withAllowGivenUsing(newValue: Boolean): Dialect = privateCopy(allowGivenUsing = newValue)
-  def withAllowErasedDefs(newValue: Boolean): Dialect = privateCopy(allowErasedDefs = newValue)
+    if (newValue == allowTryWithAnyExpr) this else privateCopy(allowTryWithAnyExpr = newValue)
+  def withAllowGivenUsing(newValue: Boolean): Dialect =
+    if (newValue == allowGivenUsing) this else privateCopy(allowGivenUsing = newValue)
+  def withAllowErasedDefs(newValue: Boolean): Dialect =
+    if (newValue == allowErasedDefs) this else privateCopy(allowErasedDefs = newValue)
   def withAllowExtensionMethods(newValue: Boolean): Dialect =
-    privateCopy(allowExtensionMethods = newValue)
-  def withAllowOpenClass(newValue: Boolean): Dialect = privateCopy(allowOpenClass = newValue)
+    if (newValue == allowExtensionMethods) this else privateCopy(allowExtensionMethods = newValue)
+  def withAllowOpenClass(newValue: Boolean): Dialect =
+    if (newValue == allowOpenClass) this else privateCopy(allowOpenClass = newValue)
+
   def withAllowToplevelStatements(newValue: Boolean): Dialect =
-    privateCopy(allowToplevelStatements = newValue)
-  def withAllowOpaqueTypes(newValue: Boolean): Dialect = privateCopy(allowOpaqueTypes = newValue)
+    if (newValue == allowToplevelStatements) this
+    else privateCopy(allowToplevelStatements = newValue)
+
+  def withAllowOpaqueTypes(newValue: Boolean): Dialect =
+    if (newValue == allowOpaqueTypes) this else privateCopy(allowOpaqueTypes = newValue)
 
   def withAllowInterpolationDolarQuoteEscape(newValue: Boolean): Dialect =
-    privateCopy(allowInterpolationDolarQuoteEscape = newValue)
-  def withAllowExportClause(newValue: Boolean): Dialect = privateCopy(allowExportClause = newValue)
+    if (newValue == allowInterpolationDolarQuoteEscape) this
+    else privateCopy(allowInterpolationDolarQuoteEscape = newValue)
+
+  def withAllowExportClause(newValue: Boolean): Dialect =
+    if (newValue == allowExportClause) this else privateCopy(allowExportClause = newValue)
+
   def withAllowCommaSeparatedExtend(newValue: Boolean): Dialect =
-    privateCopy(allowCommaSeparatedExtend = newValue)
-  def withAllowEndMarker(newValue: Boolean): Dialect = privateCopy(allowEndMarker = newValue)
+    if (newValue == allowCommaSeparatedExtend) this
+    else privateCopy(allowCommaSeparatedExtend = newValue)
+
+  def withAllowEndMarker(newValue: Boolean): Dialect =
+    if (newValue == allowEndMarker) this else privateCopy(allowEndMarker = newValue)
+
   def withAllowSignificantIndentation(newValue: Boolean): Dialect =
-    privateCopy(allowSignificantIndentation = newValue)
+    if (newValue == allowSignificantIndentation) this
+    else privateCopy(allowSignificantIndentation = newValue)
+
   def withAllowQuestionMarkAsTypeWildcard(newValue: Boolean): Dialect =
-    privateCopy(allowQuestionMarkAsTypeWildcard = newValue)
+    if (newValue == allowQuestionMarkAsTypeWildcard) this
+    else privateCopy(allowQuestionMarkAsTypeWildcard = newValue)
 
   @deprecated("allowTypeParamUnderscore not used", "4.14.1")
   def withAllowTypeParamUnderscore(newValue: Boolean): Dialect = this
+
   def withAllowByNameRepeatedParameters(newValue: Boolean): Dialect =
-    privateCopy(allowByNameRepeatedParameters = newValue)
+    if (newValue == allowByNameRepeatedParameters) this
+    else privateCopy(allowByNameRepeatedParameters = newValue)
+
   def withAllowLazyValAbstractValues(newValue: Boolean): Dialect =
-    privateCopy(allowLazyValAbstractValues = newValue)
+    if (newValue == allowLazyValAbstractValues) this
+    else privateCopy(allowLazyValAbstractValues = newValue)
+
   def withAllowMatchAsOperator(newValue: Boolean): Dialect =
-    privateCopy(allowMatchAsOperator = newValue)
+    if (newValue == allowMatchAsOperator) this else privateCopy(allowMatchAsOperator = newValue)
+
   def withAllowUpperCasePatternVarBinding(newValue: Boolean): Dialect =
-    privateCopy(allowUpperCasePatternVarBinding = newValue)
-  def withAllowDerives(newValue: Boolean): Dialect = privateCopy(allowDerives = newValue)
-  def withAllowTypeInBlock(newValue: Boolean): Dialect = privateCopy(allowTypeInBlock = newValue)
+    if (newValue == allowUpperCasePatternVarBinding) this
+    else privateCopy(allowUpperCasePatternVarBinding = newValue)
+
+  def withAllowDerives(newValue: Boolean): Dialect =
+    if (newValue == allowDerives) this else privateCopy(allowDerives = newValue)
+  def withAllowTypeInBlock(newValue: Boolean): Dialect =
+    if (newValue == allowTypeInBlock) this else privateCopy(allowTypeInBlock = newValue)
+
   def withAllowPolymorphicFunctions(newValue: Boolean): Dialect =
-    privateCopy(allowPolymorphicFunctions = newValue)
-  def withAllowTypeMatch(newValue: Boolean): Dialect = privateCopy(allowTypeMatch = newValue)
-  def withAllowInfixMods(newValue: Boolean): Dialect = privateCopy(allowInfixMods = newValue)
+    if (newValue == allowPolymorphicFunctions) this
+    else privateCopy(allowPolymorphicFunctions = newValue)
+
+  def withAllowTypeMatch(newValue: Boolean): Dialect =
+    if (newValue == allowTypeMatch) this else privateCopy(allowTypeMatch = newValue)
+  def withAllowInfixMods(newValue: Boolean): Dialect =
+    if (newValue == allowInfixMods) this else privateCopy(allowInfixMods = newValue)
 
   def withAllowSpliceAndQuote(newValue: Boolean): Dialect = {
     require(!newValue || !this.allowSymbolLiterals)
-    privateCopy(allowSpliceAndQuote = newValue)
+    if (newValue == allowSpliceAndQuote) this else privateCopy(allowSpliceAndQuote = newValue)
   }
 
   def withAllowQuotedTypeVariables(newValue: Boolean): Dialect =
-    privateCopy(allowQuotedTypeVariables = newValue)
+    if (newValue == allowQuotedTypeVariables) this
+    else privateCopy(allowQuotedTypeVariables = newValue)
 
   def withAllowSymbolLiterals(newValue: Boolean): Dialect = {
     require(!newValue || !this.allowSpliceAndQuote)
-    privateCopy(allowSymbolLiterals = newValue)
+    if (newValue == allowSymbolLiterals) this else privateCopy(allowSymbolLiterals = newValue)
   }
 
   def withAllowDependentFunctionTypes(newValue: Boolean): Dialect =
-    privateCopy(allowDependentFunctionTypes = newValue)
+    if (newValue == allowDependentFunctionTypes) this
+    else privateCopy(allowDependentFunctionTypes = newValue)
+
   def withAllowPostfixStarVarargSplices(newValue: Boolean): Dialect =
-    privateCopy(allowPostfixStarVarargSplices = newValue)
+    if (newValue == allowPostfixStarVarargSplices) this
+    else privateCopy(allowPostfixStarVarargSplices = newValue)
+
   def withAllowAllTypedPatterns(newValue: Boolean): Dialect =
-    privateCopy(allowAllTypedPatterns = newValue)
+    if (newValue == allowAllTypedPatterns) this else privateCopy(allowAllTypedPatterns = newValue)
   def withAllowAsForImportRename(newValue: Boolean): Dialect =
-    privateCopy(allowAsForImportRename = newValue)
+    if (newValue == allowAsForImportRename) this else privateCopy(allowAsForImportRename = newValue)
+
   def withAllowStarWildcardImport(newValue: Boolean): Dialect =
-    privateCopy(allowStarWildcardImport = newValue)
+    if (newValue == allowStarWildcardImport) this
+    else privateCopy(allowStarWildcardImport = newValue)
+
   @deprecated("unused", ">4.17.3")
   def withAllowProcedureSyntax(newValue: Boolean): Dialect = this
   @deprecated("unused", ">4.17.3")
   def withAllowDoWhile(newValue: Boolean): Dialect = this
 
   def withAllowPlusMinusUnderscoreAsIdent(newValue: Boolean): Dialect =
-    privateCopy(allowPlusMinusUnderscoreAsIdent = newValue)
+    if (newValue == allowPlusMinusUnderscoreAsIdent) this
+    else privateCopy(allowPlusMinusUnderscoreAsIdent = newValue)
 
   def withAllowUnderscoreAsTypePlaceholder(newValue: Boolean): Dialect =
-    privateCopy(allowUnderscoreAsTypePlaceholder = newValue)
-  def withAllowStarAsTypePlaceholder(newValue: Boolean): Dialect =
-    privateCopy(allowStarAsTypePlaceholder = newValue)
+    if (newValue == allowUnderscoreAsTypePlaceholder) this
+    else privateCopy(allowUnderscoreAsTypePlaceholder = newValue)
 
-  def withAllowGivenImports(newValue: Boolean): Dialect = privateCopy(allowGivenImports = newValue)
+  def withAllowStarAsTypePlaceholder(newValue: Boolean): Dialect =
+    if (newValue == allowStarAsTypePlaceholder) this
+    else privateCopy(allowStarAsTypePlaceholder = newValue)
+
+  def withAllowGivenImports(newValue: Boolean): Dialect =
+    if (newValue == allowGivenImports) this else privateCopy(allowGivenImports = newValue)
 
   def withUseInfixTypePrecedence(newValue: Boolean): Dialect =
-    privateCopy(useInfixTypePrecedence = newValue)
+    if (newValue == useInfixTypePrecedence) this else privateCopy(useInfixTypePrecedence = newValue)
 
   def withAllowInfixOperatorAfterNL(newValue: Boolean): Dialect =
-    privateCopy(allowInfixOperatorAfterNL = newValue)
+    if (newValue == allowInfixOperatorAfterNL) this
+    else privateCopy(allowInfixOperatorAfterNL = newValue)
 
   def withAllowParamClauseInterleaving(newValue: Boolean): Dialect =
-    privateCopy(allowParamClauseInterleaving = newValue)
+    if (newValue == allowParamClauseInterleaving) this
+    else privateCopy(allowParamClauseInterleaving = newValue)
 
-  def withAllowFewerBraces(newValue: Boolean): Dialect = privateCopy(allowFewerBraces = newValue)
+  def withAllowFewerBraces(newValue: Boolean): Dialect =
+    if (newValue == allowFewerBraces) this else privateCopy(allowFewerBraces = newValue)
 
-  def withAllowQuietSyntax(newValue: Boolean): Dialect = privateCopy(allowQuietSyntax = newValue)
+  def withAllowQuietSyntax(newValue: Boolean): Dialect =
+    if (newValue == allowQuietSyntax) this else privateCopy(allowQuietSyntax = newValue)
 
   def withAllowBinaryLiterals(newValue: Boolean): Dialect =
-    privateCopy(allowBinaryLiterals = newValue)
+    if (newValue == allowBinaryLiterals) this else privateCopy(allowBinaryLiterals = newValue)
 
   def withAllowTrackedParameters(newValue: Boolean): Dialect =
-    privateCopy(allowTrackedParameters = newValue)
+    if (newValue == allowTrackedParameters) this else privateCopy(allowTrackedParameters = newValue)
 
   def withAllowParameterTypeConversions(newValue: Boolean): Dialect =
-    privateCopy(allowParameterTypeConversions = newValue)
+    if (newValue == allowParameterTypeConversions) this
+    else privateCopy(allowParameterTypeConversions = newValue)
 
-  def withAllowPureFunctions(newValue: Boolean): Dialect = privateCopy(allowPureFunctions = newValue)
+  def withAllowPureFunctions(newValue: Boolean): Dialect =
+    if (newValue == allowPureFunctions) this else privateCopy(allowPureFunctions = newValue)
 
   def withAllowCaptureChecking(newValue: Boolean): Dialect =
-    privateCopy(allowCaptureChecking = newValue)
+    if (newValue == allowCaptureChecking) this else privateCopy(allowCaptureChecking = newValue)
 
-  def withAllowNamedTuples(newValue: Boolean): Dialect = privateCopy(allowNamedTuples = newValue)
+  def withAllowNamedTuples(newValue: Boolean): Dialect =
+    if (newValue == allowNamedTuples) this else privateCopy(allowNamedTuples = newValue)
 
   def withAllowImprovedTypeClassesSyntax(newValue: Boolean): Dialect =
-    privateCopy(allowImprovedTypeClassesSyntax = newValue)
+    if (newValue == allowImprovedTypeClassesSyntax) this
+    else privateCopy(allowImprovedTypeClassesSyntax = newValue)
 
   def withTreatUnicodeEscapesAsOrdinary(newValue: Boolean): Dialect =
-    privateCopy(treatUnicodeEscapesAsOrdinary = newValue)
+    if (newValue == treatUnicodeEscapesAsOrdinary) this
+    else privateCopy(treatUnicodeEscapesAsOrdinary = newValue)
 
   def withAllowDedentedStringLiterals(newValue: Boolean): Dialect =
-    privateCopy(allowDedentedStringLiterals = newValue)
+    if (newValue == allowDedentedStringLiterals) this
+    else privateCopy(allowDedentedStringLiterals = newValue)
 
   // NOTE(olafur): add the next `withX()` method above this comment. Please try
   // to use consistent formatting, use `newValue` as the parameter name and wrap
@@ -445,7 +519,7 @@ final class Dialect private[meta] (
       unquoteType: UnquoteType = UnquoteType.None,
   ): Dialect = {
     val notForUnquote = unquoteType eq UnquoteType.None
-    val that = new Dialect(
+    new Dialect(
       allowAtForExtractorVarargs = allowAtForExtractorVarargs,
       allowColonForExtractorVarargs = allowColonForExtractorVarargs,
       allowEmptyInfixArgs = allowEmptyInfixArgs,
@@ -513,8 +587,6 @@ final class Dialect private[meta] (
       unquoteType = unquoteType,
       unquoteParentDialect = if (notForUnquote) null else this,
     )
-    val equivalent = notForUnquote && isEquivalentToInternal(that)
-    if (equivalent) this else that
   }
 
   // NOTE(olafur): Do not edit below here, these methods can remain unchanged.
