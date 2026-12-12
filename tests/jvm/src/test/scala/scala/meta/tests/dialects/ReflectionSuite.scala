@@ -21,4 +21,26 @@ class ReflectionSuite extends FunSuite {
     assertEquals(mismatch, Set.empty[(String, Dialect)])
   }
 
+  test("Dialect setters: the value a dialect has") {
+    val unimplemented =
+      Set("withAllowMultilinePrograms", "withAllowPatUnquotes", "withAllowTermUnquotes")
+    val withoutGetter = Set("withAllowTypeParamUnderscore")
+    val setters = classOf[Dialect].getMethods.filter(m =>
+      m.getName.startsWith("with") && !unimplemented(m.getName) && !withoutGetter(m.getName) &&
+        m.getParameterTypes.sameElements(Array[Class[?]](java.lang.Boolean.TYPE)),
+    )
+    def getterName(setter: String) = {
+      val name = setter.stripPrefix("with")
+      name.take(1).toLowerCase + name.drop(1)
+    }
+    val copied = for {
+      (name, dialect) <- Dialect.standards.toList
+      setter <- setters
+      getter = classOf[Dialect].getMethod(getterName(setter.getName))
+      if setter.invoke(dialect, getter.invoke(dialect)) ne dialect
+    } yield s"$name.${setter.getName}"
+    assertNotEquals(setters.toList, Nil)
+    assertEquals(copied, Nil)
+  }
+
 }
