@@ -25,7 +25,7 @@ import scala.language.implicitConversions
 import scala.reflect.{ClassTag, classTag}
 import scala.util.{Success, Try}
 
-final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
+final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect: Dialect)(implicit
     options: ParserOptions,
 ) {
   parser =>
@@ -398,7 +398,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens)(implicit
     case _ => currIndex
   }
 
-  private val originSource = new Origin.ParsedSource(input)
+  // the caller's dialect; a client compares it with its own to reuse the text and the tokens
+  private val originSource = new Origin.ParsedSource(input)(originDialect)
 
   private def asOrigin(beg: Int, end: Int): Origin = Origin.Parsed(originSource, beg, end)
   private def asOrigin(idx: Int): Origin = asOrigin(idx, idx + 1)
@@ -5281,7 +5282,7 @@ object ScalametaParser {
       implicit
       dialect: Dialect,
       options: ParserOptions,
-  ): T = new ScalametaParser(ScannerTokens(input, treeType)).parseRule(rule)
+  ): T = new ScalametaParser(ScannerTokens(input, treeType), dialect).parseRule(rule)
 
   implicit def intToIndexPos(index: Int): Pos = new IndexPos(index)
   implicit def treeToTreePos(tree: Tree): Pos = new TreePos(tree)

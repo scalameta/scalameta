@@ -12,11 +12,15 @@ import scala.annotation.tailrec
 
 import org.portablescala.reflect.annotation.EnableReflectiveInstantiation
 
-class ScalametaTokenizer(input: Input, dialect: Dialect)(implicit options: TokenizerOptions) {
+class ScalametaTokenizer(input: Input, initialDialect: Dialect)(implicit
+    options: TokenizerOptions,
+) {
+
   import LegacyToken.*
 
-  private val scanner = new LegacyScanner(input, dialect)
+  private val scanner = new LegacyScanner(input, initialDialect)
   private val chars = scanner.chars
+  private val dialect: Dialect = initialDialect
 
   def tokenize(): Tokens = {
     scanner.initialize(bof = true)
@@ -24,7 +28,7 @@ class ScalametaTokenizer(input: Input, dialect: Dialect)(implicit options: Token
     // Presize to avoid repeated ArrayList growth/copy: observed ~2.9 chars/token,
     // so chars.length / 2 safely exceeds the token count without gross over-alloc.
     implicit val tokens = new ju.ArrayList[Token](chars.length / 2)
-    val whitespaceTokenizer: WhitespaceTokenizer = WhitespaceTokenizer(input, dialect)
+    val whitespaceTokenizer: WhitespaceTokenizer = WhitespaceTokenizer(tokens)
 
     @inline
     def pushToken(token: Token): Unit = tokens.add(token)
