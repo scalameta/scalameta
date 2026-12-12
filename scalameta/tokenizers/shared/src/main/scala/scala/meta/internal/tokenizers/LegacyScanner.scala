@@ -26,7 +26,7 @@ private[meta] final class LegacyScanner(input: Input, initialDialect: Dialect) {
   import curr.*
   import reader.*
 
-  private val dialect: Dialect = initialDialect
+  private[tokenizers] var dialect: Dialect = initialDialect
 
   private[tokenizers] var openComments = -1
 

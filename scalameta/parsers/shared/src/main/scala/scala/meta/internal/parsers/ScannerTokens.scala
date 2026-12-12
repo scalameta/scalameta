@@ -1713,7 +1713,10 @@ private[meta] object ScannerTokens {
   def apply(input: Input, treeType: Class[? <: Tree])(implicit
       dialect: Dialect,
       tokenize: Tokenize,
-  ): ScannerTokens = new ScannerTokens(input, tokenize(input, dialect).get, treeType)
+  ): ScannerTokens = {
+    val tokens = tokenize(input, dialect).get
+    new ScannerTokens(input, tokens, treeType)(tokens.finalDialect(dialect))
+  }
 
   case class OutdentInfo(outdent: SepRegionIndented, regions: List[SepRegion], done: Boolean = false)
 
