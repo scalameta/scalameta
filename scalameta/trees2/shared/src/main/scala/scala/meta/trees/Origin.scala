@@ -171,4 +171,15 @@ object Origin {
     case _ => origin.dialectOrNull
   }
 
+  /**
+   * Returns the tokens of the parsed tree that `origin` comes from, directly or through a copy;
+   * `null` if `origin` does not come from a parse.
+   */
+  @tailrec
+  private[meta] def parsedTokensOrNull(origin: Origin): Tokens = origin match {
+    case o: ParsedPartial => o.tokens
+    case o: PartialProxy => parsedTokensOrNull(o.origin)
+    case _ => null
+  }
+
 }

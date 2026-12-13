@@ -13,7 +13,9 @@ private[tokenizers] final class DialectFeatureReader {
 
   import DialectFeatureReader.*
 
-  private var state = Idle
+  private val directives = new DirectiveReader
+  private var state = Preamble
+  private var callerDialect: Dialect = null // the dialect before the first directive that counts
   private var braces = false
   private val names = new mutable.ArrayBuffer[String] // of the importer, but not a renamed selector
   private var refLength = 0 // the number of names before the last dot
@@ -23,7 +25,16 @@ private[tokenizers] final class DialectFeatureReader {
     if (state == Idle) {
       if (token.isInstanceOf[Token.KwImport]) state = Name
       dialect
-    } else token match {
+    } else if (state == Preamble)
+      if (!directives.readPreamble(token)) {
+        state = Idle
+        next(token, dialect)
+      } else if (token.isInstanceOf[Token.Comment]) {
+        // a later `-source` replaces the version of `using scala`, so widen the caller's dialect
+        if (callerDialect eq null) callerDialect = dialect
+        directives.featureNames.foldLeft(callerDialect)(DialectFeatures.enable)
+      } else dialect
+    else token match {
       case _: Token.Comment => dialect
       case _ if state == Rename =>
         state = AfterName
@@ -99,5 +110,6 @@ private object DialectFeatureReader {
   final val Name = 1 // a name may follow
   final val AfterName = 2
   final val Rename = 3 // the next token is the new name of a selector
+  final val Preamble = 4 // before the first code token
 
 }
