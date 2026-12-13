@@ -9,7 +9,7 @@ import java.io.{InputStream, OutputStream}
 
 object Implicits {
 
-  import SymbolInformation.{Kind as k, Property as p}
+  import SymbolInformation.{Flag as f, Kind as k, Property as p}
 
   implicit class XtensionPositionToRange(private val pos: Position) extends AnyVal {
 
@@ -135,11 +135,11 @@ object Implicits {
     def isInfix: Boolean = hasProperty(p.INFIX)
     def isOpaque: Boolean = hasProperty(p.OPAQUE)
     def isSynthetic: Boolean = hasProperty(p.SYNTHETIC)
-    def isExtension: Boolean = hasProperty(p.EXTENSION)
-    def isNative: Boolean = hasProperty(p.NATIVE)
-    def isSynchronized: Boolean = hasProperty(p.SYNCHRONIZED)
-    def isTransient: Boolean = hasProperty(p.TRANSIENT)
-    def isVolatile: Boolean = hasProperty(p.VOLATILE)
+    def isExtension: Boolean = hasFlag(f.EXTENSION)
+    def isNative: Boolean = hasFlag(f.NATIVE)
+    def isSynchronized: Boolean = hasFlag(f.SYNCHRONIZED)
+    def isTransient: Boolean = hasFlag(f.TRANSIENT)
+    def isVolatile: Boolean = hasFlag(f.VOLATILE)
 
     def isPrivate: Boolean = info.access.isInstanceOf[PrivateAccess]
     def isPrivateThis: Boolean = info.access.isInstanceOf[PrivateThisAccess]
@@ -167,6 +167,8 @@ object Implicits {
     def hasProperty(prop: p): Boolean = hasAnyProperties(prop.value)
     @inline
     def getProperties(bitmask: Int): Int = info.properties & bitmask
+    @inline
+    def hasFlag(flag: f): Boolean = (info.flags & 1L << flag.value) != 0
 
   }
 

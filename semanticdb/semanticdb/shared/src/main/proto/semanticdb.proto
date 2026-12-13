@@ -326,13 +326,17 @@ message SymbolInformation {
     OPAQUE = 0x200000;
     OVERRIDE = 0x400000;
     SYNTHETIC = 0x800000;
-    EXTENSION = 0x1000000;
-    NATIVE = 0x2000000;
-    SYNCHRONIZED = 0x4000000;
-    TRANSIENT = 0x8000000;
-    VOLATILE = 0x10000000;
 
     // Intentionally no Protobuf-specific properties for now.
+  }
+  // each value is the position of a bit of `flags`
+  enum Flag {
+    EXTENSION = 0;
+    NATIVE = 1;
+    SYNCHRONIZED = 2;
+    TRANSIENT = 3;
+    VOLATILE = 4;
+    LOCAL_SYMBOL = 5;
   }
   reserved 2, 6, 7, 8, 9, 10, 11, 12, 14, 15;
   string symbol = 1;
@@ -345,6 +349,7 @@ message SymbolInformation {
   Access access = 18;
   repeated string overridden_symbols = 19;
   Documentation documentation = 20;
+  uint64 flags = 21;
 }
 
 message Documentation {
@@ -379,6 +384,7 @@ message Access {
     ProtectedThisAccess protected_this_access = 5;
     ProtectedWithinAccess protected_within_access = 6;
     PublicAccess public_access = 7;
+    LocalAccess local_access = 8;
   }
 }
 
@@ -403,6 +409,9 @@ message ProtectedWithinAccess {
 }
 
 message PublicAccess {
+}
+
+message LocalAccess {
 }
 
 message SymbolOccurrence {

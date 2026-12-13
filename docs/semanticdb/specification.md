@@ -683,6 +683,7 @@ message SymbolInformation {
   Access access = 18;
   repeated string overridden_symbols = 19;
   Documentation documentation = 20;
+  uint64 flags = 21;
 }
 ```
 
@@ -918,32 +919,57 @@ languages map onto these properties.
     e.g. members generated for <code>case</code> classes and <code>AnyVal</code>
     classes?</td>
   </tr>
+</table>
+
+`flags`. Bitmask of metadata besides `properties`. Each value of the `Flag`
+enumeration is the position of its bit: a definition has the flag `P` if
+`(flags & (1L << P)) != 0`. Like `properties`, it is explained per language
+below.
+
+<table>
   <tr>
-    <td><code>0x1000000</code></td>
+    <td width="100px"><b>Position</b></td>
+    <td><b>Name</b></td>
+    <td><b>Explanation</b></td>
+  </tr>
+  <tr>
+    <td><code>0</code></td>
     <td><code>EXTENSION</code></td>
     <td>Is an extension method?</td>
   </tr>
   <tr>
-    <td><code>0x2000000</code></td>
+    <td><code>1</code></td>
     <td><code>NATIVE</code></td>
     <td>Has a Java <code>native</code> modifier?</td>
   </tr>
   <tr>
-    <td><code>0x4000000</code></td>
+    <td><code>2</code></td>
     <td><code>SYNCHRONIZED</code></td>
     <td>Has a Java <code>synchronized</code> modifier?</td>
   </tr>
   <tr>
-    <td><code>0x8000000</code></td>
+    <td><code>3</code></td>
     <td><code>TRANSIENT</code></td>
     <td>Has a Java <code>transient</code> modifier?</td>
   </tr>
   <tr>
-    <td><code>0x10000000</code></td>
+    <td><code>4</code></td>
     <td><code>VOLATILE</code></td>
     <td>Has a Java <code>volatile</code> modifier?</td>
   </tr>
+  <tr>
+    <td><code>5</code></td>
+    <td><code>LOCAL_SYMBOL</code></td>
+    <td>Does the symbol identify the definition only within its document? It
+    does not say that the definition is local. See
+    <a href="#symbol">Symbol</a>.</td>
+  </tr>
 </table>
+
+The property tables of each language list the flags among a definition's
+supported properties, except `LOCAL_SYMBOL`, which depends on the symbol, not on
+the sort of definition. Where a list says that a symbol supports no property, or
+no other property, it means no property and no flag besides `LOCAL_SYMBOL`.
 
 `display_name`. Display name of the definition, i.e. how this definition should
 be presented to humans, e.g. in code browsers or integrated development
@@ -1021,6 +1047,7 @@ message Access {
     ProtectedThisAccess protected_this_access = 5;
     ProtectedWithinAccess protected_within_access = 6;
     PublicAccess public_access = 7;
+    LocalAccess local_access = 8;
   }
 }
 
@@ -1045,6 +1072,9 @@ message ProtectedWithinAccess {
 }
 
 message PublicAccess {
+}
+
+message LocalAccess {
 }
 ```
 
@@ -1628,6 +1658,7 @@ message SymbolInformation {
   repeated AnnotationTree annotations = 13;
   Access access = 18;
   Documentation documentation = 20;
+  uint64 flags = 21;
 }
 ```
 
@@ -1650,6 +1681,10 @@ message SymbolInformation {
   </tr>
   <tr>
     <td><code>properties</code></td>
+    <td>Explained below on per-definition basis.</td>
+  </tr>
+  <tr>
+    <td><code>flags</code></td>
     <td>Explained below on per-definition basis.</td>
   </tr>
   <tr>
@@ -2734,6 +2769,7 @@ message Access {
     ProtectedThisAccess protectedThisAccess = 5;
     ProtectedWithinAccess protectedWithinAccess = 6;
     PublicAccess publicAccess = 7;
+    LocalAccess localAccess = 8;
   }
 }
 
@@ -2758,6 +2794,9 @@ message ProtectedWithinAccess {
 }
 
 message PublicAccess {
+}
+
+message LocalAccess {
 }
 ```
 
@@ -4105,6 +4144,7 @@ message SymbolInformation {
   repeated AnnotationTree annotations = 13;
   Access access = 18;
   Documentation documentation = 20;
+  uint64 flags = 21;
 }
 ```
 
@@ -4126,6 +4166,10 @@ message SymbolInformation {
   </tr>
   <tr>
     <td><code>properties</code></td>
+    <td>Explained below on per-definition basis.</td>
+  </tr>
+  <tr>
+    <td><code>flags</code></td>
     <td>Explained below on per-definition basis.</td>
   </tr>
   <tr>
@@ -4489,8 +4533,8 @@ Notes:
   - `STATIC`: set for `static` methods.
   - `ABSTRACT`: set for `abstract` methods.
   - `DEFAULT`: set for `default` methods.
-  - `NATIVE`: set for `native` methods.
-  - `SYNCHRONIZED`: set for `synchronized` methods.
+  - `NATIVE` (flag): set for `native` methods.
+  - `SYNCHRONIZED` (flag): set for `synchronized` methods.
 - Display name for method symbols is equal to the name of the binding introduced
   by the definition.
 - Method declarations support [all Java access modifiers](#java-access), however
@@ -4532,8 +4576,8 @@ Notes:
 - Supported properties for field symbols are:
   - `FINAL`: set for `final` fields and interface fields.
   - `STATIC`: set for `static` fields and interface fields.
-  - `TRANSIENT`: set for `transient` fields.
-  - `VOLATILE`: set for `volatile` fields.
+  - `TRANSIENT` (flag): set for `transient` fields.
+  - `VOLATILE` (flag): set for `volatile` fields.
 - Display name for field symbols is equal to the name of the binding introduced
   by the definition.
 - Field declarations support [all Java access modifiers](#java-access). However,
@@ -4699,6 +4743,7 @@ message Access {
     ProtectedThisAccess protectedThisAccess = 5;
     ProtectedWithinAccess protectedWithinAccess = 6;
     PublicAccess publicAccess = 7;
+    LocalAccess localAccess = 8;
   }
 }
 
@@ -4723,6 +4768,9 @@ message ProtectedWithinAccess {
 }
 
 message PublicAccess {
+}
+
+message LocalAccess {
 }
 ```
 

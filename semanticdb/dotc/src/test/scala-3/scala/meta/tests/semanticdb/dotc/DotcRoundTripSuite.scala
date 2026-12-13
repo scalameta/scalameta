@@ -39,6 +39,11 @@ class DotcRoundTripSuite extends munit.FunSuite {
   check("int64: -1")(d.LongConstant(-1L), s.LongConstant(-1L))
   check("int64: MaxValue")(d.LongConstant(Long.MaxValue), s.LongConstant(Long.MaxValue))
 
+  check("uint64: highest bit")(
+    d.SymbolInformation(flags = Long.MinValue),
+    s.SymbolInformation(flags = Long.MinValue),
+  )
+
   check("float: 0")(d.FloatConstant(0f), s.FloatConstant(0f))
   check("float: 1.5")(d.FloatConstant(1.5f), s.FloatConstant(1.5f))
   check("double: 0")(d.DoubleConstant(0d), s.DoubleConstant(0d))

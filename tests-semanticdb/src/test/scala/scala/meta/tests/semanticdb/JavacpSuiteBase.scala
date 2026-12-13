@@ -25,11 +25,12 @@ abstract class JavacpSuiteBase extends FunSuite {
     assert(info.isSynthetic == expected, info.toProtoString)
   }
 
-  def checkProperties(name: String, symbol: String, expected: List[SymbolInformation.Property])(
-      implicit loc: munit.Location,
+  def checkProperties(name: String, symbol: String, expected: List[scalapb.GeneratedEnum])(implicit
+      loc: munit.Location,
   ): Unit = test(name) {
     val info = infos(symbol)
-    val obtained = SymbolInformation.Property.values.filter(p => (info.properties & p.value) != 0)
+    val obtained = SymbolInformation.Property.values.filter(info.hasProperty) ++
+      SymbolInformation.Flag.values.filter(info.hasFlag)
     assertEquals(obtained.toList, expected, info.toProtoString)
   }
 

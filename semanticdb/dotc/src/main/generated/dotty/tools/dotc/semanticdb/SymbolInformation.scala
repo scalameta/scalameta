@@ -18,7 +18,8 @@ final case class SymbolInformation(
     annotations: _root_.scala.Seq[dotty.tools.dotc.semanticdb.AnnotationTree] = _root_.scala.Seq.empty,
     access: dotty.tools.dotc.semanticdb.Access = dotty.tools.dotc.semanticdb.SymbolInformation._typemapper_access.toCustom(dotty.tools.dotc.semanticdb.AccessMessage.defaultInstance),
     overriddenSymbols: _root_.scala.Seq[_root_.scala.Predef.String] = _root_.scala.Seq.empty,
-    documentation: _root_.scala.Option[dotty.tools.dotc.semanticdb.Documentation] = _root_.scala.None
+    documentation: _root_.scala.Option[dotty.tools.dotc.semanticdb.Documentation] = _root_.scala.None,
+    flags: _root_.scala.Long = 0L
     ) extends SemanticdbGeneratedMessage derives CanEqual {
     @transient @sharable
     private var __serializedSizeMemoized: _root_.scala.Int = 0
@@ -84,6 +85,13 @@ final case class SymbolInformation(
       if (documentation.isDefined) {
         val __value = documentation.get
         __size += 2 + SemanticdbOutputStream.computeUInt32SizeNoTag(__value.serializedSize) + __value.serializedSize
+      };
+      
+      {
+        val __value = flags
+        if (__value != 0L) {
+          __size += SemanticdbOutputStream.computeUInt64Size(21, __value)
+        }
       };
       __size
     }
@@ -159,6 +167,12 @@ final case class SymbolInformation(
         _output__.writeUInt32NoTag(__m.serializedSize)
         __m.writeTo(_output__)
       };
+      {
+        val __v = flags
+        if (__v != 0L) {
+          _output__.writeUInt64(21, __v)
+        }
+      };
     }
     def withSymbol(__v: _root_.scala.Predef.String): SymbolInformation = copy(symbol = __v)
     def withLanguage(__v: dotty.tools.dotc.semanticdb.Language): SymbolInformation = copy(language = __v)
@@ -178,6 +192,7 @@ final case class SymbolInformation(
     def getDocumentation: dotty.tools.dotc.semanticdb.Documentation = documentation.getOrElse(dotty.tools.dotc.semanticdb.Documentation.defaultInstance)
     def clearDocumentation: SymbolInformation = copy(documentation = _root_.scala.None)
     def withDocumentation(__v: dotty.tools.dotc.semanticdb.Documentation): SymbolInformation = copy(documentation = Option(__v))
+    def withFlags(__v: _root_.scala.Long): SymbolInformation = copy(flags = __v)
     def companion: dotty.tools.dotc.semanticdb.SymbolInformation.type = dotty.tools.dotc.semanticdb.SymbolInformation
     // @@protoc_insertion_point(GeneratedMessage[scala.meta.internal.semanticdb.SymbolInformation])
 }
@@ -195,6 +210,7 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
     var __access: _root_.scala.Option[dotty.tools.dotc.semanticdb.AccessMessage] = _root_.scala.None
     val __overriddenSymbols: _root_.scala.collection.immutable.VectorBuilder[_root_.scala.Predef.String] = new _root_.scala.collection.immutable.VectorBuilder[_root_.scala.Predef.String]
     var __documentation: _root_.scala.Option[dotty.tools.dotc.semanticdb.Documentation] = _root_.scala.None
+    var __flags: _root_.scala.Long = 0L
     var _done__ = false
     while (!_done__) {
       val _tag__ = _input__.readTag()
@@ -220,6 +236,8 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
           __overriddenSymbols += _input__.readStringRequireUtf8()
         case 162 =>
           __documentation = _root_.scala.Option(__documentation.fold(LiteParser.readMessage[dotty.tools.dotc.semanticdb.Documentation](_input__))(LiteParser.readMessage(_input__, _)))
+        case 168 =>
+          __flags = _input__.readUInt64()
         case tag => _input__.skipField(tag)
       }
     }
@@ -233,7 +251,8 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
         annotations = __annotations.result(),
         access = dotty.tools.dotc.semanticdb.SymbolInformation._typemapper_access.toCustom(__access.getOrElse(dotty.tools.dotc.semanticdb.AccessMessage.defaultInstance)),
         overriddenSymbols = __overriddenSymbols.result(),
-        documentation = __documentation
+        documentation = __documentation,
+        flags = __flags
     )
   }
   lazy val defaultInstance = dotty.tools.dotc.semanticdb.SymbolInformation(
@@ -246,7 +265,8 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
     annotations = _root_.scala.Seq.empty,
     access = dotty.tools.dotc.semanticdb.SymbolInformation._typemapper_access.toCustom(dotty.tools.dotc.semanticdb.AccessMessage.defaultInstance),
     overriddenSymbols = _root_.scala.Seq.empty,
-    documentation = _root_.scala.None
+    documentation = _root_.scala.None,
+    flags = 0L
   )
   sealed abstract class Kind(val value: _root_.scala.Int) extends SemanticdbGeneratedEnum derives CanEqual {
     type EnumType = dotty.tools.dotc.semanticdb.SymbolInformation.Kind
@@ -504,11 +524,6 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
     def isOpaque: _root_.scala.Boolean = false
     def isOverride: _root_.scala.Boolean = false
     def isSynthetic: _root_.scala.Boolean = false
-    def isExtension: _root_.scala.Boolean = false
-    def isNative: _root_.scala.Boolean = false
-    def isSynchronized: _root_.scala.Boolean = false
-    def isTransient: _root_.scala.Boolean = false
-    def isVolatile: _root_.scala.Boolean = false
     def companion: SemanticdbGeneratedEnumCompanion[Property] = dotty.tools.dotc.semanticdb.SymbolInformation.Property
     final def asRecognized: _root_.scala.Option[dotty.tools.dotc.semanticdb.SymbolInformation.Property.Recognized] = if (isUnrecognized) _root_.scala.None else _root_.scala.Some(this.asInstanceOf[dotty.tools.dotc.semanticdb.SymbolInformation.Property.Recognized])
   }
@@ -679,43 +694,8 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
     }
     
     @SerialVersionUID(0L)
-    case object EXTENSION extends Property(16777216) with Property.Recognized {
-      val index = 23
-      val name = "EXTENSION"
-      override def isExtension: _root_.scala.Boolean = true
-    }
-    
-    @SerialVersionUID(0L)
-    case object NATIVE extends Property(33554432) with Property.Recognized {
-      val index = 24
-      val name = "NATIVE"
-      override def isNative: _root_.scala.Boolean = true
-    }
-    
-    @SerialVersionUID(0L)
-    case object SYNCHRONIZED extends Property(67108864) with Property.Recognized {
-      val index = 25
-      val name = "SYNCHRONIZED"
-      override def isSynchronized: _root_.scala.Boolean = true
-    }
-    
-    @SerialVersionUID(0L)
-    case object TRANSIENT extends Property(134217728) with Property.Recognized {
-      val index = 26
-      val name = "TRANSIENT"
-      override def isTransient: _root_.scala.Boolean = true
-    }
-    
-    @SerialVersionUID(0L)
-    case object VOLATILE extends Property(268435456) with Property.Recognized {
-      val index = 27
-      val name = "VOLATILE"
-      override def isVolatile: _root_.scala.Boolean = true
-    }
-    
-    @SerialVersionUID(0L)
     final case class Unrecognized(unrecognizedValue: _root_.scala.Int) extends Property(unrecognizedValue) with SemanticdbUnrecognizedEnum
-    lazy val values: scala.collection.immutable.Seq[ValueType] = scala.collection.immutable.Seq(UNKNOWN_PROPERTY, ABSTRACT, FINAL, SEALED, IMPLICIT, LAZY, CASE, COVARIANT, CONTRAVARIANT, VAL, VAR, STATIC, PRIMARY, ENUM, DEFAULT, GIVEN, INLINE, OPEN, TRANSPARENT, INFIX, OPAQUE, OVERRIDE, SYNTHETIC, EXTENSION, NATIVE, SYNCHRONIZED, TRANSIENT, VOLATILE)
+    lazy val values: scala.collection.immutable.Seq[ValueType] = scala.collection.immutable.Seq(UNKNOWN_PROPERTY, ABSTRACT, FINAL, SEALED, IMPLICIT, LAZY, CASE, COVARIANT, CONTRAVARIANT, VAL, VAR, STATIC, PRIMARY, ENUM, DEFAULT, GIVEN, INLINE, OPEN, TRANSPARENT, INFIX, OPAQUE, OVERRIDE, SYNTHETIC)
     def fromValue(__value: _root_.scala.Int): Property = __value match {
       case 0 => UNKNOWN_PROPERTY
       case 4 => ABSTRACT
@@ -740,11 +720,80 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
       case 2097152 => OPAQUE
       case 4194304 => OVERRIDE
       case 8388608 => SYNTHETIC
-      case 16777216 => EXTENSION
-      case 33554432 => NATIVE
-      case 67108864 => SYNCHRONIZED
-      case 134217728 => TRANSIENT
-      case 268435456 => VOLATILE
+      case __other => Unrecognized(__other)
+    }
+  }
+  /** each value is the position of a bit of `flags`
+    */
+  sealed abstract class Flag(val value: _root_.scala.Int) extends SemanticdbGeneratedEnum derives CanEqual {
+    type EnumType = dotty.tools.dotc.semanticdb.SymbolInformation.Flag
+    type RecognizedType = dotty.tools.dotc.semanticdb.SymbolInformation.Flag.Recognized
+    def isExtension: _root_.scala.Boolean = false
+    def isNative: _root_.scala.Boolean = false
+    def isSynchronized: _root_.scala.Boolean = false
+    def isTransient: _root_.scala.Boolean = false
+    def isVolatile: _root_.scala.Boolean = false
+    def isLocalSymbol: _root_.scala.Boolean = false
+    def companion: SemanticdbGeneratedEnumCompanion[Flag] = dotty.tools.dotc.semanticdb.SymbolInformation.Flag
+    final def asRecognized: _root_.scala.Option[dotty.tools.dotc.semanticdb.SymbolInformation.Flag.Recognized] = if (isUnrecognized) _root_.scala.None else _root_.scala.Some(this.asInstanceOf[dotty.tools.dotc.semanticdb.SymbolInformation.Flag.Recognized])
+  }
+  
+  object Flag extends SemanticdbGeneratedEnumCompanion[Flag] {
+    sealed trait Recognized extends Flag
+    implicit def enumCompanion: SemanticdbGeneratedEnumCompanion[Flag] = this
+    
+    @SerialVersionUID(0L)
+    case object EXTENSION extends Flag(0) with Flag.Recognized {
+      val index = 0
+      val name = "EXTENSION"
+      override def isExtension: _root_.scala.Boolean = true
+    }
+    
+    @SerialVersionUID(0L)
+    case object NATIVE extends Flag(1) with Flag.Recognized {
+      val index = 1
+      val name = "NATIVE"
+      override def isNative: _root_.scala.Boolean = true
+    }
+    
+    @SerialVersionUID(0L)
+    case object SYNCHRONIZED extends Flag(2) with Flag.Recognized {
+      val index = 2
+      val name = "SYNCHRONIZED"
+      override def isSynchronized: _root_.scala.Boolean = true
+    }
+    
+    @SerialVersionUID(0L)
+    case object TRANSIENT extends Flag(3) with Flag.Recognized {
+      val index = 3
+      val name = "TRANSIENT"
+      override def isTransient: _root_.scala.Boolean = true
+    }
+    
+    @SerialVersionUID(0L)
+    case object VOLATILE extends Flag(4) with Flag.Recognized {
+      val index = 4
+      val name = "VOLATILE"
+      override def isVolatile: _root_.scala.Boolean = true
+    }
+    
+    @SerialVersionUID(0L)
+    case object LOCAL_SYMBOL extends Flag(5) with Flag.Recognized {
+      val index = 5
+      val name = "LOCAL_SYMBOL"
+      override def isLocalSymbol: _root_.scala.Boolean = true
+    }
+    
+    @SerialVersionUID(0L)
+    final case class Unrecognized(unrecognizedValue: _root_.scala.Int) extends Flag(unrecognizedValue) with SemanticdbUnrecognizedEnum
+    lazy val values: scala.collection.immutable.Seq[ValueType] = scala.collection.immutable.Seq(EXTENSION, NATIVE, SYNCHRONIZED, TRANSIENT, VOLATILE, LOCAL_SYMBOL)
+    def fromValue(__value: _root_.scala.Int): Flag = __value match {
+      case 0 => EXTENSION
+      case 1 => NATIVE
+      case 2 => SYNCHRONIZED
+      case 3 => TRANSIENT
+      case 4 => VOLATILE
+      case 5 => LOCAL_SYMBOL
       case __other => Unrecognized(__other)
     }
   }
@@ -758,6 +807,7 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
   final val ACCESS_FIELD_NUMBER = 18
   final val OVERRIDDEN_SYMBOLS_FIELD_NUMBER = 19
   final val DOCUMENTATION_FIELD_NUMBER = 20
+  final val FLAGS_FIELD_NUMBER = 21
   @transient @sharable
   private[semanticdb] val _typemapper_signature: SemanticdbTypeMapper[dotty.tools.dotc.semanticdb.SignatureMessage, dotty.tools.dotc.semanticdb.Signature] = implicitly[SemanticdbTypeMapper[dotty.tools.dotc.semanticdb.SignatureMessage, dotty.tools.dotc.semanticdb.Signature]]
   @transient @sharable
@@ -772,7 +822,8 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
     annotations: _root_.scala.Seq[dotty.tools.dotc.semanticdb.AnnotationTree],
     access: dotty.tools.dotc.semanticdb.Access,
     overriddenSymbols: _root_.scala.Seq[_root_.scala.Predef.String],
-    documentation: _root_.scala.Option[dotty.tools.dotc.semanticdb.Documentation]
+    documentation: _root_.scala.Option[dotty.tools.dotc.semanticdb.Documentation],
+    flags: _root_.scala.Long
   ): _root_.dotty.tools.dotc.semanticdb.SymbolInformation = _root_.dotty.tools.dotc.semanticdb.SymbolInformation(
     symbol,
     language,
@@ -783,7 +834,8 @@ object SymbolInformation extends SemanticdbGeneratedMessageCompanion[dotty.tools
     annotations,
     access,
     overriddenSymbols,
-    documentation
+    documentation,
+    flags
   )
   // @@protoc_insertion_point(GeneratedMessageCompanion[scala.meta.internal.semanticdb.SymbolInformation])
 }

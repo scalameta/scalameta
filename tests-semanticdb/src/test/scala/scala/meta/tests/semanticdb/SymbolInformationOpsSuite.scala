@@ -8,15 +8,15 @@ import munit.FunSuite
 class SymbolInformationOpsSuite extends FunSuite {
 
   private def check(
-      prop: SymbolInformation.Property,
-  )(is: SymbolInformation => Boolean)(implicit loc: munit.Location): Unit = test(prop.toString) {
-    assert(is(SymbolInformation(properties = prop.value)))
+      flag: SymbolInformation.Flag,
+  )(is: SymbolInformation => Boolean)(implicit loc: munit.Location): Unit = test(flag.toString) {
+    assert(is(SymbolInformation(flags = 1L << flag.value)))
     assert(!is(SymbolInformation()))
   }
 
-  check(SymbolInformation.Property.NATIVE)(_.isNative)
-  check(SymbolInformation.Property.SYNCHRONIZED)(_.isSynchronized)
-  check(SymbolInformation.Property.TRANSIENT)(_.isTransient)
-  check(SymbolInformation.Property.VOLATILE)(_.isVolatile)
+  check(SymbolInformation.Flag.NATIVE)(_.isNative)
+  check(SymbolInformation.Flag.SYNCHRONIZED)(_.isSynchronized)
+  check(SymbolInformation.Flag.TRANSIENT)(_.isTransient)
+  check(SymbolInformation.Flag.VOLATILE)(_.isVolatile)
 
 }
