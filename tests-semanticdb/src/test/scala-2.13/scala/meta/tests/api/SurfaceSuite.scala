@@ -204,6 +204,7 @@ class SurfaceSuite extends FunSuite {
          |scala.meta.metap.Settings *
          |scala.meta.parsers
          |scala.meta.parsers.Api.XtensionParseInputLike
+         |scala.meta.parsers.LanguageFeatures *
          |scala.meta.parsers.Parse *
          |scala.meta.parsers.ParseException
          |scala.meta.parsers.Parsed
