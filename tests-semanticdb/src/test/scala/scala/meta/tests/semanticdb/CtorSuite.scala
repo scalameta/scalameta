@@ -2365,4 +2365,56 @@ class CtorSuite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  symbols(
+    """|class C10(s: => String, val v: Int, var w: Int, x: Int, private[this] var y: Int) {
+       |  def z = s + x + y
+       |}
+       |""".stripMargin,
+    """|_empty_/C10# => class C10 extends AnyRef { +9 decls }
+       |  AnyRef => scala/AnyRef#
+       |_empty_/C10#`<init>`(). => primary ctor <init>(var s: => String, val v: Int, var w: Int, x: Int, var y: Int)
+       |  s => _empty_/C10#`<init>`().(s)
+       |  String => scala/Predef.String#
+       |  v => _empty_/C10#`<init>`().(v)
+       |  Int => scala/Int#
+       |  w => _empty_/C10#`<init>`().(w)
+       |  x => _empty_/C10#`<init>`().(x)
+       |  y => _empty_/C10#`<init>`().(y)
+       |_empty_/C10#`<init>`().(s) => var param s: => String
+       |  String => scala/Predef.String#
+       |_empty_/C10#`<init>`().(v) => val param v: Int
+       |  Int => scala/Int#
+       |_empty_/C10#`<init>`().(w) => var param w: Int
+       |  Int => scala/Int#
+       |_empty_/C10#`<init>`().(x) => param x: Int
+       |  Int => scala/Int#
+       |_empty_/C10#`<init>`().(y) => var param y: Int
+       |  Int => scala/Int#
+       |_empty_/C10#`w_=`(). => var method w_=(x$1: Int): Unit
+       |  x$1 => _empty_/C10#`w_=`().(x$1)
+       |  Int => scala/Int#
+       |  Unit => scala/Unit#
+       |_empty_/C10#`w_=`().(x$1) => synthetic param x$1: Int
+       |  Int => scala/Int#
+       |_empty_/C10#`y_=`(). => private[this] var method y_=(x$1: Int): Unit
+       |  x$1 => _empty_/C10#`y_=`().(x$1)
+       |  Int => scala/Int#
+       |  Unit => scala/Unit#
+       |_empty_/C10#`y_=`().(x$1) => param x$1: Int
+       |  Int => scala/Int#
+       |_empty_/C10#s. => private[this] val method s: => String
+       |  String => scala/Predef.String#
+       |_empty_/C10#v. => val method v: Int
+       |  Int => scala/Int#
+       |_empty_/C10#w(). => var method w: Int
+       |  Int => scala/Int#
+       |_empty_/C10#x. => private[this] val method x: Int
+       |  Int => scala/Int#
+       |_empty_/C10#y(). => private[this] var method y: Int
+       |  Int => scala/Int#
+       |_empty_/C10#z(). => method z: String
+       |  String => java/lang/String#
+       |""".stripMargin,
+  )
+
 }

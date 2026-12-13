@@ -12020,4 +12020,158 @@ class LocalSymbolsSuite extends FunSuite {
     }
   }
 
+  private val pairA = Map {
+    "Pair.scala" ->
+      """|package a
+         |import scala.language.reflectiveCalls
+         |object Pair {
+         |  def r: { def a: Int; def a_=(x: Int): Unit } = ???
+         |  trait T { def b: Int; def b_=(x: Int): Unit }
+         |  val v = new { def c: Int = 0; def c_=(x: Int): Unit = () }
+         |}
+         |""".stripMargin
+  }
+
+  private val pairB = Map(
+    "UsePair.scala" ->
+      """|package b
+         |import scala.language.reflectiveCalls
+         |object UsePair {
+         |  val r = a.Pair.r
+         |  val ra = a.Pair.r.a
+         |  val v = a.Pair.v
+         |}
+         |""".stripMargin,
+  )
+
+  test("a getter-setter pair of a refinement, in the same file") {
+    assertSymbols(document(compile(pairA), "Pair.scala")) {
+      """|a/Pair. => final object Pair extends AnyRef { +3 decls }
+         |  AnyRef => scala/AnyRef#
+         |a/Pair.T# => trait T extends AnyRef { +2 decls }
+         |  AnyRef => scala/AnyRef#
+         |a/Pair.T#`b_=`(). => abstract method b_=(x: Int): Unit
+         |  x => a/Pair.T#`b_=`().(x)
+         |  Int => scala/Int#
+         |  Unit => scala/Unit#
+         |a/Pair.T#`b_=`().(x) => param x: Int
+         |  Int => scala/Int#
+         |a/Pair.T#b(). => abstract method b: Int
+         |  Int => scala/Int#
+         |a/Pair.r(). => method r: AnyRef { def a: Int; def a_=(x: Int): Unit }
+         |  AnyRef => scala/AnyRef#
+         |  a => local0
+         |  Int => scala/Int#
+         |  a_= => local1
+         |  x => local2
+         |  Unit => scala/Unit#
+         |a/Pair.v. => val method v: AnyRef { def c: Int; def c_=(x: Int): Unit }
+         |  AnyRef => scala/AnyRef#
+         |  c => local4
+         |  Int => scala/Int#
+         |  c_= => local5
+         |  x => local6
+         |  Unit => scala/Unit#
+         |local0 => abstract method a: Int
+         |  Int => scala/Int#
+         |local1 => abstract method a_=(x: Int): Unit
+         |  x => local2
+         |  Int => scala/Int#
+         |  Unit => scala/Unit#
+         |local2 => param x: Int
+         |  Int => scala/Int#
+         |local3 => final class $anon extends AnyRef { +2 decls }
+         |  AnyRef => scala/AnyRef#
+         |local4 => method c: Int
+         |  Int => scala/Int#
+         |local5 => method c_=(x: Int): Unit
+         |  x => local6
+         |  Int => scala/Int#
+         |  Unit => scala/Unit#
+         |local6 => param x: Int
+         |  Int => scala/Int#
+         |""".stripMargin
+    }
+  }
+
+  test("a getter-setter pair of a refinement, in another file of the run") {
+    assertSymbols(inOneRun(pairA, pairB, "UsePair.scala")) {
+      """|b/UsePair. => final object UsePair extends AnyRef { +3 decls }
+         |  AnyRef => scala/AnyRef#
+         |b/UsePair.r. => val method r: AnyRef { def a: Int; def a_=(x: Int): Unit }
+         |  AnyRef => scala/AnyRef#
+         |  a => local0
+         |  Int => scala/Int#
+         |  a_= => local1
+         |  x => local2
+         |  Unit => scala/Unit#
+         |b/UsePair.ra. => val method ra: Int
+         |  Int => scala/Int#
+         |b/UsePair.v. => val method v: AnyRef { def c: Int; def c_=(x: Int): Unit }
+         |  AnyRef => scala/AnyRef#
+         |  c => local3
+         |  Int => scala/Int#
+         |  c_= => local4
+         |  x => local5
+         |  Unit => scala/Unit#
+         |local0 => abstract method a: Int
+         |  Int => scala/Int#
+         |local1 => abstract method a_=(x: Int): Unit
+         |  x => local2
+         |  Int => scala/Int#
+         |  Unit => scala/Unit#
+         |local2 => param x: Int
+         |  Int => scala/Int#
+         |local3 => method c: Int
+         |  Int => scala/Int#
+         |local4 => method c_=(x: Int): Unit
+         |  x => local5
+         |  Int => scala/Int#
+         |  Unit => scala/Unit#
+         |local5 => param x: Int
+         |  Int => scala/Int#
+         |""".stripMargin
+    }
+  }
+
+  test("a getter-setter pair of a refinement, from a classfile") {
+    assertSymbols(fromClassfile(pairA, pairB, "UsePair.scala")) {
+      """|b/UsePair. => final object UsePair extends AnyRef { +3 decls }
+         |  AnyRef => scala/AnyRef#
+         |b/UsePair.r. => val method r: AnyRef { def a: Int; def a_=(x: Int): Unit }
+         |  AnyRef => scala/AnyRef#
+         |  a => local0
+         |  Int => scala/Int#
+         |  a_= => local1
+         |  x => local2
+         |  Unit => scala/Unit#
+         |b/UsePair.ra. => val method ra: Int
+         |  Int => scala/Int#
+         |b/UsePair.v. => val method v: AnyRef { def c: Int; def c_=(x: Int): Unit }
+         |  AnyRef => scala/AnyRef#
+         |  c => local3
+         |  Int => scala/Int#
+         |  c_= => local4
+         |  x => local5
+         |  Unit => scala/Unit#
+         |local0 => abstract method a: Int
+         |  Int => scala/Int#
+         |local1 => abstract method a_=(x: Int): Unit
+         |  x => local2
+         |  Int => scala/Int#
+         |  Unit => scala/Unit#
+         |local2 => param x: Int
+         |  Int => scala/Int#
+         |local3 => method c: Int
+         |  Int => scala/Int#
+         |local4 => method c_=(x: Int): Unit
+         |  x => local5
+         |  Int => scala/Int#
+         |  Unit => scala/Unit#
+         |local5 => param x: Int
+         |  Int => scala/Int#
+         |""".stripMargin
+    }
+  }
+
 }
