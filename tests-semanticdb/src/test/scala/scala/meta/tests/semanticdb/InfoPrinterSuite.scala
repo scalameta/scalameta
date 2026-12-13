@@ -925,9 +925,9 @@ class InfoPrinterSuite extends FunSuite {
       ),
     )(
       """|local17 => unknown <?>
-         |local16 => val local e3: List[<?>]
+         |local16 => val local e3: List[local17]
          |  List => scala/package.List#
-         |   => local17
+         |  local17 => local17
          |""".stripMargin,
     )
   }
@@ -955,9 +955,10 @@ class InfoPrinterSuite extends FunSuite {
       ),
     )(
       """|local6 => unknown <?>
-         |_empty_/A.x. => val method x: AnyRef { unknown <?> }
+         |_empty_/A.x. => val method x: AnyRef { def k: Int }
          |  AnyRef => scala/AnyRef#
-         |   => local6
+         |  k => local6
+         |  Int => scala/Int#
          |""".stripMargin,
     )
   }

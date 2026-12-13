@@ -62,21 +62,21 @@ class LocalAccessSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|_empty_/A. A OBJECT PublicAccess
        |_empty_/A.m(). m METHOD PublicAccess
-       |local0 v LOCAL NoAccess
-       |local1 w LOCAL NoAccess
-       |local2 l LOCAL NoAccess
-       |local3 f METHOD PublicAccess
-       |local4 p PARAMETER NoAccess
-       |local5 C CLASS PublicAccess
-       |local6 c PARAMETER NoAccess
-       |local7 <init> CONSTRUCTOR PublicAccess
-       |local8 g METHOD PublicAccess
-       |local9 self SELF_PARAMETER NoAccess
-       |local10 O OBJECT PublicAccess
-       |local11 T TRAIT PublicAccess
-       |local12 U TYPE PublicAccess
-       |local13 $anon CLASS PublicAccess
-       |local14 h METHOD PublicAccess
+       |local0 v LOCAL LocalAccess LOCAL_SYMBOL
+       |local1 w LOCAL LocalAccess LOCAL_SYMBOL
+       |local2 l LOCAL LocalAccess LOCAL_SYMBOL
+       |local3 f METHOD LocalAccess LOCAL_SYMBOL
+       |local4 p PARAMETER NoAccess LOCAL_SYMBOL
+       |local5 C CLASS LocalAccess LOCAL_SYMBOL
+       |local6 c PARAMETER NoAccess LOCAL_SYMBOL
+       |local7 <init> CONSTRUCTOR PublicAccess LOCAL_SYMBOL
+       |local8 g METHOD PublicAccess LOCAL_SYMBOL
+       |local9 self SELF_PARAMETER NoAccess LOCAL_SYMBOL
+       |local10 O OBJECT LocalAccess LOCAL_SYMBOL
+       |local11 T TRAIT LocalAccess LOCAL_SYMBOL
+       |local12 U TYPE LocalAccess LOCAL_SYMBOL
+       |local13 $anon CLASS LocalAccess LOCAL_SYMBOL
+       |local14 h METHOD PublicAccess LOCAL_SYMBOL
        |""".stripMargin,
   )
 
@@ -90,8 +90,8 @@ class LocalAccessSuite extends SemanticdbSuite {
     """|_empty_/A# A CLASS PublicAccess
        |_empty_/A#`<init>`(). <init> CONSTRUCTOR PublicAccess
        |_empty_/A#a. a METHOD PublicAccess
-       |local0 x LOCAL NoAccess
-       |local1 y METHOD PublicAccess
+       |local0 x LOCAL LocalAccess LOCAL_SYMBOL
+       |local1 y METHOD LocalAccess LOCAL_SYMBOL
        |""".stripMargin,
   )
 
@@ -115,51 +115,51 @@ class LocalAccessSuite extends SemanticdbSuite {
     """|_empty_/A. A OBJECT PublicAccess
        |_empty_/A.m(). m METHOD PublicAccess
        |_empty_/A.m().(xs) xs PARAMETER NoAccess
-       |local0 a LOCAL NoAccess
-       |local1 b LOCAL NoAccess
-       |local2 c LOCAL NoAccess
-       |local3 x$2 LOCAL NoAccess
-       |local4 $anonfun CLASS PublicAccess
-       |local5 applyOrElse METHOD PublicAccess
-       |local6 isDefinedAt METHOD PublicAccess
-       |local7 x1 PARAMETER NoAccess
-       |local8 default PARAMETER NoAccess
-       |local9 B1 TYPE_PARAMETER NoAccess
-       |local10 A1 TYPE_PARAMETER NoAccess
-       |local11 z LOCAL NoAccess
-       |local12 x1 PARAMETER NoAccess
-       |local13 pf LOCAL NoAccess
-       |local14 e LOCAL NoAccess
-       |local15 d LOCAL NoAccess
-       |local16 A TYPE PublicAccess
-       |local17 x LOCAL NoAccess
-       |local18 t TYPE PublicAccess
-       |local19 y LOCAL NoAccess
+       |local0 a LOCAL LocalAccess LOCAL_SYMBOL
+       |local1 b LOCAL LocalAccess LOCAL_SYMBOL
+       |local2 c LOCAL LocalAccess LOCAL_SYMBOL
+       |local3 x$2 LOCAL NoAccess LOCAL_SYMBOL
+       |local4 $anonfun CLASS PublicAccess LOCAL_SYMBOL
+       |local5 applyOrElse METHOD PublicAccess LOCAL_SYMBOL
+       |local6 isDefinedAt METHOD PublicAccess LOCAL_SYMBOL
+       |local7 x1 PARAMETER NoAccess LOCAL_SYMBOL
+       |local8 default PARAMETER NoAccess LOCAL_SYMBOL
+       |local9 B1 TYPE_PARAMETER NoAccess LOCAL_SYMBOL
+       |local10 A1 TYPE_PARAMETER NoAccess LOCAL_SYMBOL
+       |local11 z LOCAL LocalAccess LOCAL_SYMBOL
+       |local12 x1 PARAMETER NoAccess LOCAL_SYMBOL
+       |local13 pf LOCAL LocalAccess LOCAL_SYMBOL
+       |local14 e LOCAL LocalAccess LOCAL_SYMBOL
+       |local15 d LOCAL LocalAccess LOCAL_SYMBOL
+       |local16 A TYPE PublicAccess LOCAL_SYMBOL
+       |local17 x LOCAL LocalAccess LOCAL_SYMBOL
+       |local18 t TYPE LocalAccess LOCAL_SYMBOL
+       |local19 y LOCAL LocalAccess LOCAL_SYMBOL
        |""".stripMargin,
     ScalaVersion.Scala212 ->
       """|_empty_/A. A OBJECT PublicAccess
          |_empty_/A.m(). m METHOD PublicAccess
          |_empty_/A.m().(xs) xs PARAMETER NoAccess
-         |local0 a LOCAL NoAccess
-         |local1 b LOCAL NoAccess
-         |local2 c LOCAL NoAccess
-         |local3 _ LOCAL NoAccess
-         |local4 $anonfun CLASS PublicAccess
-         |local5 applyOrElse METHOD PublicAccess
-         |local6 isDefinedAt METHOD PublicAccess
-         |local7 x1 PARAMETER NoAccess
-         |local8 default PARAMETER NoAccess
-         |local9 B1 TYPE_PARAMETER NoAccess
-         |local10 A1 TYPE_PARAMETER NoAccess
-         |local11 z LOCAL NoAccess
-         |local12 x1 PARAMETER NoAccess
-         |local13 pf LOCAL NoAccess
-         |local14 e LOCAL NoAccess
-         |local15 d LOCAL NoAccess
-         |local16 A TYPE PublicAccess
-         |local17 x LOCAL NoAccess
-         |local18 t TYPE PublicAccess
-         |local19 y LOCAL NoAccess
+         |local0 a LOCAL LocalAccess LOCAL_SYMBOL
+         |local1 b LOCAL LocalAccess LOCAL_SYMBOL
+         |local2 c LOCAL LocalAccess LOCAL_SYMBOL
+         |local3 _ LOCAL NoAccess LOCAL_SYMBOL
+         |local4 $anonfun CLASS PublicAccess LOCAL_SYMBOL
+         |local5 applyOrElse METHOD PublicAccess LOCAL_SYMBOL
+         |local6 isDefinedAt METHOD PublicAccess LOCAL_SYMBOL
+         |local7 x1 PARAMETER NoAccess LOCAL_SYMBOL
+         |local8 default PARAMETER NoAccess LOCAL_SYMBOL
+         |local9 B1 TYPE_PARAMETER NoAccess LOCAL_SYMBOL
+         |local10 A1 TYPE_PARAMETER NoAccess LOCAL_SYMBOL
+         |local11 z LOCAL LocalAccess LOCAL_SYMBOL
+         |local12 x1 PARAMETER NoAccess LOCAL_SYMBOL
+         |local13 pf LOCAL LocalAccess LOCAL_SYMBOL
+         |local14 e LOCAL LocalAccess LOCAL_SYMBOL
+         |local15 d LOCAL LocalAccess LOCAL_SYMBOL
+         |local16 A TYPE PublicAccess LOCAL_SYMBOL
+         |local17 x LOCAL LocalAccess LOCAL_SYMBOL
+         |local18 t TYPE LocalAccess LOCAL_SYMBOL
+         |local19 y LOCAL LocalAccess LOCAL_SYMBOL
          |""".stripMargin,
   )
 
@@ -175,8 +175,8 @@ class LocalAccessSuite extends SemanticdbSuite {
     """|_empty_/A. A OBJECT PublicAccess
        |_empty_/A.m(). m METHOD PublicAccess
        |_empty_/A.m().(t) t PARAMETER NoAccess
-       |local0 p LOCAL NoAccess
-       |local1 q LOCAL NoAccess
+       |local0 p LOCAL LocalAccess LOCAL_SYMBOL
+       |local1 q LOCAL LocalAccess LOCAL_SYMBOL
        |""".stripMargin,
   )
 
@@ -188,15 +188,15 @@ class LocalAccessSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|_empty_/A. A OBJECT PublicAccess
        |_empty_/A.pf. pf METHOD PublicAccess
-       |local0 $anonfun CLASS PublicAccess
-       |local1 applyOrElse METHOD PublicAccess
-       |local2 isDefinedAt METHOD PublicAccess
-       |local3 x1 PARAMETER NoAccess
-       |local4 default PARAMETER NoAccess
-       |local5 B1 TYPE_PARAMETER NoAccess
-       |local6 A1 TYPE_PARAMETER NoAccess
-       |local7 defaultCase$ LOCAL NoAccess
-       |local8 x1 PARAMETER NoAccess
+       |local0 $anonfun CLASS PublicAccess LOCAL_SYMBOL
+       |local1 applyOrElse METHOD PublicAccess LOCAL_SYMBOL
+       |local2 isDefinedAt METHOD PublicAccess LOCAL_SYMBOL
+       |local3 x1 PARAMETER NoAccess LOCAL_SYMBOL
+       |local4 default PARAMETER NoAccess LOCAL_SYMBOL
+       |local5 B1 TYPE_PARAMETER NoAccess LOCAL_SYMBOL
+       |local6 A1 TYPE_PARAMETER NoAccess LOCAL_SYMBOL
+       |local7 defaultCase$ LOCAL LocalAccess LOCAL_SYMBOL
+       |local8 x1 PARAMETER NoAccess LOCAL_SYMBOL
        |""".stripMargin,
   )
 
@@ -214,25 +214,25 @@ class LocalAccessSuite extends SemanticdbSuite {
        |}
        |""".stripMargin,
     """|_empty_/A. A OBJECT PublicAccess
-       |local0 a PARAMETER NoAccess
-       |local1 b LOCAL NoAccess
-       |local2 x$3 PARAMETER NoAccess
-       |local3 x$2 PARAMETER NoAccess
-       |local4 x$1 PARAMETER NoAccess
-       |local5 c LOCAL NoAccess
-       |local6 d LOCAL NoAccess
-       |local7 e LOCAL NoAccess
+       |local0 a PARAMETER LocalAccess LOCAL_SYMBOL
+       |local1 b LOCAL LocalAccess LOCAL_SYMBOL
+       |local2 x$3 PARAMETER NoAccess LOCAL_SYMBOL
+       |local3 x$2 PARAMETER NoAccess LOCAL_SYMBOL
+       |local4 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+       |local5 c LOCAL LocalAccess LOCAL_SYMBOL
+       |local6 d LOCAL LocalAccess LOCAL_SYMBOL
+       |local7 e LOCAL LocalAccess LOCAL_SYMBOL
        |""".stripMargin,
     ScalaVersion.Scala212 ->
       """|_empty_/A. A OBJECT PublicAccess
-         |local0 a PARAMETER NoAccess
-         |local1 b LOCAL NoAccess
-         |local2 x$2 PARAMETER NoAccess
-         |local3 x$1 PARAMETER NoAccess
-         |local4 _ PARAMETER NoAccess
-         |local5 c LOCAL NoAccess
-         |local6 d LOCAL NoAccess
-         |local7 e LOCAL NoAccess
+         |local0 a PARAMETER LocalAccess LOCAL_SYMBOL
+         |local1 b LOCAL LocalAccess LOCAL_SYMBOL
+         |local2 x$2 PARAMETER NoAccess LOCAL_SYMBOL
+         |local3 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+         |local4 _ PARAMETER NoAccess LOCAL_SYMBOL
+         |local5 c LOCAL LocalAccess LOCAL_SYMBOL
+         |local6 d LOCAL LocalAccess LOCAL_SYMBOL
+         |local7 e LOCAL LocalAccess LOCAL_SYMBOL
          |""".stripMargin,
   )
 
@@ -250,82 +250,82 @@ class LocalAccessSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|_empty_/A. A OBJECT PublicAccess
        |_empty_/A.m(). m METHOD PublicAccess
-       |local0 f METHOD PublicAccess
-       |local1 a PARAMETER NoAccess
-       |local2 b PARAMETER NoAccess
-       |local3 K CLASS PublicAccess
-       |local4 k PARAMETER NoAccess
-       |local5 <init> CONSTRUCTOR PublicAccess
-       |local6 copy METHOD PublicAccess
-       |local7 copy$default$1 METHOD PublicAccess
-       |local8 productPrefix METHOD PublicAccess
-       |local9 productArity METHOD PublicAccess
-       |local10 productElement METHOD PublicAccess
-       |local11 productIterator METHOD PublicAccess
-       |local12 canEqual METHOD PublicAccess
-       |local13 productElementName METHOD PublicAccess
-       |local14 hashCode METHOD PublicAccess
-       |local15 toString METHOD PublicAccess
-       |local16 equals METHOD PublicAccess
-       |local17 k PARAMETER NoAccess
-       |local18 x$1 PARAMETER NoAccess
-       |local19 x$1 PARAMETER NoAccess
-       |local20 x$1 PARAMETER NoAccess
-       |local21 x$1 PARAMETER NoAccess
-       |local22 R CLASS PublicAccess
-       |local23 x PARAMETER NoAccess
-       |local24 <init> CONSTRUCTOR PublicAccess
-       |local25 r METHOD PublicAccess
-       |local26 $anon CLASS PublicAccess
-       |local27 run METHOD PublicAccess
-       |local28 run LOCAL NoAccess
-       |local29 apply METHOD PublicAccess
-       |local30 K OBJECT PublicAccess
-       |local31 R METHOD PublicAccess
-       |local32 k PARAMETER NoAccess
-       |local33 toString METHOD PublicAccess
-       |local34 unapply METHOD PublicAccess
-       |local35 x PARAMETER NoAccess
-       |local36 x$0 PARAMETER NoAccess
+       |local0 f METHOD LocalAccess LOCAL_SYMBOL
+       |local1 a PARAMETER NoAccess LOCAL_SYMBOL
+       |local2 b PARAMETER NoAccess LOCAL_SYMBOL
+       |local3 K CLASS LocalAccess LOCAL_SYMBOL
+       |local4 k PARAMETER NoAccess LOCAL_SYMBOL
+       |local5 <init> CONSTRUCTOR PublicAccess LOCAL_SYMBOL
+       |local6 copy METHOD PublicAccess LOCAL_SYMBOL
+       |local7 copy$default$1 METHOD PublicAccess LOCAL_SYMBOL
+       |local8 productPrefix METHOD PublicAccess LOCAL_SYMBOL
+       |local9 productArity METHOD PublicAccess LOCAL_SYMBOL
+       |local10 productElement METHOD PublicAccess LOCAL_SYMBOL
+       |local11 productIterator METHOD PublicAccess LOCAL_SYMBOL
+       |local12 canEqual METHOD PublicAccess LOCAL_SYMBOL
+       |local13 productElementName METHOD PublicAccess LOCAL_SYMBOL
+       |local14 hashCode METHOD PublicAccess LOCAL_SYMBOL
+       |local15 toString METHOD PublicAccess LOCAL_SYMBOL
+       |local16 equals METHOD PublicAccess LOCAL_SYMBOL
+       |local17 k PARAMETER NoAccess LOCAL_SYMBOL
+       |local18 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+       |local19 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+       |local20 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+       |local21 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+       |local22 R CLASS LocalAccess LOCAL_SYMBOL
+       |local23 x PARAMETER NoAccess LOCAL_SYMBOL
+       |local24 <init> CONSTRUCTOR PublicAccess LOCAL_SYMBOL
+       |local25 r METHOD PublicAccess LOCAL_SYMBOL
+       |local26 $anon CLASS PublicAccess LOCAL_SYMBOL
+       |local27 run METHOD PublicAccess LOCAL_SYMBOL
+       |local28 run LOCAL LocalAccess LOCAL_SYMBOL
+       |local29 apply METHOD PublicAccess LOCAL_SYMBOL
+       |local30 K OBJECT PublicAccess LOCAL_SYMBOL
+       |local31 R METHOD PublicAccess LOCAL_SYMBOL
+       |local32 k PARAMETER NoAccess LOCAL_SYMBOL
+       |local33 toString METHOD PublicAccess LOCAL_SYMBOL
+       |local34 unapply METHOD PublicAccess LOCAL_SYMBOL
+       |local35 x PARAMETER NoAccess LOCAL_SYMBOL
+       |local36 x$0 PARAMETER NoAccess LOCAL_SYMBOL
        |""".stripMargin,
     ScalaVersion.Scala212 ->
       """|_empty_/A. A OBJECT PublicAccess
          |_empty_/A.m(). m METHOD PublicAccess
-         |local0 f METHOD PublicAccess
-         |local1 a PARAMETER NoAccess
-         |local2 b PARAMETER NoAccess
-         |local3 K CLASS PublicAccess
-         |local4 k PARAMETER NoAccess
-         |local5 <init> CONSTRUCTOR PublicAccess
-         |local6 copy METHOD PublicAccess
-         |local7 copy$default$1 METHOD PublicAccess
-         |local8 productPrefix METHOD PublicAccess
-         |local9 productArity METHOD PublicAccess
-         |local10 productElement METHOD PublicAccess
-         |local11 productIterator METHOD PublicAccess
-         |local12 canEqual METHOD PublicAccess
-         |local13 hashCode METHOD PublicAccess
-         |local14 toString METHOD PublicAccess
-         |local15 equals METHOD PublicAccess
-         |local16 k PARAMETER NoAccess
-         |local17 x$1 PARAMETER NoAccess
-         |local18 x$1 PARAMETER NoAccess
-         |local19 x$1 PARAMETER NoAccess
-         |local20 R CLASS PublicAccess
-         |local21 x PARAMETER NoAccess
-         |local22 <init> CONSTRUCTOR PublicAccess
-         |local23 r METHOD PublicAccess
-         |local24 $anon CLASS PublicAccess
-         |local25 run METHOD PublicAccess
-         |local26 run LOCAL NoAccess
-         |local27 apply METHOD PublicAccess
-         |local28 K OBJECT PublicAccess
-         |local29 R METHOD PublicAccess
-         |local30 k PARAMETER NoAccess
-         |local31 toString METHOD PublicAccess
-         |local32 unapply METHOD PublicAccess
-         |local33 x PARAMETER NoAccess
-         |local34 x$0 PARAMETER NoAccess
+         |local0 f METHOD LocalAccess LOCAL_SYMBOL
+         |local1 a PARAMETER NoAccess LOCAL_SYMBOL
+         |local2 b PARAMETER NoAccess LOCAL_SYMBOL
+         |local3 K CLASS LocalAccess LOCAL_SYMBOL
+         |local4 k PARAMETER NoAccess LOCAL_SYMBOL
+         |local5 <init> CONSTRUCTOR PublicAccess LOCAL_SYMBOL
+         |local6 copy METHOD PublicAccess LOCAL_SYMBOL
+         |local7 copy$default$1 METHOD PublicAccess LOCAL_SYMBOL
+         |local8 productPrefix METHOD PublicAccess LOCAL_SYMBOL
+         |local9 productArity METHOD PublicAccess LOCAL_SYMBOL
+         |local10 productElement METHOD PublicAccess LOCAL_SYMBOL
+         |local11 productIterator METHOD PublicAccess LOCAL_SYMBOL
+         |local12 canEqual METHOD PublicAccess LOCAL_SYMBOL
+         |local13 hashCode METHOD PublicAccess LOCAL_SYMBOL
+         |local14 toString METHOD PublicAccess LOCAL_SYMBOL
+         |local15 equals METHOD PublicAccess LOCAL_SYMBOL
+         |local16 k PARAMETER NoAccess LOCAL_SYMBOL
+         |local17 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+         |local18 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+         |local19 x$1 PARAMETER NoAccess LOCAL_SYMBOL
+         |local20 R CLASS LocalAccess LOCAL_SYMBOL
+         |local21 x PARAMETER NoAccess LOCAL_SYMBOL
+         |local22 <init> CONSTRUCTOR PublicAccess LOCAL_SYMBOL
+         |local23 r METHOD PublicAccess LOCAL_SYMBOL
+         |local24 $anon CLASS PublicAccess LOCAL_SYMBOL
+         |local25 run METHOD PublicAccess LOCAL_SYMBOL
+         |local26 run LOCAL LocalAccess LOCAL_SYMBOL
+         |local27 apply METHOD PublicAccess LOCAL_SYMBOL
+         |local28 K OBJECT PublicAccess LOCAL_SYMBOL
+         |local29 R METHOD PublicAccess LOCAL_SYMBOL
+         |local30 k PARAMETER NoAccess LOCAL_SYMBOL
+         |local31 toString METHOD PublicAccess LOCAL_SYMBOL
+         |local32 unapply METHOD PublicAccess LOCAL_SYMBOL
+         |local33 x PARAMETER NoAccess LOCAL_SYMBOL
+         |local34 x$0 PARAMETER NoAccess LOCAL_SYMBOL
          |""".stripMargin,
   )
 
@@ -343,14 +343,14 @@ class LocalAccessSuite extends SemanticdbSuite {
     """|_empty_/A. A OBJECT PublicAccess
        |_empty_/A.m(). m METHOD PublicAccess
        |_empty_/A.r. r METHOD PublicAccess
-       |  local0 k METHOD PublicAccess
-       |local0 k METHOD PublicAccess
-       |local1 e LOCAL NoAccess
-       |  local2 _ TYPE PublicAccess
-       |local2 _ TYPE PublicAccess
-       |local3 s LOCAL NoAccess
-       |  local4 j METHOD PublicAccess
-       |local4 j METHOD PublicAccess
+       |  local0 k METHOD PublicAccess LOCAL_SYMBOL
+       |local0 k METHOD PublicAccess LOCAL_SYMBOL
+       |local1 e LOCAL LocalAccess LOCAL_SYMBOL
+       |  local2 _ TYPE PublicAccess LOCAL_SYMBOL
+       |local2 _ TYPE PublicAccess LOCAL_SYMBOL
+       |local3 s LOCAL LocalAccess LOCAL_SYMBOL
+       |  local4 j METHOD PublicAccess LOCAL_SYMBOL
+       |local4 j METHOD PublicAccess LOCAL_SYMBOL
        |""".stripMargin,
   )
 

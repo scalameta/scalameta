@@ -131,7 +131,13 @@ class ConfigSuite extends FunSuite {
        |}
        |""".stripMargin,
     { doc =>
-      val expected = ""
+      val expected =
+        """|local0 UNKNOWN_KIND LOCAL_SYMBOL
+           |local1 UNKNOWN_KIND LOCAL_SYMBOL
+           |local2 UNKNOWN_KIND LOCAL_SYMBOL
+           |local3 UNKNOWN_KIND LOCAL_SYMBOL
+           |local4 UNKNOWN_KIND LOCAL_SYMBOL
+           |""".stripMargin
       assertNoDiff(entriesOf(doc), expected)
     },
   )
@@ -151,8 +157,19 @@ class ConfigSuite extends FunSuite {
        |}
        |""".stripMargin,
     { doc =>
-      val expected = ""
-      val expected212 = ""
+      val expected =
+        """|local0 UNKNOWN_KIND LOCAL_SYMBOL
+           |local1 UNKNOWN_KIND LOCAL_SYMBOL
+           |local2 UNKNOWN_KIND LOCAL_SYMBOL
+           |local3 UNKNOWN_KIND LOCAL_SYMBOL
+           |""".stripMargin
+      val expected212 =
+        """|local0 UNKNOWN_KIND LOCAL_SYMBOL
+           |local1 UNKNOWN_KIND LOCAL_SYMBOL
+           |local2 UNKNOWN_KIND LOCAL_SYMBOL
+           |local3 UNKNOWN_KIND LOCAL_SYMBOL
+           |local4 UNKNOWN_KIND LOCAL_SYMBOL
+           |""".stripMargin
       val compat = ScalaVersion.Scala212 -> expected212
       assertNoDiff(entriesOf(doc), ScalaVersion.getExpected(Seq(compat), expected))
     },

@@ -463,6 +463,13 @@ trait SymbolOps {
     if ((null ne t) && hasFor(t)) t else null
   }
 
+  /** Whether `sym` is the parameter for the variable that is the pattern of a `for` generator. */
+  def isForVariable(sym: g.Symbol): Boolean = sym.isValueParameter &&
+    sym.owner.isAnonymousFunction && {
+      val index = sourceIndex(sym)
+      (index ne null) && index.forVariables.contains(sym)
+    }
+
   // the source has `name` written at the start or at the point of `pos`
   private def isWrittenAt(pos: g.Position, name: String): Boolean = {
     val text = pos.source.content
@@ -722,6 +729,7 @@ trait SymbolOps {
     val existentials = new mutable.HashMap[DeclarationKey, g.Symbol]
     // the binder of each val pattern with one variable, like `a` of `val Some(a) = x`
     val soleVariables = new mutable.HashSet[g.Symbol]
+    val forVariables = new mutable.HashSet[g.Symbol]
 
     // the declarations at the key of `sym`, or null if `sym` is not a declaration of the index
     private def declarationsOf(sym: g.Symbol): Declarations = {
@@ -763,7 +771,19 @@ trait SymbolOps {
         case t: g.Select if hasFor(t) => syntheticDepth -= 1
         case _ =>
       }
+      private val addForVariables: g.Tree => Unit = {
+        case f: g.Function => f.vparams.foreach(addForVariable)
+        case _ =>
+      }
+      // scalac generates a parameter if the generator pattern is `_` or not a name
+      private val addForVariable: g.ValDef => Unit = { vparam =>
+        val sym = vparam.symbol
+        val pos = sym.pos
+        if (sym.name != g.nme.WILDCARD && pos.isDefined && isWrittenAt(pos, sym.decodedName))
+          forVariables += sym
+      }
       override protected def visit(tree: g.Tree, hasOriginal: Boolean): Unit = tree match {
+        case t: g.Apply if forMethod(t.fun) ne null => t.args.foreach(addForVariables)
         case t: g.DefTree if t.symbol.exists =>
           val sym = t.symbol
           // the tree of a method has the skolems of the type parameters of its signature
