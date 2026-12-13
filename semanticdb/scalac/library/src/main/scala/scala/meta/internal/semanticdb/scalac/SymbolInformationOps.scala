@@ -1,7 +1,7 @@
 package scala.meta.internal.semanticdb.scalac
 
 import scala.meta.internal.scalacp.*
-import scala.meta.internal.semanticdb.Scala.DisplayNames as dn
+import scala.meta.internal.semanticdb.Scala.{DisplayNames as dn, *}
 import scala.meta.internal.semanticdb.SymbolInformation.{Kind as k, Property as p}
 import scala.meta.internal.semanticdb.{KnownSymbols as ks, Language as l}
 import scala.meta.internal.semanticdb as s
@@ -23,6 +23,8 @@ trait SymbolInformationOps {
 
     // scalac copies the method of a Java SAM into a SAM class, with its JAVA flag
     private val isJava = gsym.hasFlag(gf.JAVA) && !isSamClass(gsym.owner)
+
+    private lazy val isForVariable = self.isForVariable(gsym)
 
     private def language: s.Language =
       if (gsym.hasPackageFlag) l.SCALA
@@ -217,21 +219,27 @@ trait SymbolInformationOps {
     private def annotations(f: s.AnnotationTree => Unit)(sym: g.Symbol): Unit = sym.annotations
       .foreach(x => if (x.symbol != definitions.MacroImplAnnotation) f(x.toSemantic))
 
-    private def access: s.Access = kind match {
-      case k.LOCAL | k.PARAMETER | k.SELF_PARAMETER | k.TYPE_PARAMETER | k.PACKAGE | k
-            .PACKAGE_OBJECT => s.NoAccess
-      case _ =>
-        if (gsym.privateWithin == NoSymbol)
-          if (gsym.isPrivateThis) s.PrivateThisAccess()
-          else if (gsym.isPrivate) s.PrivateAccess()
-          else if (gsym.isProtectedThis) s.ProtectedThisAccess()
-          else if (gsym.isProtected) s.ProtectedAccess()
-          else s.PublicAccess()
-        else {
-          val ssym = self.ssym(gsym.privateWithin)
-          if (gsym.isProtected) s.ProtectedWithinAccess(ssym) else s.PrivateWithinAccess(ssym)
-        }
-    }
+    private def isLocalDefinition: Boolean = gsym.owner.isTerm && !gsym.isParameter &&
+      !gsym.hasFlag(gf.SYNTHETIC | gf.ARTIFACT | gf.EXISTENTIAL) && gsym.name != g.nme.WILDCARD &&
+      gsym.name != g.tpnme.WILDCARD && !isDefaultCaseBinder(gsym) && !isFreshValue(gsym)
+
+    private def access: s.Access =
+      if (isLocalDefinition || isForVariable) s.LocalAccess()
+      else kind match {
+        case k.LOCAL | k.PARAMETER | k.SELF_PARAMETER | k.TYPE_PARAMETER | k.PACKAGE | k
+              .PACKAGE_OBJECT => s.NoAccess
+        case _ =>
+          if (gsym.privateWithin == NoSymbol)
+            if (gsym.isPrivateThis) s.PrivateThisAccess()
+            else if (gsym.isPrivate) s.PrivateAccess()
+            else if (gsym.isProtectedThis) s.ProtectedThisAccess()
+            else if (gsym.isProtected) s.ProtectedAccess()
+            else s.PublicAccess()
+          else {
+            val ssym = self.ssym(gsym.privateWithin)
+            if (gsym.isProtected) s.ProtectedWithinAccess(ssym) else s.PrivateWithinAccess(ssym)
+          }
+      }
 
     def overriddenSymbols: List[String] =
       if (self.config.overrides.isOn) gsym.allOverriddenSymbols.map(toSemantic) else Nil
@@ -246,6 +254,7 @@ trait SymbolInformationOps {
       signature = sig(linkMode),
       annotations = annotations,
       access = access,
+      flags = if (ssym.hasLocalFormat) s.LocalSymbolFlag else 0L,
     )
 
     def toSymbolInformation(linkMode: LinkMode): s.SymbolInformation =

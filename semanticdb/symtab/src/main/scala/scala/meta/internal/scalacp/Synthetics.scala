@@ -36,6 +36,7 @@ object Synthetics {
       annotations = Nil,
       overriddenSymbols = Nil,
       access = s.NoAccess,
+      flags = getterInfo.flags & s.LocalSymbolFlag,
     )
 
     val setterSig = {

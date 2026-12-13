@@ -3022,18 +3022,20 @@ trait TextDocumentOps {
         }
       }
 
+      // even under `symbols:none`, the document has an entry for each local that it refers to
+      val localEntries = IndexedSeq.newBuilder[s.SymbolInformation]
       // the information of every local that the document refers to, but an existential hardlink
-      if (!config.symbols.isNone) {
-        // repeat while a pass frees an existential, which the pass may have skipped already
-        var free = -1
-        while (free != freeExistentials.size) {
-          free = freeExistentials.size
-          foreachDocumentLocal((ssym, gdecl) =>
-            if (!symbols.contains(ssym) && !isUseless(gdecl) && !gdecl.isError &&
-              (!gdecl.hasFlag(gf.EXISTENTIAL) || freeExistentials.contains(ssym)))
-              saveSymbolFromSemantic(gdecl, ssym),
-          )
-        }
+      // repeat while a pass frees an existential, which the pass may have skipped already
+      var free = -1
+      while (free != freeExistentials.size) {
+        free = freeExistentials.size
+        foreachDocumentLocal((ssym, gdecl) =>
+          if ((config.symbols.isNone || !symbols.contains(ssym)) && !isUseless(gdecl) &&
+            !gdecl.isError && (!gdecl.hasFlag(gf.EXISTENTIAL) || freeExistentials.contains(ssym)))
+            if (config.symbols.isNone) localEntries +=
+              s.SymbolInformation(symbol = ssym, flags = s.LocalSymbolFlag)
+            else saveSymbolFromSemantic(gdecl, ssym),
+        )
       }
 
       val finalOccurrences = {
@@ -3054,7 +3056,7 @@ trait TextDocumentOps {
         language = s.Language.SCALA,
         buildTarget = config.buildTarget,
         symbols = config.symbols match {
-          case SymbolMode.None => Nil
+          case SymbolMode.None => localEntries.result().sorted
           case SymbolMode.All => symbols.values.toIndexedSeq.sorted
           case _ => symbols.valuesIterator.filter(_.symbol.hasLocalFormat).toIndexedSeq.sorted
         },

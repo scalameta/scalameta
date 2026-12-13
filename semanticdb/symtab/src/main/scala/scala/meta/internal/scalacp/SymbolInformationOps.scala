@@ -232,6 +232,7 @@ trait SymbolInformationOps {
       annotations = annotations,
       overriddenSymbols = Nil,
       access = access,
+      flags = if (sym.ssym.hasLocalFormat) s.LocalSymbolFlag else 0L,
     )
 
   }

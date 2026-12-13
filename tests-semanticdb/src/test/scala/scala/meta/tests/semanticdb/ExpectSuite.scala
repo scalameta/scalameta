@@ -77,7 +77,7 @@ class ExpectSuite extends FunSuite {
     val mismatched = all.filter { case (_, info) =>
       info.hasFlag(SymbolInformation.Flag.LOCAL_SYMBOL) != info.symbol.hasLocalFormat
     }
-    assertNoDiff(show(mismatched), show(all.filter(_._2.symbol.hasLocalFormat)))
+    assertNoDiff(show(mismatched), "")
   }
 
 }

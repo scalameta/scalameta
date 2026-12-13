@@ -250,8 +250,10 @@ we haven't yet found a way to do that without sacrificing performance and
 payload size. In the meanwhile, when global uniqueness is required, tool authors
 are advised to accompany local symbols with `TextDocument.uri`.
 
-**Global or local.** A symbol that identifies its definition only within its
-document is one of these:
+**Global or local.** The `SymbolInformation` of a symbol that identifies its
+definition only within its document has the `LOCAL_SYMBOL` flag, including a
+copy in the hardlinks of a [Scope](#scope), and no other has it. Such a symbol
+is one of these:
 
 - a symbol with the local symbol format, such as `local0`;
 - a symbol that a producer forms for a wildcard, a parameter or a type parameter
@@ -259,10 +261,40 @@ document is one of these:
   infers for a call, or the type of an annotation, such as the `?` of the
   `Class[? <: X]` that `Some(x.getClass)` infers.
 
+The flag states how the producer names the definition, not that the definition
+is local. A producer may give a local symbol to a definition of another document
+that it cannot load, as a compromise, and the flag states that compromise: a
+compiler gives a local symbol to a member of a refinement type that another
+document defines. Whether the source writes a definition in a block is
+`LocalAccess` (see "Kinds and places").
+
+A producer writes information for every local symbol that a payload refers
+to. For a symbol in an occurrence, the tree of a synthetic, `overridden_symbols`
+or the `symbol` of an access, this is an entry in `symbols`. For a symbol that a
+type names, in a signature, an annotation or a synthetic, it is an entry in
+`symbols` or a copy in the hardlinks of a scope of a type or signature that
+encloses the name. This holds under every option of a producer: where an option
+leaves out the information of local symbols, such as scalac's
+`-P:semanticdb:symbols:none`, the payload still has an entry in `symbols` with
+only the symbol and `LOCAL_SYMBOL` for each local symbol that it refers to.
+
+If a payload refers to a local symbol that does not have the local symbol
+format, such as the `?` above, the payload has an entry for it in `symbols`, not
+only a copy in a scope. An entry with only the symbol and `LOCAL_SYMBOL` is
+enough.
+
 A tool reads a symbol as local if its entry in `symbols` has `LOCAL_SYMBOL`, or
 if the symbol has the local symbol format. A payload written before
 `LOCAL_SYMBOL` existed states that a symbol is local only by that format, so the
 rule reads such a payload and a newer one alike. Every other symbol is global.
+
+An entry that holds only the symbol and `LOCAL_SYMBOL` has the kind
+`UNKNOWN_KIND`, which no definition has. Such an entry states that its symbol
+is local, and no other fact: a tool reads none of its empty fields as a
+fact, such as "not in a block" or "can't have access modifiers" from an empty
+`access`, or "neither a value nor a variable" from the absence of `VAL` and
+`VAR`. A tool that reads a part of an information other than its symbol, its
+kind and the `LOCAL_SYMBOL` bit tests its kind first.
 
 Tools compare symbols only for identity, and read every fact about a definition
 from its `SymbolInformation`; the formats below say how a producer names a
@@ -723,6 +755,12 @@ languages map onto these kinds.
     <td width="100px"><b>Value</b></td>
     <td><b>Name</b></td>
     <td><b>Explanation</b></td>
+  </tr>
+  <tr>
+    <td><code>0</code></td>
+    <td><code>UNKNOWN_KIND</code></td>
+    <td>No kind. An entry that states only that its symbol is local (see
+    <a href="#symbol">Global or local</a>).</td>
   </tr>
   <tr>
     <td><code>19</code></td>
@@ -1733,6 +1771,61 @@ message SymbolInformation {
   </tr>
 </table>
 
+**Kinds and places.** The kind of a definition does not depend on where it is
+written, except for values and variables: a `def` in a block is a `METHOD`, a
+class in a block a `CLASS`, a type alias in a block a `TYPE`. A value or a
+variable that is not a parameter is a `METHOD` getter (for a variable, also a
+`METHOD` setter) as a member of a class, trait, object, package or refinement,
+and a `LOCAL` in a block and where an existential type quantifies over it (see
+"Value declarations and definitions").
+
+A symbol that a compiler creates for no definition of the source has the kind,
+properties, signature and access that the compiler gives it, and never has
+`LocalAccess`. Such symbols are: the parameters `x$1`, `x$2`, ... of the
+functions of a desugared for comprehension or of a pattern-matching anonymous
+function; the symbol for `_` as the pattern of an enumerator (`_ <- xs`,
+`_ = e`, `_: T <- xs`); a value that holds a lifted argument or qualifier, and
+other temporaries of a desugaring; the binder of the default case that a
+compiler adds to a partial function; a proxy of an inline call; and a type that
+a compiler creates for a type argument that a pattern leaves open.
+
+A definition that the source writes in a block is a local definition. Its symbol
+has the access `LocalAccess` (see [Access](#scala-access)), and no other symbol
+has it. These are the local definitions:
+
+1. a statement of a block that defines a value, variable, method, class, trait,
+   object, type alias or given; for a pattern definition, the variables that its
+   pattern binds;
+2. a variable or a type variable that the pattern of a case clause binds, where
+   the case clause belongs to a match expression, a `catch` or a
+   pattern-matching anonymous function;
+3. a variable or a type variable that an enumerator of a for comprehension
+   binds;
+4. an anonymous class.
+
+A pattern binds a variable where it writes a name or a `given` pattern, and a
+type variable where a type pattern writes a lowercase name; `_` binds nothing,
+so `val _ = e` defines no variable. An enumerator defines only the variables
+that its pattern binds. A block is the body of a block expression `{ ... }`, of
+an indented region that Scala 3 accepts in its place, or of a case clause,
+wherever it is written, also as a statement of a class body.
+
+The symbol of a written definition is the symbol that the compiler gives that
+definition, also when the compiler invents its name, as for an anonymous
+`given`, and also when the compiler gives the definition more than one symbol,
+as a Scala 3 compiler gives a given with parameter clauses and a template body a
+class and a given method. A symbol that a compiler creates for anything else
+never has `LocalAccess`, whatever it implements: for example, the getter of a
+default argument, a companion object that the source does not write, the
+methods that a case class gets, the conversion of an implicit class, and the
+class of a function literal of a SAM type or of a partial function. Neither has
+a member of a class, trait, object, package or refinement, which is a statement
+of a template or a refinement, not of a block, also when the class is local; a
+parameter, a type parameter or a self parameter, which a clause declares; a
+wildcard type, `_` or `?`, which binds no name; and a value or a type that an
+existential type quantifies over, or a type variable of a case of a match type,
+which a type declares.
+
 **Value declarations and definitions** [\[39\]][39] are represented by multiple
 symbols, with the exact number of symbols, their kinds, properties, signatures
 and access modifiers dependent on the corresponding value:
@@ -1857,6 +1950,10 @@ Notes:
   - `ProtectedAccess`: set for getters of `protected` values.
   - `ProtectedThisAccess`: set for getters of `protected[this]` values.
   - `ProtectedWithinAccess`: set for getters of `protected[...]` values.
+  - `LocalAccess`: set for the local symbol of a value in a block (see "Kinds
+    and places"); never for a value that an existential type quantifies over,
+    nor for a value that a compiler creates, such as one for a lifted argument,
+    for `_` as the pattern of an enumerator, or for `val _ = e`.
 
 **Variable declarations and definitions** [\[41\]][41] are represented by
 multiple symbols, with the exact number of symbols, their kinds, properties,
@@ -1955,7 +2052,10 @@ Notes:
   feature. Instead, they are desugared into zero or more synthetic value
   definitions and only then modelled as symbols as described in "Value
   declarations and definitions" and "Variable declarations and definitions".
-- Pattern variable symbols don't support any access modifiers.
+- Pattern variable symbols don't support any access modifiers. The local symbol
+  of a pattern variable in a case clause of a match expression, a `catch` or a
+  pattern-matching anonymous function, or in an enumerator of a for
+  comprehension, has `LocalAccess`.
 
 **Type declarations and type aliases** [\[42\]][42] are represented with `TYPE`
 symbols.
@@ -2008,7 +2108,9 @@ Notes:
   [Types](#scala-type) for more information.
 - If present, type parameters of type declarations and type aliases are
   represented as described below in order of their appearance in source code.
-- Type symbols support [all Scala access modifiers](#scala-access).
+- Type symbols support [all Scala access modifiers](#scala-access), except a
+  definition in a block, which has `LocalAccess`; a type that a compiler creates
+  in a block has `PublicAccess` if it has none of them.
 
 **Type variables** [\[67\]][67] are represented with `TYPE` symbols.
 
@@ -2046,7 +2148,12 @@ Notes:
   entities deliberately unspecified. For example, a producer may represent the
   signature of `t` as `TypeSignature(List(), <Nothing>, <Any>)`. See
   [Types](#scala-type) for more information.
-- Type variable symbols don't support any access modifiers.
+- Type variable symbols don't support any access modifiers. A type variable
+  that the pattern of a case clause of a match expression, a `catch` or a
+  pattern-matching anonymous function binds, or that the pattern of an
+  enumerator of a for comprehension binds, has `LocalAccess`; a wildcard type, a
+  type that a compiler creates for a type argument that a pattern leaves open,
+  and a type variable of a case of a match type do not.
 
 **Self parameters** [\[64\]][64] are represented with `SELF_PARAMETER` symbols.
 
@@ -2356,7 +2463,10 @@ Notes:
   right-hand side of the method according to the rules described in SLS
   [\[50\]][50]. Corresponding signature is computed using the inferred retyrb
   type as explained in [Type](#scala-type).
-- Method symbols support [all Scala access modifiers](#scala-access).
+- Method symbols support [all Scala access modifiers](#scala-access), except a
+  definition in a block, which has `LocalAccess`; a method that a compiler
+  creates in a block, such as the getter of a default argument or the conversion
+  of an implicit class, has `PublicAccess` if it has none of them.
 - The `OBJECT` symbol `m3.` and `VAL METHOD` symbol `m4.` do not contribute to
   the disambiguator tag for the method symbols `m3().`, `m3(+1).` and `m4().`
   because `OBJECT` and (exceptionally) `VAL METHOD` symbols do not require a
@@ -2582,7 +2692,10 @@ Notes:
   - Case classes [\[55\]][55].
   - Implicit classes [\[56\]][56].
   - Value classes [\[57\]][57].
-- Class symbols support [all Scala access modifiers](#scala-access).
+- Class symbols support [all Scala access modifiers](#scala-access), except a
+  definition in a block or an anonymous class, which has `LocalAccess`; a class
+  that a compiler creates in a block, such as one that implements a function
+  literal, has `PublicAccess` if it has none of them.
 
 **Traits** [\[58\]][58] are represented by `TRAIT` symbols similarly to class
 definitions (see above). Concretely, the differences between trait symbols and
@@ -2821,6 +2934,8 @@ message LocalAccess {
 ```
 
 In Scala, [Access](#access) represents access modifiers of definitions.
+`LocalAccess` represents the access of a local definition, one that the source
+writes in a block, which can't have access modifiers.
 
 <table>
   <tr>
@@ -2832,9 +2947,12 @@ In Scala, [Access](#access) represents access modifiers of definitions.
     <td><code>None</code></td>
     <td><code></code></td>
     <td>
-      Definitions that can't have access modifiers, i.e. `LOCAL`, `PARAMETER`,
-      `SELF_PARAMETER`, `TYPE_PARAMETER`, `PACKAGE` and `PACKAGE_OBJECT`.
-      Definitions that can have access modifiers, but don't have them will
+      Definitions that can't have access modifiers and are not local
+      definitions, i.e. `PARAMETER` (except a variable that an enumerator of a
+      for comprehension binds), `SELF_PARAMETER`, `TYPE_PARAMETER`,
+      `PACKAGE` and `PACKAGE_OBJECT`, and `LOCAL` symbols that the source does
+      not write in a block, such as values that an existential type quantifies
+      over. Definitions that can have access modifiers, but don't have them will
       have `PublicAccess` as described below.
     </td>
   </tr>
@@ -2893,6 +3011,15 @@ In Scala, [Access](#access) represents access modifiers of definitions.
       from code inside the package <code>X</code> or from code inside
       the class <code>X</code> and its companion object.
       <a href="https://www.scala-lang.org/files/archive/spec/2.12/05-classes-and-objects.html#protected">[63]</a>.
+    </td>
+  </tr>
+  <tr>
+    <td><code>LocalAccess()</code></td>
+    <td><code>def m = { def x = ??? }</code></td>
+    <td>
+      A local definition, one that the source writes in a block (see "Kinds and
+      places"). It can't have access modifiers
+      <a href="https://www.scala-lang.org/files/archive/spec/2.12/06-expressions.html#statements">[108]</a>.
     </td>
   </tr>
   <tr>
@@ -5032,3 +5159,5 @@ We may improve on this in the future.
 [106]: https://docs.scala-lang.org/scala3/reference/contextual/extension-methods.html
 [107]:
   https://docs.scala-lang.org/scala3/reference/contextual/right-associative-extension-methods.html
+[108]:
+  https://www.scala-lang.org/files/archive/spec/2.12/06-expressions.html#statements

@@ -302,7 +302,8 @@ and the "Value" column describes the `<value>` component):
       Specifies which symbol informations to save in
       <code>TextDocument.symbols</code> (<code>all</code> for both local and global symbols,
       <code>local-only</code> for only local symbols and
-      <code>none</code> for no symbols).
+      <code>none</code> for no symbols, except an entry with only the symbol and
+      <code>LOCAL_SYMBOL</code> for each local symbol that the payload refers to).
     </td>
     <td><code>all</code></td>
   </tr>

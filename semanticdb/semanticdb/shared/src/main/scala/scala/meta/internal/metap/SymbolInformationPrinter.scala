@@ -393,14 +393,15 @@ trait SymbolInformationPrinter extends BasePrinter {
     private val buf = mutable.ListBuffer[SymbolInformation]()
     private val noteSymtab = mutable.Map[String, SymbolInformation]()
 
+    // an entry of `UNKNOWN_KIND` only means that its symbol is local
     def discover(info: SymbolInformation): Unit =
-      if (symtab.info(info.symbol).isEmpty && info.kind != UNKNOWN_KIND)
+      if (info.kind != UNKNOWN_KIND && symtab.info(info.symbol).forall(_.kind == UNKNOWN_KIND))
         noteSymtab(info.symbol) = info
 
     def discover(infos: Iterable[SymbolInformation]): Unit = infos.foreach(discover)
 
     def visit(sym: String): SymbolInformation = {
-      val symtabInfo = noteSymtab.get(sym).orElse(symtab.info(sym))
+      val symtabInfo = noteSymtab.get(sym).orElse(symtab.info(sym).filter(_.kind != UNKNOWN_KIND))
       visit(symtabInfo.getOrElse(SymbolInformation(
         symbol = sym,
         displayName = if (sym.hasGlobalFormat) sym.desc.value else sym,
