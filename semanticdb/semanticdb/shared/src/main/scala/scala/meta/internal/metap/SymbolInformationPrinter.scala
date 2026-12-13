@@ -12,49 +12,58 @@ import s.SymbolInformation.Kind.*
 
 object SymbolInformationPrinter {
 
-  /**
-   * A modifier for a property. `modifiers` lists them in the order that metap prints them.
-   *
-   * @param defnKW
-   *   if non-null, overrides `kw` in `Definition` style; "" omits it
-   * @param defnOK
-   *   whether the modifier appears in `Definition` style for a symbol
-   */
-  private final case class Modifier(
+  /** A modifier of a definition. `modifiers` lists them in the order that metap prints them. */
+  private sealed trait Modifier {
+
+    def kw: String
+
+    /** if non-null, overrides `kw` in `Definition` style; "" omits it */
+    def defnKW: String
+
+    /** whether the modifier appears in `Definition` style for a symbol */
+    def defnOK: SymbolInformation => Boolean
+
+    def isSet(info: SymbolInformation): Boolean
+
+  }
+
+  private final case class PropertyModifier(
       prop: Property,
       kw: String,
       defnKW: String = null,
       defnOK: SymbolInformation => Boolean = _ => true,
-  )
+  ) extends Modifier {
+    def isSet(info: SymbolInformation): Boolean = info.hasProperty(prop)
+  }
 
   private val modifiers: List[Modifier] = List(
-    Modifier(Property.SYNTHETIC, "synthetic ", ""),
-    Modifier(Property.ABSTRACT, "abstract ", defnOK = _.isClass),
-    Modifier(Property.FINAL, "final ", defnOK = !_.isObject),
-    Modifier(Property.OVERRIDE, "override "),
-    Modifier(Property.SEALED, "sealed "),
-    Modifier(Property.IMPLICIT, "implicit ", defnOK = !_.isParameter),
-    Modifier(Property.LAZY, "lazy "),
-    Modifier(Property.CASE, "case "),
-    Modifier(Property.COVARIANT, "covariant ", "+"),
-    Modifier(Property.CONTRAVARIANT, "contravariant ", "-"),
-    Modifier(Property.VAL, "val ", defnOK = !_.isMethod),
-    Modifier(Property.VAR, "var ", defnOK = !_.isMethod),
-    Modifier(Property.STATIC, "static "),
-    Modifier(Property.PRIMARY, "primary ", ""),
-    Modifier(Property.ENUM, "enum "),
-    Modifier(Property.DEFAULT, "default ", ""),
-    Modifier(Property.GIVEN, "given ", ""),
-    Modifier(Property.INLINE, "inline "),
-    Modifier(Property.OPEN, "open ", ""),
-    Modifier(Property.TRANSPARENT, "transparent "),
-    Modifier(Property.INFIX, "infix "),
-    Modifier(Property.OPAQUE, "opaque ", defnOK = _.isType),
-    Modifier(Property.EXTENSION, "extension ", ""),
-    Modifier(Property.NATIVE, "native "),
-    Modifier(Property.SYNCHRONIZED, "synchronized "),
-    Modifier(Property.TRANSIENT, "transient "),
-    Modifier(Property.VOLATILE, "volatile "),
+    PropertyModifier(Property.SYNTHETIC, "synthetic ", ""),
+    PropertyModifier(Property.ABSTRACT, "abstract ", defnOK = _.isClass),
+    PropertyModifier(Property.FINAL, "final ", defnOK = !_.isObject),
+    PropertyModifier(Property.OVERRIDE, "override "),
+    PropertyModifier(Property.SEALED, "sealed "),
+    PropertyModifier(Property.IMPLICIT, "implicit ", defnOK = !_.isParameter),
+    PropertyModifier(Property.LAZY, "lazy "),
+    PropertyModifier(Property.CASE, "case "),
+    PropertyModifier(Property.COVARIANT, "covariant ", "+"),
+    PropertyModifier(Property.CONTRAVARIANT, "contravariant ", "-"),
+    PropertyModifier(Property.VAL, "val ", defnOK = !_.isMethod),
+    PropertyModifier(Property.VAR, "var ", defnOK = !_.isMethod),
+    PropertyModifier(Property.STATIC, "static "),
+    PropertyModifier(Property.PRIMARY, "primary ", ""),
+    PropertyModifier(Property.ENUM, "enum "),
+    PropertyModifier(Property.DEFAULT, "default ", ""),
+    PropertyModifier(Property.GIVEN, "given ", ""),
+    PropertyModifier(Property.INLINE, "inline "),
+    PropertyModifier(Property.OPEN, "open ", ""),
+    PropertyModifier(Property.TRANSPARENT, "transparent "),
+    PropertyModifier(Property.INFIX, "infix "),
+    PropertyModifier(Property.OPAQUE, "opaque ", defnOK = _.isType),
+    PropertyModifier(Property.EXTENSION, "extension ", ""),
+    PropertyModifier(Property.NATIVE, "native "),
+    PropertyModifier(Property.SYNCHRONIZED, "synchronized "),
+    PropertyModifier(Property.TRANSIENT, "transient "),
+    PropertyModifier(Property.VOLATILE, "volatile "),
   )
 
 }
@@ -284,17 +293,15 @@ trait SymbolInformationPrinter extends BasePrinter {
       printSig(info, style)
     }
 
-    /** Prints the words that `modifiers` lists for the properties of `info`. */
-    private def printModifiers(info: SymbolInformation, style: InfoStyle): Unit = {
-      val props = info.properties
+    /** Prints the words that `modifiers` lists for `info`. */
+    private def printModifiers(info: SymbolInformation, style: InfoStyle): Unit =
       SymbolInformationPrinter.modifiers.foreach(m =>
-        if ((props & m.prop.value) != 0) str(style match {
+        if (m.isSet(info)) str(style match {
           case Declaration => m.kw
           case Definition if m.defnOK(info) => if (m.defnKW ne null) m.defnKW else m.kw
           case _ => ""
         }),
       )
-    }
 
     /** Prints the SemanticDB name of the kind, or in `Definition` style its Scala keyword. */
     private def printKind(info: SymbolInformation, style: InfoStyle): Unit = str {
@@ -387,7 +394,7 @@ trait SymbolInformationPrinter extends BasePrinter {
       val symtabInfo = noteSymtab.get(sym).orElse(symtab.info(sym))
       visit(symtabInfo.getOrElse(SymbolInformation(
         symbol = sym,
-        displayName = if (sym.isGlobal) sym.desc.value else sym,
+        displayName = if (sym.hasGlobalFormat) sym.desc.value else sym,
         annotations = Nil,
         overriddenSymbols = Nil,
       )))

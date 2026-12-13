@@ -45,13 +45,13 @@ object Scala {
     def isRootPackage: Boolean = symbol == Symbols.RootPackage
     def isEmptyPackage: Boolean = symbol == Symbols.EmptyPackage
 
-    def isGlobal: Boolean = !isNone && !isMulti &&
+    def hasGlobalFormat: Boolean = !isNone && !isMulti &&
       (symbol.last match {
         case '.' | '#' | '/' | ')' | ']' => true
         case _ => false
       })
 
-    def isLocal: Boolean = symbol.startsWith(Symbols.LocalPrefix)
+    def hasLocalFormat: Boolean = symbol.startsWith(Symbols.LocalPrefix)
     def isMulti: Boolean = symbol.startsWith(";")
 
     def containsSymbol(other: String): Boolean =
@@ -112,13 +112,13 @@ object Scala {
     }
 
     def owner: String =
-      if (!isGlobal || isRootPackage) Symbols.None
+      if (!hasGlobalFormat || isRootPackage) Symbols.None
       else {
         val rest = DescriptorParser(symbol)._2
         if (rest.nonEmpty) rest else Symbols.RootPackage
       }
 
-    def desc: Descriptor = if (isGlobal) DescriptorParser.desc(symbol) else d.None
+    def desc: Descriptor = if (hasGlobalFormat) DescriptorParser.desc(symbol) else d.None
 
   }
 

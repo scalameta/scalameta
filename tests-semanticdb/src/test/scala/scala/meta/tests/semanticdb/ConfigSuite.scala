@@ -105,7 +105,7 @@ class ConfigSuite extends FunSuite {
        |}
        |""".stripMargin,
     { doc =>
-      assert(doc.symbols.forall(_.symbol.isLocal))
+      assert(doc.symbols.forall(_.symbol.hasLocalFormat))
       assert(doc.symbols.exists(_.displayName == "copy"))
     },
   )

@@ -30,13 +30,14 @@ class SymbolSuite extends FunSuite {
   def checkContainsSymbol(symbol: String, other: String, expected: Boolean): Unit =
     test("contains: " + symbol + " " + other)(assertEquals(symbol.containsSymbol(other), expected))
 
-  def checkGlobal(symbol: String): Unit = test(" global: " + symbol)(assert(symbol.isGlobal))
+  def checkGlobal(symbol: String): Unit = test(" global: " + symbol)(assert(symbol.hasGlobalFormat))
 
-  def checkNotGlobal(symbol: String): Unit = test("!global: " + symbol)(assert(!symbol.isGlobal))
+  def checkNotGlobal(symbol: String): Unit =
+    test("!global: " + symbol)(assert(!symbol.hasGlobalFormat))
 
-  def checkLocal(symbol: String): Unit = test("  local: " + symbol)(assert(symbol.isLocal))
+  def checkLocal(symbol: String): Unit = test("  local: " + symbol)(assert(symbol.hasLocalFormat))
 
-  def checkNotLocal(symbol: String): Unit = test(" !local: " + symbol)(assert(!symbol.isLocal))
+  def checkNotLocal(symbol: String): Unit = test(" !local: " + symbol)(assert(!symbol.hasLocalFormat))
 
   def check(sym: String)(f: String => Boolean): Unit = test(sym)(assert(f(sym)))
 
@@ -205,8 +206,8 @@ class SymbolSuite extends FunSuite {
   checkLocalSym(1, "local1")
   checkLocalSym(42, "local42")
   // A local symbol is neither global nor carries a descriptor.
-  checkProp("local isLocal")(Symbols.Local(1).isLocal)
-  checkProp("local !isGlobal")(!Symbols.Local(1).isGlobal)
+  checkProp("local hasLocalFormat")(Symbols.Local(1).hasLocalFormat)
+  checkProp("local !hasGlobalFormat")(!Symbols.Local(1).hasGlobalFormat)
 
   // owner drops the trailing descriptor; a top-level symbol's owner is RootPackage; RootPackage has
   // no owner; and non-global symbols (None / local / multi) have no owner.
