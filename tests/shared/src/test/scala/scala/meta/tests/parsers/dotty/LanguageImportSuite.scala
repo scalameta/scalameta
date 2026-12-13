@@ -1123,7 +1123,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options -language:experimental.captureChecking
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: other option keys") {
@@ -1132,7 +1132,7 @@ class LanguageImportSuite extends BaseDottySuite {
       directiveDialect(s"//> using $key -language:experimental.captureChecking\nval a = 1\n")
         .allowCaptureChecking,
     )
-    assertEquals(obtained, List(false, false, false, false))
+    assertEquals(obtained, List(true, true, true, true))
   }
 
   test("directive: more option keys") {
@@ -1141,7 +1141,7 @@ class LanguageImportSuite extends BaseDottySuite {
       directiveDialect(s"//> using $key -language:experimental.captureChecking\nval a = 1\n")
         .allowCaptureChecking,
     )
-    assertEquals(obtained, List(false, false))
+    assertEquals(obtained, List(true, true))
   }
 
   test("directive: scala without a minor version number") {
@@ -1159,8 +1159,8 @@ class LanguageImportSuite extends BaseDottySuite {
          |val a = 1
          |""".stripMargin
     val obtained = directiveDialect(code)
-    assertEquals(obtained.allowPureFunctions, false)
-    assertEquals(obtained.allowCaptureChecking, false)
+    assertEquals(obtained.allowPureFunctions, true)
+    assertEquals(obtained.allowCaptureChecking, true)
   }
 
   test("directive: options -language with a separate value") {
@@ -1168,7 +1168,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options -language experimental.captureChecking
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: options -source:3.7, scala36") {
@@ -1177,7 +1177,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options -source:3.7
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowNamedTuples, false)
+    assertEquals(directiveDialect(code).allowNamedTuples, true)
   }
 
   test("directive: options -source 3.7, scala36") {
@@ -1186,7 +1186,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options -source 3.7
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowNamedTuples, false)
+    assertEquals(directiveDialect(code).allowNamedTuples, true)
   }
 
   test("directive: scala 3.6.2, scala35") {
@@ -1195,7 +1195,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using scala 3.6.2
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowImprovedTypeClassesSyntax, false)
+    assertEquals(directiveDialect(code).allowImprovedTypeClassesSyntax, true)
   }
 
   test("directive: scala 3.6.2 and -source:3.5, scala35") {
@@ -1232,7 +1232,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |//> using options -language:experimental.captureChecking
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: an option without a feature") {
@@ -1258,7 +1258,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options -source:3.7 -source:3.5
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowNamedTuples, false)
+    assertEquals(directiveDialect(code).allowNamedTuples, true)
   }
 
   test("directive: options -language, scala3future") {
@@ -1284,7 +1284,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options --language:experimental.captureChecking
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: options --source, scala36") {
@@ -1295,13 +1295,13 @@ class LanguageImportSuite extends BaseDottySuite {
                      |""".stripMargin
       directiveDialect(code).allowNamedTuples
     }
-    assertEquals(obtained, List(false, false))
+    assertEquals(obtained, List(true, true))
   }
 
   test("directive: a file of only directives") {
     val tree = source("//> using options -language:experimental.captureChecking")
     val obtained = (tree.finalDialectOrNull.allowCaptureChecking, LanguageFeatures.enabled(tree))
-    assertEquals(obtained, (false, Set.empty[String]))
+    assertEquals(obtained, (true, Set("experimental.captureChecking")))
   }
 
   test("directive: scala 3 and 3.lts, scala35") {
@@ -1321,7 +1321,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |val a = 1
          |""".stripMargin
     val obtained = directiveDialect(code)
-    assertEquals((obtained.allowPureFunctions, obtained.allowCaptureChecking), (false, false))
+    assertEquals((obtained.allowPureFunctions, obtained.allowCaptureChecking), (true, true))
   }
 
   test("directive: two -language options") {
@@ -1338,7 +1338,7 @@ class LanguageImportSuite extends BaseDottySuite {
       val d = directiveDialect(code)
       (d.allowPureFunctions, d.allowTrackedParameters)
     }
-    assertEquals(obtained, List((false, false), (false, false)))
+    assertEquals(obtained, List((true, true), (true, true)))
   }
 
   test("directive: options -source:3.5 -source:3.7, scala36") {
@@ -1377,7 +1377,7 @@ class LanguageImportSuite extends BaseDottySuite {
                      |""".stripMargin
       directiveDialect(code).allowNamedTuples
     }
-    assertEquals(obtained, List(false, false))
+    assertEquals(obtained, List(true, true))
   }
 
   test("directive: scala 3.6, scala35") {
@@ -1386,7 +1386,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using scala 3.6
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowImprovedTypeClassesSyntax, false)
+    assertEquals(directiveDialect(code).allowImprovedTypeClassesSyntax, true)
   }
 
   test("directive: a value in backticks") {
@@ -1394,7 +1394,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options `-language:experimental.captureChecking`
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: values separated by a comma, scala36") {
@@ -1404,7 +1404,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |val a = 1
          |""".stripMargin
     val obtained = directiveDialect(code)
-    assertEquals((obtained.allowCaptureChecking, obtained.allowNamedTuples), (false, false))
+    assertEquals((obtained.allowCaptureChecking, obtained.allowNamedTuples), (true, true))
   }
 
   test("directive: after a shebang") {
@@ -1413,7 +1413,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |//> using options -language:experimental.captureChecking
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: after a block comment, indented, without a space") {
@@ -1422,7 +1422,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |  //>using options -language:experimental.captureChecking
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: the old block form") {
@@ -1447,7 +1447,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |//> using options -language:experimental.captureChecking
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: after an option with colons") {
@@ -1455,7 +1455,7 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options -Wconf:cat=deprecation:s -language:experimental.captureChecking
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: then a comment") {
@@ -1464,7 +1464,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |// a comment
          |val a = 1
          |""".stripMargin
-    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+    assertEquals(directiveDialect(code).allowCaptureChecking, true)
   }
 
   test("directive: then a language import, scala36") {
@@ -1475,7 +1475,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |val a = 1
          |""".stripMargin
     val obtained = directiveDialect(code)
-    assertEquals((obtained.allowNamedTuples, obtained.allowCaptureChecking), (false, true))
+    assertEquals((obtained.allowNamedTuples, obtained.allowCaptureChecking), (true, true))
   }
 
   private val captureCheckingDirectiveCode =
@@ -1486,7 +1486,7 @@ class LanguageImportSuite extends BaseDottySuite {
   test("directive: dialect of the first code token") {
     val firstCodeToken = tokenize(captureCheckingDirectiveCode)
       .collectFirst { case t: Token.KwVal => t }
-    assertEquals(firstCodeToken.map(_.dialect.allowCaptureChecking), Some(false))
+    assertEquals(firstCodeToken.map(_.dialect.allowCaptureChecking), Some(true))
   }
 
   test("enabled: a directive's -language names") {
@@ -1495,13 +1495,13 @@ class LanguageImportSuite extends BaseDottySuite {
          |val a = 1
          |""".stripMargin,
     )
-    assertEquals(quoted, Set.empty[String])
+    assertEquals(quoted, Set("experimental.pureFunctions", "experimental.captureChecking"))
     val unmapped = featuresOf(
       """|//> using options -language:postfixOps
          |val a = 1
          |""".stripMargin,
     )
-    assertEquals(unmapped, Set.empty[String])
+    assertEquals(unmapped, Set("postfixOps"))
   }
 
   test("enabled: a directive's source version") {
@@ -1509,18 +1509,18 @@ class LanguageImportSuite extends BaseDottySuite {
       """|//> using options -source:3.7
          |val a = 1
          |""".stripMargin
-    assertEquals(featuresOf(source37), Set.empty[String])
+    assertEquals(featuresOf(source37), Set("3.7"))
     val scala362 =
       """|//> using scala 3.6.2
          |val a = 1
          |""".stripMargin
-    assertEquals(featuresOf(scala362), Set.empty[String])
+    assertEquals(featuresOf(scala362), Set("3.6"))
     val scala362Source35 =
       """|//> using scala 3.6.2
          |//> using options -source:3.5
          |val a = 1
          |""".stripMargin
-    assertEquals(featuresOf(scala362Source35), Set.empty[String])
+    assertEquals(featuresOf(scala362Source35), Set("3.5"))
   }
 
   test("enabled: a directive and an import") {
@@ -1529,7 +1529,7 @@ class LanguageImportSuite extends BaseDottySuite {
          |import language.experimental.pureFunctions
          |val a = 1
          |""".stripMargin
-    assertEquals(featuresOf(code), Set("experimental.pureFunctions"))
+    assertEquals(featuresOf(code), Set("experimental.captureChecking", "experimental.pureFunctions"))
   }
 
   test("enabled: a directive and a package") {
@@ -1546,7 +1546,7 @@ class LanguageImportSuite extends BaseDottySuite {
   test("enabled: a copy of a source with a directive") {
     val tree = source(captureCheckingDirectiveCode)
     val copied = tree.copy(stats = tree.stats)
-    assertEquals(LanguageFeatures.enabled(copied), Set.empty[String])
+    assertEquals(LanguageFeatures.enabled(copied), Set("experimental.captureChecking"))
   }
 
 }

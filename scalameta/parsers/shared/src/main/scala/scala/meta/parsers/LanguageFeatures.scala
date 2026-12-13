@@ -1,7 +1,7 @@
 package scala.meta
 package parsers
 
-import scala.meta.internal.tokenizers.DialectFeatures
+import scala.meta.internal.tokenizers.{DialectFeatures, DirectiveReader}
 
 import scala.annotation.tailrec
 
@@ -10,6 +10,12 @@ object LanguageFeatures {
   /** Returns the language features that the tree turns on. */
   def enabled(tree: Tree.WithStats): Set[String] = {
     val names = Set.newBuilder[String]
+    tree match {
+      case t: Source =>
+        val tokens = trees.Origin.parsedTokensOrNull(t.origin)
+        if (tokens ne null) names ++= DirectiveReader.read(tokens)
+      case _ =>
+    }
     // `label` is the name after `language.`, or `null`
     @tailrec
     def addNames(importees: List[Importee], label: String): Unit = importees match {

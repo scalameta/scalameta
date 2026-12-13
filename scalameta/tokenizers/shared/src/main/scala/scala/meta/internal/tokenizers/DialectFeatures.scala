@@ -35,6 +35,15 @@ private[meta] object DialectFeatures {
     case _ => withSourceVersion(d, feature) // check if it refers to a scala version
   }
 
+  /**
+   * Returns the source version of `scalaVersion`, such as `3.6` for `3.6.2`; null if it has none.
+   */
+  def sourceVersion(scalaVersion: String): String = {
+    val dot = scalaVersion.indexOf('.', Scala3Prefix.length)
+    val end = if (dot < 0) scalaVersion.length else dot
+    if (scala3Minor(scalaVersion, end) < 0) null else scalaVersion.substring(0, end)
+  }
+
   private final val Future = "future"
   private final val Scala3Prefix = "3."
   private final val MigrationSuffix = "-migration"
