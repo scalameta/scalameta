@@ -3,9 +3,13 @@ package scala.meta.trees
 import scala.meta.Dialect
 import scala.meta.common.*
 import scala.meta.inputs.*
+import scala.meta.tokenizers.Tokenized
 import scala.meta.tokens.*
 
+import scala.annotation.tailrec
+
 sealed trait Origin extends Optional {
+
   def position: Position
   // Start/end character offsets, available without forcing (allocating) `position`
   // -- consumers that only need offsets (e.g. scalafmt) can avoid the Range alloc.
@@ -14,12 +18,14 @@ sealed trait Origin extends Optional {
   def begOffset: Int = position.start
   def endOffset: Int = position.end
   def dialectOpt: Option[Dialect]
+  private[meta] def dialectOrNull: Dialect
   private[meta] def inputOpt: Option[Input]
   private[meta] def textOpt: Option[String]
   private[meta] def tokensOpt: Option[Tokens]
 
   private[meta] def begTokenIdx: Int
   private[meta] def endTokenIdx: Int
+
 }
 
 object Origin {
@@ -27,6 +33,7 @@ object Origin {
   object None extends Origin {
     val position: Position = Position.None
     val dialectOpt: Option[Dialect] = scala.None
+    private[meta] final val dialectOrNull: Dialect = null
     override def isEmpty: Boolean = true
     private[meta] val inputOpt: Option[Input] = scala.None
     private[meta] val textOpt: Option[String] = scala.None
@@ -56,6 +63,7 @@ object Origin {
     lazy val position: Position = Position.Range(input, begOffset, endOffset)
 
     def dialectOpt: Option[Dialect] = Some(dialect)
+    private[meta] def dialectOrNull: Dialect = dialect
     private[meta] def inputOpt: Option[Input] = Some(input)
     private[meta] def tokensOpt: Option[Tokens] = Some(tokens)
 
@@ -83,11 +91,18 @@ object Origin {
     lazy val tokenized = input.tokenizerOptions.getTokenize.apply(input, dialect)
     @inline
     def tokens = tokenized.get
+
+    private[meta] def finalDialect: Dialect = tokenized match {
+      case t: Tokenized.Success => t.tokens.finalDialect(dialect)
+      case _ => dialect
+    }
+
   }
 
   final class DialectOnly(dialect: Dialect) extends Origin {
     val position: Position = Position.None
     def dialectOpt: Option[Dialect] = Some(dialect)
+    private[meta] def dialectOrNull: Dialect = dialect
     private[meta] val inputOpt: Option[Input] = scala.None
     private[meta] val textOpt: Option[String] = scala.None
     private[meta] val tokensOpt: Option[Tokens] = scala.None
@@ -123,9 +138,10 @@ object Origin {
 
   }
 
-  final class PartialProxy(origin: Partial) extends Origin {
+  final class PartialProxy(private[trees] val origin: Partial) extends Origin {
     override val position: Position = Position.None
     override def dialectOpt: Option[Dialect] = origin.dialectOpt
+    override private[meta] def dialectOrNull: Dialect = origin.dialectOrNull
     override private[meta] def inputOpt: Option[Input] = origin.inputOpt
     override private[meta] val textOpt: Option[String] = scala.None
     override private[meta] val tokensOpt: Option[Tokens] = scala.None
@@ -143,5 +159,16 @@ object Origin {
   }
 
   private[meta] def first(one: Origin, two: => Origin): Origin = if (one ne None) one else two
+
+  /**
+   * Returns the dialect that the parser read the input of `origin` with, if `origin` comes from a
+   * parse, directly or through a copy; otherwise the dialect of `origin`.
+   */
+  @tailrec
+  private[meta] def finalDialectOrNull(origin: Origin): Dialect = origin match {
+    case o: ParsedPartial => o.source.finalDialect
+    case o: PartialProxy => finalDialectOrNull(o.origin)
+    case _ => origin.dialectOrNull
+  }
 
 }

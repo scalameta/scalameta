@@ -1,6 +1,7 @@
 package scala.meta.tests.parsers.dotty
 
 import scala.meta.*
+import scala.meta.ParserImplicits.*
 import scala.meta.tokenizers.TokenizerOptions
 import scala.meta.tokens.Token
 
@@ -619,6 +620,80 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A -> B
          |""".stripMargin
     assertEquals(ammonite(code).sources.last.stats.last.structure, pureArrow.structure)
+  }
+
+  test("dedentedStringLiterals: tokens of the literal") {
+    val tree = source(
+      """|import language.experimental.dedentedStringLiterals
+         |val s = '''
+         |  a
+         |  '''
+         |""".stripMargin,
+    )
+    val literal =
+      """|'''
+         |  a
+         |  '''""".stripMargin
+    val literals = tree.collect { case t: Lit.String => t.tokens.map(_.text).toList }
+    assertEquals(literals, List(List(literal)))
+    assertEquals(tree.tokens.toList, tree.pos.input.tokenize.get.toList)
+    assertEquals(tree.origin.dialectOpt, Some(dialect))
+    assertEquals(tree.finalDialectOrNull.allowDedentedStringLiterals, true)
+  }
+
+  private val pureFunctionsCode =
+    """|import language.experimental.pureFunctions
+       |type F = A -> B
+       |""".stripMargin
+
+  private def defnType(tree: Tree): Defn.Type = tree.collect { case t: Defn.Type => t }.head
+
+  test("finalDialectOrNull: pureFunctions") {
+    val tree = source(pureFunctionsCode)
+    assertEquals(tree.finalDialectOrNull.allowPureFunctions, true)
+    assertEquals(tree.origin.dialectOpt, Some(dialect))
+  }
+
+  test("finalDialectOrNull: no import")(
+    assertEquals(source("type F = A -> B").finalDialectOrNull, dialect),
+  )
+
+  test("finalDialectOrNull: a subtree") {
+    val tree = source(pureFunctionsCode)
+    assertEquals(defnType(tree).finalDialectOrNull, tree.finalDialectOrNull)
+  }
+
+  test("finalDialectOrNull: postfixOps") {
+    val code =
+      """|import scala.language.postfixOps
+         |type F = A -> B
+         |""".stripMargin
+    assertEquals(source(code).finalDialectOrNull, dialect)
+  }
+
+  test("finalDialectOrNull: a tree built by hand")(
+    assertEquals(typeArrow.finalDialectOrNull, dialect),
+  )
+
+  test("finalDialectOrNull: copy") {
+    val tree = source(pureFunctionsCode)
+    val copied = defnType(tree).copy(name = Type.Name("G"))
+    assertEquals(copied.finalDialectOrNull, tree.finalDialectOrNull)
+    assertEquals(copied.origin.dialectOpt, Some(dialect))
+  }
+
+  test("finalDialectOrNull: toBuilder") {
+    val tree = source(pureFunctionsCode)
+    val built = defnType(tree).toBuilder.name(Type.Name("G")).result()
+    assertEquals(built.finalDialectOrNull, tree.finalDialectOrNull)
+    assertEquals(built.origin.dialectOpt, Some(dialect))
+  }
+
+  test("finalDialectOrNull: transformer") {
+    val tree = source(pureFunctionsCode)
+    val transformed = tree.transform { case t: Type.Name if t.value == "F" => Type.Name("G") }
+    assertEquals(transformed.finalDialectOrNull, tree.finalDialectOrNull)
+    assertEquals(defnType(transformed).finalDialectOrNull, tree.finalDialectOrNull)
   }
 
   private def sourceVersionImport(version: String) =

@@ -59,6 +59,12 @@ object ParserImplicits {
       case _ => reparseAsWith[A](dialect)
     }
 
+    /**
+     * Returns the dialect that the parser read the tree with; for a copy of a parsed tree, the
+     * dialect of the tree it copies; for any other tree, the dialect of its origin.
+     */
+    def finalDialectOrNull: Dialect = trees.Origin.finalDialectOrNull(self.origin)
+
   }
 
   implicit def XtensionTreeImplicit[A <: Tree](self: A): XtensionTree[A] = new XtensionTree(self)
