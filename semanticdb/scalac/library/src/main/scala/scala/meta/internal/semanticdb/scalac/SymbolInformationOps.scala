@@ -47,7 +47,7 @@ trait SymbolInformationOps {
         else if (gsym.isPackageObject) k.PACKAGE_OBJECT
         else k.OBJECT
       case gsym: TermSymbol =>
-        if (gsym.isParameter) k.PARAMETER
+        if (gsym.isParameter && !isForVariable) k.PARAMETER
         else if (gsym.isLocalToBlock) k.LOCAL
         else if (gsym.hasFlag(gf.JAVA | gf.JAVA_ENUM)) k.FIELD
         else k.METHOD
@@ -116,7 +116,9 @@ trait SymbolInformationOps {
         if (gsym.isType && gsym.hasFlag(gf.COVARIANT)) flip(p.COVARIANT)
         if (kind.isLocal || isUsefulField(gsym)) if (gsym.isMutable) flip(p.VAR) else flip(p.VAL)
         if (gsym.isGetter || gsym.isSetter) if (gsym.isStable) flip(p.VAL) else flip(p.VAR)
-        if (gsym.isParameter && gsym.owner.isPrimaryConstructor) {
+        if (isRefinementVar(gsym)) flip(p.VAR)
+        // the member of a by-name parameter is not stable, but the parameter is not a `var`
+        if (gsym.isParameter && gsym.owner.isPrimaryConstructor && !gsym.isByNameParam) {
           val gaccessor = gsym.owner.owner.info.decl(gsym.name)
           if (gaccessor != g.NoSymbol && !gaccessor.isStable) flip(p.VAR)
           else if (gaccessor != g.NoSymbol && gaccessor.isMethod) flip(p.VAL)

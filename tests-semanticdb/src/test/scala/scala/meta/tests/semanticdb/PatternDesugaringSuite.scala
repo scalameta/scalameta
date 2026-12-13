@@ -6573,7 +6573,7 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |""".stripMargin,
     """|_empty_/g9. => final object g9 extends AnyRef
        |  AnyRef => scala/AnyRef#
-       |local0 => param x$1: Int
+       |local0 => val local x$1: Int
        |  Int => scala/Int#
        |""".stripMargin,
     if (ScalaVersion.is212)
@@ -6625,9 +6625,9 @@ class PatternDesugaringSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|_empty_/g11. => final object g11 extends AnyRef
        |  AnyRef => scala/AnyRef#
-       |local0 => param x: Int
+       |local0 => val local x: Int
        |  Int => scala/Int#
-       |local1 => param x: Int
+       |local1 => val local x: Int
        |  Int => scala/Int#
        |local2 => val local x: Int
        |  Int => scala/Int#
@@ -7165,7 +7165,7 @@ class PatternDesugaringSuite extends SemanticdbSuite {
        |local1 => synthetic param x$3: Tuple2[Int, Tuple2[Int, Int]]
        |  Tuple2 => scala/Tuple2#
        |  Int => scala/Int#
-       |local2 => param y: Int
+       |local2 => val local y: Int
        |  Int => scala/Int#
        |local3 => val local a: Int
        |  Int => scala/Int#

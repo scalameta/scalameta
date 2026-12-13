@@ -360,6 +360,28 @@ trait SymbolOps {
     def isSyntheticCaseAccessor: Boolean = sym.isCaseAccessor && decodedName.contains("$")
     def isRefinementClass: Boolean = sym.name == "<refinement>"
 
+    /**
+     * Whether `sym` is the getter or the setter of a pair of methods that a refinement declares; a
+     * variable declaration is equivalent to such a pair.
+     */
+    def isRefinementVar: Boolean = sym match {
+      case sym: MethodSymbol if sym.isMethod && sym.isDeferred =>
+        val owner = sym.symbolInfo.owner
+        owner.isRefinementClass && {
+          val name = sym.name
+          val suffix = NameTransformer.SETTER_SUFFIX_STRING
+          val isSetter = name.endsWith(suffix)
+          val otherName = if (isSetter) name.stripSuffix(suffix) else name + suffix
+          owner.children.exists {
+            case other: MethodSymbol
+                if other.name == otherName && other.isMethod && other.isDeferred =>
+              if (isSetter) isVarPair(other, sym) else isVarPair(sym, other)
+            case _ => false
+          }
+        }
+      case _ => false
+    }
+
     def isUseless: Boolean = sym == NoSymbol || sym.isAnonymousClass ||
       sym.isSyntheticConstructor || sym.isModuleClass || sym.isLocalChild || sym.isLocalDummy ||
       sym.isExtensionMethod || sym.isSyntheticValueClassCompanion || sym.isUselessField ||
@@ -413,6 +435,22 @@ trait SymbolOps {
 object SymbolOps {
 
   import TypeOps.*
+
+  // `def x: T` and `def x_=(x: T): Unit`
+  private def isVarPair(getter: MethodSymbol, setter: MethodSymbol): Boolean = getter.infoType match {
+    case getterInfo: NullaryMethodType => setter.infoType match {
+        case setterInfo: MethodType => setterInfo.paramSymbols match {
+            case Seq(param: SymbolInfoSymbol) => param.infoType == getterInfo.resultType &&
+              (setterInfo.resultType match {
+                case t: TypeRefType => t.symbol.path == "scala.Unit"
+                case _ => false
+              })
+            case _ => false
+          }
+        case _ => false
+      }
+    case _ => false
+  }
 
   implicit class XtensionResultClass(private val sym: SymbolInfoSymbol) extends AnyVal {
 

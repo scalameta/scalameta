@@ -214,7 +214,7 @@ class LocalAccessSuite extends SemanticdbSuite {
        |}
        |""".stripMargin,
     """|_empty_/A. A OBJECT PublicAccess
-       |local0 a PARAMETER LocalAccess LOCAL_SYMBOL
+       |local0 a LOCAL LocalAccess LOCAL_SYMBOL
        |local1 b LOCAL LocalAccess LOCAL_SYMBOL
        |local2 x$3 PARAMETER NoAccess LOCAL_SYMBOL
        |local3 x$2 PARAMETER NoAccess LOCAL_SYMBOL
@@ -225,7 +225,7 @@ class LocalAccessSuite extends SemanticdbSuite {
        |""".stripMargin,
     ScalaVersion.Scala212 ->
       """|_empty_/A. A OBJECT PublicAccess
-         |local0 a PARAMETER LocalAccess LOCAL_SYMBOL
+         |local0 a LOCAL LocalAccess LOCAL_SYMBOL
          |local1 b LOCAL LocalAccess LOCAL_SYMBOL
          |local2 x$2 PARAMETER NoAccess LOCAL_SYMBOL
          |local3 x$1 PARAMETER NoAccess LOCAL_SYMBOL

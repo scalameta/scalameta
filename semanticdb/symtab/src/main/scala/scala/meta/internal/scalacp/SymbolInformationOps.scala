@@ -108,6 +108,7 @@ trait SymbolInformationOps {
         // NOTE: Scalap doesn't expose locals.
         if ( /*kind.isLocal ||*/ sym.isUsefulField) flipValOrVar(!sym.isMutable)
         else if (sym.isAccessor) flipValOrVar(sym.isStable)
+        else if (sym.isRefinementVar) flip(p.VAR)
         else if (sym.isParam) sym.symbolInfo.owner match {
           case parent: SymbolInfoSymbol => if (parent.isPrimaryConstructor)
               parent.symbolInfo.owner.children.find(_.isAccessorOf(sym)) match {

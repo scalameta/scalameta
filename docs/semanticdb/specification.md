@@ -573,7 +573,10 @@ message ByNameType {
 }
 ```
 
-`ByNameType` represents a signature of a by-name parameter.
+`ByNameType` represents the type of a by-name parameter. It is also the return
+type of the member symbol of a by-name parameter of a primary constructor, such
+as `C#x.` for `class C(x: => Int)`: each read of that member evaluates the
+argument again, although the member has the `VAL` property.
 
 ```protobuf
 message RepeatedType {
@@ -907,13 +910,17 @@ languages map onto these properties.
     <td><code>0x400</code></td>
     <td><code>VAL</code></td>
     <td>Is a <code>val</code> (local value, member value or
-    <code>val</code> parameter of a constructor)?</td>
+    <code>val</code> parameter of a constructor), or the member of a parameter
+    of a primary constructor that is not a <code>var</code> parameter? The
+    member of a by-name parameter is not stable, although it has
+    <code>VAL</code>: see <code>ByNameType</code>.</td>
   </tr>
   <tr>
     <td><code>0x800</code></td>
     <td><code>VAR</code></td>
     <td>Is a <code>var</code> (local variable, member variable or
-    <code>var</code> parameter of a constructor)?</td>
+    <code>var</code> parameter of a constructor), or a member of a refinement
+    that is modelled as a variable (see "Members of refinements")?</td>
   </tr>
   <tr>
     <td><code>0x1000</code></td>
@@ -1778,6 +1785,8 @@ variable that is not a parameter is a `METHOD` getter (for a variable, also a
 `METHOD` setter) as a member of a class, trait, object, package or refinement,
 and a `LOCAL` in a block and where an existential type quantifies over it (see
 "Value declarations and definitions").
+`VAL` or `VAR` is set on every symbol of a value or a variable, so the kind and
+these two properties together tell a value, a variable and a method apart.
 
 A symbol that a compiler creates for no definition of the source has the kind,
 properties, signature and access that the compiler gives it, and never has
@@ -1825,6 +1834,20 @@ parameter, a type parameter or a self parameter, which a clause declares; a
 wildcard type, `_` or `?`, which binds no name; and a value or a type that an
 existential type quantifies over, or a type variable of a case of a match type,
 which a type declares.
+
+**Members of refinements.** A member of a refinement has the kind, properties,
+signature and access of the same declaration in a trait, whether it is declared
+in the same document or in another one. The one exception: a member without
+parameter clauses, next to a setter `x_=` in the same refinement whose single
+parameter has the member's type and whose return type is `Unit`, is a variable,
+and both have `VAR`: a variable declaration is equivalent to the declarations of
+its getter and its setter [\[41\]][41], so a refinement that declares the pair
+declares a variable. Members of refinements never have `LocalAccess`.
+
+The refinement that a compiler infers for an anonymous class depends on the
+compiler. A Scala 2 compiler infers a member for each public member of the
+class, and its producers write the class member, or a copy of it, with the
+class member's properties.
 
 **Value declarations and definitions** [\[39\]][39] are represented by multiple
 symbols, with the exact number of symbols, their kinds, properties, signatures
@@ -1994,8 +2017,10 @@ Notes:
 **Pattern variables** [\[65\]][65] are represented differently depending on
 where they are defined:
 
-- Local symbol is created for pattern variables in pattern matching expressions
-  [\[66\]][66].
+- A `LOCAL` symbol is created for pattern variables in the case clauses of match
+  expressions [\[66\]][66], of `catch` clauses and of pattern-matching
+  anonymous functions, and in the enumerators of for comprehensions, such as `a`
+  in `a <- xs`, `c` and `d` in `(c, d) <- xs`, and `c` in `c = e`.
 - A combination of local, field, getter and setter symbols is created for
   pattern variables in pattern definitions [\[39\]][39].
 
@@ -2045,7 +2070,15 @@ Notes:
 - In the future, we may decide to introduce a dedicated symbol kind for regular
   pattern variables, so that they can be distinguished from local value
   definitions.
-- Pattern variable symbols don't support any properties.
+- The local symbol of a pattern variable in a case clause of a match
+  expression, a `catch` or a pattern-matching anonymous function, or in an
+  enumerator of a for comprehension, has the `VAL` property, and also `IMPLICIT`
+  and `GIVEN` if a `given` pattern binds it; it has no other property (see
+  `flags` for `LOCAL_SYMBOL`). The symbols that a pattern definition creates
+  have the properties of the value or variable definitions that it desugars to
+  (see below). An underscore binds no pattern variable: the symbol that the
+  compiler creates for `_` as the pattern of an enumerator has the properties
+  that the compiler gives it (see "Kinds and places").
 - Display name for pattern variable symbols is equal to the name of the binding
   introduced by the definition [\[70\]][70].
 - Pattern definitions [\[39\]][39] do not exist as a first-class language
@@ -2448,6 +2481,8 @@ Notes:
   - `IMPLICIT`: set for `implicit` methods.
   - `SYNTHETIC`: set for compiler-synthesized methods that are not written in
     source code, e.g. the synthetic methods enumerated above.
+  - `VAR`: set for a getter and a setter that a refinement declares as a pair of
+    methods (see "Members of refinements").
 - Display name for method symbols is equal to the name of the binding introduced
   by the definition [\[70\]][70].
 - If present, type parameters of methods are represented as described above in
@@ -2948,8 +2983,7 @@ writes in a block, which can't have access modifiers.
     <td><code></code></td>
     <td>
       Definitions that can't have access modifiers and are not local
-      definitions, i.e. `PARAMETER` (except a variable that an enumerator of a
-      for comprehension binds), `SELF_PARAMETER`, `TYPE_PARAMETER`,
+      definitions, i.e. `PARAMETER`, `SELF_PARAMETER`, `TYPE_PARAMETER`,
       `PACKAGE` and `PACKAGE_OBJECT`, and `LOCAL` symbols that the source does
       not write in a block, such as values that an existential type quantifies
       over. Definitions that can have access modifiers, but don't have them will

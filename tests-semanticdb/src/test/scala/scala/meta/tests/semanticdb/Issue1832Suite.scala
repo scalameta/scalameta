@@ -49,9 +49,9 @@ class Issue1832Suite extends SemanticdbSuite {
        |a/Test.M#`<init>`(). => primary ctor <init>()
        |a/Test.N# => trait N extends AnyRef
        |  AnyRef => scala/AnyRef#
-       |local0 => param i: Int
+       |local0 => val local i: Int
        |  Int => scala/Int#
-       |local1 => param j: Int
+       |local1 => val local j: Int
        |  Int => scala/Int#
        |local2 => abstract method bar(a: Int): Int
        |  a => local3

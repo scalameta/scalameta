@@ -6912,7 +6912,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |local7 => synthetic param x$1: List[Int]
        |  List => scala/package.List#
        |  Int => scala/Int#
-       |local8 => param x: Int
+       |local8 => val local x: Int
        |  Int => scala/Int#
        |local9 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, List[Int]] with Serializable { +2 decls }
        |  SerialVersionUID => scala/SerialVersionUID#
@@ -6945,7 +6945,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |  Int => scala/Int#
        |local16 => synthetic param x$2: Int
        |  Int => scala/Int#
-       |local17 => param x: Int
+       |local17 => val local x: Int
        |  Int => scala/Int#
        |local18 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, List[Int]] with Serializable { +2 decls }
        |  SerialVersionUID => scala/SerialVersionUID#
@@ -9990,7 +9990,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |_empty_/t224.d. => val method d: List[List[Int]]
        |  List => scala/collection/immutable/List#
        |  Int => scala/Int#
-       |local0 => param x: Int
+       |local0 => val local x: Int
        |  Int => scala/Int#
        |local1 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
        |  SerialVersionUID => scala/SerialVersionUID#
@@ -10057,7 +10057,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |local19 => val local y: List[Int]
        |  List => scala/collection/immutable/List#
        |  Int => scala/Int#
-       |local20 => param x: Int
+       |local20 => val local x: Int
        |  Int => scala/Int#
        |local21 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
        |  SerialVersionUID => scala/SerialVersionUID#
@@ -10087,7 +10087,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |  Int => scala/Int#
        |local28 => param z: Int
        |  Int => scala/Int#
-       |local29 => param x: Int
+       |local29 => val local x: Int
        |  Int => scala/Int#
        |local30 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
        |  SerialVersionUID => scala/SerialVersionUID#
@@ -10246,7 +10246,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |_empty_/t225.d. => val method d: List[List[Int]]
          |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
-         |local0 => param x: Int
+         |local0 => val local x: Int
          |  Int => scala/Int#
          |local1 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
          |  SerialVersionUID => scala/SerialVersionUID#
@@ -10317,7 +10317,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |local21 => val local y: List[Int]
          |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
-         |local22 => param x: Int
+         |local22 => val local x: Int
          |  Int => scala/Int#
          |local23 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
          |  SerialVersionUID => scala/SerialVersionUID#
@@ -10349,7 +10349,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |local31 => val local w: Int
          |  Int => scala/Int#
-         |local32 => param x: Int
+         |local32 => val local x: Int
          |  Int => scala/Int#
          |local33 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
          |  SerialVersionUID => scala/SerialVersionUID#
@@ -10397,7 +10397,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |_empty_/t225.d. => val method d: List[List[Int]]
          |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
-         |local0 => param x: Int
+         |local0 => val local x: Int
          |  Int => scala/Int#
          |local1 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
          |  SerialVersionUID => scala/SerialVersionUID#
@@ -10468,7 +10468,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |local21 => val local y: List[Int]
          |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
-         |local22 => param x: Int
+         |local22 => val local x: Int
          |  Int => scala/Int#
          |local23 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
          |  SerialVersionUID => scala/SerialVersionUID#
@@ -10500,7 +10500,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |local31 => val local w: Int
          |  Int => scala/Int#
-         |local32 => param x: Int
+         |local32 => val local x: Int
          |  Int => scala/Int#
          |local33 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
          |  SerialVersionUID => scala/SerialVersionUID#
@@ -10824,7 +10824,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |local16 => val local w: Int
          |  Int => scala/Int#
-         |local17 => param x: Int
+         |local17 => val local x: Int
          |  Int => scala/Int#
          |local18 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
          |  SerialVersionUID => scala/SerialVersionUID#
@@ -11027,7 +11027,7 @@ class PartialFunctionSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |local16 => val local w: Int
          |  Int => scala/Int#
-         |local17 => param x: Int
+         |local17 => val local x: Int
          |  Int => scala/Int#
          |local18 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
          |  SerialVersionUID => scala/SerialVersionUID#
@@ -11227,11 +11227,11 @@ class PartialFunctionSuite extends SemanticdbSuite {
        |local0 => synthetic param x$1: List[Int]
        |  List => scala/package.List#
        |  Int => scala/Int#
-       |local1 => param x: Int
+       |local1 => val local x: Int
        |  Int => scala/Int#
        |local2 => synthetic param x$2: Int
        |  Int => scala/Int#
-       |local3 => param x: Int
+       |local3 => val local x: Int
        |  Int => scala/Int#
        |local4 => synthetic param x$3: Int
        |  Int => scala/Int#

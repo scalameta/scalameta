@@ -426,7 +426,7 @@ class Issue1583Suite extends SemanticdbSuite {
        |  AnyRef => scala/AnyRef#
        |local0 => synthetic param x$1: Int
        |  Int => scala/Int#
-       |local1 => param x: Int
+       |local1 => val local x: Int
        |  Int => scala/Int#
        |local2 => synthetic param x$2: Int
        |  Int => scala/Int#
@@ -1024,7 +1024,7 @@ class Issue1583Suite extends SemanticdbSuite {
     if (ScalaVersion.is212)
       """|_empty_/O. => final object O extends AnyRef
          |  AnyRef => scala/AnyRef#
-         |local0 => param x: Int
+         |local0 => val local x: Int
          |  Int => scala/Int#
          |local1 => param _: Int
          |  Int => scala/Int#
@@ -1032,7 +1032,7 @@ class Issue1583Suite extends SemanticdbSuite {
     else
       """|_empty_/O. => final object O extends AnyRef
          |  AnyRef => scala/AnyRef#
-         |local0 => param x: Int
+         |local0 => val local x: Int
          |  Int => scala/Int#
          |local1 => synthetic param x$1: Int
          |  Int => scala/Int#
@@ -2983,13 +2983,13 @@ class Issue1583Suite extends SemanticdbSuite {
          |  AnyRef => scala/AnyRef#
          |local0 => param _: Int
          |  Int => scala/Int#
-         |local1 => param x: Int
+         |local1 => val local x: Int
          |  Int => scala/Int#
          |local2 => param _: Int
          |  Int => scala/Int#
          |local3 => param _: Int
          |  Int => scala/Int#
-         |local4 => param y: Int
+         |local4 => val local y: Int
          |  Int => scala/Int#
          |""".stripMargin
     else
@@ -2999,7 +2999,7 @@ class Issue1583Suite extends SemanticdbSuite {
          |  Int => scala/Int#
          |local1 => synthetic param x$2: Int
          |  Int => scala/Int#
-         |local2 => param x: Int
+         |local2 => val local x: Int
          |  Int => scala/Int#
          |local3 => synthetic param x$3: Int
          |  Int => scala/Int#
@@ -3009,7 +3009,7 @@ class Issue1583Suite extends SemanticdbSuite {
          |  Int => scala/Int#
          |local6 => synthetic param x$6: Int
          |  Int => scala/Int#
-         |local7 => param y: Int
+         |local7 => val local y: Int
          |  Int => scala/Int#
          |""".stripMargin,
   )
@@ -4431,9 +4431,9 @@ class Issue1583Suite extends SemanticdbSuite {
          |  Int => scala/Int#
          |local6 => param _: Int
          |  Int => scala/Int#
-         |local7 => param e: Int
+         |local7 => val local e: Int
          |  Int => scala/Int#
-         |local8 => param f: List[_]
+         |local8 => val local f: List[_]
          |  List => scala/package.List#
          |  _ => local9
          |local9 => abstract type _
@@ -4477,9 +4477,9 @@ class Issue1583Suite extends SemanticdbSuite {
          |  Int => scala/Int#
          |local6 => synthetic param x$6: Int
          |  Int => scala/Int#
-         |local7 => param e: Int
+         |local7 => val local e: Int
          |  Int => scala/Int#
-         |local8 => param f: List[_]
+         |local8 => val local f: List[_]
          |  List => scala/package.List#
          |  _ => local9
          |local9 => abstract type _

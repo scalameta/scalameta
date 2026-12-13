@@ -133,8 +133,8 @@ class ScalacpSuite extends FunSuite with MetacpSnippets {
       s.SymbolInformation.Flag.values.filter(decl.hasFlag).map(" " + _).mkString
     assertNoDiff(
       obtained.mkString("\n"),
-      """|local0 => abstract method a: Int LOCAL_SYMBOL
-         |local1 => abstract method a_=(x: Int): Unit LOCAL_SYMBOL
+      """|local0 => abstract var method a: Int LOCAL_SYMBOL
+         |local1 => abstract var method a_=(x: Int): Unit LOCAL_SYMBOL
          |local3 => abstract val method b: Int LOCAL_SYMBOL
          |local4 => method c: Int LOCAL_SYMBOL
          |local5 => method c_=(x: Int): Unit LOCAL_SYMBOL

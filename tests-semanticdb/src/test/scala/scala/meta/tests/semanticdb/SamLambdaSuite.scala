@@ -8719,14 +8719,14 @@ class SamLambdaSuite extends SemanticdbSuite {
        |_empty_/t149.m. => val method m: M[Int]
        |  M => _empty_/M#
        |  Int => scala/Int#
-       |local0 => param x: Int
+       |local0 => val local x: Int
        |  Int => scala/Int#
        |local1 => synthetic class $anon extends Object with F[Int, Boolean] { +1 decls }
        |  Object => java/lang/Object#
        |  F => _empty_/F#
        |  Int => scala/Int#
        |  Boolean => scala/Boolean#
-       |local2 => synthetic method f(x: Int): Boolean <: _empty_/F#f().
+       |local2 => synthetic method f(val x: Int): Boolean <: _empty_/F#f().
        |  x => local0
        |  Int => scala/Int#
        |  Boolean => scala/Boolean#
@@ -8735,7 +8735,7 @@ class SamLambdaSuite extends SemanticdbSuite {
        |  F => _empty_/F#
        |  Int => scala/Int#
        |  Unit => scala/Unit#
-       |local4 => synthetic method f(x: Int): Unit <: _empty_/F#f().
+       |local4 => synthetic method f(val x: Int): Unit <: _empty_/F#f().
        |  x => local0
        |  Int => scala/Int#
        |  Unit => scala/Unit#
@@ -8980,16 +8980,16 @@ class SamLambdaSuite extends SemanticdbSuite {
        |_empty_/t162.m. => val method m: M[Int]
        |  M => _empty_/M#
        |  Int => scala/Int#
-       |local0 => param x: Int
+       |local0 => val local x: Int
        |  Int => scala/Int#
-       |local1 => param y: Int
+       |local1 => val local y: Int
        |  Int => scala/Int#
        |local2 => synthetic class $anon extends Object with F[Int, Unit] { +1 decls }
        |  Object => java/lang/Object#
        |  F => _empty_/F#
        |  Int => scala/Int#
        |  Unit => scala/Unit#
-       |local3 => synthetic method f(y: Int): Unit <: _empty_/F#f().
+       |local3 => synthetic method f(val y: Int): Unit <: _empty_/F#f().
        |  y => local1
        |  Int => scala/Int#
        |  Unit => scala/Unit#
@@ -10483,7 +10483,7 @@ class SamLambdaSuite extends SemanticdbSuite {
        |local2 => synthetic param x$1: List[Int]
        |  List => scala/package.List#
        |  Int => scala/Int#
-       |local3 => param x: Int
+       |local3 => val local x: Int
        |  Int => scala/Int#
        |local4 => synthetic class $anon extends Object with G { +1 decls }
        |  Object => java/lang/Object#
@@ -10494,7 +10494,7 @@ class SamLambdaSuite extends SemanticdbSuite {
        |  List => scala/package.List#
        |local6 => synthetic param x$2: Int
        |  Int => scala/Int#
-       |local7 => param x: Int
+       |local7 => val local x: Int
        |  Int => scala/Int#
        |local8 => synthetic class $anon extends Object with G { +1 decls }
        |  Object => java/lang/Object#
@@ -10522,7 +10522,7 @@ class SamLambdaSuite extends SemanticdbSuite {
        |local16 => synthetic param x$5: List[Int]
        |  List => scala/package.List#
        |  Int => scala/Int#
-       |local17 => param x: Int
+       |local17 => val local x: Int
        |  Int => scala/Int#
        |""".stripMargin,
   )
