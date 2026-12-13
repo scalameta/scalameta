@@ -51,7 +51,12 @@ object Scala {
         case _ => false
       })
 
-    def hasLocalFormat: Boolean = symbol.startsWith(Symbols.LocalPrefix)
+    // a package such as `locals/` starts with `local` too
+    def hasLocalFormat: Boolean = symbol.length > Symbols.LocalPrefix.length && {
+      val c = symbol.charAt(Symbols.LocalPrefix.length)
+      c >= '0' && c <= '9' && symbol.startsWith(Symbols.LocalPrefix)
+    }
+
     def isMulti: Boolean = symbol.startsWith(";")
 
     def containsSymbol(other: String): Boolean =

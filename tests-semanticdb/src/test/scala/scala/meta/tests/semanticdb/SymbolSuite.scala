@@ -119,7 +119,7 @@ class SymbolSuite extends FunSuite {
 
   checkLocal("local1")
   checkLocal("local2(a)")
-  checkLocal("locals/Test.")
+  checkNotLocal("locals/Test.")
   checkNotLocal(";local1;local2")
   checkNotLocal("com/Bar#")
   checkNotLocal(";com/Bar#;com/Bar.")
