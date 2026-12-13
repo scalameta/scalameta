@@ -673,10 +673,10 @@ setters), constructors and macros. It features `type_parameters`,
 modelled by [Scopes](#scope). Moreover, in order to support multiple parameter
 lists in Scala methods, `parameter_lists` is a list of lists.
 Every type parameter precedes every parameter list. A method whose parameter
-clauses form more than one group needs an `ExtendedMethodSignature` instead,
-which can also represent any other method. Writers before
-`ExtendedMethodSignature` merged the clauses of such a method into a
-`MethodSignature`.
+clauses form more than one group has an `ExtendedMethodSignature` instead; every
+other method, a method without clauses included, has a `MethodSignature`.
+Writers before `ExtendedMethodSignature` merged the clauses of such a method
+into a `MethodSignature`.
 
 ```protobuf
 message ParamClauseGroup {
@@ -691,16 +691,15 @@ message ExtendedMethodSignature {
 }
 ```
 
-`ExtendedMethodSignature` represents signatures of methods as groups of
-parameter clauses. A group is a `ParamClauseGroup`: a type parameter clause,
-`type_param_clause`, and the term parameter clauses that follow it up to the
-next type parameter clause, `param_clauses`. `param_clause_groups` can have any
-number of groups: a method without clauses, such as `def foo = ???`, has none,
-and a method with a type parameter clause after a term parameter clause has
-more than one. Every group after the first must have a non-empty
-`type_param_clause`. All scopes of one signature must use the same kind of
-links: all symlinks or all hardlinks. `return_type` and `throws` mean the same
-as in `MethodSignature`.
+`ExtendedMethodSignature` represents signatures of methods whose parameter
+clauses form more than one group. A group is a `ParamClauseGroup`: a type
+parameter clause, `type_param_clause`, and the term parameter clauses that
+follow it up to the next type parameter clause, `param_clauses`.
+`param_clause_groups` has at least two groups, such as for a method with a type
+parameter clause after a term parameter clause. Every group after the first must
+have a non-empty `type_param_clause`. All scopes of one signature must use the
+same kind of links: all symlinks or all hardlinks. `return_type` and `throws`
+mean the same as in `MethodSignature`.
 
 ```protobuf
 message TypeSignature {
@@ -720,8 +719,8 @@ message ValueSignature {
 }
 ```
 
-`ValueSignature` represents signatures of locals, fields and self parameters. It
-encapsulates an underlying type of the definition.
+`ValueSignature` represents signatures of locals, parameters, fields and self
+parameters. It encapsulates an underlying type of the definition.
 
 ### SymbolInformation
 
@@ -884,7 +883,8 @@ languages map onto these properties.
   <tr>
     <td><code>0x20</code></td>
     <td><code>IMPLICIT</code></td>
-    <td>Has an <code>implicit</code> modifier?</td>
+    <td>Has an <code>implicit</code> modifier, or is a <code>given</code>
+    instance or a <code>using</code> parameter?</td>
   </tr>
   <tr>
     <td><code>0x40</code></td>
@@ -1848,6 +1848,10 @@ The refinement that a compiler infers for an anonymous class depends on the
 compiler. A Scala 2 compiler infers a member for each public member of the
 class, and its producers write the class member, or a copy of it, with the
 class member's properties.
+A Scala 3 compiler infers members that hold only a name and a type, and its
+producer writes them by the rule above, except that in the document that creates
+the class, a member that it relates to the member of the class that it comes
+from has that member's `VAL` or `VAR`.
 
 **Value declarations and definitions** [\[39\]][39] are represented by multiple
 symbols, with the exact number of symbols, their kinds, properties, signatures
@@ -2369,8 +2373,8 @@ Notes:
   symbols, including parameter symbols. For more information, see "Value
   declarations and definitions" and "Variable declarations and definitions".
 - Supported properties for parameter symbols are:
-  - `IMPLICIT`: set for `implicit` parameters, as well as desugared context
-    bounds and view bounds (see above).
+  - `IMPLICIT`: set for `implicit` and `using` parameters, as well as desugared
+    context bounds and view bounds (see above).
   - `VAL`: set for `val` parameters of primary constructors.
   - `VAR`: set for `var` parameters of primary constructors.
   - `DEFAULT`: set for parameters with default values.
@@ -2478,11 +2482,12 @@ Notes:
 - Supported properties for method symbols are:
   - `ABSTRACT`: set for function declarations.
   - `FINAL`: set for `final` methods.
-  - `IMPLICIT`: set for `implicit` methods.
+  - `IMPLICIT`: set for `implicit` methods and `given` instances.
   - `SYNTHETIC`: set for compiler-synthesized methods that are not written in
     source code, e.g. the synthetic methods enumerated above.
   - `VAR`: set for a getter and a setter that a refinement declares as a pair of
     methods (see "Members of refinements").
+  - `EXTENSION` (flag): set for extension methods.
 - Display name for method symbols is equal to the name of the binding introduced
   by the definition [\[70\]][70].
 - If present, type parameters of methods are represented as described above in
@@ -2545,11 +2550,14 @@ object M {
 
 Notes:
 
+- In Scala 3, an `inline` method whose body is a top-level splice `${ ... }` is
+  a macro: a `MACRO` symbol with the `INLINE` property, and `TRANSPARENT` if
+  written. Any other `inline` method is a `METHOD` symbol with `INLINE`.
 - Supported properties for macro symbols are the same as for method symbols,
   except for `ABSTRACT` because macros cannot be `abstract`.
 - Display name for macro symbols is equal to the name of the binding introduced
   by the definition [\[70\]][70].
-- Return type inference for macros is not supported.
+- Return type inference for Scala 2 macros is not supported.
 - At the moment, `SymbolInformation` for macros does not contain information
   about corresponding macro implementations. We may improve this in the future.
 - Macro symbols support [all Scala access modifiers](#scala-access).
@@ -2736,7 +2744,8 @@ Notes:
 definitions (see above). Concretely, the differences between trait symbols and
 class symbols are:
 
-- Trait symbols only support `SEALED` property.
+- Trait symbols only support the `SEALED`, `TRANSPARENT`, `INFIX`, `OPEN`,
+  `INLINE` and `OVERRIDE` properties.
 - A trait has a primary constructor only if scalac creates an initializer
   (`$init$`) for it, which implementing classes call.
 
@@ -2745,8 +2754,9 @@ similarly to class definitions (see above). Concretely, the differences between
 object symbols and class symbols are:
 
 - Object symbols are always `FINAL`.
-- Apart from `FINAL`, object symbols only support `CASE`, `IMPLICIT` and
-  `SYNTHETIC` properties. `SYNTHETIC` is set for compiler-synthesized objects
+- Apart from `FINAL`, object symbols only support the `CASE`, `GIVEN`,
+  `IMPLICIT` and `SYNTHETIC` properties.
+  `SYNTHETIC` is set for compiler-synthesized objects
   that are not written in source code, e.g. companion objects generated for
   `case` classes.
 - Display name for object symbols is equal to the name of the binding introduced
