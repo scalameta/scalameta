@@ -59,6 +59,27 @@ class ExpectSuite extends FunSuite {
     this.assertNoDiff(loadObtained, loadExpected)
   }
 
+  // the entries of metac's and metacp's documents whose LOCAL_SYMBOL differs from the local format
+  test("LOCAL_SYMBOL of entries") {
+    import Implicits.*
+    import Scala.*
+    def entries(dir: Path): Seq[(String, SymbolInformation)] = for {
+      file <- FileIO.listAllFilesRecursively(AbsolutePath(dir)).toSeq
+      if PathIO.fileExtension(file.toNIO) == ".semanticdb"
+      doc <- TextDocuments.parseFrom(file.readAllBytes).documents
+      info <- doc.symbols
+    } yield (doc.uri, info)
+    def show(entries: Seq[(String, SymbolInformation)]): String = entries.map { case (uri, info) =>
+      s"$uri ${info.symbol}"
+    }.sorted.mkString("\n")
+    val classes = MetacExpect.classDirectory
+    val all = entries(classes) ++ entries(MetacExpect.metacp(classes))
+    val mismatched = all.filter { case (_, info) =>
+      info.hasFlag(SymbolInformation.Flag.LOCAL_SYMBOL) != info.symbol.hasLocalFormat
+    }
+    assertNoDiff(show(mismatched), show(all.filter(_._2.symbol.hasLocalFormat)))
+  }
+
 }
 
 trait ExpectHelpers extends munit.Assertions {
@@ -131,7 +152,7 @@ trait ExpectHelpers extends munit.Assertions {
     out
   }
 
-  protected def metacp(in: Path): Path = {
+  def metacp(in: Path): Path = {
     val target = Files.createTempDirectory("target_")
     val (outPath, out, err) = CliTestUtils.communicate { (out, err) =>
       val settings = scala.meta.metacp.Settings().withOut(AbsolutePath(target))

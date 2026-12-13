@@ -106,4 +106,40 @@ class ScalacpSuite extends FunSuite with MetacpSnippets {
     assertEquals(setterParamSig(sig), s.ValueSignature(ScalaInt))
   }
 
+  private lazy val refinements = compile(
+    """|package a
+       |import scala.language.reflectiveCalls
+       |object O {
+       |  def r: { def a: Int; def a_=(x: Int): Unit; val b: Int } = ???
+       |  val v = new { def c: Int = 0; def c_=(x: Int): Unit = () }
+       |}
+       |""".stripMargin,
+  )
+
+  test("the declarations of refinements") {
+    import s.Implicits.*
+    val infos = symtab(convert(refinements))
+    val printerSymtab: PrinterSymtab = infos.get(_)
+    val obtained = for {
+      sym <- List("a/O.r().", "a/O.v.")
+      decl <- infos(sym).signature match {
+        case sig: s.MethodSignature => sig.returnType match {
+            case t: s.StructuralType => t.declarations.toList.flatMap(_.hardlinks)
+            case _ => Nil
+          }
+        case _ => Nil
+      }
+    } yield Print.info(Format.Compact, decl, printerSymtab) +
+      s.SymbolInformation.Flag.values.filter(decl.hasFlag).map(" " + _).mkString
+    assertNoDiff(
+      obtained.mkString("\n"),
+      """|local0 => abstract method a: Int
+         |local1 => abstract method a_=(x: Int): Unit
+         |local3 => abstract val method b: Int
+         |local4 => method c: Int
+         |local5 => method c_=(x: Int): Unit
+         |""".stripMargin,
+    )
+  }
+
 }

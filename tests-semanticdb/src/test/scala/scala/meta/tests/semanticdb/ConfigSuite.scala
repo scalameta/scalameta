@@ -92,6 +92,14 @@ class ConfigSuite extends FunSuite {
   private def symbolsOf(doc: s.TextDocument): String = doc.symbols.map(_.symbol).sorted
     .mkString("\n")
 
+  private def entriesOf(doc: s.TextDocument): String = {
+    import s.Implicits.*
+    doc.symbols.sorted.map(info =>
+      info.symbol + " " + info.kind + s.SymbolInformation.Flag.values.filter(info.hasFlag)
+        .map(" " + _).mkString,
+    ).mkString("\n")
+  }
+
   check(
     "symbols:local-only, a local case class",
     List("-P:semanticdb:symbols:local-only"),
@@ -122,7 +130,32 @@ class ConfigSuite extends FunSuite {
        |  }
        |}
        |""".stripMargin,
-    doc => assert(doc.symbols.isEmpty),
+    { doc =>
+      val expected = ""
+      assertNoDiff(entriesOf(doc), expected)
+    },
+  )
+
+  check(
+    "symbols:none, locals in synthetics",
+    List("-P:semanticdb:symbols:none", "-P:semanticdb:synthetics:on"),
+    """|
+       |/A.scala
+       |import scala.language.existentials
+       |object A {
+       |  def m(x: AnyRef) = {
+       |    class K
+       |    val c = Some(x.getClass)
+       |    List(new K) ++ c
+       |  }
+       |}
+       |""".stripMargin,
+    { doc =>
+      val expected = ""
+      val expected212 = ""
+      val compat = ScalaVersion.Scala212 -> expected212
+      assertNoDiff(entriesOf(doc), ScalaVersion.getExpected(Seq(compat), expected))
+    },
   )
 
   check(
