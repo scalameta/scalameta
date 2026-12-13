@@ -55,7 +55,7 @@ final class Dialect private[meta] (
     val allowTryWithAnyExpr: Boolean = false,
     // Given/using introduced in dotty
     val allowGivenUsing: Boolean = false,
-    // https://dotty.epfl.ch/docs/reference/experimental/erased-defs.html
+    // https://docs.scala-lang.org/scala3/reference/experimental/erased-defs.html
     val allowErasedDefs: Boolean = false,
     // Extension methods introduced in dotty
     val allowExtensionMethods: Boolean = false,
@@ -152,15 +152,15 @@ final class Dialect private[meta] (
     val allowQuietSyntax: Boolean = false,
     // Are binary literals allowed? SIP-42.
     val allowBinaryLiterals: Boolean = false,
-    // Are tracked parameters allowed? docs: https://dotty.epfl.ch/docs/reference/experimental/modularity.html
+    // Are tracked parameters allowed? docs: https://docs.scala-lang.org/scala3/reference/experimental/modularity.html
     val allowTrackedParameters: Boolean = false,
-    // https://dotty.epfl.ch/docs/reference/experimental/into-modifier.html
+    // https://docs.scala-lang.org/scala3/reference/experimental/into-modifier.html
     val allowParameterTypeConversions: Boolean = false,
-    // https://dotty.epfl.ch/docs/reference/experimental/purefuns.html
+    // https://docs.scala-lang.org/scala3/reference/experimental/purefuns.html
     val allowPureFunctions: Boolean = false,
-    // https://dotty.epfl.ch/docs/reference/experimental/cc.html
+    // https://docs.scala-lang.org/scala3/reference/experimental/capture-checking/index.html
     val allowCaptureChecking: Boolean = false,
-    // https://dotty.epfl.ch/docs/reference/other-new-features/named-tuples.html
+    // https://docs.scala-lang.org/scala3/reference/other-new-features/named-tuples.html
     val allowNamedTuples: Boolean = false,
     // https://docs3.scala-lang.org/sips/sips/typeclasses-syntax.html?
     val allowImprovedTypeClassesSyntax: Boolean = false,
