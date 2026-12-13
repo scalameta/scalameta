@@ -126,6 +126,26 @@ class ConfigSuite extends FunSuite {
   )
 
   check(
+    "symbols:local-only, a package whose name starts with local",
+    List("-P:semanticdb:symbols:local-only"),
+    """|
+       |/A.scala
+       |package localization
+       |object A {
+       |  def m = { val x = 1; x }
+       |}
+       |""".stripMargin,
+    { doc =>
+      val expected =
+        """|local0
+           |localization/A.
+           |localization/A.m().
+           |""".stripMargin
+      assertNoDiff(symbolsOf(doc), expected)
+    },
+  )
+
+  check(
     "symbols:local-only, a SAM lambda",
     List("-P:semanticdb:symbols:local-only"),
     """|
