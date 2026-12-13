@@ -281,6 +281,32 @@ trait SymbolOps {
     sym.isAnonymousClass
   def isSyntheticAbstractType(sym: g.Symbol): Boolean = sym.isSynthetic && sym.isAbstractType // these are hardlinked to TypeOps
 
+  /**
+   * Whether `sym` is the getter or the setter of a pair of methods that a refinement declares; a
+   * variable declaration is equivalent to such a pair.
+   */
+  def isRefinementVar(sym: g.Symbol): Boolean = sym.isMethod && sym.isDeferred &&
+    sym.owner.isRefinementClass && {
+      val name = sym.name.toTermName
+      val isSetter = g.nme.isSetterName(name)
+      val other = sym.owner.info.decls
+        .lookup(if (isSetter) g.nme.setterToGetter(name) else g.nme.getterToSetter(name))
+      other.isDeferred && (if (isSetter) isVarPair(other, sym) else isVarPair(sym, other))
+    }
+
+  // `def x: T` and `def x_=(x: T): Unit`
+  private def isVarPair(getter: g.Symbol, setter: g.Symbol): Boolean = getter.info match {
+    case getterInfo: g.NullaryMethodType => setter.info match {
+        case setterInfo: g.MethodType => setterInfo.params match {
+            case param :: Nil => param.tpe =:= getterInfo.resultType &&
+              setterInfo.resultType.typeSymbol == g.definitions.UnitClass
+            case _ => false
+          }
+        case _ => false
+      }
+    case _ => false
+  }
+
   // scalac names a parameter `_` like `x$1`, and a user can write such a name too
   def hasFreshName(sym: g.Symbol): Boolean = {
     val name = sym.decodedName

@@ -2372,7 +2372,7 @@ class CtorSuite extends SemanticdbSuite {
        |""".stripMargin,
     """|_empty_/C10# => class C10 extends AnyRef { +9 decls }
        |  AnyRef => scala/AnyRef#
-       |_empty_/C10#`<init>`(). => primary ctor <init>(var s: => String, val v: Int, var w: Int, x: Int, var y: Int)
+       |_empty_/C10#`<init>`(). => primary ctor <init>(s: => String, val v: Int, var w: Int, x: Int, var y: Int)
        |  s => _empty_/C10#`<init>`().(s)
        |  String => scala/Predef.String#
        |  v => _empty_/C10#`<init>`().(v)
@@ -2380,7 +2380,7 @@ class CtorSuite extends SemanticdbSuite {
        |  w => _empty_/C10#`<init>`().(w)
        |  x => _empty_/C10#`<init>`().(x)
        |  y => _empty_/C10#`<init>`().(y)
-       |_empty_/C10#`<init>`().(s) => var param s: => String
+       |_empty_/C10#`<init>`().(s) => param s: => String
        |  String => scala/Predef.String#
        |_empty_/C10#`<init>`().(v) => val param v: Int
        |  Int => scala/Int#

@@ -6614,7 +6614,7 @@ class LocalSymbolsSuite extends FunSuite {
          |  Int => scala/Int#
          |local1 => val local x$1: Int
          |  Int => scala/Int#
-         |local2 => param y: Int
+         |local2 => val local y: Int
          |  Int => scala/Int#
          |local3 => val local z: Int
          |  Int => scala/Int#
@@ -7928,7 +7928,7 @@ class LocalSymbolsSuite extends FunSuite {
            |_empty_/O.g(). => method g: PartialFunction[Int, Int]
            |  PartialFunction => scala/PartialFunction#
            |  Int => scala/Int#
-           |local0 => param x: Int
+           |local0 => val local x: Int
            |  Int => scala/Int#
            |local1 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
            |  SerialVersionUID => scala/SerialVersionUID#
@@ -7970,7 +7970,7 @@ class LocalSymbolsSuite extends FunSuite {
            |_empty_/O.g(). => method g: PartialFunction[Int, Int]
            |  PartialFunction => scala/PartialFunction#
            |  Int => scala/Int#
-           |local0 => param x: Int
+           |local0 => val local x: Int
            |  Int => scala/Int#
            |local1 => @SerialVersionUID synthetic final class $anonfun extends AbstractPartialFunction[Int, Int] with Serializable { +2 decls }
            |  SerialVersionUID => scala/SerialVersionUID#
@@ -12058,7 +12058,7 @@ class LocalSymbolsSuite extends FunSuite {
          |  Int => scala/Int#
          |a/Pair.T#b(). => abstract method b: Int
          |  Int => scala/Int#
-         |a/Pair.r(). => method r: AnyRef { def a: Int; def a_=(x: Int): Unit }
+         |a/Pair.r(). => method r: AnyRef { var a: Int; def a_=(x: Int): Unit }
          |  AnyRef => scala/AnyRef#
          |  a => local0
          |  Int => scala/Int#
@@ -12072,9 +12072,9 @@ class LocalSymbolsSuite extends FunSuite {
          |  c_= => local5
          |  x => local6
          |  Unit => scala/Unit#
-         |local0 => abstract method a: Int
+         |local0 => abstract var method a: Int
          |  Int => scala/Int#
-         |local1 => abstract method a_=(x: Int): Unit
+         |local1 => abstract var method a_=(x: Int): Unit
          |  x => local2
          |  Int => scala/Int#
          |  Unit => scala/Unit#
@@ -12098,7 +12098,7 @@ class LocalSymbolsSuite extends FunSuite {
     assertSymbols(inOneRun(pairA, pairB, "UsePair.scala")) {
       """|b/UsePair. => final object UsePair extends AnyRef { +3 decls }
          |  AnyRef => scala/AnyRef#
-         |b/UsePair.r. => val method r: AnyRef { def a: Int; def a_=(x: Int): Unit }
+         |b/UsePair.r. => val method r: AnyRef { var a: Int; def a_=(x: Int): Unit }
          |  AnyRef => scala/AnyRef#
          |  a => local0
          |  Int => scala/Int#
@@ -12114,9 +12114,9 @@ class LocalSymbolsSuite extends FunSuite {
          |  c_= => local4
          |  x => local5
          |  Unit => scala/Unit#
-         |local0 => abstract method a: Int
+         |local0 => abstract var method a: Int
          |  Int => scala/Int#
-         |local1 => abstract method a_=(x: Int): Unit
+         |local1 => abstract var method a_=(x: Int): Unit
          |  x => local2
          |  Int => scala/Int#
          |  Unit => scala/Unit#
@@ -12138,7 +12138,7 @@ class LocalSymbolsSuite extends FunSuite {
     assertSymbols(fromClassfile(pairA, pairB, "UsePair.scala")) {
       """|b/UsePair. => final object UsePair extends AnyRef { +3 decls }
          |  AnyRef => scala/AnyRef#
-         |b/UsePair.r. => val method r: AnyRef { def a: Int; def a_=(x: Int): Unit }
+         |b/UsePair.r. => val method r: AnyRef { var a: Int; def a_=(x: Int): Unit }
          |  AnyRef => scala/AnyRef#
          |  a => local0
          |  Int => scala/Int#
@@ -12154,9 +12154,9 @@ class LocalSymbolsSuite extends FunSuite {
          |  c_= => local4
          |  x => local5
          |  Unit => scala/Unit#
-         |local0 => abstract method a: Int
+         |local0 => abstract var method a: Int
          |  Int => scala/Int#
-         |local1 => abstract method a_=(x: Int): Unit
+         |local1 => abstract var method a_=(x: Int): Unit
          |  x => local2
          |  Int => scala/Int#
          |  Unit => scala/Unit#
