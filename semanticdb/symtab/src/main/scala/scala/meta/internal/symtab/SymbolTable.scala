@@ -38,7 +38,7 @@ trait SymbolTable {
    */
   def overloads(symbol: String): List[String] =
     if (symbol.isMulti) symbol.asMulti
-    else if (symbol.isGlobal) {
+    else if (symbol.hasGlobalFormat) {
       val (desc, owner) = DescriptorParser(symbol)
       desc match {
         case d.Method(name, _) =>

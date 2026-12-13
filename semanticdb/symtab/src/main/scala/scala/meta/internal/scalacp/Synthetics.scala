@@ -14,13 +14,14 @@ object Synthetics {
   ): List[s.SymbolInformation] = {
     val getterSym = getterInfo.symbol
     val setterSym =
-      if (getterSym.isGlobal) {
+      if (getterSym.hasGlobalFormat) {
         val setterSymbolName = s"${getterSym.desc.name}_="
         Symbols.Global(getterSym.owner, d.Method(setterSymbolName, "()"))
       } else getterSym + "+1"
 
     val paramSym =
-      if (getterSym.isGlobal) Symbols.Global(setterSym, d.Parameter("x$1")) else getterSym + "+2"
+      if (getterSym.hasGlobalFormat) Symbols.Global(setterSym, d.Parameter("x$1"))
+      else getterSym + "+2"
     val paramSig = getterInfo.signature match {
       case sig: s.MethodSignature => s.ValueSignature(sig.returnType)
       case sig: s.ExtendedMethodSignature => s.ValueSignature(sig.returnType)

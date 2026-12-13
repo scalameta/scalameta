@@ -8845,7 +8845,8 @@ class LocalSymbolsSuite extends FunSuite {
     val orphans = doc.symbols.collect {
       case i if !defined.contains(i.symbol) && (i.displayName == "t" || i.displayName == "u") =>
         val sym =
-          if (i.symbol.isGlobal) i.symbol else numbers.get(i.symbol).fold("a local")("local" + _)
+          if (i.symbol.hasGlobalFormat) i.symbol
+          else numbers.get(i.symbol).fold("a local")("local" + _)
         s"no definition: $sym (${heads(i.symbol)})\n"
     }
     found + orphans.sorted.mkString

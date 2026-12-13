@@ -107,7 +107,7 @@ trait SymbolOps {
       val ssym = // see https://github.com/scalameta/scalameta/issues/1194
         try toSemanticUncached(sym)
         catch { case e if isInteractiveCompiler && NonFatal(e) => Symbols.None }
-      if (ssym.isLocal) localCache(sym) = ssym else symbolCache(sym) = ssym
+      if (ssym.hasLocalFormat) localCache(sym) = ssym else symbolCache(sym) = ssym
       ssym
     }
     symbolCache.getOrElse(sym, localCache.getOrElse(sym, defaultValue))
@@ -203,7 +203,7 @@ trait SymbolOps {
           val ssym = self.ssym(gsym)
           sbuf += ssym
           if (isUsefulField(gsym) && gsym.isMutable)
-            if (ssym.isGlobal) {
+            if (ssym.hasGlobalFormat) {
               val setterSymbolName = s"${ssym.desc.name}_="
               val setterSym = Symbols.Global(ssym.owner, d.Method(setterSymbolName, "()"))
               sbuf += setterSym
@@ -448,6 +448,20 @@ trait SymbolOps {
 
   // `qual.map(f)` of a `for` has `ForAttachment` on `qual.map`; scalac 2.13 marks tuples too
   private[scalac] def hasFor(tree: g.Tree): Boolean = tree.hasAttachment[g.ForAttachment.type]
+
+  /** the select of `gfun`, through its type arguments, or null */
+  @tailrec
+  private[scalac] final def funSelect(gfun: g.Tree): g.Select = gfun match {
+    case t: g.Select => t
+    case t: g.TypeApply => funSelect(t.fun)
+    case _ => null
+  }
+
+  /** the `map`, `flatMap`, `foreach` or `withFilter` that scalac calls for a `for`, or null */
+  private[scalac] def forMethod(gfun: g.Tree): g.Select = {
+    val t = funSelect(gfun)
+    if ((null ne t) && hasFor(t)) t else null
+  }
 
   // the source has `name` written at the start or at the point of `pos`
   private def isWrittenAt(pos: g.Position, name: String): Boolean = {

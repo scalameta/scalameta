@@ -407,7 +407,7 @@ trait TextDocumentOps {
       def saveSymbol(gs: g.Symbol): Unit = if (isUsefulSymbolInformation(gs)) saveSymbolDo(gs)
       def saveSymbolDo(gs: g.Symbol): Unit = saveSymbolFromSemantic(gs, toSemantic(gs))
       def saveSymbolFromSemantic(gs: g.Symbol, ssym: String): s.SymbolInformation = {
-        val gdecl = if (ssym.isLocal) localDeclaration(ssym, gs) else gs
+        val gdecl = if (ssym.hasLocalFormat) localDeclaration(ssym, gs) else gs
         val info0 = gdecl.toSymbolInfo(SymlinkChildren, ssym)
         val info =
           if (!isImplicitPartialFunctionLambdaParam(gdecl)) info0
@@ -421,7 +421,7 @@ trait TextDocumentOps {
           isUselessSymbolInformation(gsym) || isTemporary(gsym) ||
           !isInSynthetic && isHiddenParameter(gsym)
       def shouldNotSaveSemanticSymbol(ssym: String): Boolean = ssym == Symbols.None ||
-        config.symbols.isLocalOnly && !ssym.isLocal
+        config.symbols.isLocalOnly && !ssym.hasLocalFormat
 
       object MyTreeIndexerTraverser extends MTreeIndexer(mtrees) {
         // the start of the colon after a pattern that has a type, or -1
@@ -3056,7 +3056,7 @@ trait TextDocumentOps {
         symbols = config.symbols match {
           case SymbolMode.None => Nil
           case SymbolMode.All => symbols.values.toIndexedSeq.sorted
-          case _ => symbols.valuesIterator.filter(_.symbol.isLocal).toIndexedSeq.sorted
+          case _ => symbols.valuesIterator.filter(_.symbol.hasLocalFormat).toIndexedSeq.sorted
         },
         occurrences = finalOccurrences.sorted,
         diagnostics =
@@ -3121,23 +3121,9 @@ trait TextDocumentOps {
     if (pos.isRange) pos else gt.pos
   }
 
-  /** the select of `gfun`, through its type arguments, or null */
-  @tailrec
-  private def funSelect(gfun: g.Tree): g.Select = gfun match {
-    case t: g.Select => t
-    case t: g.TypeApply => funSelect(t.fun)
-    case _ => null
-  }
-
   private def isForFun(gt: g.Tree): Boolean = {
     val t = funSelect(gt)
     (null ne t) && isSyntheticForName(t)
-  }
-
-  /** the `map`, `flatMap`, `foreach` or `withFilter` that scalac calls for a `for`, or null */
-  private def forMethod(gfun: g.Tree): g.Select = {
-    val t = funSelect(gfun)
-    if ((null ne t) && hasFor(t)) t else null
   }
 
   // the check that scalac adds for a generator whose pattern can fail
