@@ -114,9 +114,12 @@ class SymbolSuite extends FunSuite {
   checkGlobal(Symbols.EmptyPackage)
   checkNotGlobal(";com/Bar#;com/Bar.")
   checkNotGlobal("local1")
+  checkGlobal("local2(a)")
   checkNotGlobal(Symbols.None)
 
   checkLocal("local1")
+  checkLocal("local2(a)")
+  checkLocal("locals/Test.")
   checkNotLocal(";local1;local2")
   checkNotLocal("com/Bar#")
   checkNotLocal(";com/Bar#;com/Bar.")
