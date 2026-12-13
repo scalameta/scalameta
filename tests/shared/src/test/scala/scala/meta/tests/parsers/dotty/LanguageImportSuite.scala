@@ -1115,4 +1115,438 @@ class LanguageImportSuite extends BaseDottySuite {
     runTestAssert[Source](code, None)(Source(List(imp, typeT)))
   }
 
+  private def directiveDialect(code: String)(implicit dialect: Dialect): Dialect = tokenize(code)
+    .last.dialect
+
+  test("directive: options -language") {
+    val code =
+      """|//> using options -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: other option keys") {
+    val keys = List("option", "scalacOptions", "scalac-option", "test.options")
+    val obtained = keys.map(key =>
+      directiveDialect(s"//> using $key -language:experimental.captureChecking\nval a = 1\n")
+        .allowCaptureChecking,
+    )
+    assertEquals(obtained, List(false, false, false, false))
+  }
+
+  test("directive: more option keys") {
+    val keys = List("scalacOption", "scalac-options")
+    val obtained = keys.map(key =>
+      directiveDialect(s"//> using $key -language:experimental.captureChecking\nval a = 1\n")
+        .allowCaptureChecking,
+    )
+    assertEquals(obtained, List(false, false))
+  }
+
+  test("directive: scala without a minor version number") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val obtained = List("3.x", "3.").map { version =>
+      val code = s"//> using scala $version\nval a = 1\n"
+      (directiveDialect(code), LanguageFeatures.enabled(source(code)))
+    }
+    assertEquals(obtained, List((dialect, Set.empty[String]), (dialect, Set.empty[String])))
+  }
+
+  test("directive: a quoted list of features") {
+    val code =
+      """|//> using options "-language:experimental.pureFunctions,experimental.captureChecking"
+         |val a = 1
+         |""".stripMargin
+    val obtained = directiveDialect(code)
+    assertEquals(obtained.allowPureFunctions, false)
+    assertEquals(obtained.allowCaptureChecking, false)
+  }
+
+  test("directive: options -language with a separate value") {
+    val code =
+      """|//> using options -language experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: options -source:3.7, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|//> using options -source:3.7
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowNamedTuples, false)
+  }
+
+  test("directive: options -source 3.7, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|//> using options -source 3.7
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowNamedTuples, false)
+  }
+
+  test("directive: scala 3.6.2, scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val code =
+      """|//> using scala 3.6.2
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowImprovedTypeClassesSyntax, false)
+  }
+
+  test("directive: scala 3.6.2 and -source:3.5, scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val code =
+      """|//> using scala 3.6.2
+         |//> using options -source:3.5
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowImprovedTypeClassesSyntax, false)
+  }
+
+  test("directive: after a package clause") {
+    val code =
+      """|package p
+         |//> using options -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code), dialect)
+  }
+
+  test("directive: the old form") {
+    val code =
+      """|// using options -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code), dialect)
+  }
+
+  test("directive: after a comment and a blank line") {
+    val code =
+      """|// a file
+         |
+         |//> using options -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: an option without a feature") {
+    val code =
+      """|//> using options -Werror
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code), dialect)
+  }
+
+  test("directive: scala 2.13.16, scala213") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val code =
+      """|//> using scala 2.13.16
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code), dialect)
+  }
+
+  test("directive: two -source options, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|//> using options -source:3.7 -source:3.5
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowNamedTuples, false)
+  }
+
+  test("directive: options -language, scala3future") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code =
+      """|//> using options -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code), dialect)
+  }
+
+  test("directive: scala 3.7.1 2.13.16, scala213") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val code =
+      """|//> using scala 3.7.1 2.13.16
+         |val y = o g (x = 1)
+         |""".stripMargin
+    assertEquals(directiveDialect(code), dialect)
+  }
+
+  test("directive: options --language") {
+    val code =
+      """|//> using options --language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: options --source, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val obtained = List("--source:3.7", "--source 3.7").map { option =>
+      val code = s"""|//> using options $option
+                     |val a = 1
+                     |""".stripMargin
+      directiveDialect(code).allowNamedTuples
+    }
+    assertEquals(obtained, List(false, false))
+  }
+
+  test("directive: a file of only directives") {
+    val tree = source("//> using options -language:experimental.captureChecking")
+    val obtained = (tree.finalDialectOrNull.allowCaptureChecking, LanguageFeatures.enabled(tree))
+    assertEquals(obtained, (false, Set.empty[String]))
+  }
+
+  test("directive: scala 3 and 3.lts, scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val obtained = List("3", "3.lts").map { version =>
+      val code = s"""|//> using scala $version
+                     |val a = 1
+                     |""".stripMargin
+      directiveDialect(code)
+    }
+    assertEquals(obtained, List(dialect, dialect))
+  }
+
+  test("directive: a list of features without quotes") {
+    val code =
+      """|//> using options -language:experimental.pureFunctions,experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    val obtained = directiveDialect(code)
+    assertEquals((obtained.allowPureFunctions, obtained.allowCaptureChecking), (false, false))
+  }
+
+  test("directive: two -language options") {
+    val oneLine =
+      """|//> using options -language:experimental.pureFunctions -language:experimental.modularity
+         |val a = 1
+         |""".stripMargin
+    val twoLines =
+      """|//> using options -language:experimental.pureFunctions
+         |//> using options -language:experimental.modularity
+         |val a = 1
+         |""".stripMargin
+    val obtained = List(oneLine, twoLines).map { code =>
+      val d = directiveDialect(code)
+      (d.allowPureFunctions, d.allowTrackedParameters)
+    }
+    assertEquals(obtained, List((false, false), (false, false)))
+  }
+
+  test("directive: options -source:3.5 -source:3.7, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|//> using options -source:3.5 -source:3.7
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowNamedTuples, false)
+  }
+
+  test("directive: options -source:3.5 and scala 3.6.2, scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val code =
+      """|//> using options -source:3.5
+         |//> using scala 3.6.2
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowImprovedTypeClassesSyntax, false)
+  }
+
+  test("directive: scala 3.7.1 3.3.6, scala33") {
+    implicit val dialect: Dialect = dialects.Scala33
+    val code =
+      """|//> using scala 3.7.1 3.3.6
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowNamedTuples, false)
+  }
+
+  test("directive: scala with a pre-release or a two-digit minor, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val obtained = List("3.7.0-RC1", "3.10.1").map { version =>
+      val code = s"""|//> using scala $version
+                     |val a = 1
+                     |""".stripMargin
+      directiveDialect(code).allowNamedTuples
+    }
+    assertEquals(obtained, List(false, false))
+  }
+
+  test("directive: scala 3.6, scala35") {
+    implicit val dialect: Dialect = dialects.Scala35
+    val code =
+      """|//> using scala 3.6
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowImprovedTypeClassesSyntax, false)
+  }
+
+  test("directive: a value in backticks") {
+    val code =
+      """|//> using options `-language:experimental.captureChecking`
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: values separated by a comma, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|//> using options -language:experimental.captureChecking, -source:3.7
+         |val a = 1
+         |""".stripMargin
+    val obtained = directiveDialect(code)
+    assertEquals((obtained.allowCaptureChecking, obtained.allowNamedTuples), (false, false))
+  }
+
+  test("directive: after a shebang") {
+    val code =
+      """|#!/usr/bin/env -S scala-cli shebang
+         |//> using options -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: after a block comment, indented, without a space") {
+    val code =
+      """|/* header */
+         |  //>using options -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: the old block form") {
+    val code =
+      """|/*> using options -language:experimental.captureChecking */
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code), dialect)
+  }
+
+  test("directive: another key") {
+    val code =
+      """|//> using compilerOptions -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code), dialect)
+  }
+
+  test("directive: after a dependency") {
+    val code =
+      """|//> using dep com.lihaoyi::os-lib:0.11.3
+         |//> using options -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: after an option with colons") {
+    val code =
+      """|//> using options -Wconf:cat=deprecation:s -language:experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: then a comment") {
+    val code =
+      """|//> using options -language:experimental.captureChecking
+         |// a comment
+         |val a = 1
+         |""".stripMargin
+    assertEquals(directiveDialect(code).allowCaptureChecking, false)
+  }
+
+  test("directive: then a language import, scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val code =
+      """|//> using options -source:3.7
+         |import language.experimental.captureChecking
+         |val a = 1
+         |""".stripMargin
+    val obtained = directiveDialect(code)
+    assertEquals((obtained.allowNamedTuples, obtained.allowCaptureChecking), (false, true))
+  }
+
+  private val captureCheckingDirectiveCode =
+    """|//> using options -language:experimental.captureChecking
+       |val a = 1
+       |""".stripMargin
+
+  test("directive: dialect of the first code token") {
+    val firstCodeToken = tokenize(captureCheckingDirectiveCode)
+      .collectFirst { case t: Token.KwVal => t }
+    assertEquals(firstCodeToken.map(_.dialect.allowCaptureChecking), Some(false))
+  }
+
+  test("enabled: a directive's -language names") {
+    val quoted = featuresOf(
+      """|//> using options "-language:experimental.pureFunctions,experimental.captureChecking"
+         |val a = 1
+         |""".stripMargin,
+    )
+    assertEquals(quoted, Set.empty[String])
+    val unmapped = featuresOf(
+      """|//> using options -language:postfixOps
+         |val a = 1
+         |""".stripMargin,
+    )
+    assertEquals(unmapped, Set.empty[String])
+  }
+
+  test("enabled: a directive's source version") {
+    val source37 =
+      """|//> using options -source:3.7
+         |val a = 1
+         |""".stripMargin
+    assertEquals(featuresOf(source37), Set.empty[String])
+    val scala362 =
+      """|//> using scala 3.6.2
+         |val a = 1
+         |""".stripMargin
+    assertEquals(featuresOf(scala362), Set.empty[String])
+    val scala362Source35 =
+      """|//> using scala 3.6.2
+         |//> using options -source:3.5
+         |val a = 1
+         |""".stripMargin
+    assertEquals(featuresOf(scala362Source35), Set.empty[String])
+  }
+
+  test("enabled: a directive and an import") {
+    val code =
+      """|//> using options -language:experimental.captureChecking
+         |import language.experimental.pureFunctions
+         |val a = 1
+         |""".stripMargin
+    assertEquals(featuresOf(code), Set("experimental.pureFunctions"))
+  }
+
+  test("enabled: a directive and a package") {
+    val code =
+      """|//> using options -language:experimental.captureChecking
+         |package p
+         |import language.experimental.pureFunctions
+         |val a = 1
+         |""".stripMargin
+    val pkg = source(code).stats.collect { case t: Pkg => t }
+    assertEquals(pkg.map(LanguageFeatures.enabled), List(Set("experimental.pureFunctions")))
+  }
+
+  test("enabled: a copy of a source with a directive") {
+    val tree = source(captureCheckingDirectiveCode)
+    val copied = tree.copy(stats = tree.stats)
+    assertEquals(LanguageFeatures.enabled(copied), Set.empty[String])
+  }
+
 }
