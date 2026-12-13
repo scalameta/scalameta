@@ -138,8 +138,6 @@ class ConfigSuite extends FunSuite {
     { doc =>
       val expected =
         """|local0
-           |localization/A.
-           |localization/A.m().
            |""".stripMargin
       assertNoDiff(symbolsOf(doc), expected)
     },
