@@ -2,6 +2,7 @@ package scala.meta.tests.parsers.dotty
 
 import scala.meta.*
 import scala.meta.ParserImplicits.*
+import scala.meta.parsers.LanguageFeatures
 import scala.meta.tokenizers.TokenizerOptions
 import scala.meta.tokens.Token
 
@@ -641,6 +642,114 @@ class LanguageImportSuite extends BaseDottySuite {
     assertEquals(tree.finalDialectOrNull.allowDedentedStringLiterals, true)
   }
 
+  private def featuresOf(code: String): Set[String] = LanguageFeatures.enabled(source(code))
+
+  test("enabled: relaxedLambdaSyntax") {
+    assertEquals(featuresOf("val f = (x: Int) => x"), Set.empty[String])
+    val relative = featuresOf("import language.experimental.relaxedLambdaSyntax")
+    assertEquals(relative, Set("experimental.relaxedLambdaSyntax"))
+    val absolute = featuresOf("import scala.language.experimental.relaxedLambdaSyntax")
+    assertEquals(absolute, Set("experimental.relaxedLambdaSyntax"))
+  }
+
+  test("enabled: _root_.scala.language") {
+    val rooted = featuresOf("import _root_.scala.language.experimental.pureFunctions")
+    assertEquals(rooted, Set("experimental.pureFunctions"))
+    assertEquals(featuresOf("import _root_.language.experimental.pureFunctions"), Set.empty[String])
+  }
+
+  test("enabled: pureFunctions and modularity") {
+    val code =
+      """|import language.experimental.{pureFunctions, modularity}
+         |class C(tracked val x: Int)
+         |""".stripMargin
+    assertEquals(featuresOf(code), Set("experimental.pureFunctions", "experimental.modularity"))
+  }
+
+  test("enabled: in packages") {
+    val inPackage =
+      """|package p
+         |import language.experimental.pureFunctions
+         |""".stripMargin
+    assertEquals(featuresOf(inPackage), Set("experimental.pureFunctions"))
+    val inNestedPackages =
+      """|package a
+         |package b
+         |import language.experimental.pureFunctions
+         |""".stripMargin
+    assertEquals(featuresOf(inNestedPackages), Set("experimental.pureFunctions"))
+    val inPackageWithBraces =
+      """|package p {
+         |  import language.experimental.pureFunctions
+         |}
+         |""".stripMargin
+    assertEquals(featuresOf(inPackageWithBraces), Set("experimental.pureFunctions"))
+  }
+
+  test("enabled: in an object and in a block") {
+    val inObject =
+      """|object O:
+         |  import language.experimental.pureFunctions
+         |""".stripMargin
+    assertEquals(featuresOf(inObject), Set.empty[String])
+    val inBlock =
+      """|val v = {
+         |  import language.experimental.pureFunctions
+         |  0
+         |}
+         |""".stripMargin
+    assertEquals(featuresOf(inBlock), Set.empty[String])
+  }
+
+  test("enabled: another prefix and renames") {
+    assertEquals(featuresOf("import foo.language.experimental.pureFunctions"), Set.empty[String])
+    assertEquals(featuresOf("import language.experimental.pureFunctions as pf"), Set.empty[String])
+    val code = "import language.experimental.{dedentedStringLiterals as d, pureFunctions}"
+    assertEquals(featuresOf(code), Set("experimental.pureFunctions"))
+  }
+
+  test("enabled: a feature twice") {
+    val code =
+      """|import language.experimental.pureFunctions
+         |import scala.language.experimental.pureFunctions
+         |""".stripMargin
+    assertEquals(featuresOf(code), Set("experimental.pureFunctions"))
+  }
+
+  test("enabled: a package") {
+    val code =
+      """|package p
+         |import language.experimental.pureFunctions
+         |""".stripMargin
+    val pkg = source(code).stats.collect { case t: Pkg => t }
+    assertEquals(pkg.map(LanguageFeatures.enabled), List(Set("experimental.pureFunctions")))
+  }
+
+  test("enabled: a tree built by hand") {
+    val tree = Source(List(Pkg(tname("p"), List(langImport("language", "pureFunctions")))))
+    assertEquals(LanguageFeatures.enabled(tree), Set("experimental.pureFunctions"))
+  }
+
+  test("enabled: names outside the table") {
+    val afterFeature = "import language.implicitConversions, language.experimental.pureFunctions"
+    assertEquals(featuresOf(afterFeature), Set("implicitConversions", "experimental.pureFunctions"))
+    assertEquals(featuresOf("import scala.language.postfixOps"), Set("postfixOps"))
+    val clause = "import scala.language.{postfixOps, experimental}"
+    assertEquals(featuresOf(clause), Set("postfixOps", "experimental"))
+    assertEquals(featuresOf("import language.experimental"), Set("experimental"))
+    assertEquals(featuresOf("import scala.language.`3.4`"), Set("3.4"))
+  }
+
+  test("enabled: deprecated.symbolLiterals") {
+    val tree = source(
+      """|import scala.language.deprecated.symbolLiterals
+         |type F = A -> B
+         |""".stripMargin,
+    )
+    assertEquals(LanguageFeatures.enabled(tree), Set("deprecated.symbolLiterals"))
+    assertEquals(tree.finalDialectOrNull, dialect)
+  }
+
   private val pureFunctionsCode =
     """|import language.experimental.pureFunctions
        |type F = A -> B
@@ -799,6 +908,10 @@ class LanguageImportSuite extends BaseDottySuite {
       List(sourceVersionImport("3.3"), valY(tree)),
     ))
   }
+
+  test("enabled: source versions")(
+    assertEquals(featuresOf("import scala.language.{`3.6`, future}"), Set("3.6", "future")),
+  )
 
   test("source version 3.6: named argument, scala35") {
     implicit val dialect: Dialect = dialects.Scala35
