@@ -903,4 +903,63 @@ class InfoPrinterSuite extends FunSuite {
     assertSignature(s.MethodSignature(parameterLists = List(scope(x))), "(x: => R)")
   }
 
+  // an entry of only the symbol and LOCAL_SYMBOL, for a local without other information
+  private def symbolOnly(sym: String): s.SymbolInformation = s
+    .SymbolInformation(symbol = sym, flags = flags(s.SymbolInformation.Flag.LOCAL_SYMBOL))
+
+  private def assertInfos(infos: s.SymbolInformation*)(expected: String): Unit = {
+    val symtab = PrinterSymtab.fromTextDocument(s.TextDocument(symbols = infos))
+    val obtained = infos.flatMap(Print.info(Format.Detailed, _, symtab).linesIterator).mkString("\n")
+    assertNoDiff(obtained, expected)
+  }
+
+  test("a type that names a local whose entry holds only its symbol and flag") {
+    assertInfos(
+      symbolOnly("local17"),
+      dotc(
+        "local16",
+        "e3",
+        s.SymbolInformation.Kind.LOCAL,
+        s.ValueSignature(ref("scala/package.List#", ref("local17"))),
+        s.SymbolInformation.Property.VAL,
+      ),
+    )(
+      """|local17 => unknown <?>
+         |local16 => val local e3: List[<?>]
+         |  List => scala/package.List#
+         |   => local17
+         |""".stripMargin,
+    )
+  }
+
+  test("a refinement that declares a local whose entry holds only its symbol and flag") {
+    assertInfos(
+      symbolOnly("local6"),
+      s.SymbolInformation(
+        symbol = "_empty_/A.x.",
+        kind = s.SymbolInformation.Kind.METHOD,
+        properties = properties(s.SymbolInformation.Property.VAL),
+        displayName = "x",
+        signature = s.MethodSignature(returnType =
+          s.StructuralType(
+            ref("scala/AnyRef#"),
+            Some(scope(s.SymbolInformation(
+              symbol = "local6",
+              kind = s.SymbolInformation.Kind.METHOD,
+              properties = properties(s.SymbolInformation.Property.ABSTRACT),
+              displayName = "k",
+              signature = s.MethodSignature(returnType = ref("scala/Int#")),
+            ))),
+          ),
+        ),
+      ),
+    )(
+      """|local6 => unknown <?>
+         |_empty_/A.x. => val method x: AnyRef { unknown <?> }
+         |  AnyRef => scala/AnyRef#
+         |   => local6
+         |""".stripMargin,
+    )
+  }
+
 }
