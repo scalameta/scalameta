@@ -28,6 +28,9 @@ object SemanticdbOutputStream {
   def computeInt64Size(fieldNumber: Int, value: Long): Int = computeTagSize(fieldNumber) +
     computeUInt64SizeNoTag(value)
 
+  def computeUInt64Size(fieldNumber: Int, value: Long): Int = computeTagSize(fieldNumber) +
+    computeUInt64SizeNoTag(value)
+
   def computeInt32Size(fieldNumber: Int, value: Int): Int = computeTagSize(fieldNumber) +
     computeUInt64SizeNoTag(value)
 
@@ -111,6 +114,11 @@ final class SemanticdbOutputStream private (buffer: Array[Byte], output: OutputS
   }
 
   def writeInt64(fieldNumber: Int, value: Long): Unit = {
+    writeTag(fieldNumber, WireFormat.WireTypeVarint)
+    writeUInt64NoTag(value)
+  }
+
+  def writeUInt64(fieldNumber: Int, value: Long): Unit = {
     writeTag(fieldNumber, WireFormat.WireTypeVarint)
     writeUInt64NoTag(value)
   }

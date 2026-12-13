@@ -52,6 +52,7 @@ object Javacp {
         language = l.JAVA,
         kind = kind,
         properties = sproperties(access, kind, node) | syntheticBit,
+        flags = sflags(access, kind),
         displayName = displayName,
         signature = sig,
         annotations = sannotations(access),
@@ -521,14 +522,20 @@ object Javacp {
       case k.METHOD =>
         if (ownerNode.access.hasFlag(o.ACC_INTERFACE) &&
           !access.hasFlag(o.ACC_ABSTRACT | o.ACC_STATIC)) sflip(p.DEFAULT)
-        if (access.hasFlag(o.ACC_NATIVE)) sflip(p.NATIVE)
-        if (access.hasFlag(o.ACC_SYNCHRONIZED)) sflip(p.SYNCHRONIZED)
-      case k.FIELD =>
-        if (access.hasFlag(o.ACC_TRANSIENT)) sflip(p.TRANSIENT)
-        if (access.hasFlag(o.ACC_VOLATILE)) sflip(p.VOLATILE)
       case _ =>
     }
     bits
+  }
+
+  private def sflags(access: Int, kind: s.SymbolInformation.Kind): Long = {
+    val f = s.SymbolInformation.Flag
+    def sflag(acc: Int, flag: s.SymbolInformation.Flag) =
+      if (access.hasFlag(acc)) 1L << flag.value else 0L
+    kind match {
+      case k.METHOD => sflag(o.ACC_NATIVE, f.NATIVE) | sflag(o.ACC_SYNCHRONIZED, f.SYNCHRONIZED)
+      case k.FIELD => sflag(o.ACC_TRANSIENT, f.TRANSIENT) | sflag(o.ACC_VOLATILE, f.VOLATILE)
+      case _ => 0L
+    }
   }
 
   private def sarray(tpe: s.Type): s.Type = styperef(ks.Array, tpe :: Nil)

@@ -36,6 +36,15 @@ object SymbolInformationPrinter {
     def isSet(info: SymbolInformation): Boolean = info.hasProperty(prop)
   }
 
+  private final case class FlagModifier(
+      flag: Flag,
+      kw: String,
+      defnKW: String = null,
+      defnOK: SymbolInformation => Boolean = _ => true,
+  ) extends Modifier {
+    def isSet(info: SymbolInformation): Boolean = info.hasFlag(flag)
+  }
+
   private val modifiers: List[Modifier] = List(
     PropertyModifier(Property.SYNTHETIC, "synthetic ", ""),
     PropertyModifier(Property.ABSTRACT, "abstract ", defnOK = _.isClass),
@@ -59,11 +68,11 @@ object SymbolInformationPrinter {
     PropertyModifier(Property.TRANSPARENT, "transparent "),
     PropertyModifier(Property.INFIX, "infix "),
     PropertyModifier(Property.OPAQUE, "opaque ", defnOK = _.isType),
-    PropertyModifier(Property.EXTENSION, "extension ", ""),
-    PropertyModifier(Property.NATIVE, "native "),
-    PropertyModifier(Property.SYNCHRONIZED, "synchronized "),
-    PropertyModifier(Property.TRANSIENT, "transient "),
-    PropertyModifier(Property.VOLATILE, "volatile "),
+    FlagModifier(Flag.EXTENSION, "extension ", ""),
+    FlagModifier(Flag.NATIVE, "native "),
+    FlagModifier(Flag.SYNCHRONIZED, "synchronized "),
+    FlagModifier(Flag.TRANSIENT, "transient "),
+    FlagModifier(Flag.VOLATILE, "volatile "),
   )
 
 }
@@ -122,7 +131,7 @@ trait SymbolInformationPrinter extends BasePrinter {
         str("protected[")
         pprint(acc.symbol, Reference)
         str("] ")
-      case NoAccess | _: PublicAccess => str("")
+      case NoAccess | _: PublicAccess | _: LocalAccess => str("")
     }
 
     def pprint(sig: Signature): Unit = sig match {

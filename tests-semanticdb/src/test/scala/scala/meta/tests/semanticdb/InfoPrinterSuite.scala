@@ -23,6 +23,9 @@ class InfoPrinterSuite extends FunSuite {
   private def properties(props: s.SymbolInformation.Property*): Int = props
     .foldLeft(0)((acc, prop) => acc | prop.value)
 
+  private def flags(flags: s.SymbolInformation.Flag*): Long = flags
+    .foldLeft(0L)((acc, flag) => acc | 1L << flag.value)
+
   private def ref(sym: String, args: s.Type*): s.Type = s.TypeRef(s.NoType, sym, args.toList)
 
   private def typeParam(sym: String, name: String): s.SymbolInformation = s.SymbolInformation(
@@ -97,6 +100,7 @@ class InfoPrinterSuite extends FunSuite {
 
   test("info printer declaration style renders SemanticDB modifier and kind words") {
     val p = s.SymbolInformation.Property
+    val f = s.SymbolInformation.Flag
     val info = s.SymbolInformation(
       symbol = "_empty_/Declaration#",
       kind = s.SymbolInformation.Kind.CLASS,
@@ -123,12 +127,8 @@ class InfoPrinterSuite extends FunSuite {
         p.TRANSPARENT,
         p.INFIX,
         p.OPAQUE,
-        p.EXTENSION,
-        p.NATIVE,
-        p.SYNCHRONIZED,
-        p.TRANSIENT,
-        p.VOLATILE,
       ),
+      flags = flags(f.EXTENSION, f.NATIVE, f.SYNCHRONIZED, f.TRANSIENT, f.VOLATILE),
       displayName = "Declaration",
     )
     val obtained = Print.info(Format.Compact, info, emptyPrinterSymtab)
@@ -215,22 +215,22 @@ class InfoPrinterSuite extends FunSuite {
   }
 
   test("info printer definition style renders Java-only modifiers") {
-    val p = s.SymbolInformation.Property
+    val f = s.SymbolInformation.Flag
     val k = s.SymbolInformation.Kind
-    def info(name: String, kind: s.SymbolInformation.Kind, prop: s.SymbolInformation.Property) = s
+    def info(name: String, kind: s.SymbolInformation.Kind, flag: s.SymbolInformation.Flag) = s
       .SymbolInformation(
         symbol = s"_empty_/J#$name.",
         kind = kind,
-        properties = prop.value,
+        flags = flags(flag),
         displayName = name,
       )
     val tpe = s.StructuralType(declarations =
       Some(s.Scope(hardlinks =
         List(
-          info("nativeMethod", k.METHOD, p.NATIVE),
-          info("synchronizedMethod", k.METHOD, p.SYNCHRONIZED),
-          info("transientField", k.FIELD, p.TRANSIENT),
-          info("volatileField", k.FIELD, p.VOLATILE),
+          info("nativeMethod", k.METHOD, f.NATIVE),
+          info("synchronizedMethod", k.METHOD, f.SYNCHRONIZED),
+          info("transientField", k.FIELD, f.TRANSIENT),
+          info("volatileField", k.FIELD, f.VOLATILE),
         ),
       )),
     )
@@ -428,7 +428,7 @@ class InfoPrinterSuite extends FunSuite {
     val info = s.SymbolInformation(
       symbol = "_empty_/Functor#map().",
       kind = s.SymbolInformation.Kind.METHOD,
-      properties = s.SymbolInformation.Property.EXTENSION.value,
+      flags = flags(s.SymbolInformation.Flag.EXTENSION),
       displayName = "map",
       signature = s.ExtendedMethodSignature(mapGroups, ref("_empty_/C#")),
     )
@@ -837,6 +837,17 @@ class InfoPrinterSuite extends FunSuite {
       s.ValueSignature(returnType),
       s.SymbolInformation.Property.VAL,
     ),
+    "local3 => val local x: R",
+  ))
+
+  test("dotc: local val with LocalAccess")(assertInfo(
+    dotc(
+      "local3",
+      "x",
+      s.SymbolInformation.Kind.LOCAL,
+      s.ValueSignature(returnType),
+      s.SymbolInformation.Property.VAL,
+    ).withAccess(s.LocalAccess()),
     "local3 => val local x: R",
   ))
 

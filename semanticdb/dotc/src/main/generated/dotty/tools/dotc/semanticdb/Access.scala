@@ -30,6 +30,7 @@ object Access {
       case __v: dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.ProtectedThisAccess => __v.value
       case __v: dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.ProtectedWithinAccess => __v.value
       case __v: dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.PublicAccess => __v.value
+      case __v: dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.LocalAccess => __v.value
       case dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.Empty => Empty
     }
     override def toBase(__custom: dotty.tools.dotc.semanticdb.Access): dotty.tools.dotc.semanticdb.AccessMessage = dotty.tools.dotc.semanticdb.AccessMessage(__custom match {
@@ -40,6 +41,7 @@ object Access {
       case __v: dotty.tools.dotc.semanticdb.ProtectedThisAccess => dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.ProtectedThisAccess(__v)
       case __v: dotty.tools.dotc.semanticdb.ProtectedWithinAccess => dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.ProtectedWithinAccess(__v)
       case __v: dotty.tools.dotc.semanticdb.PublicAccess => dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.PublicAccess(__v)
+      case __v: dotty.tools.dotc.semanticdb.LocalAccess => dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.LocalAccess(__v)
       case Empty => dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.Empty
     })
   }
@@ -78,6 +80,10 @@ final case class AccessMessage(
       };
       if (sealedValue.publicAccess.isDefined) {
         val __value = sealedValue.publicAccess.get
+        __size += 1 + SemanticdbOutputStream.computeUInt32SizeNoTag(__value.serializedSize) + __value.serializedSize
+      };
+      if (sealedValue.localAccess.isDefined) {
+        val __value = sealedValue.localAccess.get
         __size += 1 + SemanticdbOutputStream.computeUInt32SizeNoTag(__value.serializedSize) + __value.serializedSize
       };
       __size
@@ -134,6 +140,12 @@ final case class AccessMessage(
         _output__.writeUInt32NoTag(__m.serializedSize)
         __m.writeTo(_output__)
       };
+      sealedValue.localAccess.foreach { __v =>
+        val __m = __v
+        _output__.writeTag(8, 2)
+        _output__.writeUInt32NoTag(__m.serializedSize)
+        __m.writeTo(_output__)
+      };
     }
     def getPrivateAccess: dotty.tools.dotc.semanticdb.PrivateAccess = sealedValue.privateAccess.getOrElse(dotty.tools.dotc.semanticdb.PrivateAccess.defaultInstance)
     def withPrivateAccess(__v: dotty.tools.dotc.semanticdb.PrivateAccess): AccessMessage = copy(sealedValue = dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.PrivateAccess(__v))
@@ -149,6 +161,8 @@ final case class AccessMessage(
     def withProtectedWithinAccess(__v: dotty.tools.dotc.semanticdb.ProtectedWithinAccess): AccessMessage = copy(sealedValue = dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.ProtectedWithinAccess(__v))
     def getPublicAccess: dotty.tools.dotc.semanticdb.PublicAccess = sealedValue.publicAccess.getOrElse(dotty.tools.dotc.semanticdb.PublicAccess.defaultInstance)
     def withPublicAccess(__v: dotty.tools.dotc.semanticdb.PublicAccess): AccessMessage = copy(sealedValue = dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.PublicAccess(__v))
+    def getLocalAccess: dotty.tools.dotc.semanticdb.LocalAccess = sealedValue.localAccess.getOrElse(dotty.tools.dotc.semanticdb.LocalAccess.defaultInstance)
+    def withLocalAccess(__v: dotty.tools.dotc.semanticdb.LocalAccess): AccessMessage = copy(sealedValue = dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.LocalAccess(__v))
     def clearSealedValue: AccessMessage = copy(sealedValue = dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.Empty)
     def withSealedValue(__v: dotty.tools.dotc.semanticdb.AccessMessage.SealedValue): AccessMessage = copy(sealedValue = __v)
     def companion: dotty.tools.dotc.semanticdb.AccessMessage.type = dotty.tools.dotc.semanticdb.AccessMessage
@@ -179,6 +193,8 @@ object AccessMessage extends SemanticdbGeneratedMessageCompanion[dotty.tools.dot
           __sealedValue = dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.ProtectedWithinAccess(__sealedValue.protectedWithinAccess.fold(LiteParser.readMessage[dotty.tools.dotc.semanticdb.ProtectedWithinAccess](_input__))(LiteParser.readMessage(_input__, _)))
         case 58 =>
           __sealedValue = dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.PublicAccess(__sealedValue.publicAccess.fold(LiteParser.readMessage[dotty.tools.dotc.semanticdb.PublicAccess](_input__))(LiteParser.readMessage(_input__, _)))
+        case 66 =>
+          __sealedValue = dotty.tools.dotc.semanticdb.AccessMessage.SealedValue.LocalAccess(__sealedValue.localAccess.fold(LiteParser.readMessage[dotty.tools.dotc.semanticdb.LocalAccess](_input__))(LiteParser.readMessage(_input__, _)))
         case tag => _input__.skipField(tag)
       }
     }
@@ -199,6 +215,7 @@ object AccessMessage extends SemanticdbGeneratedMessageCompanion[dotty.tools.dot
     def isProtectedThisAccess: _root_.scala.Boolean = false
     def isProtectedWithinAccess: _root_.scala.Boolean = false
     def isPublicAccess: _root_.scala.Boolean = false
+    def isLocalAccess: _root_.scala.Boolean = false
     def privateAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.PrivateAccess] = _root_.scala.None
     def privateThisAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.PrivateThisAccess] = _root_.scala.None
     def privateWithinAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.PrivateWithinAccess] = _root_.scala.None
@@ -206,6 +223,7 @@ object AccessMessage extends SemanticdbGeneratedMessageCompanion[dotty.tools.dot
     def protectedThisAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.ProtectedThisAccess] = _root_.scala.None
     def protectedWithinAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.ProtectedWithinAccess] = _root_.scala.None
     def publicAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.PublicAccess] = _root_.scala.None
+    def localAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.LocalAccess] = _root_.scala.None
   }
   object SealedValue {
     @SerialVersionUID(0L)
@@ -266,6 +284,13 @@ object AccessMessage extends SemanticdbGeneratedMessageCompanion[dotty.tools.dot
       override def publicAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.PublicAccess] = Some(value)
       override def number: _root_.scala.Int = 7
     }
+    @SerialVersionUID(0L)
+    final case class LocalAccess(value: dotty.tools.dotc.semanticdb.LocalAccess) extends dotty.tools.dotc.semanticdb.AccessMessage.SealedValue derives CanEqual {
+      type ValueType = dotty.tools.dotc.semanticdb.LocalAccess
+      override def isLocalAccess: _root_.scala.Boolean = true
+      override def localAccess: _root_.scala.Option[dotty.tools.dotc.semanticdb.LocalAccess] = Some(value)
+      override def number: _root_.scala.Int = 8
+    }
   }
   final val PRIVATE_ACCESS_FIELD_NUMBER = 1
   final val PRIVATE_THIS_ACCESS_FIELD_NUMBER = 2
@@ -274,6 +299,7 @@ object AccessMessage extends SemanticdbGeneratedMessageCompanion[dotty.tools.dot
   final val PROTECTED_THIS_ACCESS_FIELD_NUMBER = 5
   final val PROTECTED_WITHIN_ACCESS_FIELD_NUMBER = 6
   final val PUBLIC_ACCESS_FIELD_NUMBER = 7
+  final val LOCAL_ACCESS_FIELD_NUMBER = 8
   def of(
     sealedValue: dotty.tools.dotc.semanticdb.AccessMessage.SealedValue
   ): _root_.dotty.tools.dotc.semanticdb.AccessMessage = _root_.dotty.tools.dotc.semanticdb.AccessMessage(
@@ -578,4 +604,36 @@ object PublicAccess extends SemanticdbGeneratedMessageCompanion[dotty.tools.dotc
   ): _root_.dotty.tools.dotc.semanticdb.PublicAccess = _root_.dotty.tools.dotc.semanticdb.PublicAccess(
   )
   // @@protoc_insertion_point(GeneratedMessageCompanion[scala.meta.internal.semanticdb.PublicAccess])
+}
+
+@SerialVersionUID(0L)
+final case class LocalAccess(
+    ) extends SemanticdbGeneratedMessage with dotty.tools.dotc.semanticdb.Access.NonEmpty derives CanEqual {
+    final override def serializedSize: _root_.scala.Int = 0
+    def writeTo(`_output__`: SemanticdbOutputStream): _root_.scala.Unit = {
+    }
+    def companion: dotty.tools.dotc.semanticdb.LocalAccess.type = dotty.tools.dotc.semanticdb.LocalAccess
+    // @@protoc_insertion_point(GeneratedMessage[scala.meta.internal.semanticdb.LocalAccess])
+}
+
+object LocalAccess extends SemanticdbGeneratedMessageCompanion[dotty.tools.dotc.semanticdb.LocalAccess] {
+  implicit def messageCompanion: SemanticdbGeneratedMessageCompanion[dotty.tools.dotc.semanticdb.LocalAccess] = this
+  def parseFrom(`_input__`: SemanticdbInputStream): dotty.tools.dotc.semanticdb.LocalAccess = {
+    var _done__ = false
+    while (!_done__) {
+      val _tag__ = _input__.readTag()
+      _tag__ match {
+        case 0 => _done__ = true
+        case tag => _input__.skipField(tag)
+      }
+    }
+    dotty.tools.dotc.semanticdb.LocalAccess(
+    )
+  }
+  lazy val defaultInstance = dotty.tools.dotc.semanticdb.LocalAccess(
+  )
+  def of(
+  ): _root_.dotty.tools.dotc.semanticdb.LocalAccess = _root_.dotty.tools.dotc.semanticdb.LocalAccess(
+  )
+  // @@protoc_insertion_point(GeneratedMessageCompanion[scala.meta.internal.semanticdb.LocalAccess])
 }

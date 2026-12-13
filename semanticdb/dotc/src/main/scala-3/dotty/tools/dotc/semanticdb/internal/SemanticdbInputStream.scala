@@ -109,6 +109,7 @@ final class SemanticdbInputStream private (
   def readDouble(): Double = java.lang.Double.longBitsToDouble(readRawLittleEndian64())
   def readFloat(): Float = java.lang.Float.intBitsToFloat(readRawLittleEndian32())
   def readInt64(): Long = readRawVarint64()
+  def readUInt64(): Long = readRawVarint64()
   def readInt32(): Int = readRawVarint32()
   def readBool(): Boolean = readRawVarint64() != 0
   def readEnum(): Int = readRawVarint32()

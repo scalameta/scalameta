@@ -13,7 +13,7 @@ class JavacpSuite extends JavacpSuiteBase {
   import s.*
   import s.Implicits.*
   import s.Scala.*
-  import s.SymbolInformation.Property.*
+  import s.SymbolInformation.Flag.*
 
   checkOrder(
     "methods",
