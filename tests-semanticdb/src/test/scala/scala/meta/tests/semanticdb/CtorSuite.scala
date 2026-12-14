@@ -2417,4 +2417,105 @@ class CtorSuite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  // parents whose constructor takes implicit arguments
+  synthetics(
+    """|package pi
+       |trait T
+       |class A(implicit o: Ordering[Int]); class A2(i: Int)(implicit o: Ordering[Int])
+       |class A3(i: Int)(j: Int)(implicit o: Ordering[Int]); class B[U](u: U)(implicit o: Ordering[U])
+       |class Box[U: scala.reflect.ClassTag]
+       |class P1(x: Int) extends A
+       |class P2 extends A2(1)
+       |class P3(x: Int) extends A2(x)
+       |case class P4(x: Int) extends A
+       |class P5 extends A
+       |class P6 extends A2(1) with T
+       |class P7 extends B[Int](1)
+       |class P8 extends B(1)
+       |class P9 extends A3(1)(2)
+       |class P10 extends A()
+       |object O1 extends A2(1)
+       |object O2 extends A
+       |object O3 { val a = new A2(1) {}; val b = new A {} }
+       |class P13 extends A2(1)(Ordering.Int)
+       |class P14(x: Int)(implicit o: Ordering[Int]) extends A2(x) { def this() = this(1) }
+       |class P15 extends Box[Int]
+       |abstract class Base(implicit o: Ordering[Int]); trait M extends Base; class N1 extends M
+       |class A4(i: Int = 1)(implicit o: Ordering[Int]); class N2 extends A4()
+       |""".stripMargin,
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[5:9..5:15): x: Int => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[6:20..6:21): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[7:9..7:29): x: Int) extends A2(x => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[8:14..8:20): x: Int => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[10:20..10:21): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[11:24..11:25): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[12:19..12:20): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[13:20..13:24): 1)(2 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[15:21..15:22): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[17:27..17:28): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[19:10..19:57): x: Int)(implicit o: Ordering[Int]) extends A2(x => *(o)
+         |  o => pi/P14#`<init>`().(o)
+         |[19:74..19:81): this(1) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin
+    else
+      """|[5:8..5:25): (x: Int) extends  => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[6:17..6:21): A2(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[7:8..7:29): (x: Int) extends A2(x => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[8:13..8:30): (x: Int) extends  => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[10:17..10:21): A2(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[11:17..11:25): B[Int](1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[12:17..12:20): B(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[13:17..13:24): A3(1)(2 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[15:18..15:22): A2(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[17:24..17:28): A2(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[19:9..19:57): (x: Int)(implicit o: Ordering[Int]) extends A2(x => *(o)
+         |  o => pi/P14#`<init>`().(o)
+         |[19:74..19:81): this(1) => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin,
+  )
+
+  // a qualified parent whose constructor takes implicit arguments, with named arguments
+  synthetics(
+    """|package pj
+       |object n { class B(i: Int, j: Int)(implicit o: Ordering[Int]) }
+       |class Q1 extends n.B(1, 2)
+       |class Q2 extends n.B(j = 2, i = 1)
+       |""".stripMargin,
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[2:21..2:25): 1, 2 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[3:21..3:33): j = 2, i = 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin
+    else
+      """|[2:19..2:25): B(1, 2 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[3:19..3:33): B(j = 2, i = 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin,
+  )
+
 }

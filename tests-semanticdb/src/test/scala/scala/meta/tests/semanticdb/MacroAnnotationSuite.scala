@@ -5899,6 +5899,29 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |""".stripMargin,
   )
 
+  synthetics(
+    "synthetics of more parents with implicit constructor arguments of classes that a macro annotation keeps",
+    """|package ma157
+       |class A(implicit o: Ordering[Int]); class C[U](u: U)(implicit o: Ordering[U])
+       |class P5 extends A; class P7 extends C[Int](1); class P8 extends C(1)
+       |@example.KeepClass class B5 extends A
+       |@example.KeepClass class B7 extends C[Int](1)
+       |@example.KeepClass class B8 extends C(1)
+       |""".stripMargin,
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[2:44..2:45): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:67..2:68): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin
+    else
+      """|[2:37..2:45): C[Int](1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |[2:65..2:68): C(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin,
+  )
+
   occurrences(
     "named arguments in a class that a macro annotation keeps",
     """|package ma152

@@ -50,6 +50,12 @@ object MacroImplicits {
 
   class Box[T: scala.reflect.ClassTag]
 
+  abstract class Tagged[T](implicit t: scala.reflect.ClassTag[T])
+
+  object Tagged {
+    implicit def gen[T]: Tagged[T] = macro taggedImpl[T]
+  }
+
   def blackImpl[T: c.WeakTypeTag](c: blackbox.Context): c.Tree = {
     import c.universe.*
     q"new _root_.example.MacroImplicits.Black[${weakTypeOf[T]}] {}"
@@ -74,6 +80,11 @@ object MacroImplicits {
   def makeImpl[T: c.WeakTypeTag](c: blackbox.Context): c.Tree = {
     import c.universe.*
     q"new _root_.example.MacroImplicits.Fwd[${weakTypeOf[T]}] {}"
+  }
+
+  def taggedImpl[T: c.WeakTypeTag](c: blackbox.Context): c.Tree = {
+    import c.universe.*
+    q"new _root_.example.MacroImplicits.Tagged[${weakTypeOf[T]}] {}"
   }
 
 }

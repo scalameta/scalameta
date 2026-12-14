@@ -8866,4 +8866,51 @@ class TargetedSuite extends SemanticdbSuite {
     "Synthetics",
   )
 
+  checkSection(
+    "an implicit argument from a macro whose expansion's parent takes an implicit argument",
+    """|object mi5 {
+       |  class Base(implicit t: example.MacroImplicits.Tagged[Int])
+       |  class P extends Base
+       |}
+       |""".stripMargin,
+    "",
+    "Synthetics",
+  )
+
+  checkSection(
+    "a parent with an implicit argument in an argument that a macro returns as its expansion",
+    """|object mi6 {
+       |  class A2(i: Int)(implicit o: Ordering[Int])
+       |  val a = example.ArgumentExpansion.same(new A2(1) {})
+       |}
+       |""".stripMargin,
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[2:48..2:49): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin
+    else
+      """|[2:45..2:49): A2(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin,
+    "Synthetics",
+  )
+
+  checkSection(
+    "a parent with an implicit argument in an argument that a macro forwards to another macro",
+    """|object mi7 {
+       |  class A2(i: Int)(implicit o: Ordering[Int])
+       |  val a = example.ArgumentExpansion.fwd(new A2(1) {})
+       |}
+       |""".stripMargin,
+    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
+      """|[2:47..2:48): 1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin
+    else
+      """|[2:44..2:48): A2(1 => *(Int)
+         |  Int => scala/math/Ordering.Int.
+         |""".stripMargin,
+    "Synthetics",
+  )
+
 }
