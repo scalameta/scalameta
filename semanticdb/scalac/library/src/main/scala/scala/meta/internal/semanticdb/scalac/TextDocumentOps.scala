@@ -3016,10 +3016,13 @@ trait TextDocumentOps {
           case _ => gtree.pos
         }
         if (gpos.isRange) Synth.getCached(gtree, gpos)
-        else if (gpos.isDefined && MyDocumentTraverser.isWrittenOffsetCode) {
-          val wpos = MyDocumentTraverser.writtenPos(gtree)
-          if (wpos.isRange) AnnotteeSynth.getCached(gtree, wpos)
-        }
+        else if (gpos.isDefined && MyDocumentTraverser.isWrittenOffsetCode)
+          tryAnnotteeSynthetic(gtree)
+      }
+
+      def tryAnnotteeSynthetic(gtree: g.Tree): Unit = {
+        val wpos = MyDocumentTraverser.writtenPos(gtree)
+        if (wpos.isRange) AnnotteeSynth.getCached(gtree, wpos)
       }
 
       // even under `symbols:none`, the document has an entry for each local that it refers to
