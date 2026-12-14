@@ -8058,6 +8058,50 @@ class PatternDesugaringSuite extends SemanticdbSuite {
        |""".stripMargin,
   )
 
+  synthetics(
+    "pattern definitions with a lazy, a typed, a bound and no variable",
+    """|object pt {
+       |  lazy val (a, b) = (1, 2)
+       |  val (c, d): (Int, Int) = (1, 2)
+       |  val x @ (e, f) = (1, 2)
+       |  val (_, _) = (1, 2)
+       |}
+       |trait pu { val (a, b) = (1, 2) }
+       |""".stripMargin,
+    """|[1:11..1:17): (a, b) => *.apply[Int, Int]
+       |  apply => scala/Tuple2.apply().
+       |  Int => scala/Int#
+       |[2:6..2:12): (c, d) => *.apply[Int, Int]
+       |  apply => scala/Tuple2.apply().
+       |  Int => scala/Int#
+       |[3:6..3:16): x @ (e, f) => *.apply[Tuple2[Int, Int], Int, Int]
+       |  apply => scala/Tuple3.apply().
+       |  Tuple2 => scala/Tuple2#
+       |  Int => scala/Int#
+       |[6:15..6:21): (a, b) => *.apply[Int, Int]
+       |  apply => scala/Tuple2.apply().
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
+  synthetics(
+    "pattern definition in an early initializer, beside a lifted match",
+    """|trait pw
+       |class pv extends { val (a, b) = (1, 2) } with pw
+       |object px { def h(o: Option[Int]) = (o match { case Some(v) => Some(v) }) :: Nil }
+       |""".stripMargin,
+    """|[1:23..1:29): (a, b) => *.apply[Int, Int]
+       |  apply => scala/Tuple2.apply().
+       |  Int => scala/Int#
+       |[2:63..2:67): Some => *.apply[Int]
+       |  apply => scala/Some.apply().
+       |  Int => scala/Int#
+       |[2:74..2:80): :: Nil => *[Some[Int]]
+       |  Some => scala/Some#
+       |  Int => scala/Int#
+       |""".stripMargin,
+  )
+
   private def checkPatOwner(name: String, code: String, expected: String)(implicit
       loc: munit.Location,
   ): Unit = test(s"patOwner: $name") {
