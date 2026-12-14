@@ -8862,6 +8862,10 @@ class TargetedSuite extends SemanticdbSuite {
        |  Black => example/MacroImplicits.Black.
        |  gen => example/MacroImplicits.Black.gen().
        |  Int => scala/Int#
+       |[3:23..3:54): example.MacroImplicits.Box[Int] => *(package.materializeClassTag[Int]())
+       |  package => scala/reflect/package.
+       |  materializeClassTag => scala/reflect/package.materializeClassTag().
+       |  Int => scala/Int#
        |""".stripMargin,
     "Synthetics",
   )
@@ -8873,7 +8877,11 @@ class TargetedSuite extends SemanticdbSuite {
        |  class P extends Base
        |}
        |""".stripMargin,
-    "",
+    """|[2:18..2:22): Base => *(Tagged.gen[Int])
+       |  Tagged => example/MacroImplicits.Tagged.
+       |  gen => example/MacroImplicits.Tagged.gen().
+       |  Int => scala/Int#
+       |""".stripMargin,
     "Synthetics",
   )
 
@@ -8884,14 +8892,9 @@ class TargetedSuite extends SemanticdbSuite {
        |  val a = example.ArgumentExpansion.same(new A2(1) {})
        |}
        |""".stripMargin,
-    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
-      """|[2:48..2:49): 1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin
-    else
-      """|[2:45..2:49): A2(1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin,
+    """|[2:45..2:50): A2(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
     "Synthetics",
   )
 
@@ -8902,14 +8905,9 @@ class TargetedSuite extends SemanticdbSuite {
        |  val a = example.ArgumentExpansion.fwd(new A2(1) {})
        |}
        |""".stripMargin,
-    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
-      """|[2:47..2:48): 1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin
-    else
-      """|[2:44..2:48): A2(1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin,
+    """|[2:44..2:49): A2(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
     "Synthetics",
   )
 

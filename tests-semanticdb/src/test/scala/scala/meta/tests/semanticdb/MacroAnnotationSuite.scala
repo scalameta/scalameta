@@ -4677,7 +4677,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |class P extends A
        |@example.KeepClass class B extends A
        |""".stripMargin,
-    "",
+    """|[2:16..2:17): A => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:35..3:36): A => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
   )
 
   synthetics(
@@ -5274,26 +5278,23 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |@example.KeepClass class B3(x: Int) extends A2(x)
        |@example.KeepClass case class B4(x: Int) extends A
        |""".stripMargin,
-    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
-      """|[2:9..2:15): x: Int => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |[2:48..2:49): 1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |[2:61..2:81): x: Int) extends A2(x => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |[2:98..2:104): x: Int => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin
-    else
-      """|[2:8..2:25): (x: Int) extends  => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |[2:45..2:49): A2(1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |[2:60..2:81): (x: Int) extends A2(x => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |[2:97..2:114): (x: Int) extends  => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin,
+    """|[2:25..2:26): A => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:45..2:50): A2(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:77..2:82): A2(x) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:114..2:115): A => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:44..3:45): A => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[4:36..4:41): A2(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[5:44..5:49): A2(x) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[6:49..6:50): A => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
   )
 
   synthetics(
@@ -5889,14 +5890,11 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |class P extends A3(1)(2)
        |@example.KeepClass class B extends A3(1)(2)
        |""".stripMargin,
-    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
-      """|[2:19..2:23): 1)(2 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin
-    else
-      """|[2:16..2:23): A3(1)(2 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin,
+    """|[2:16..2:24): A3(1)(2) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:35..3:43): A3(1)(2) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
   )
 
   synthetics(
@@ -5908,18 +5906,19 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |@example.KeepClass class B7 extends C[Int](1)
        |@example.KeepClass class B8 extends C(1)
        |""".stripMargin,
-    if (ScalaVersion.is212 || !ScalaVersion.atLeast213_16)
-      """|[2:44..2:45): 1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |[2:67..2:68): 1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin
-    else
-      """|[2:37..2:45): C[Int](1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |[2:65..2:68): C(1 => *(Int)
-         |  Int => scala/math/Ordering.Int.
-         |""".stripMargin,
+    """|[2:17..2:18): A => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:37..2:46): C[Int](1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[2:65..2:69): C(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[3:36..3:37): A => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[4:36..4:45): C[Int](1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |[5:36..5:40): C(1) => *(Int)
+       |  Int => scala/math/Ordering.Int.
+       |""".stripMargin,
   )
 
   occurrences(
