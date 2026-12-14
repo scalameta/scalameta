@@ -579,6 +579,22 @@ trait TextDocumentOps {
           case _ => false
         }
 
+        /**
+         * Whether the current tree is in a def macro's expansion. A macro call that another call
+         * expands to is in that expansion; the arguments of a written macro call are not.
+         */
+        def isMacroExpansionCode: Boolean = isMacroExpansionCode(genclosing)
+        @tailrec
+        private def isMacroExpansionCode(gtrees: List[g.Tree]): Boolean = gtrees match {
+          case gtree :: rest =>
+            val expandee = expandeeOf(gtree)
+            if (null eq expandee) isMacroExpansionCode(rest)
+            // the root of a written call's expansion encloses the call only in the traversal
+            else (expandee ne gtree) || (null ne attachmentOf(gtree, ExpansionOfTag)) ||
+            isMacroExpansionCode(rest.drop(1))
+          case _ => false
+        }
+
         /** whether the position is one that a macro annotation gives to code that it builds */
         private def isAnnotationBuiltPos(gpos: gu.Position): Boolean = gpos.source != unit.source ||
           isExpandedAnnotationAt(gpos.point)
@@ -713,6 +729,18 @@ trait TextDocumentOps {
           (null ne expandee) && (gt ne expandee)
         }
 
+        /**
+         * the range of the parent that contains the point of `gpos`, or `gpos` if no parent
+         * contains that point
+         * @param gpos
+         *   the position of a super constructor call
+         */
+        def parentPos(gpos: gu.Position): gu.Position = {
+          val point = gpos.pointOrElse(-1)
+          val minit = minitOf(mtreeAt(point))
+          if (null eq minit) gpos else rangeOf(minit, point)
+        }
+
         /** the position that `gt`, a tree of annottee code, has without the macro annotation */
         @tailrec
         def writtenPos(gt: g.Tree): gu.Position = {
@@ -720,8 +748,7 @@ trait TextDocumentOps {
           if (!gpos.isDefined || gpos.isRange || isAnnotationBuiltPos(gpos) || isMacroExpansion(gt))
             gpos
           else gt match {
-            // keep the offset: without a macro annotation, this call has a partial range
-            case t: g.Apply if g.treeInfo.isSuperConstrCall(t) => gpos
+            case t: g.Apply if g.treeInfo.isSuperConstrCall(t) => parentPos(gpos)
             case t: g.ApplyToImplicitArgs => writtenPos(t.fun)
             case t: g.ApplyImplicitView =>
               val arg = t.args.onlyOrNull
@@ -2763,6 +2790,8 @@ trait TextDocumentOps {
             case f: g.ApplyImplicitView =>
               val x = cached(f)(syn(getApplyImplicitView(f, pos)))
               if (null eq x) null else syn(pos, getApplyToImplicitArgs(gt, x.tree))
+            case f: g.Apply if g.treeInfo.isSuperConstrCall(f) =>
+              syn(pos, getApplyToImplicitArgs(gt, pos.toSemanticOriginal))
             case _ => syn(pos, getApplyToImplicitArgs(gt))
           }
 
@@ -3010,15 +3039,24 @@ trait TextDocumentOps {
       }
 
       // scalac adds a synthetic only while it types: the expandee of a macro annotation is untyped
-      def tryFindSynthetic(gtree: g.Tree): Unit = if (config.synthetics.isOn && (gtree.tpe ne null)) {
-        val gpos = gtree match {
-          case _: g.ApplyImplicitView | _: g.ApplyToImplicitArgs => sourcePos(gtree)
-          case _ => gtree.pos
+      def tryFindSynthetic(gtree: g.Tree): Unit = if (config.synthetics.isOn && (gtree.tpe ne null))
+        gtree match {
+          // scalac's range of a parent's call differs from the parent as written
+          case t: g.ApplyToImplicitArgs if g.treeInfo.isSuperConstrCall(t) =>
+            if (MyDocumentTraverser.isWrittenOffsetCode) tryAnnotteeSynthetic(t)
+            else if (!MyDocumentTraverser.isMacroExpansionCode) {
+              val gpos = MyDocumentTraverser.parentPos(t.pos)
+              if (gpos.isRange) Synth.getCached(t, gpos)
+            }
+          case _ =>
+            val gpos = gtree match {
+              case _: g.ApplyImplicitView | _: g.ApplyToImplicitArgs => sourcePos(gtree)
+              case _ => gtree.pos
+            }
+            if (gpos.isRange) Synth.getCached(gtree, gpos)
+            else if (gpos.isDefined && MyDocumentTraverser.isWrittenOffsetCode)
+              tryAnnotteeSynthetic(gtree)
         }
-        if (gpos.isRange) Synth.getCached(gtree, gpos)
-        else if (gpos.isDefined && MyDocumentTraverser.isWrittenOffsetCode)
-          tryAnnotteeSynthetic(gtree)
-      }
 
       def tryAnnotteeSynthetic(gtree: g.Tree): Unit = {
         val wpos = MyDocumentTraverser.writtenPos(gtree)
