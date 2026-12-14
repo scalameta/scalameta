@@ -4,6 +4,7 @@ import scala.meta.inputs.{Input, Position}
 import scala.meta.internal.io.{InputStreamIO, OutputStreamIO}
 import scala.meta.internal.metap.IdentifierOrdering
 import scala.meta.internal.semanticdb.Language as l
+import scala.meta.internal.semanticdb.Scala.*
 
 import java.io.{InputStream, OutputStream}
 
@@ -141,6 +142,9 @@ object Implicits {
     def isTransient: Boolean = hasFlag(f.TRANSIENT)
     def isVolatile: Boolean = hasFlag(f.VOLATILE)
 
+    /** Whether the symbol is local, by the rule of `LocalSymbols`. */
+    def isLocalSymbol: Boolean = hasFlag(f.LOCAL_SYMBOL) || info.symbol.hasLocalFormat
+
     def isPrivate: Boolean = info.access.isInstanceOf[PrivateAccess]
     def isPrivateThis: Boolean = info.access.isInstanceOf[PrivateThisAccess]
     def isPrivateWithin: Boolean = info.access.isInstanceOf[PrivateWithinAccess]
@@ -169,6 +173,13 @@ object Implicits {
     def getProperties(bitmask: Int): Int = info.properties & bitmask
     @inline
     def hasFlag(flag: f): Boolean = (info.flags & 1L << flag.value) != 0
+
+  }
+
+  implicit class XtensionSemanticdbTextDocument(private val doc: TextDocument) extends AnyVal {
+
+    /** The local symbols of the document; a caller keeps the result for the document. */
+    def buildLocalSymbols: LocalSymbols = LocalSymbols(doc)
 
   }
 
