@@ -2844,7 +2844,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         // Check whether we're still infix or already postfix by testing the current token.
         // In the running example, we're at `a + [b]` (infix).
         // If we were parsing `val c = a b`, then we'd be at `val c = a b[]` (postfix).
-        if (if (at[EOL]) nextIf(isExprIntro(peekToken, peekIndex)) else isIdentOrExprIntro(currToken))
+        if (if (at[EOL]) nextIf(isInfixArgIntro(peekToken, peekIndex))
+          else isIdentOrInfixArgIntro(currToken))
           // Infix chain continues, so we need to reduce the stack.
           // In the running example, base = List(), rhsK = [a].
           getNextRhs(targs)(op) // [a]

@@ -38,7 +38,7 @@ private[meta] final class ScannerTokens(
 
   // https://github.com/lampepfl/dotty/blob/4e7ab609/compiler/src/dotty/tools/dotc/parsing/Scanners.scala#L435
   def canBeLeadingInfixArg(argToken: Token, argTokenPos: Int): Boolean =
-    isExprIntro(argToken, argTokenPos) &&
+    isInfixArgIntro(argToken, argTokenPos) &&
       (argToken match {
         case x: Ident => x.value.isUnaryOp || !x.isIdentSymbolicInfixOperator
         case _ => true
@@ -98,6 +98,16 @@ private[meta] final class ScannerTokens(
   }
 
   def isIdentOrExprIntro(token: Token): Boolean = isExprIntroImpl(token)(true)
+
+  def isInfixArgIntro(token: Token, fIndex: => Int): Boolean = token match {
+    case _: KwDo => false
+    case _ => isExprIntro(token, fIndex)
+  }
+
+  def isIdentOrInfixArgIntro(token: Token): Boolean = token match {
+    case _: KwDo => false
+    case _ => isIdentOrExprIntro(token)
+  }
 
   private def isExprIntroImpl(token: Token)(isIdentOK: => Boolean): Boolean = token match {
     case t: Ident => isIdentOK ||

@@ -407,32 +407,30 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("new-fordo-generator-postfix") {
     val code = "for a <- xs toList do fx"
-    runTestError[Stat](
-      code,
-      """|error: illegal start of simple expression
-         |for a <- xs toList do fx
-         |                   ^""".stripMargin,
+    runTestAssert[Stat](code, assertLayout = Some("for (a <- xs toList) fx"))(
+      Term.For(List(Enumerator.Generator(patvar("a"), tpostfix(tname("xs"), "toList"))), tname("fx")),
     )
   }
 
   test("new-fordo-guard-postfix") {
     val code = "for a <- gen if xs nonEmpty do fx"
-    runTestError[Stat](
-      code,
-      """|error: illegal start of simple expression
-         |for a <- gen if xs nonEmpty do fx
-         |                            ^""".stripMargin,
-    )
+    runTestAssert[Stat](code, assertLayout = Some("for (a <- gen; if xs nonEmpty) fx"))(Term.For(
+      List(
+        Enumerator.Generator(patvar("a"), tname("gen")),
+        Enumerator.Guard(tpostfix(tname("xs"), "nonEmpty")),
+      ),
+      tname("fx"),
+    ))
   }
 
   test("new-fordo-generator-infix-postfix") {
     val code = "for a <- xs ++ ys toList do fx"
-    runTestError[Stat](
-      code,
-      """|error: illegal start of simple expression
-         |for a <- xs ++ ys toList do fx
-         |                         ^""".stripMargin,
-    )
+    runTestAssert[Stat](code, assertLayout = Some("for (a <- (xs ++ ys) toList) fx"))(Term.For(
+      List(
+        Enumerator.Generator(patvar("a"), tpostfix(tinfix(tname("xs"), "++", tname("ys")), "toList")),
+      ),
+      tname("fx"),
+    ))
   }
 
   test("new-fordo-generator-postfix-lf-do") {
@@ -440,11 +438,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|for a <- xs toList
          |do fx
          |""".stripMargin
-    runTestError[Stat](
-      code,
-      """|error: illegal start of simple expression
-         |do fx
-         |^""".stripMargin,
+    runTestAssert[Stat](code, assertLayout = Some("for (a <- xs toList) fx"))(
+      Term.For(List(Enumerator.Generator(patvar("a"), tpostfix(tname("xs"), "toList"))), tname("fx")),
     )
   }
 
@@ -453,12 +448,13 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|for a <- gen if xs nonEmpty
          |do fx
          |""".stripMargin
-    runTestError[Stat](
-      code,
-      """|error: illegal start of simple expression
-         |do fx
-         |^""".stripMargin,
-    )
+    runTestAssert[Stat](code, assertLayout = Some("for (a <- gen; if xs nonEmpty) fx"))(Term.For(
+      List(
+        Enumerator.Generator(patvar("a"), tname("gen")),
+        Enumerator.Guard(tpostfix(tname("xs"), "nonEmpty")),
+      ),
+      tname("fx"),
+    ))
   }
 
   test("new-fordo-multi1") {
@@ -1117,11 +1113,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("while-parens-qual-postfix-do") {
     val code = "while (xs) nonEmpty do fx"
-    runTestError[Stat](
-      code,
-      """|error: `;` expected but `do` found
-         |while (xs) nonEmpty do fx
-         |                    ^""".stripMargin,
+    runTestAssert[Stat](code, assertLayout = Some("while (xs nonEmpty) fx"))(
+      Term.While(tpostfix(tname("xs"), "nonEmpty"), tname("fx")),
     )
   }
 
@@ -1157,11 +1150,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|while xs nonEmpty
          |do fx
          |""".stripMargin
-    runTestError[Stat](
-      code,
-      """|error: illegal start of simple expression
-         |do fx
-         |^""".stripMargin,
+    runTestAssert[Stat](code, assertLayout = Some("while (xs nonEmpty) fx"))(
+      Term.While(tpostfix(tname("xs"), "nonEmpty"), tname("fx")),
     )
   }
 
@@ -1188,11 +1178,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("while-cond-postfix-do") {
     val code = "while xs nonEmpty do fx"
-    runTestError[Stat](
-      code,
-      """|error: illegal start of simple expression
-         |while xs nonEmpty do fx
-         |                  ^""".stripMargin,
+    runTestAssert[Stat](code, assertLayout = Some("while (xs nonEmpty) fx"))(
+      Term.While(tpostfix(tname("xs"), "nonEmpty"), tname("fx")),
     )
   }
 

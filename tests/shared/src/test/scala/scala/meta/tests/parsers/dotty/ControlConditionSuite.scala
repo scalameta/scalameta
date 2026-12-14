@@ -906,11 +906,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |  while (a) b
          |  do c
          |""".stripMargin
-    val error =
-      """|<input>:3: error: `outdent` expected but `do` found
-         |  do c
-         |  ^""".stripMargin
-    runTestError[Stat](code, error)
+    val layout = "def f = while (a b) c"
+    val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.While(tpostfix(tname("a"), "b"), tname("c")))
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("parenthesized condition: `if then` and `match` in a sub-case guard") {
