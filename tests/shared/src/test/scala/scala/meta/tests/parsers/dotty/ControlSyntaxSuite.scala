@@ -64,6 +64,13 @@ class ControlSyntaxSuite extends BaseDottySuite {
     )
   }
 
+  test("new-if-cond-postfix-then") {
+    val code = "if xs nonEmpty then fx"
+    runTestAssert[Stat](code, assertLayout = Some("if (xs nonEmpty) fx"))(
+      Term.If(tpostfix(tname("xs"), "nonEmpty"), tname("fx"), Lit.Unit()),
+    )
+  }
+
   test("new-if-else-single2") {
     val code =
       """|if cond then
@@ -398,6 +405,62 @@ class ControlSyntaxSuite extends BaseDottySuite {
     )
   }
 
+  test("new-fordo-generator-postfix") {
+    val code = "for a <- xs toList do fx"
+    runTestError[Stat](
+      code,
+      """|error: illegal start of simple expression
+         |for a <- xs toList do fx
+         |                   ^""".stripMargin,
+    )
+  }
+
+  test("new-fordo-guard-postfix") {
+    val code = "for a <- gen if xs nonEmpty do fx"
+    runTestError[Stat](
+      code,
+      """|error: illegal start of simple expression
+         |for a <- gen if xs nonEmpty do fx
+         |                            ^""".stripMargin,
+    )
+  }
+
+  test("new-fordo-generator-infix-postfix") {
+    val code = "for a <- xs ++ ys toList do fx"
+    runTestError[Stat](
+      code,
+      """|error: illegal start of simple expression
+         |for a <- xs ++ ys toList do fx
+         |                         ^""".stripMargin,
+    )
+  }
+
+  test("new-fordo-generator-postfix-lf-do") {
+    val code =
+      """|for a <- xs toList
+         |do fx
+         |""".stripMargin
+    runTestError[Stat](
+      code,
+      """|error: illegal start of simple expression
+         |do fx
+         |^""".stripMargin,
+    )
+  }
+
+  test("new-fordo-guard-postfix-lf-do") {
+    val code =
+      """|for a <- gen if xs nonEmpty
+         |do fx
+         |""".stripMargin
+    runTestError[Stat](
+      code,
+      """|error: illegal start of simple expression
+         |do fx
+         |^""".stripMargin,
+    )
+  }
+
   test("new-fordo-multi1") {
     val code =
       """|for
@@ -511,6 +574,14 @@ class ControlSyntaxSuite extends BaseDottySuite {
     val output = "for (a <- gen; if cnd) yield fx"
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(Enumerator.Generator(patvar("a"), tname("gen")), Enumerator.Guard(tname("cnd"))),
+      tname("fx"),
+    ))
+  }
+
+  test("new-for-yield-generator-postfix") {
+    val code = "for a <- xs toList yield fx"
+    runTestAssert[Stat](code, assertLayout = Some("for (a <- xs toList) yield fx"))(Term.ForYield(
+      List(Enumerator.Generator(patvar("a"), tpostfix(tname("xs"), "toList"))),
       tname("fx"),
     ))
   }
@@ -1044,6 +1115,16 @@ class ControlSyntaxSuite extends BaseDottySuite {
     ))
   }
 
+  test("while-parens-qual-postfix-do") {
+    val code = "while (xs) nonEmpty do fx"
+    runTestError[Stat](
+      code,
+      """|error: `;` expected but `do` found
+         |while (xs) nonEmpty do fx
+         |                    ^""".stripMargin,
+    )
+  }
+
   test("while-cond-expr-do") {
     val code =
       """|  while (x > 0) && (y > 0) do
@@ -1071,6 +1152,19 @@ class ControlSyntaxSuite extends BaseDottySuite {
     ))
   }
 
+  test("while-cond-postfix-lf-do") {
+    val code =
+      """|while xs nonEmpty
+         |do fx
+         |""".stripMargin
+    runTestError[Stat](
+      code,
+      """|error: illegal start of simple expression
+         |do fx
+         |^""".stripMargin,
+    )
+  }
+
   test("while-cond-expr-do [non symbolic op]") {
     val output = "while (x > 0 and y > 0) x += 1"
     val expected = Term.While(
@@ -1090,6 +1184,16 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |    x += 1
          |""".stripMargin
     runTestAssert[Stat](code2, assertLayout = Some(output))(expected)
+  }
+
+  test("while-cond-postfix-do") {
+    val code = "while xs nonEmpty do fx"
+    runTestError[Stat](
+      code,
+      """|error: illegal start of simple expression
+         |while xs nonEmpty do fx
+         |                  ^""".stripMargin,
+    )
   }
 
   test("if-cond-expr-with-apply-type") {
