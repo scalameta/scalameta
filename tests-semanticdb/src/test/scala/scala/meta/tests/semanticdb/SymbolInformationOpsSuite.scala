@@ -18,5 +18,10 @@ class SymbolInformationOpsSuite extends FunSuite {
   check(SymbolInformation.Flag.SYNCHRONIZED)(_.isSynchronized)
   check(SymbolInformation.Flag.TRANSIENT)(_.isTransient)
   check(SymbolInformation.Flag.VOLATILE)(_.isVolatile)
+  check(SymbolInformation.Flag.LOCAL_SYMBOL)(_.isLocalSymbol)
+
+  test("isLocalSymbol of a symbol with the local format")(assert(
+    SymbolInformation(symbol = "local5").isLocalSymbol,
+  ))
 
 }

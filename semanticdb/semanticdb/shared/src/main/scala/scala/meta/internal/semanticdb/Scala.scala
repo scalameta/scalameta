@@ -45,14 +45,15 @@ object Scala {
     def isRootPackage: Boolean = symbol == Symbols.RootPackage
     def isEmptyPackage: Boolean = symbol == Symbols.EmptyPackage
 
-    def hasGlobalFormat: Boolean = !isNone && !isMulti &&
+    // producers test the format; a tool calls `TextDocument.buildLocalSymbols` instead
+    private[meta] def hasGlobalFormat: Boolean = !isNone && !isMulti &&
       (symbol.last match {
         case '.' | '#' | '/' | ')' | ']' => true
         case _ => false
       })
 
     // a package such as `locals/` starts with `local` too
-    def hasLocalFormat: Boolean = symbol.length > Symbols.LocalPrefix.length && {
+    private[meta] def hasLocalFormat: Boolean = symbol.length > Symbols.LocalPrefix.length && {
       val c = symbol.charAt(Symbols.LocalPrefix.length)
       c >= '0' && c <= '9' && symbol.startsWith(Symbols.LocalPrefix)
     }

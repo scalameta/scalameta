@@ -250,6 +250,26 @@ we haven't yet found a way to do that without sacrificing performance and
 payload size. In the meanwhile, when global uniqueness is required, tool authors
 are advised to accompany local symbols with `TextDocument.uri`.
 
+**Global or local.** A symbol that identifies its definition only within its
+document is one of these:
+
+- a symbol with the local symbol format, such as `local0`;
+- a symbol that a producer forms for a wildcard, a parameter or a type parameter
+  that a type declares, where the type is a type argument that the compiler
+  infers for a call, or the type of an annotation, such as the `?` of the
+  `Class[? <: X]` that `Some(x.getClass)` infers.
+
+A tool reads a symbol as local if its entry in `symbols` has `LOCAL_SYMBOL`, or
+if the symbol has the local symbol format. A payload written before
+`LOCAL_SYMBOL` existed states that a symbol is local only by that format, so the
+rule reads such a payload and a newer one alike. Every other symbol is global.
+
+Tools compare symbols only for identity, and read every fact about a definition
+from its `SymbolInformation`; the formats below say how a producer names a
+definition. There are two exceptions: the owner of a global symbol, which no
+field holds, and which a tool may read from the global symbol format (see
+[Languages](#languages)); and whether a symbol is local, by the rule above.
+
 ### Scope
 
 ```protobuf
