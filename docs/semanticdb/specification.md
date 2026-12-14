@@ -2473,8 +2473,6 @@ Notes:
   synthetic methods is provided in various subsections of
   [SymbolInformation](#scala-symbolinformation) together with related language
   features, and here we provide a comprehensive list of such methods:
-  - Getters for vals and vars.
-  - Setters for vals and vars.
   - Methods that compute default arguments.
   - Methods synthesized for `case` classes and objects.
   - Implicit methods synthesized for `implicit` classes.
