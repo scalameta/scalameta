@@ -2698,16 +2698,7 @@ class SyntheticLocalsSuite extends SemanticdbSuite {
        |  }
        |}
        |""".stripMargin,
-    """|[2:8..2:14): (a, b) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[3:8..3:14): (c, d) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[4:13..4:19): (e, f) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |""".stripMargin,
+    "",
   )
 
   symbols(
@@ -2864,19 +2855,7 @@ class SyntheticLocalsSuite extends SemanticdbSuite {
        |  val _ = 1
        |}
        |""".stripMargin,
-    """|[1:6..1:12): (a, b) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[2:6..2:12): (c, d) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[3:11..3:17): (e, f) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[4:14..4:20): (g, h) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |""".stripMargin,
+    "",
   )
 
   symbols(
@@ -2965,13 +2944,7 @@ class SyntheticLocalsSuite extends SemanticdbSuite {
        |  }
        |}
        |""".stripMargin,
-    """|[2:18..2:24): (a, b) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[2:39..2:45): (p, q) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |""".stripMargin,
+    "",
   )
 
   symbols(

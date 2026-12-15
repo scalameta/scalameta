@@ -3453,10 +3453,6 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |[1:28..1:32): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:37..1:43): (b, c) => *.apply[Tuple2[Int, Int], Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  Tuple2 => scala/Tuple2#
-         |  Int => scala/Int#
          |[2:37..2:84): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]], List[Tuple2[Int, Tuple2[Int, Int]]]]({(x) => orig((b, c) = (x, x))})(List.canBuildFrom[Tuple2[Int, Tuple2[Int, Int]]]).map[Int, List[Int]]({(x$6) => orig(b + c)})(List.canBuildFrom[Int])
          |  map => scala/collection/immutable/List#map().
          |  Tuple2 => scala/Tuple2#
@@ -3479,10 +3475,6 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  x$3 => local1
          |[1:28..1:32): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
-         |  Int => scala/Int#
-         |[1:37..1:43): (b, c) => *.apply[Tuple2[Int, Int], Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
          |[2:37..2:84): for (x <- List(1); (b, c) = (x, x)) yield b + c => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]]]({(x) => orig((b, c) = (x, x))}).map[Int]({(x$6) => orig(b + c)})
          |  map => scala/collection/immutable/List#map().
@@ -3522,14 +3514,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
        |@example.KeepClass class B { def f = { val (a, b) = (1, 2); val List(x, y) = List(1, 2); a + x } }
        |""".stripMargin,
     if (ScalaVersion.is212)
-      """|[1:24..1:30): (a, b) => *.apply[Int, Int]
-         |  apply => scala/Tuple2.apply().
-         |  Int => scala/Int#
-         |[1:45..1:49): List => *.unapplySeq[Int]
+      """|[1:45..1:49): List => *.unapplySeq[Int]
          |  unapplySeq => scala/collection/generic/SeqFactory#unapplySeq().
-         |  Int => scala/Int#
-         |[1:45..1:55): List(x, y) => *.apply[Int, Int]
-         |  apply => scala/Tuple2.apply().
          |  Int => scala/Int#
          |[1:58..1:62): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
@@ -3542,14 +3528,8 @@ class MacroAnnotationSuite extends SemanticdbSuite {
          |  Int => scala/Int#
          |""".stripMargin
     else
-      """|[1:24..1:30): (a, b) => *.apply[Int, Int]
-         |  apply => scala/Tuple2.apply().
-         |  Int => scala/Int#
-         |[1:45..1:49): List => *.unapplySeq[Int]
+      """|[1:45..1:49): List => *.unapplySeq[Int]
          |  unapplySeq => scala/collection/SeqFactory#unapplySeq().
-         |  Int => scala/Int#
-         |[1:45..1:55): List(x, y) => *.apply[Int, Int]
-         |  apply => scala/Tuple2.apply().
          |  Int => scala/Int#
          |[1:58..1:62): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().

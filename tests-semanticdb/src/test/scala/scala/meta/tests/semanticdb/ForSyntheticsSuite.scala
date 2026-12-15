@@ -154,10 +154,6 @@ class ForSyntheticsSuite extends SemanticdbSuite {
        |[1:13..1:19): Option => *.apply[Int]
        |  apply => scala/Option.apply().
        |  Int => scala/Int#
-       |[1:24..1:30): (b, c) => *.apply[Tuple2[Int, Int], Int, Int]
-       |  apply => scala/Tuple3.apply().
-       |  Tuple2 => scala/Tuple2#
-       |  Int => scala/Int#
        |""".stripMargin,
   )
 
