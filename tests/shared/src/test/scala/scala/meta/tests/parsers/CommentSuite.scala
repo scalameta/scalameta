@@ -719,10 +719,15 @@ class CommentSuite extends ParseSuite {
          |  }
          |}
          |""".stripMargin,
+      reprinted = Seq(
+        """|beg Term.Block: /* x
+           |
+           |       y */""".stripMargin,
+      ),
     )(
       """|beg Term.Block: /* x
          |
-         |       y */""".stripMargin,
+         |       y */""".stripMargin.replace("\n", "\r"),
     )
   }
 

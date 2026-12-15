@@ -2,9 +2,10 @@ package scala.meta
 package internal
 package prettyprinters
 
-import org.scalameta.internal.ScalaCompat.EOL
 import scala.meta.PrettyprinterImplicits.*
 import scala.meta.prettyprinters.*
+
+import java.util.regex.Pattern
 
 import scala.annotation.implicitNotFound
 
@@ -12,14 +13,15 @@ import scala.annotation.implicitNotFound
 trait Summary[T] extends Show[T]
 
 object Summary {
-//  import Show.{sequence => _, _}
 
   def apply[T](f: T => Show.Result): Summary[T] = new Summary[T] {
     def apply(input: T) = f(input)
   }
 
+  private val LineEnd = Pattern.compile("\r\n?|\n")
+
   implicit def summary[T: Syntax]: Summary[T] = Summary { x =>
-    var result = x.syntax.replace(EOL, " ")
+    var result = LineEnd.matcher(x.syntax.trim).replaceAll(" ")
     if (result.length > 60) result = result.take(60) + "..."
     Show.Str(result)
   }

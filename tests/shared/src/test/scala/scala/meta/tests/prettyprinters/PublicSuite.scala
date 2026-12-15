@@ -41,7 +41,7 @@ class PublicSuite extends TreeSuiteBase {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "object A\nobject B\n"
     val tree = code.parse[Source].get
-    assertEquals(tree.syntax, code.lf2nl)
+    assertEquals(tree.syntax, code)
     assertEquals(tree.printSyntaxFor(dialect), code)
     assertEquals(tree.text, code)
   }
@@ -50,7 +50,7 @@ class PublicSuite extends TreeSuiteBase {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "object A\r\nobject B\r\n"
     val tree = code.parse[Source].get
-    assertEquals(tree.syntax, "object A\nobject B\n".lf2nl)
+    assertEquals(tree.syntax, code)
     assertEquals(tree.printSyntaxFor(dialect), code)
     assertEquals(tree.text, code)
   }
@@ -59,7 +59,7 @@ class PublicSuite extends TreeSuiteBase {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "  object A\n  "
     val tree = code.parse[Source].get
-    assertEquals(tree.syntax, "object A\n".lf2nl)
+    assertEquals(tree.syntax, code)
     assertEquals(tree.printSyntaxFor(dialect), code)
     assertEquals(tree.text, code)
   }
@@ -67,21 +67,21 @@ class PublicSuite extends TreeSuiteBase {
   test("scala.meta.Tree.syntax (parsed, CRLF line ends, a child)") {
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "object A {\r\n  def f = 1\r\n}\r\n".parse[Source].get.stats.head
-    assertEquals(tree.syntax, "object A {\n  def f = 1\n}".lf2nl)
+    assertEquals(tree.syntax, "object A {\r\n  def f = 1\r\n}")
   }
 
   test("scala.meta.Tree.toString (parsed, CRLF line ends, a child with a scaladoc)") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "object A {\r\n  /** doc\r\n    */\r\n  def f = 1\r\n}\r\n"
     val tree = code.parse[Source].get.collect { case t: Defn.Def => t }.head
-    assertEquals(tree.toString, "\n/** doc\n    */\ndef f = 1".lf2nl)
+    assertEquals(tree.toString, EOL + "/** doc\r\n    */" + EOL + "def f = 1")
   }
 
   test("scala.meta.Tree.toString (parsed, CRLF line ends, a child with a trailing comment)") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "object A {\r\n  def f = 1 /* a\r\n    b */\r\n}\r\n"
     val tree = code.parse[Source].get.collect { case t: Defn.Def => t }.head
-    assertEquals(tree.toString, "def f = 1 /* a\n    b */\n".lf2nl)
+    assertEquals(tree.toString, "def f = 1 /* a\r\n    b */" + EOL)
   }
 
   test("scala.meta.Tree.reprint (parsed, CRLF line ends, original)") {
@@ -90,25 +90,25 @@ class PublicSuite extends TreeSuiteBase {
     val tree = code.parse[Source].get
     val reprint = implicitly[scala.meta.prettyprinters.Reprint[Source]]
     val printed = reprint(tree, withComments = true, useOriginal = true)
-    assertEquals(printed, "object A\nobject B\n".lf2nl)
+    assertEquals(printed, code)
   }
 
   test("scala.meta.Tree.syntax (parsed term, spaces at the ends)") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "  foo  "
-    assertEquals(code.parse[Term].get.syntax, "foo")
+    assertEquals(code.parse[Term].get.syntax, code)
   }
 
   test("scala.meta.Tree.syntax (parsed, interpolation part with spaces at the ends)") {
     implicit val dialect: Dialect = dialects.Scala213
     val tree = "s\" a \"".parse[Term].get.collect { case t: Lit.String => t }.head
-    assertEquals(tree.syntax, "a")
+    assertEquals(tree.syntax, " a ")
   }
 
   test("scala.meta.Tree.syntax (parsed, multi-line string literal with CRLF line ends)") {
     implicit val dialect: Dialect = dialects.Scala213
     val code = "\"\"\"a\r\nb\"\"\""
-    assertEquals(code.parse[Term].get.syntax, "\"\"\"a\nb\"\"\"".lf2nl)
+    assertEquals(code.parse[Term].get.syntax, code)
   }
 
   test("scala.meta.Tree.show[Summary] (parsed, line ends)") {
