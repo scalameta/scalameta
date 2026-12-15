@@ -1523,9 +1523,9 @@ object TreeSyntax {
   }
 
   def original(x: Tree, o: Origin.Parsed, comments: Boolean = true): Show.Result = w(
-    printBegComments(x, tc => sf(n(), tc.text, n())),
-    x.pos.text,
-    printEndComments(x, tc => sf(" ", tc.text, n())),
+    printBegComments(x, tc => sf(n(), Show.asis(tc.text), n())),
+    Show.asis(o.text),
+    printEndComments(x, tc => sf(" ", Show.asis(tc.text), n())),
     comments && o.begTokenIdx > 0 && !x.is[Source],
   )
 

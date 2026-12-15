@@ -110,8 +110,11 @@ abstract class ParseSuite extends TreeSuiteBase with CommonTrees {
       if (reprintError ne null) {
         runTestError[Source](printed.nl2lf, reprintError)
         assertEquals(reprinted, null, "reprinted") // the reprint has no tree to hold owners
-      } else
-        commentOwners(source(printed), if (reprinted eq null) owners else reprinted, "reprinted")
+      } else commentOwners(
+        source(printed.nl2lf),
+        if (reprinted eq null) owners else reprinted,
+        "reprinted",
+      )
     }
     if (reprintError eq null)
       assertNoDiff(source(printed).reprint, if (twice eq null) printed else twice, "twice")
@@ -142,7 +145,7 @@ abstract class ParseSuite extends TreeSuiteBase with CommonTrees {
       add("end", t.endComment, t.parent.flatMap(_.endComment))
     }
     val obtained = groups.map { case (g, side, holders) =>
-      s"$side ${holders.mkString(", ")}: ${g.toString.nl2lf}"
+      s"$side ${holders.mkString(", ")}: ${g.toString}"
     }
     assertEquals(obtained.toList, owners.toList, clue)
     parsed

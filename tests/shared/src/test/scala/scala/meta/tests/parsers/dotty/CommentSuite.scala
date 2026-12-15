@@ -1375,10 +1375,15 @@ class CommentSuite extends BaseDottySuite {
          |  +b
          |}
          |""".stripMargin,
+      reprinted = Seq(
+        """|beg Term.ApplyUnary, Term.Name: /* x
+           |
+           |     y */""".stripMargin,
+      ),
     )(
       """|beg Term.ApplyUnary, Term.Name: /* x
          |
-         |     y */""".stripMargin,
+         |     y */""".stripMargin.replace("\n", "\r\n"),
     )
   }
 
@@ -1399,10 +1404,15 @@ class CommentSuite extends BaseDottySuite {
          |  +b
          |}
          |""".stripMargin,
+      reprinted = Seq(
+        """|beg Term.ApplyUnary, Term.Name: /* x
+           |
+           |     y */""".stripMargin,
+      ),
     )(
       """|beg Term.ApplyUnary, Term.Name: /* x
          |
-         |     y */""".stripMargin,
+         |     y */""".stripMargin.replace("\n", "\r"),
     )
   }
 
@@ -1420,9 +1430,13 @@ class CommentSuite extends BaseDottySuite {
          |     y */
          |  + b
          |""".stripMargin,
+      reprinted = Seq(
+        """|beg Term.Name: /* x
+           |     y */""".stripMargin,
+      ),
     )(
       """|beg Term.Name: /* x
-         |     y */""".stripMargin,
+         |     y */""".stripMargin.replace("\n", "\r"),
     )
   }
 
@@ -1444,10 +1458,15 @@ class CommentSuite extends BaseDottySuite {
          |  +b
          |}
          |""".stripMargin,
+      reprinted = Seq(
+        """|beg Term.ApplyUnary, Term.Name: /* x
+           |
+           |     y */""".stripMargin,
+      ),
     )(
       """|beg Term.ApplyUnary, Term.Name: /* x
          |
-         |     y */""".stripMargin,
+         |     y */""".stripMargin.replace("\n\n", "\n\r"),
     )
   }
 
@@ -1467,10 +1486,15 @@ class CommentSuite extends BaseDottySuite {
          |     y */
          |  + b)
          |""".stripMargin,
+      reprinted = Seq(
+        """|beg Term.Name: /* x
+           |
+           |     y */""".stripMargin,
+      ),
     )(
       """|beg Term.Name: /* x
          |
-         |     y */""".stripMargin,
+         |     y */""".stripMargin.replace("\n", "\r"),
     )
   }
 
@@ -1492,10 +1516,15 @@ class CommentSuite extends BaseDottySuite {
          |  +b
          |}
          |""".stripMargin,
+      reprinted = Seq(
+        """|beg Term.ApplyUnary, Term.Name: /* x
+           |
+           |     y */""".stripMargin,
+      ),
     )(
       """|beg Term.ApplyUnary, Term.Name: /* x
          |
-         |     y */""".stripMargin,
+         |     y */""".stripMargin.replace("\n\n", "\r\r\n"),
     )
   }
 

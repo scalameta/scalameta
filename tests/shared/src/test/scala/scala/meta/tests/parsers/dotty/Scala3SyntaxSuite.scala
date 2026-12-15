@@ -9,13 +9,13 @@ class Scala3SyntaxSuite extends BaseDottySuite {
   test("given intOrd: Ord[Int] with \n{ def f(): Int = 1 }") {
     assertEquals(
       templStat("given intOrd: Ord[Int] with \n{ def f(): Int = 1 }").syntax,
-      "given intOrd: Ord[Int] with \n{ def f(): Int = 1 }".lf2nl,
+      "given intOrd: Ord[Int] with \n{ def f(): Int = 1 }",
     )
 
     matchSubStructure[Stat](
       "given intOrd: Ord[Int] with \n{ def f(): Int = 1 }",
       { case givenDefn: Defn.Given =>
-        assertEquals(givenDefn.templ.syntax, "Ord[Int] with \n{ def f(): Int = 1 }".lf2nl)
+        assertEquals(givenDefn.templ.syntax, "Ord[Int] with \n{ def f(): Int = 1 }")
       },
     )
   }
@@ -23,13 +23,13 @@ class Scala3SyntaxSuite extends BaseDottySuite {
   test("private final given intOrd: Ord[Int] with \n{ def f(): Int = 1 }") {
     assertEquals(
       templStat("private final given intOrd: Ord[Int] with \n{ def f(): Int = 1 }").syntax,
-      "private final given intOrd: Ord[Int] with \n{ def f(): Int = 1 }".lf2nl,
+      "private final given intOrd: Ord[Int] with \n{ def f(): Int = 1 }",
     )
 
     matchSubStructure[Stat](
       "private final given intOrd: Ord[Int] with \n{ def f(): Int = 1 }",
       { case givenDefn: Defn.Given =>
-        assertEquals(givenDefn.templ.syntax, "Ord[Int] with \n{ def f(): Int = 1 }".lf2nl)
+        assertEquals(givenDefn.templ.syntax, "Ord[Int] with \n{ def f(): Int = 1 }")
       },
     )
   }

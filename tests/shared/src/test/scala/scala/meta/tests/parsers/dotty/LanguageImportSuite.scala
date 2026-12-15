@@ -498,9 +498,8 @@ class LanguageImportSuite extends BaseDottySuite {
          |type F = A  ->  B
          |""".stripMargin
     val tree = source(code)
-    val text = code.lf2nl
     assertEquals(tree.origin.dialectOpt, Some(dialect))
-    assertEquals(tree.syntax, text)
+    assertEquals(tree.syntax, code)
     assertEquals(tree.printSyntaxFor(dialect), code)
     assertEquals(tree.maybeParse.get, tree)
     assertEquals(tree.tokenizeFor(dialect), tree.tokens)
