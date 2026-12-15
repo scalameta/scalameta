@@ -2466,6 +2466,12 @@ trait TextDocumentOps {
             if (hasSyntheticSymbol(t)) {
               traverse(t.tpt)
               t.symbol.removeAttachment(ValDefRhsTag)
+              // scalac puts a tuple of a pattern definition's variables at the pattern
+              t.rhs match {
+                case g.Match(_, (gcase @ g.CaseDef(_, _, body: g.Apply)) :: Nil)
+                    if gcase.pos.sameRange(gcase.pat.pos) => isVisited += body.fun
+                case _ =>
+              }
             }
             traverse(t.rhs)
             processMemberDef(t)

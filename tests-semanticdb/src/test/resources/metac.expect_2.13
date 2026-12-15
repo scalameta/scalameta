@@ -2814,7 +2814,7 @@ Text => non-empty
 Language => Scala
 Symbols => 12 entries
 Occurrences => 23 entries
-Synthetics => 11 entries
+Synthetics => 10 entries
 
 Symbols:
 example/Issue1872. => final object Issue1872 extends AnyRef { +11 decls }
@@ -2899,9 +2899,6 @@ Synthetics:
   Int => scala/Int#
 [10:12..10:16): List => *.unapplySeq[Int]
   unapplySeq => scala/collection/SeqFactory#unapplySeq().
-  Int => scala/Int#
-[10:12..10:28): List(a3_2, a3_3) => *.apply[Int, Int]
-  apply => scala/Tuple2.apply().
   Int => scala/Int#
 [10:31..10:35): List => *.apply[Int]
   apply => scala/collection/IterableFactory#apply().
@@ -5050,7 +5047,7 @@ Text => non-empty
 Language => Scala
 Symbols => 52 entries
 Occurrences => 118 entries
-Synthetics => 43 entries
+Synthetics => 42 entries
 
 Symbols:
 example/Synthetic# => class Synthetic extends AnyRef { +12 decls }
@@ -5317,10 +5314,6 @@ Synthetics:
   augmentString => scala/Predef.augmentString().
 [8:13..8:24): "name:(.*)" => augmentString(*)
   augmentString => scala/Predef.augmentString().
-[9:6..9:14): x #:: xs => *.apply[Int, Stream[Int]]
-  apply => scala/Tuple2.apply().
-  Int => scala/Int#
-  Stream => scala/package.Stream#
 [9:17..9:23): Stream => *.apply[Int]
   apply => scala/collection/IterableFactory#apply().
   Int => scala/Int#
@@ -6161,7 +6154,6 @@ Language => Scala
 Symbols => 58 entries
 Occurrences => 60 entries
 Diagnostics => 23 entries
-Synthetics => 1 entries
 
 Symbols:
 example/Unused# => class Unused extends AnyRef { +18 decls }
@@ -6396,11 +6388,6 @@ Diagnostics:
 [29:28..29:33) [warning] parameter first in method implicitPair is never used
 [29:40..29:46) [warning] parameter second in method implicitPair is never used
 [32:14..32:20) [warning] pattern var patVar in method patterns is never used
-
-Synthetics:
-[24:8..24:24): (tupleA, tupleB) => *.apply[Int, Int]
-  apply => scala/Tuple2.apply().
-  Int => scala/Int#
 semanticdb/integration/src/main/scala/example/Unused.scala
 ----------------------------------------------------------
 
@@ -6424,7 +6411,7 @@ Text => non-empty
 Language => Scala
 Symbols => 23 entries
 Occurrences => 40 entries
-Synthetics => 9 entries
+Synthetics => 5 entries
 
 Symbols:
 example/ValPattern# => class ValPattern extends AnyRef { +13 decls }
@@ -6524,28 +6511,16 @@ Occurrences:
 [38:10..38:18): rightVar => local4
 
 Synthetics:
-[4:6..4:19): (left, right) => *.apply[Int, Int]
-  apply => scala/Tuple2.apply().
-  Int => scala/Int#
 [6:4..6:8): Some => *.apply[Int]
   apply => scala/Some.apply().
-  Int => scala/Int#
-[8:6..8:25): (leftVar, rightVar) => *.apply[Int, Int]
-  apply => scala/Tuple2.apply().
   Int => scala/Int#
 [10:4..10:8): Some => *.apply[Int]
   apply => scala/Some.apply().
   Int => scala/Int#
 [23:4..23:11): locally => *[Unit]
   Unit => scala/Unit#
-[24:10..24:23): (left, right) => *.apply[Int, Int]
-  apply => scala/Tuple2.apply().
-  Int => scala/Int#
 [26:8..26:12): Some => *.apply[Int]
   apply => scala/Some.apply().
-  Int => scala/Int#
-[28:10..28:29): (leftVar, rightVar) => *.apply[Int, Int]
-  apply => scala/Tuple2.apply().
   Int => scala/Int#
 [30:8..30:12): Some => *.apply[Int]
   apply => scala/Some.apply().

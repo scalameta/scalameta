@@ -4675,11 +4675,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:27): a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:30..1:34): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
@@ -4696,11 +4691,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
-         |[1:21..1:27): a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:30..1:34): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
@@ -4800,10 +4790,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[2:12..2:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[2:21..2:26): a ~ b => *.apply[Tuple2[Int, Int], Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  Tuple2 => scala/Tuple2#
-         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:62..1:66): Some => *.apply[Tuple2[Int, Int]]
@@ -4818,10 +4804,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |  x$3 => local1
          |[2:12..2:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
-         |  Int => scala/Int#
-         |[2:21..2:26): a ~ b => *.apply[Tuple2[Int, Int], Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
          |""".stripMargin,
   )
@@ -4878,10 +4860,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:28): Some(a) => *.apply[Some[Int], Int]
-         |  apply => scala/Tuple2.apply().
-         |  Some => scala/Some#
-         |  Int => scala/Int#
          |[1:31..1:37): Option => *.apply[Int]
          |  apply => scala/Option.apply().
          |  Int => scala/Int#
@@ -4896,10 +4874,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |  x$3 => local1
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
-         |  Int => scala/Int#
-         |[1:21..1:28): Some(a) => *.apply[Some[Int], Int]
-         |  apply => scala/Tuple2.apply().
-         |  Some => scala/Some#
          |  Int => scala/Int#
          |[1:31..1:37): Option => *.apply[Int]
          |  apply => scala/Option.apply().
@@ -4969,11 +4943,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:33): Some(a :: y) => *.apply[Some[List[Int]], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  Some => scala/Some#
-         |  List => scala/collection/immutable/List#
-         |  Int => scala/Int#
          |[1:36..1:42): Option => *.apply[List[Int]]
          |  apply => scala/Option.apply().
          |  List => scala/collection/immutable/List#
@@ -4993,11 +4962,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |  x$3 => local1
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
-         |  Int => scala/Int#
-         |[1:21..1:33): Some(a :: y) => *.apply[Some[List[Int]], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  Some => scala/Some#
-         |  List => scala/collection/immutable/List#
          |  Int => scala/Int#
          |[1:36..1:42): Option => *.apply[List[Int]]
          |  apply => scala/Option.apply().
@@ -5071,11 +5035,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:32): z @ (a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:36..1:40): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
@@ -5091,11 +5050,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
-         |[1:21..1:32): z @ (a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:36..1:40): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
@@ -5223,11 +5177,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:27): a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:30..1:34): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
@@ -5245,11 +5194,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
-         |[1:21..1:27): a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:30..1:34): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
@@ -5326,19 +5270,9 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:27): a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:30..1:34): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:39..1:45): b :: z => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |""".stripMargin
     else
       """|[1:2..1:58): for (x <- List(1); a :: y = List(x); b :: z = y) yield z => orig(List(1)).map[Tuple3[Int, ::[Int], ::[Int]]]({(x) => orig(a :: y = List(x); b :: z = y)}).map[List[Int]]({(x$5) => orig(z)})
@@ -5352,19 +5286,9 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
-         |[1:21..1:27): a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:30..1:34): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
-         |[1:39..1:45): b :: z => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |""".stripMargin,
   )
 
@@ -5436,11 +5360,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:27): a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:30..1:34): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
@@ -5460,11 +5379,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
-         |[1:21..1:27): a :: y => *.apply[::[Int], Int, List[Int]]
-         |  apply => scala/Tuple3.apply().
-         |  :: => scala/collection/immutable/`::`#
-         |  Int => scala/Int#
-         |  List => scala/collection/immutable/List#
          |[1:30..1:34): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
          |  Int => scala/Int#
@@ -5745,10 +5659,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[2:12..2:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[2:21..2:26): a ~ b => *.apply[~, Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  ~ => _empty_/v12.`~`#
-         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[2:2..2:53): for (x <- List(1); a ~ b = new ~(x, x)) yield a + b => orig(List(1)).map[Tuple2[Int, ~]]({(x) => orig(a ~ b = new ~(x, x))}).map[Int]({(x$3) => orig(a + b)})
@@ -5760,10 +5670,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |  x$3 => local1
          |[2:12..2:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
-         |  Int => scala/Int#
-         |[2:21..2:26): a ~ b => *.apply[~, Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  ~ => _empty_/v12.`~`#
          |  Int => scala/Int#
          |""".stripMargin,
   )
@@ -7099,10 +7005,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:27): (a, b) => *.apply[Tuple2[Int, Int], Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  Tuple2 => scala/Tuple2#
-         |  Int => scala/Int#
          |""".stripMargin
     else
       """|[1:2..1:49): for (x <- List(1); (a, b) = (x, x)) yield a + b => orig(List(1)).map[Tuple2[Int, Tuple2[Int, Int]]]({(x) => orig((a, b) = (x, x))}).map[Int]({(x$3) => orig(a + b)})
@@ -7113,10 +7015,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |  x$3 => local1
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
-         |  Int => scala/Int#
-         |[1:21..1:27): (a, b) => *.apply[Tuple2[Int, Int], Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
          |""".stripMargin,
   )
@@ -7187,10 +7085,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
-         |[1:21..1:27): (a, b) => *.apply[Tuple2[Int, Int], Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  Tuple2 => scala/Tuple2#
-         |  Int => scala/Int#
          |[1:43..1:47): List => *.apply[Int]
          |  apply => scala/collection/immutable/List.apply().
          |  Int => scala/Int#
@@ -7206,10 +7100,6 @@ class PatternDesugaringSuite extends SemanticdbSuite {
          |  y => local2
          |[1:12..1:16): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
-         |  Int => scala/Int#
-         |[1:21..1:27): (a, b) => *.apply[Tuple2[Int, Int], Int, Int]
-         |  apply => scala/Tuple3.apply().
-         |  Tuple2 => scala/Tuple2#
          |  Int => scala/Int#
          |[1:43..1:47): List => *.apply[Int]
          |  apply => scala/collection/IterableFactory#apply().
@@ -8068,20 +7958,7 @@ class PatternDesugaringSuite extends SemanticdbSuite {
        |}
        |trait pu { val (a, b) = (1, 2) }
        |""".stripMargin,
-    """|[1:11..1:17): (a, b) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[2:6..2:12): (c, d) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[3:6..3:16): x @ (e, f) => *.apply[Tuple2[Int, Int], Int, Int]
-       |  apply => scala/Tuple3.apply().
-       |  Tuple2 => scala/Tuple2#
-       |  Int => scala/Int#
-       |[6:15..6:21): (a, b) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |""".stripMargin,
+    "",
   )
 
   synthetics(
@@ -8090,10 +7967,7 @@ class PatternDesugaringSuite extends SemanticdbSuite {
        |class pv extends { val (a, b) = (1, 2) } with pw
        |object px { def h(o: Option[Int]) = (o match { case Some(v) => Some(v) }) :: Nil }
        |""".stripMargin,
-    """|[1:23..1:29): (a, b) => *.apply[Int, Int]
-       |  apply => scala/Tuple2.apply().
-       |  Int => scala/Int#
-       |[2:63..2:67): Some => *.apply[Int]
+    """|[2:63..2:67): Some => *.apply[Int]
        |  apply => scala/Some.apply().
        |  Int => scala/Int#
        |[2:74..2:80): :: Nil => *[Some[Int]]
