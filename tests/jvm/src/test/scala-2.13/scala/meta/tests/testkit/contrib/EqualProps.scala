@@ -2,7 +2,7 @@ package scala.meta.tests.testkit
 package contrib
 
 import scala.meta._
-import scala.meta.contrib._
+import scala.meta.contrib.Implicits._
 import scala.meta.testkit._
 
 import scala.concurrent.duration

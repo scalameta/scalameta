@@ -1,6 +1,7 @@
 package scala.meta
 package contrib
 
+import scala.meta.contrib.Implicits.*
 import scala.meta.contrib.equality.{Equal, TreeEquality}
 
 import scala.annotation.tailrec
