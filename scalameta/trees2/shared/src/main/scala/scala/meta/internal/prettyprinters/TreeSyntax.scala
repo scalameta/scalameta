@@ -287,6 +287,7 @@ object TreeSyntax {
         }
       case t: Term.Return => lastExpr(t.expr)
       case t: Term.Throw => lastExpr(t.expr)
+      case t: Enumerator.Guard => lastExpr(t.cond)
       case t: Term.If => lastExpr(if (guessHasElsep(t)) t.elsep else t.thenp)
       case t: Term.Try => t.finallyp match {
           case Some(x) => lastExpr(x)
@@ -294,6 +295,19 @@ object TreeSyntax {
         }
       case t: Term.TryWithHandler => lastExpr(t.finallyp.getOrElse(t.catchp))
       case t => t
+    }
+
+    // the parser would read a token after the text as the operand of its postfix operator
+    private def endsWithPostfix(t: Tree): Boolean = lastExpr(t) match {
+      case x: Term.SelectPostfix =>
+        @tailrec
+        def isBare(tree: Tree): Boolean = (tree eq t) ||
+          (tree.parentOrNull match {
+            case _: Term.ArgClause | _: Term.ApplyUnary => false
+            case p => isBare(p)
+          })
+        isBare(x)
+      case _ => false
     }
 
     // Branches
@@ -455,7 +469,7 @@ object TreeSyntax {
       case t: Term.While => m(Expr1, s(kw("while"), " (", t.expr, ") ", p(Expr, t.body)))
       case t: Term.Do =>
         val cond = beforeKeyword(t.expr, "while", t.expr, wrapPre = "(", wrapPost = ")")
-        m(Expr1, s(kw("do"), " ", p(Expr, t.body), cond))
+        m(Expr1, s(kw("do"), " ", p(Expr, t.body, force = endsWithPostfix(t.body)), cond))
       case t: Term.For =>
         // a comment after the enumerators would end them: a commented body starts a line
         val body = if (comments && t.body.begComment.isDefined) i(t.body) else s(" ", t.body)
@@ -467,7 +481,23 @@ object TreeSyntax {
         val enums = t.enums
         // a line break inside parens would end an enumerator
         val useBraces = hasComments(enums) || hasMultilineComments(enums*)
-        if (useBraces) s("{", r(enums.map(i(_))), n("}")) else s("(", rsep(enums, ";"), ")")
+        if (useBraces) {
+          // after a postfix operator, the parser reads a next line without `case` as its operand
+          val lines = List.newBuilder[Show.Result]
+          @tailrec
+          def iter(enums: List[Enumerator], prev: Enumerator): Unit = enums match {
+            case head :: rest =>
+              if (null != prev && !head.is[Enumerator.CaseGenerator] && endsWithPostfix(prev))
+                lines += blank()
+              lines += i(head)
+              iter(rest, head)
+            case _ =>
+          }
+          lines += "{"
+          iter(enums, null)
+          lines += n("}")
+          Show.Sequence(lines.result()*)
+        } else s("(", rsep(enums, ";"), ")")
       case t: Term.New => m(SimpleExpr, s(kw("new"), " ", t.init))
       case t: Term.EndMarker => s(kw("end"), " ", withComments(t.name)(t.name.value))
       case t: Term.NewAnonymous =>

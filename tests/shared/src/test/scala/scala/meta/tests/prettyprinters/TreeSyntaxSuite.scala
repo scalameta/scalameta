@@ -357,22 +357,22 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   test("postfix: a do body that is a postfix") {
     val code = "object A { do (xs toList) while (c) }"
-    val printed = "object A { do xs toList while (c) }"
-    val reprinted = "illegal start of simple expression"
+    val printed = "object A { do (xs toList) while (c) }"
+    val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
   test("postfix: a do body that assigns a postfix") {
     val code = "object A { do x = (xs toList) while (c) }"
-    val printed = "object A { do x = xs toList while (c) }"
-    val reprinted = "illegal start of simple expression"
+    val printed = "object A { do (x = xs toList) while (c) }"
+    val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
   test("postfix: a do body whose else branch is a postfix") {
     val code = "object A { do if (a) b else (xs toList) while (c) }"
-    val printed = "object A { do if (a) b else xs toList while (c) }"
-    val reprinted = "illegal start of simple expression"
+    val printed = "object A { do (if (a) b else xs toList) while (c) }"
+    val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
@@ -394,10 +394,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  for {
          |    x <- xs toList // c
+         |
          |    y <- ys
          |  } yield x
          |}""".stripMargin.lf2nl
-    val reprinted = "`}` expected but `<-` found"
+    val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
@@ -416,10 +417,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  for {
          |    x <- xs
          |    if x nonEmpty // c
+         |
          |    y <- ys
          |  } yield x
          |}""".stripMargin.lf2nl
-    val reprinted = "`}` expected but `<-` found"
+    val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
@@ -476,10 +478,19 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  for {
          |    x <- xs toList
          |      // c
+         |
          |    y <- ys
          |  } yield x
          |}""".stripMargin.lf2nl
-    val reprinted = "`}` expected but `<-` found"
+    val reprinted =
+      """|object A {
+         |  for {
+         |    x <- xs toList
+         |    // c
+         |
+         |    y <- ys
+         |  } yield x
+         |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
