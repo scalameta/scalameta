@@ -2,10 +2,11 @@ package scala.meta.tests.parsers
 
 import scala.meta.*
 import scala.meta.inputs.InputException
+import scala.meta.internal.tokenizers.ScalametaTokenizer
 import scala.meta.parsers.{Parse, ParserOptions}
 import scala.meta.tests.TreeSuiteBase
 import scala.meta.tests.io.TestTree
-import scala.meta.tokenizers.{Tokenize, TokenizeException, Tokenized}
+import scala.meta.tokenizers.{Tokenize, TokenizeException, Tokenized, TokenizerOptions}
 
 class ParsedSuite extends TreeSuiteBase {
 
@@ -118,6 +119,39 @@ class ParsedSuite extends TreeSuiteBase {
       (e.pos.start, e.message, e.details.getClass.getName),
       (0, "custom", classOf[CustomInputException].getName),
     )
+  }
+
+  private def withOwnTokenize(code: String, tokenize: Tokenize): Input = Input.String(code)
+    .withTokenizerOptions(TokenizerOptions.default.withTokenize(Some(tokenize)))
+
+  // the parser's tokens: the global `Tokenize` cached them on the input
+  private def parserTokens(input: Input): Tokens = ScalametaTokenizer.AsTokenize(input, dialect).get
+
+  test("term with the input's own Tokenize, which delegates") {
+    var calls = 0
+    val tokenize: Tokenize = new Tokenize {
+      def apply(input: Input, dialect: Dialect): Tokenized = {
+        calls += 1
+        ScalametaTokenizer.AsTokenize(input, dialect)
+      }
+    }
+    val input = withOwnTokenize("a + b", tokenize)
+    val tree = Parse.parseTerm(input, dialect).get
+    assertEquals(calls, 1)
+    val tokens = tree.tokens
+    assertEquals(tokens.syntax, "a + b")
+    assertEquals((calls, tokens.head eq parserTokens(input).head), (1, true))
+  }
+
+  test("term with the input's own Tokenize, which does not cache") {
+    val tokenize: Tokenize = new Tokenize {
+      def apply(input: Input, dialect: Dialect): Tokenized = Tokenized
+        .Success(new ScalametaTokenizer(input, dialect)(TokenizerOptions.default).tokenize())
+    }
+    val input = withOwnTokenize("a + b", tokenize)
+    val tokens = Parse.parseTerm(input, dialect).get.tokens
+    assertEquals(tokens.syntax, "a + b")
+    assertEquals(tokens.head eq parserTokens(input).head, false)
   }
 
   test("string, full implicit list") {
