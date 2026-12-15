@@ -444,7 +444,7 @@ become prohibitively slow. The Scalameta contrib module contains a more
 efficient `isEqual` helper method to compare trees structurally.
 
 ```scala mdoc
-import scala.meta.contrib._
+import scala.meta.contrib.Implicits._
 q"true".isEqual(q"true")
 ```
 

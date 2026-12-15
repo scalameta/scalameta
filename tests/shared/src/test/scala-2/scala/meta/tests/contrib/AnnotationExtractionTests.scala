@@ -2,7 +2,7 @@ package scala.meta.tests
 package contrib
 
 import scala.meta.*
-import scala.meta.contrib.*
+import scala.meta.contrib.Implicits.*
 
 import munit.FunSuite
 
