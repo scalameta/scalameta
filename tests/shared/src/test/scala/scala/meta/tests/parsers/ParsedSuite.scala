@@ -137,10 +137,10 @@ class ParsedSuite extends TreeSuiteBase {
     }
     val input = withOwnTokenize("a + b", tokenize)
     val tree = Parse.parseTerm(input, dialect).get
-    assertEquals(calls, 1)
+    assertEquals(calls, 0)
     val tokens = tree.tokens
     assertEquals(tokens.syntax, "a + b")
-    assertEquals((calls, tokens.head eq parserTokens(input).head), (1, true))
+    assertEquals((calls, tokens.head eq parserTokens(input).head), (0, true))
   }
 
   test("term with the input's own Tokenize, which does not cache") {
@@ -151,7 +151,7 @@ class ParsedSuite extends TreeSuiteBase {
     val input = withOwnTokenize("a + b", tokenize)
     val tokens = Parse.parseTerm(input, dialect).get.tokens
     assertEquals(tokens.syntax, "a + b")
-    assertEquals(tokens.head eq parserTokens(input).head, false)
+    assertEquals(tokens.head eq parserTokens(input).head, true)
   }
 
   test("string, full implicit list") {

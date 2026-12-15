@@ -87,8 +87,16 @@ object Origin {
     private[meta] def textOpt: Option[String] = scala.None
   }
 
-  final class ParsedSource(val input: Input)(implicit val dialect: Dialect) {
-    lazy val tokenized = input.tokenizerOptions.getTokenize.apply(input, dialect)
+  final class ParsedSource private[meta] (val input: Input, parsedTokens: Tokens)(implicit
+      val dialect: Dialect,
+  ) {
+    def this(input: Input)(implicit dialect: Dialect) = this(input, null)
+
+    // the trees' token indexes refer to the parser's tokens; without those, tokenize the input
+    lazy val tokenized: Tokenized =
+      if (parsedTokens ne null) Tokenized.Success(parsedTokens)
+      else input.tokenizerOptions.getTokenize.apply(input, dialect)
+
     @inline
     def tokens = tokenized.get
 
