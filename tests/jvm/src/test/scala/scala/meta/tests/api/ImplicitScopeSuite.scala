@@ -6103,8 +6103,8 @@ class ImplicitScopeSuite extends FunSuite {
        |meta 2.13: error
        |meta 3: error
        |member 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
-       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]; prefix extractClassStats
-       |member 3: error
+       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
+       |member 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
        |sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]
        |sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]
        |sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]
@@ -6115,11 +6115,11 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_in_tok 2.13: error
        |meta_in_tok 3: error
        |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
-       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]; prefix extractClassStats
-       |member_in_tok 3: error
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
        |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
-       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]; prefix extractClassStats
-       |member_and_tok 3: error
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Stat]
        |sub_in_tok 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]
        |sub_in_tok 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]
        |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]
@@ -6141,8 +6141,8 @@ class ImplicitScopeSuite extends FunSuite {
        |meta 2.13: error
        |meta 3: error
        |member 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]
-       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]; prefix extractDefsFromStats
-       |member 3: error
+       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]
+       |member 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Defn.Def]
        |sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Def]
        |sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Def]
        |sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Defn.Def]
@@ -6153,11 +6153,11 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_in_tok 2.13: error
        |meta_in_tok 3: error
        |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]
-       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]; prefix extractDefsFromStats
-       |member_in_tok 3: error
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Defn.Def]
        |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]
-       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]; prefix extractDefsFromStats
-       |member_and_tok 3: error
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Def]
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Defn.Def]
        |sub_in_tok 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Def]
        |sub_in_tok 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Def]
        |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Defn.Def]
@@ -6178,8 +6178,8 @@ class ImplicitScopeSuite extends FunSuite {
        |meta 2.12: error
        |meta 2.13: error
        |meta 3: error
-       |member 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Val]
-       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Val]; prefix extractValsFromStats
+       |member 2.12: error
+       |member 2.13: error
        |member 3: error
        |sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Val]
        |sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Val]
@@ -6190,11 +6190,11 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_in_tok 2.12: error
        |meta_in_tok 2.13: error
        |meta_in_tok 3: error
-       |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Val]
-       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Val]; prefix extractValsFromStats
+       |member_in_tok 2.12: error
+       |member_in_tok 2.13: error
        |member_in_tok 3: error
-       |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Val]
-       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Val]; prefix extractValsFromStats
+       |member_and_tok 2.12: error
+       |member_and_tok 2.13: error
        |member_and_tok 3: error
        |sub_in_tok 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Val]
        |sub_in_tok 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Val]
@@ -6219,8 +6219,8 @@ class ImplicitScopeSuite extends FunSuite {
        |meta 2.12: error
        |meta 2.13: error
        |meta 3: error
-       |member 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Trait]
-       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Trait]
+       |member 2.12: error
+       |member 2.13: error
        |member 3: error
        |sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Trait]
        |sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Trait]
@@ -6231,11 +6231,11 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_in_tok 2.12: error
        |meta_in_tok 2.13: error
        |meta_in_tok 3: error
-       |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Trait]
-       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Trait]
+       |member_in_tok 2.12: error
+       |member_in_tok 2.13: error
        |member_in_tok 3: error
-       |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Trait]
-       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Defn.Trait]
+       |member_and_tok 2.12: error
+       |member_and_tok 2.13: error
        |member_and_tok 3: error
        |sub_in_tok 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Trait]
        |sub_in_tok 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Trait]
@@ -6258,8 +6258,8 @@ class ImplicitScopeSuite extends FunSuite {
        |meta 2.13: error
        |meta 3: error
        |member 2.12: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
-       |member 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class; prefix replaceClassStats
-       |member 3: error
+       |member 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
+       |member 3: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type scala.meta.Defn.Class
        |sub 2.12: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class
        |sub 2.13: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class
        |sub 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class
@@ -6270,11 +6270,11 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_in_tok 2.13: error
        |meta_in_tok 3: error
        |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
-       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class; prefix replaceClassStats
-       |member_in_tok 3: error
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type scala.meta.Defn.Class
        |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
-       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class; prefix replaceClassStats
-       |member_and_tok 3: error
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type scala.meta.Defn.Class
        |sub_in_tok 2.12: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class
        |sub_in_tok 2.13: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class
        |sub_in_tok 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class
@@ -6296,8 +6296,8 @@ class ImplicitScopeSuite extends FunSuite {
        |meta 2.13: error
        |meta 3: error
        |member 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
-       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean; prefix extractClassMods
-       |member 3: error
+       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
+       |member 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
        |sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean
        |sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean
        |sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean
@@ -6308,11 +6308,11 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_in_tok 2.13: error
        |meta_in_tok 3: error
        |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
-       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean; prefix extractClassMods
-       |member_in_tok 3: error
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
        |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
-       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean; prefix extractClassMods
-       |member_and_tok 3: error
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type Boolean
        |sub_in_tok 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean
        |sub_in_tok 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean
        |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean
@@ -6333,8 +6333,8 @@ class ImplicitScopeSuite extends FunSuite {
        |meta 2.13: error
        |meta 3: error
        |member 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]
-       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]; prefix extractAnnotationsFromMods
-       |member 3: error
+       |member 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]
+       |member 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Mod.Annot]
        |sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Mod.Annot]
        |sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Mod.Annot]
        |sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Mod.Annot]
@@ -6345,11 +6345,11 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_in_tok 2.13: error
        |meta_in_tok 3: error
        |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]
-       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]; prefix extractAnnotationsFromMods
-       |member_in_tok 3: error
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Mod.Annot]
        |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]
-       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]; prefix extractAnnotationsFromMods
-       |member_and_tok 3: error
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[meta.Mod.Annot]
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.ExtractExtensions.XtensionExtractors; type List[scala.meta.Mod.Annot]
        |sub_in_tok 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Mod.Annot]
        |sub_in_tok 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Mod.Annot]
        |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Mod.Annot]
@@ -6371,8 +6371,8 @@ class ImplicitScopeSuite extends FunSuite {
        |meta 2.13: error
        |meta 3: error
        |member 2.12: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
-       |member 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class; prefix replaceClassMods
-       |member 3: error
+       |member 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
+       |member 3: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type scala.meta.Defn.Class
        |sub 2.12: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class
        |sub 2.13: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class
        |sub 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class
@@ -6383,11 +6383,11 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_in_tok 2.13: error
        |meta_in_tok 3: error
        |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
-       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class; prefix replaceClassMods
-       |member_in_tok 3: error
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type scala.meta.Defn.Class
        |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
-       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class; prefix replaceClassMods
-       |member_and_tok 3: error
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type meta.Defn.Class
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.ReplaceExtensions.ExtensionReplacers; type scala.meta.Defn.Class
        |sub_in_tok 2.12: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class
        |sub_in_tok 2.13: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class
        |sub_in_tok 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class
@@ -6403,34 +6403,34 @@ class ImplicitScopeSuite extends FunSuite {
     Some("contrib"),
   )) {
     """|none 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |none 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; prefix extractClassStats
-       |none 3: error
+       |none 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
+       |none 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
        |meta 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._
-       |meta 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._; prefix extractClassStats
-       |meta 3: error
-       |member 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |member 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |member 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
-       |sub 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |sub 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
+       |meta 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._
+       |meta 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
+       |member 2.12: error
+       |member 2.13: error
+       |member 3: error
+       |sub 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta.contrib._
+       |sub 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta.contrib._
        |sub 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
        |meta_and_tok 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._
-       |meta_and_tok 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._; prefix extractClassStats
-       |meta_and_tok 3: error
+       |meta_and_tok 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._
+       |meta_and_tok 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
        |meta_in_tok 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._
-       |meta_in_tok 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._; prefix extractClassStats
-       |meta_in_tok 3: error
-       |member_in_tok 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |member_in_tok 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |member_in_tok 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
-       |member_and_tok 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |member_and_tok 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |member_and_tok 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
-       |sub_in_tok 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
-       |sub_in_tok 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]
+       |meta_in_tok 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._
+       |meta_in_tok 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
+       |member_in_tok 2.12: error
+       |member_in_tok 2.13: error
+       |member_in_tok 3: error
+       |member_and_tok 2.12: error
+       |member_and_tok 2.13: error
+       |member_and_tok 3: error
+       |sub_in_tok 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta.contrib._
+       |sub_in_tok 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta.contrib._
        |sub_in_tok 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]
-       |meta_and_sub 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._
-       |meta_and_sub 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._
+       |meta_and_sub 2.12: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._, scala.meta.contrib._
+       |meta_and_sub 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._, scala.meta.contrib._
        |meta_and_sub 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]"""
       .stripMargin
   }
