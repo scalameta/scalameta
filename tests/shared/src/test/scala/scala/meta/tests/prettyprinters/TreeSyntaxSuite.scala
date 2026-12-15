@@ -355,6 +355,134 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code), (printed, printed))
   }
 
+  test("postfix: a do body that is a postfix") {
+    val code = "object A { do (xs toList) while (c) }"
+    val printed = "object A { do xs toList while (c) }"
+    val reprinted = "illegal start of simple expression"
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a do body that assigns a postfix") {
+    val code = "object A { do x = (xs toList) while (c) }"
+    val printed = "object A { do x = xs toList while (c) }"
+    val reprinted = "illegal start of simple expression"
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a do body whose else branch is a postfix") {
+    val code = "object A { do if (a) b else (xs toList) while (c) }"
+    val printed = "object A { do if (a) b else xs toList while (c) }"
+    val reprinted = "illegal start of simple expression"
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a do body with a postfix operand in parens") {
+    val code = "object A { do a + (xs toList) while (c) }"
+    assertEquals(reprintTwice(code), (code, code))
+  }
+
+  test("postfix: a generator in braces, then another") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- (xs toList) // c
+         |    y <- ys
+         |  } yield x
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  for {
+         |    x <- xs toList // c
+         |    y <- ys
+         |  } yield x
+         |}""".stripMargin.lf2nl
+    val reprinted = "`}` expected but `<-` found"
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a guard in braces, then a generator") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- xs
+         |    if (x nonEmpty) // c
+         |    y <- ys
+         |  } yield x
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  for {
+         |    x <- xs
+         |    if x nonEmpty // c
+         |    y <- ys
+         |  } yield x
+         |}""".stripMargin.lf2nl
+    val reprinted = "`}` expected but `<-` found"
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a generator in braces, the last one") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- xs // c
+         |    y <- (ys toList)
+         |  } yield x
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  for {
+         |    x <- xs // c
+         |    y <- ys toList
+         |  } yield x
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, printed))
+  }
+
+  test("postfix: a generator in braces, then a case generator") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- (xs toList) // c
+         |    case (a, b) <- ys
+         |  } yield a
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  for {
+         |    x <- xs toList // c
+         |      case (a, b) <- ys
+         |  } yield a
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
+  }
+
+  test("postfix: a generator in braces, a comment under it, then another") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- (xs toList)
+         |      // c
+         |    y <- ys
+         |  } yield x
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  for {
+         |    x <- xs toList
+         |      // c
+         |    y <- ys
+         |  } yield x
+         |}""".stripMargin.lf2nl
+    val reprinted = "`}` expected but `<-` found"
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
   locally {
     import scala.meta.prettyprinters.Show
     import scala.meta.prettyprinters.Show.{blank, newline as n, sequence as s}
