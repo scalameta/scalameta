@@ -6095,6 +6095,7 @@ class ImplicitScopeSuite extends FunSuite {
     s"(??? : $M.Defn.Class).extract[$M.Stat]",
     List("contrib.implicits.ExtractExtensions.XtensionExtractors"),
     Some("contrib"),
+    obj = Some("contrib.Implicits"),
   )) {
     """|none 2.12: error
        |none 2.13: error
@@ -6125,14 +6126,41 @@ class ImplicitScopeSuite extends FunSuite {
        |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]
        |meta_and_sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]; unused scala.meta._
        |meta_and_sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]; unused scala.meta._
-       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]"""
-      .stripMargin
+       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Stat]
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error
+       |sub_and_obj 2.12: error
+       |sub_and_obj 2.13: error
+       |sub_and_obj 3: error
+       |obj_and_sub 2.12: error
+       |obj_and_sub 2.13: error
+       |obj_and_sub 3: error
+       |sub_in_obj 2.12: error
+       |sub_in_obj 2.13: error
+       |sub_in_obj 3: error
+       |obj_in_sub 2.12: error
+       |obj_in_sub 2.13: error
+       |obj_in_sub 3: error""".stripMargin
   }
 
   check(Row(
     s"(??? : $M.Defn.Class).extract[$M.Defn.Def]",
     List("contrib.implicits.ExtractExtensions.XtensionExtractors"),
     Some("contrib"),
+    obj = Some("contrib.Implicits"),
   )) {
     """|none 2.12: error
        |none 2.13: error
@@ -6163,8 +6191,34 @@ class ImplicitScopeSuite extends FunSuite {
        |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Defn.Def]
        |meta_and_sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Def]; unused scala.meta._
        |meta_and_sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Defn.Def]; unused scala.meta._
-       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Defn.Def]"""
-      .stripMargin
+       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Defn.Def]
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error
+       |sub_and_obj 2.12: error
+       |sub_and_obj 2.13: error
+       |sub_and_obj 3: error
+       |obj_and_sub 2.12: error
+       |obj_and_sub 2.13: error
+       |obj_and_sub 3: error
+       |sub_in_obj 2.12: error
+       |sub_in_obj 2.13: error
+       |sub_in_obj 3: error
+       |obj_in_sub 2.12: error
+       |obj_in_sub 2.13: error
+       |obj_in_sub 3: error""".stripMargin
   }
 
   check(Row(
@@ -6250,6 +6304,7 @@ class ImplicitScopeSuite extends FunSuite {
     s"(??? : $M.Defn.Class).withStats(Nil)",
     List("contrib.implicits.ReplaceExtensions.ExtensionReplacers"),
     Some("contrib"),
+    obj = Some("contrib.Implicits"),
   )) {
     """|none 2.12: error
        |none 2.13: error
@@ -6280,14 +6335,41 @@ class ImplicitScopeSuite extends FunSuite {
        |sub_in_tok 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class
        |meta_and_sub 2.12: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class; unused scala.meta._
        |meta_and_sub 2.13: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class; unused scala.meta._
-       |meta_and_sub 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class"""
-      .stripMargin
+       |meta_and_sub 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error
+       |sub_and_obj 2.12: error
+       |sub_and_obj 2.13: error
+       |sub_and_obj 3: error
+       |obj_and_sub 2.12: error
+       |obj_and_sub 2.13: error
+       |obj_and_sub 3: error
+       |sub_in_obj 2.12: error
+       |sub_in_obj 2.13: error
+       |sub_in_obj 3: error
+       |obj_in_sub 2.12: error
+       |obj_in_sub 2.13: error
+       |obj_in_sub 3: error""".stripMargin
   }
 
   check(Row(
     s"(??? : $M.Defn.Class).hasMod(???)",
     List("contrib.implicits.ExtractExtensions.XtensionExtractors"),
     Some("contrib"),
+    obj = Some("contrib.Implicits"),
   )) {
     """|none 2.12: error
        |none 2.13: error
@@ -6318,13 +6400,41 @@ class ImplicitScopeSuite extends FunSuite {
        |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean
        |meta_and_sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean; unused scala.meta._
        |meta_and_sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean; unused scala.meta._
-       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean""".stripMargin
+       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type Boolean
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error
+       |sub_and_obj 2.12: error
+       |sub_and_obj 2.13: error
+       |sub_and_obj 3: error
+       |obj_and_sub 2.12: error
+       |obj_and_sub 2.13: error
+       |obj_and_sub 3: error
+       |sub_in_obj 2.12: error
+       |sub_in_obj 2.13: error
+       |sub_in_obj 3: error
+       |obj_in_sub 2.12: error
+       |obj_in_sub 2.13: error
+       |obj_in_sub 3: error""".stripMargin
   }
 
   check(Row(
     s"(??? : $M.Defn.Class).extract[$M.Mod.Annot]",
     List("contrib.implicits.ExtractExtensions.XtensionExtractors"),
     Some("contrib"),
+    obj = Some("contrib.Implicits"),
   )) {
     """|none 2.12: error
        |none 2.13: error
@@ -6355,14 +6465,41 @@ class ImplicitScopeSuite extends FunSuite {
        |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Mod.Annot]
        |meta_and_sub 2.12: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Mod.Annot]; unused scala.meta._
        |meta_and_sub 2.13: ok; pick scala.meta.contrib.XtensionExtractors; type List[meta.Mod.Annot]; unused scala.meta._
-       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Mod.Annot]"""
-      .stripMargin
+       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionExtractors; type List[scala.meta.Mod.Annot]
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error
+       |sub_and_obj 2.12: error
+       |sub_and_obj 2.13: error
+       |sub_and_obj 3: error
+       |obj_and_sub 2.12: error
+       |obj_and_sub 2.13: error
+       |obj_and_sub 3: error
+       |sub_in_obj 2.12: error
+       |sub_in_obj 2.13: error
+       |sub_in_obj 3: error
+       |obj_in_sub 2.12: error
+       |obj_in_sub 2.13: error
+       |obj_in_sub 3: error""".stripMargin
   }
 
   check(Row(
     s"(??? : $M.Defn.Class).withMods(Nil)",
     List("contrib.implicits.ReplaceExtensions.ExtensionReplacers"),
     Some("contrib"),
+    obj = Some("contrib.Implicits"),
   )) {
     """|none 2.12: error
        |none 2.13: error
@@ -6393,8 +6530,34 @@ class ImplicitScopeSuite extends FunSuite {
        |sub_in_tok 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class
        |meta_and_sub 2.12: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class; unused scala.meta._
        |meta_and_sub 2.13: ok; pick scala.meta.contrib.ExtensionReplacers; type meta.Defn.Class; unused scala.meta._
-       |meta_and_sub 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class"""
-      .stripMargin
+       |meta_and_sub 3: ok; pick scala.meta.contrib.ExtensionReplacers; type scala.meta.Defn.Class
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error
+       |sub_and_obj 2.12: error
+       |sub_and_obj 2.13: error
+       |sub_and_obj 3: error
+       |obj_and_sub 2.12: error
+       |obj_and_sub 2.13: error
+       |obj_and_sub 3: error
+       |sub_in_obj 2.12: error
+       |sub_in_obj 2.13: error
+       |sub_in_obj 3: error
+       |obj_in_sub 2.12: error
+       |obj_in_sub 2.13: error
+       |obj_in_sub 3: error""".stripMargin
   }
 
   check(Row(
@@ -6433,6 +6596,203 @@ class ImplicitScopeSuite extends FunSuite {
        |meta_and_sub 2.13: ok; type scala.meta.contrib.Extract[meta.Defn.Class,scala.meta.Stat]; unused scala.meta._, scala.meta.contrib._
        |meta_and_sub 3: ok; type scala.meta.contrib.Extract[scala.meta.Defn.Class, scala.meta.Stat]"""
       .stripMargin
+  }
+
+  check(Row(
+    s"(??? : $M.Defn.Class).isEqual(???)",
+    List(
+      "contrib.implicits.Equality.XtensionTreeEquality",
+      "contrib.implicits.Equality.treeToContainer",
+    ),
+    Some("contrib"),
+    obj = Some("contrib.Implicits"),
+  )) {
+    """|none 2.12: error
+       |none 2.13: error
+       |none 3: error
+       |meta 2.12: error
+       |meta 2.13: error
+       |meta 3: error
+       |member 2.12: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality; type Boolean
+       |member 2.13: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality; type Boolean
+       |member 3: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality, scala.meta.contrib.implicits.Equality.treeToContainer; type Boolean
+       |sub 2.12: ok; pick scala.meta.contrib.XtensionTreeEquality; type Boolean
+       |sub 2.13: ok; pick scala.meta.contrib.XtensionTreeEquality; type Boolean
+       |sub 3: ok; pick scala.meta.contrib.XtensionTreeEquality, scala.meta.contrib.treeToContainer; type Boolean
+       |meta_and_tok 2.12: error
+       |meta_and_tok 2.13: error
+       |meta_and_tok 3: error
+       |meta_in_tok 2.12: error
+       |meta_in_tok 2.13: error
+       |meta_in_tok 3: error
+       |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality; type Boolean
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality; type Boolean
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality, scala.meta.contrib.implicits.Equality.treeToContainer; type Boolean
+       |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality; type Boolean
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality; type Boolean
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.Equality.XtensionTreeEquality, scala.meta.contrib.implicits.Equality.treeToContainer; type Boolean
+       |sub_in_tok 2.12: ok; pick scala.meta.contrib.XtensionTreeEquality; type Boolean
+       |sub_in_tok 2.13: ok; pick scala.meta.contrib.XtensionTreeEquality; type Boolean
+       |sub_in_tok 3: ok; pick scala.meta.contrib.XtensionTreeEquality, scala.meta.contrib.treeToContainer; type Boolean
+       |meta_and_sub 2.12: ok; pick scala.meta.contrib.XtensionTreeEquality; type Boolean; unused scala.meta._
+       |meta_and_sub 2.13: ok; pick scala.meta.contrib.XtensionTreeEquality; type Boolean; unused scala.meta._
+       |meta_and_sub 3: ok; pick scala.meta.contrib.XtensionTreeEquality, scala.meta.contrib.treeToContainer; type Boolean
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error
+       |sub_and_obj 2.12: error
+       |sub_and_obj 2.13: error
+       |sub_and_obj 3: error
+       |obj_and_sub 2.12: error
+       |obj_and_sub 2.13: error
+       |obj_and_sub 3: error
+       |sub_in_obj 2.12: error
+       |sub_in_obj 2.13: error
+       |sub_in_obj 3: error
+       |obj_in_sub 2.12: error
+       |obj_in_sub 2.13: error
+       |obj_in_sub 3: error""".stripMargin
+  }
+
+  check(Row(
+    s"(??? : $M.Name).asTerm",
+    List("contrib.implicits.Converters.convertName"),
+    obj = Some("contrib.Implicits"),
+  )) {
+    """|none 2.12: error
+       |none 2.13: error
+       |none 3: error
+       |meta 2.12: error
+       |meta 2.13: error
+       |meta 3: error
+       |member 2.12: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |member 2.13: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |member 3: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |meta_and_tok 2.12: error
+       |meta_and_tok 2.13: error
+       |meta_and_tok 3: error
+       |meta_in_tok 2.12: error
+       |meta_in_tok 2.13: error
+       |meta_in_tok 3: error
+       |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.Converters.convertName; type scala.meta.Term.Name
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error""".stripMargin
+  }
+
+  check(Row(
+    s"(??? : Set[$M.Term]).structurally",
+    List("contrib.implicits.SetExtensions.SetEnrichments"),
+    obj = Some("contrib.Implicits"),
+  )) {
+    """|none 2.12: error
+       |none 2.13: error
+       |none 3: error
+       |meta 2.12: error
+       |meta 2.13: error
+       |meta 3: error
+       |member 2.12: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |member 2.13: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |member 3: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |meta_and_tok 2.12: error
+       |meta_and_tok 2.13: error
+       |meta_and_tok 3: error
+       |meta_in_tok 2.12: error
+       |meta_in_tok 2.13: error
+       |meta_in_tok 3: error
+       |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.SetExtensions.SetEnrichments; type Set[scala.meta.contrib.equality.Structurally[scala.meta.Term]]
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error""".stripMargin
+  }
+
+  check(Row(
+    s"(??? : $M.Tree).descendants",
+    List("contrib.implicits.TreeExtensions.XtensionTreeOps"),
+    obj = Some("contrib.Implicits"),
+  )) {
+    """|none 2.12: error
+       |none 2.13: error
+       |none 3: error
+       |meta 2.12: error
+       |meta 2.13: error
+       |meta 3: error
+       |member 2.12: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |member 2.13: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |member 3: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |meta_and_tok 2.12: error
+       |meta_and_tok 2.13: error
+       |meta_and_tok 3: error
+       |meta_in_tok 2.12: error
+       |meta_in_tok 2.13: error
+       |meta_in_tok 3: error
+       |member_in_tok 2.12: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |member_in_tok 2.13: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |member_in_tok 3: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |member_and_tok 2.12: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |member_and_tok 2.13: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |member_and_tok 3: ok; pick scala.meta.contrib.implicits.TreeExtensions.XtensionTreeOps; type List[scala.meta.Tree]
+       |obj 2.12: error
+       |obj 2.13: error
+       |obj 3: error
+       |meta_and_obj 2.12: error
+       |meta_and_obj 2.13: error
+       |meta_and_obj 3: error
+       |obj_and_meta 2.12: error
+       |obj_and_meta 2.13: error
+       |obj_and_meta 3: error
+       |meta_in_obj 2.12: error
+       |meta_in_obj 2.13: error
+       |meta_in_obj 3: error
+       |obj_in_meta 2.12: error
+       |obj_in_meta 2.13: error
+       |obj_in_meta 3: error""".stripMargin
   }
 
   test("quasiquotes with warnings as errors, except deprecations") {
