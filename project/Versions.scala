@@ -17,7 +17,7 @@ object Versions {
     "3.3.9" -> "3_lts",
     "3.10.1" -> "3_next",
     // lines below will only be tested for JVM in post-merge CI
-    "3.9.0" -> "3_9",
+    "3.9.1-RC1" -> "3_9",
   )
 
   val Scala3PostMerge = Scala3Rows.drop(2)
