@@ -3,7 +3,7 @@ package scala.meta.trees
 import scala.meta.Dialect
 import scala.meta.common.*
 import scala.meta.inputs.*
-import scala.meta.tokenizers.Tokenized
+import scala.meta.tokenizers.{Tokenize, Tokenized}
 import scala.meta.tokens.*
 
 import scala.annotation.tailrec
@@ -87,15 +87,24 @@ object Origin {
     private[meta] def textOpt: Option[String] = scala.None
   }
 
-  final class ParsedSource private[meta] (val input: Input, parsedTokens: Tokens)(implicit
+  private[meta] object ParsedSource {
+    def apply(input: Input, tokens: Tokens)(implicit dialect: Dialect) =
+      new ParsedSource(input, tokens)
+    def apply(input: Input, tokenize: Tokenize)(implicit dialect: Dialect) =
+      new ParsedSource(input, tokenize)
+  }
+
+  final class ParsedSource private (val input: Input, tokensOrTokenize: AnyRef)(implicit
       val dialect: Dialect,
   ) {
     def this(input: Input)(implicit dialect: Dialect) = this(input, null)
 
     // the trees' token indexes refer to the parser's tokens; without those, tokenize the input
-    lazy val tokenized: Tokenized =
-      if (parsedTokens ne null) Tokenized.Success(parsedTokens)
-      else input.tokenizerOptions.getTokenize.apply(input, dialect)
+    lazy val tokenized: Tokenized = tokensOrTokenize match {
+      case tokens: Tokens => Tokenized.Success(tokens)
+      case tokenize: Tokenize => tokenize(input, dialect)
+      case _ => input.tokenizerOptions.getTokenize.apply(input, dialect)
+    }
 
     @inline
     def tokens = tokenized.get

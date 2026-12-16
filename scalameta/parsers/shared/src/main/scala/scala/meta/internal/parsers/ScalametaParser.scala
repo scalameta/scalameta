@@ -399,7 +399,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   }
 
   // the caller's dialect; a client compares it with its own to reuse the text and the tokens
-  private val originSource = new Origin.ParsedSource(input, tokens)(originDialect)
+  private val originSource = Origin.ParsedSource(input, tokens)(originDialect)
 
   private def asOrigin(beg: Int, end: Int): Origin = Origin.Parsed(originSource, beg, end)
   private def asOrigin(idx: Int): Origin = asOrigin(idx, idx + 1)
