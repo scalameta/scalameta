@@ -87,6 +87,10 @@ object TreeSyntax {
     private def forcesParens(t: Tree) = ownEndComments(t)
       .nnHas(c => c.hasNewlinesAfter || c.hasNewlines) && sameInParens(t)
 
+    // without parens, parser might treat trailing comments as leading comments of next tree
+    private def pBeforeKeyword(og: TypeGroup, t: Type) =
+      p(og, t, force = ownEndComments(t).nnHas(_.hasNewlinesBeforeLast) && sameInParens(t))
+
     private def pAfterColon(og: TreeSyntacticGroup, t: Tree, okParens: Boolean) = {
       val force = t match {
         case _ if !okParens => false
@@ -552,7 +556,7 @@ object TreeSyntax {
       case t: Type.PureFunction => printFunctionType(t, Token.pureFunctionArrow)
       case t: Type.PureContextFunction => printFunctionType(t, Token.pureContextFunctionArrow)
       case t: Type.Tuple => m(SimpleTyp, delimited(t, "(", t.args, ")")(showTree))
-      case t: Type.With => m(WithTyp, s(p(WithTyp, t.lhs), " with ", p(WithTyp, t.rhs)))
+      case t: Type.With => m(WithTyp, s(pBeforeKeyword(WithTyp, t.lhs), " with ", p(WithTyp, t.rhs)))
       case t: Type.And => s(Type.ApplyInfix(t.lhs, Type.Name("&"), t.rhs))
       case t: Type.Or => s(Type.ApplyInfix(t.lhs, Type.Name("|"), t.rhs))
       case t: Type.Refine =>
@@ -567,13 +571,14 @@ object TreeSyntax {
         }
         val out = ownParens(t, t.tpe.getOrElse(t.body), res, blank)
         m(RefineTyp, out)
-      case t: Type.Existential => m(Typ, s(p(AnyInfixTyp, t.tpe), " ", kw("forSome"), " ", t.body))
+      case t: Type.Existential =>
+        m(Typ, s(pBeforeKeyword(AnyInfixTyp, t.tpe), " ", kw("forSome"), " ", t.body))
       case t: Type.Annotate => m(AnnotTyp, s(p(SimpleTyp, t.tpe), " ", t.annots))
       case t: Type.Lambda => m(Typ, s(t.tparamClause, " ", kw("=>>"), " ", p(Typ, t.tpe)))
       case t: Type.PolyFunction => m(Typ, s(t.tparamClause, " ", kw("=>"), " ", p(Typ, t.tpe)))
       case t: Type.Match =>
         val cases = withComments(t.casesBlock)(s("{", t.cases, n("}")))
-        m(Typ, s(p(AnyInfixTyp, t.tpe), " ", kw("match"), " ", cases))
+        m(Typ, s(pBeforeKeyword(AnyInfixTyp, t.tpe), " ", kw("match"), " ", cases))
       case t: Type.AnonymousLambda => s(t.tpe)
       case t: Type.AnonymousParam =>
         val useStar = dialect.allowStarAsTypePlaceholder &&
