@@ -70,7 +70,7 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
       if (mode.isTerm) underlyingDialect.unquoteTerm(mode.multiline)
       else underlyingDialect.unquotePat(mode.multiline)
     val skeleton = parseSkeleton(parser, input, dialect)
-    reifySkeleton(skeleton, mode, input, conversionIsDeprecated)
+    reifySkeleton(skeleton, mode, dialectTree, input, conversionIsDeprecated)
   }
 
   // TODO: drop with `Deprecation`
@@ -218,6 +218,7 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
   private def reifySkeleton(
       meta: MetaTree,
       mode: Mode,
+      dialectTree: ReflectTree,
       input: Input,
       deprecated: Boolean,
   ): ReflectTree = {
@@ -372,7 +373,7 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
           q"""
             val $sourceName = $InternalQuasiquoteTokenize.parsedSource(
               ${TokensToString.quasi(meta.tokens, input)}
-            )
+            )($dialectTree)
           """ :: Nil
         else Nil
       // TODO: drop with `Deprecation`
