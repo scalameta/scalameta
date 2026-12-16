@@ -120,7 +120,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
     assertTokensAsStructureLines(
       q"given x: Int = 1".tokens,
       """|BOF [0..0)
-         |Ident(given) [0..5)
+         |KwGiven [0..5)
          |Space [5..6)
          |Ident(x) [6..7)
          |Colon [7..8)
@@ -137,12 +137,12 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
 
   test("a given: dialect") {
     val tree = q"given x: Int = 1"
-    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala213))
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
   }
 
   test("an import with a spliced ref, a rename and a wildcard: text") {
     val ref = q"a"
-    assertNoDiff(q"import $ref.{b as c, *}".text, "import a.{b => c, _}")
+    assertNoDiff(q"import $ref.{b as c, *}".text, "import a.{b as c, *}")
   }
 
   test("a macro quote: tokens") {
@@ -150,7 +150,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
     assertTokensAsStructureLines(
       tree.tokens,
       """|BOF [0..0)
-         |Invalid(unclosed character literal) [1..1)
+         |MacroQuote [0..1)
          |LeftBrace [1..2)
          |Space [2..3)
          |Ident(x) [3..4)
