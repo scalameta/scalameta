@@ -154,6 +154,44 @@ class ParsedSuite extends TreeSuiteBase {
     assertEquals(tokens.head eq parserTokens(input).head, true)
   }
 
+  private def tokensOfSourceWithoutParserTokens(): Tokens =
+    new trees.Origin.ParsedSource(Input.String("f(a,  b)")).tokens
+
+  test("source without the parser's tokens") {
+    assertTokensAsStructureLines(
+      tokensOfSourceWithoutParserTokens(),
+      """|BOF [0..0)
+         |Ident(f) [0..1)
+         |LeftParen [1..2)
+         |Ident(a) [2..3)
+         |Comma [3..4)
+         |Space [4..5)
+         |Space [5..6)
+         |Ident(b) [6..7)
+         |RightParen [7..8)
+         |EOF [8..8)
+         |""".stripMargin,
+    )
+  }
+
+  test("source without the parser's tokens, grouped whitespace") {
+    TokenizerOptions.global.withValue(TokenizerOptions.default.withGroupWhitespace(true)) {
+      assertTokensAsStructureLines(
+        tokensOfSourceWithoutParserTokens(),
+        """|BOF [0..0)
+           |Ident(f) [0..1)
+           |LeftParen [1..2)
+           |Ident(a) [2..3)
+           |Comma [3..4)
+           |MultiHS(2) [4..6)
+           |Ident(b) [6..7)
+           |RightParen [7..8)
+           |EOF [8..8)
+           |""".stripMargin,
+      )
+    }
+  }
+
   test("string, full implicit list") {
     val tree = "a".parse[Term](implicitly, implicitly, dialects.Scala3).get
     assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
