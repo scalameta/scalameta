@@ -9792,6 +9792,52 @@ class CommentSuite extends ParseSuite {
     )("beg Term.Param, Term.Name: // c1")
   }
 
+  test("lambda in braces: multi-line body, DSLC at the body's indentation") {
+    val code =
+      """|object A {
+         |  xs.foreach { x =>
+         |    if (x > 0)
+         |      println(x)
+         |    // c
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  xs.foreach {
+         |    x => if (x > 0) println(x)
+         |    // c
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.Function, Term.If, Term.Apply, Term.ArgClause: // c"),
+    )("end Term.Function: // c")
+  }
+
+  test("def: multi-line body, blank line, DSLC deeper than the def") {
+    val code =
+      """|object A {
+         |  def f =
+         |    a ::
+         |      Nil
+         |
+         |    // c
+         |  def g = 1
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = a :: Nil
+         |
+         |  // c
+         |  def g = 1
+         |}
+         |""".stripMargin,
+    )("beg Defn.Def: // c")
+  }
+
   test("match: last case, body on its own line, DSLC at the case's indentation") {
     val code =
       """|object O {
