@@ -489,16 +489,17 @@ object TreeSyntax {
           // after a postfix operator, the parser reads a next line without `case` as its operand
           val lines = List.newBuilder[Show.Result]
           @tailrec
-          def iter(enums: List[Enumerator], prev: Enumerator): Unit = enums match {
+          def iter(enums: List[Enumerator]): Unit = enums match {
             case head :: rest =>
-              if (null != prev && !head.is[Enumerator.CaseGenerator] && endsWithPostfix(prev))
-                lines += blank()
-              lines += i(head)
-              iter(rest, head)
+              val blankAfter = rest.nonEmpty && !rest.head.is[Enumerator.CaseGenerator] &&
+                endsWithPostfix(head)
+              lines += i(withComments(head)(showTree(head)))
+              if (blankAfter) lines += blank()
+              iter(rest)
             case _ =>
           }
           lines += "{"
-          iter(enums, null)
+          iter(enums)
           lines += n("}")
           Show.Sequence(lines.result()*)
         } else s("(", rsep(enums, ";"), ")")
@@ -1181,17 +1182,24 @@ object TreeSyntax {
       case _ => false
     }
 
-    private def printStats(stats: Seq[Stat], indent: Boolean = true) = r {
-      var prevStat: Stat = null
-      stats.map { stat =>
-        val showStat = if (indent) i(stat) else n(stat)
-        if (showStat.isEmpty) showStat
-        else {
-          // the parser would read the statement as part of the one before it
-          val needNL = null != prevStat && {
+    private def printStats(stats: Seq[Stat], indent: Boolean = true) = {
+      val lines = List.newBuilder[Show.Result]
+      def printStat(stat: Stat, code: Show.Result, blankAfter: Boolean): Unit = {
+        val res = withComments(stat)(code)
+        lines += (if (indent) i(res) else n(res))
+        if (blankAfter) lines += blank()
+      }
+      @tailrec
+      def iter(stats: List[Stat], prevStat: Stat, prevCode: Show.Result): Unit = stats match {
+        case stat :: rest =>
+          val code = showTree(stat)
+          if (code.isEmpty && !hasComments(stat)) iter(rest, prevStat, prevCode)
+          else if (null eq prevStat) iter(rest, stat, code)
+          else {
             val lastPrevExpr = lastExpr(prevStat)
-            lastPrevExpr.is[Term.SelectPostfix] || {
-              val elem = Show.firstSyntaxElem(showStat)
+            // the parser would read the statement as part of the one before it
+            val needNL = lastPrevExpr.is[Term.SelectPostfix] || {
+              val elem = Show.firstSyntaxElem(code)
               if (elem eq null) false
               else if (elem.head == '{' || elem.head == '(') guessNeedsLineSep(lastPrevExpr)
               else dialect.allowInfixOperatorAfterNL && {
@@ -1214,11 +1222,13 @@ object TreeSyntax {
                 })
               }
             }
+            printStat(prevStat, prevCode, needNL)
+            iter(rest, stat, code)
           }
-          prevStat = stat
-          s(blank(needNL), showStat)
-        }
+        case _ => if (null ne prevStat) printStat(prevStat, prevCode, blankAfter = false)
       }
+      iter(stats.toList, null, null)
+      r(lines.result())
     }
 
     private def printInfix(
