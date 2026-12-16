@@ -1633,19 +1633,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A
+         |    (A
          |      // c1
-         |      with B
+         |    ) with B
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A with
-         |      // c1
-         |      B
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
@@ -1663,21 +1656,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A
+         |    (A
          |    // c1
          |
-         |      with B
+         |    ) with B
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A with
-         |      // c1
-         |
-         |      B
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
@@ -1694,19 +1679,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A
+         |    (A
          |      // c1
-         |      with B
+         |    ) with B
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A with
-         |      // c1
-         |      B
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
   }
 
@@ -1724,21 +1702,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A
+         |    (A
          |    // c1
          |
-         |      with B
+         |    ) with B
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A with
-         |      // c1
-         |
-         |      B
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
   }
 
@@ -1757,20 +1727,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  type T = F[
          |    // c0
-         |    A
+         |    (A
          |      // c1
-         |      with B
+         |    ) with B
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    // c0
-         |    A with
-         |      // c1
-         |      B
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
@@ -1821,16 +1783,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val first =
       """|object A {
-         |  type T = A
+         |  type T = (A
          |    // c1
-         |    with B
+         |  ) with B
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = A with
-         |    // c1
-         |    B
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
@@ -1845,16 +1802,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val first =
       """|object A {
-         |  type T = A
+         |  type T = (A
          |    // c1
-         |    with B
+         |  ) with B
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = A with
-         |    // c1
-         |    B
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
   }
 
@@ -1873,23 +1825,14 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A
+         |    ((A
          |      // c1
-         |      with B
+         |    ) with B
          |      // c2
-         |      with C
+         |    ) with C
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A with
-         |      // c1
-         |      B with
-         |      // c2
-         |      C
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
@@ -1927,23 +1870,14 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A
+         |    (A
          |      // c1
-         |      with B {
+         |    ) with B {
          |      def f: Int
          |    }
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A with
-         |      // c1
-         |      B {
-         |      def f: Int
-         |    }
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
@@ -1984,21 +1918,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A
+         |    (A
          |
          |      // c1
-         |      with B
+         |    ) with B
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A with
-         |
-         |      // c1
-         |      B
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
@@ -2015,20 +1941,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A // c1
+         |    (A // c1
          |      // c2
-         |      with B
+         |    ) with B
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A // c1
-         |      with
-         |      // c2
-         |      B
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
@@ -2068,23 +1986,14 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    X
+         |    (X
          |      // c1
-         |      match {
+         |    ) match {
          |      case Int => String
          |    }
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    X match
-         |      // c1
-         |      {
-         |        case Int => String
-         |      }
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
   }
 
@@ -2101,23 +2010,14 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  type T = F[
-         |    A
+         |    (A
          |      // c1
-         |      forSome {
+         |    ) forSome {
          |      type A
          |    }
          |  ]
          |}""".stripMargin.lf2nl
-    val second =
-      """|object A {
-         |  type T = F[
-         |    A forSome
-         |      // c1
-         |      {
-         |        type A
-         |      }
-         |  ]
-         |}""".stripMargin.lf2nl
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
   }
 
