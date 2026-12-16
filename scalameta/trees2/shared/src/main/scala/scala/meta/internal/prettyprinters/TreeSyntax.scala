@@ -493,7 +493,7 @@ object TreeSyntax {
             case head :: rest =>
               val blankAfter = rest.nonEmpty && !rest.head.is[Enumerator.CaseGenerator] &&
                 endsWithPostfix(head)
-              lines += i(withComments(head)(showTree(head)))
+              lines += i(withComments(head, blankAfter = blankAfter)(showTree(head)))
               if (blankAfter) lines += blank()
               iter(rest)
             case _ =>
@@ -1185,7 +1185,7 @@ object TreeSyntax {
     private def printStats(stats: Seq[Stat], indent: Boolean = true) = {
       val lines = List.newBuilder[Show.Result]
       def printStat(stat: Stat, code: Show.Result, blankAfter: Boolean): Unit = {
-        val res = withComments(stat)(code)
+        val res = withComments(stat, blankAfter = blankAfter)(code)
         lines += (if (indent) i(res) else n(res))
         if (blankAfter) lines += blank()
       }
@@ -1458,12 +1458,21 @@ object TreeSyntax {
     def hasComments(tree: Tree): Boolean = comments && tree.hasComments
     def hasComments(trees: Iterable[Tree]): Boolean = comments && trees.exists(_.hasComments)
 
-    def withComments(tree: Tree, after: Show.Result = Show.None, indents: Int = 1)(
-        res: Show.Result,
-    ): Show.Result =
+    def withComments(
+        tree: Tree,
+        after: Show.Result = Show.None,
+        indents: Int = 1,
+        blankAfter: Boolean = false,
+    )(res: Show.Result): Show.Result =
       if (comments) {
         def afterKW = hasKeywordOwner(tree) || hasParensOwner(tree)
-        TreeSyntax.withComments(tree, after = after, indents = indents, afterKeyword = afterKW)(res)
+        TreeSyntax.withComments(
+          tree,
+          after = after,
+          indents = indents,
+          blankAfter = blankAfter,
+          afterKeyword = afterKW,
+        )(res)
       } else s(res, after)
 
     // a comment that breaks a line inside the values puts them on lines of their own
@@ -1777,7 +1786,11 @@ object TreeSyntax {
 
   /* code follows: the comments on the tree's last line stay there, and the rest go under it, so
    * that they stay the tree's when parsed again; a blank line after them keeps them anyway */
-  private def printEndCommentsUnder(t: Tree.Comments, indents: Int): Show.Result = {
+  private def printEndCommentsUnder(
+      t: Tree.Comments,
+      indents: Int,
+      blankAfter: Boolean,
+  ): Show.Result = {
     val onLine =
       if (t.isDetached) 0
       else t.values.indexWhere(_.hasNewlinesAfter) match {
@@ -1785,7 +1798,7 @@ object TreeSyntax {
         case n => n + 1
       }
     val (line, under) = t.values.splitAt(onLine)
-    if (under.isEmpty || under.last.hasBlankAfter) printEndComments(t)
+    if (under.isEmpty || blankAfter || under.last.hasBlankAfter) printEndComments(t)
     else {
       val blankBefore = line.lastOrNull.nnFold(t.hasBlankBefore)(_.hasBlankAfter)
       val res = s(blank(blankBefore), printComments(under))
@@ -1832,6 +1845,7 @@ object TreeSyntax {
       layout: Boolean = true,
       after: Show.Result = Show.None,
       indents: Int = 1, // the levels that the comments under the tree indent
+      blankAfter: Boolean = false, // the printer puts a blank line after the tree
       afterKeyword: => Boolean = false,
   )(syntax: Show.Result): Show.Result = {
     val res = s(
@@ -1861,7 +1875,7 @@ object TreeSyntax {
               case p: Pat.Alternative => (p.lhs ne tree) || isBarAfterDetachedBar(p)
               case p => p.lastChild eq tree
             }) printEndComments(c)
-          else printEndCommentsUnder(c, indents)
+          else printEndCommentsUnder(c, indents, blankAfter)
         },
       ),
     )
