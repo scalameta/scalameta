@@ -6982,6 +6982,31 @@ class CommentSuite extends BaseDottySuite {
     )("beg Defn.Def: // c1")
   }
 
+  test("lambda in braces: multi-line body, DSLC at the body's indentation") {
+    val code =
+      """|object A {
+         |  xs.foreach { x =>
+         |    if (x > 0)
+         |      println(x)
+         |    // c
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  xs.foreach {
+         |    x => {
+         |      if (x > 0) println(x)
+         |      // c
+         |    }
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.If, Term.Apply, Term.ArgClause: // c"),
+    )("end Term.If: // c")
+  }
+
   test("braceless match: last case, body on its own line, DSLC at the case's indentation") {
     val code =
       """|object O:

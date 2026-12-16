@@ -2224,6 +2224,1024 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
   }
 
+  test("template: DSLC before `extends`") {
+    val code =
+      """|class C
+         |    // c1
+         |  extends A
+         |""".stripMargin
+    val first =
+      """|class C
+         |  // c1
+         |  extends A""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("template: DSLC before `derives`") {
+    val code =
+      """|class C
+         |    // c1
+         |  derives A
+         |""".stripMargin
+    val first =
+      """|class C
+         |  // c1
+         |  derives A""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
+  }
+
+  test("match: DSLC before `match`") {
+    val code =
+      """|object A {
+         |  val x =
+         |    a
+         |      // c1
+         |    match {
+         |      case 1 => 2
+         |    }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val x = a
+         |    // c1
+         |  match {
+         |    case 1 => 2
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("match: DSLC before `.match`") {
+    val code =
+      """|object A {
+         |  val x =
+         |    a
+         |      // c1
+         |    .match {
+         |      case 1 => 2
+         |    }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val x = a
+         |    // c1
+         |  .match {
+         |    case 1 => 2
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
+  }
+
+  test("match: DSLC before `match` after a match") {
+    val code =
+      """|object A {
+         |  val x =
+         |    a match {
+         |      case 1 => 2
+         |    }
+         |      // c1
+         |    match {
+         |      case _ => 3
+         |    }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val x = (a match {
+         |    case 1 => 2
+         |  }
+         |    // c1
+         |  ) match {
+         |    case _ => 3
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
+  }
+
+  test("try: DSLC before `catch`") {
+    val code =
+      """|object A {
+         |  try
+         |    a
+         |      // c1
+         |  catch {
+         |    case e: E => b
+         |  }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  try a
+         |    // c1
+         |  catch {
+         |    case e: E => b
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("try: DSLC before `finally`") {
+    val code =
+      """|object A {
+         |  try a
+         |  catch {
+         |    case e: E => b
+         |  }
+         |    // c1
+         |  finally c
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  try a catch {
+         |    case e: E => b
+         |  }
+         |    // c1
+         |  finally c
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("for: DSLC before `yield`") {
+    val code =
+      """|object A {
+         |  for (x <- xs)
+         |      // c1
+         |    yield x
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  for (x <- xs)
+         |    // c1
+         |  yield x
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("if: DSLC before `else`") {
+    val code =
+      """|object A {
+         |  if (a)
+         |    b
+         |      // c1
+         |  else c
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  if (a) b
+         |    // c1
+         |  else c
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("if: DSLC before `then`") {
+    val code =
+      """|object A {
+         |  if a
+         |      // c1
+         |  then b
+         |  else c
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  if (a
+         |    // c1
+         |  ) b else c
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
+  }
+
+  test("do: DSLC before `while`") {
+    val code =
+      """|object A {
+         |  do a
+         |      // c1
+         |  while (b)
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  do a
+         |    // c1
+         |  while (b)
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("case: DSLC before the guard") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case a
+         |        // c1
+         |      if b => c
+         |  }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  x match {
+         |    case a
+         |      // c1
+         |    if b => c
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("case: DSLC before `|`") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case a
+         |        // c1
+         |      | b => c
+         |  }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  x match {
+         |    case a
+         |      // c1
+         |      | b => c
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("select: DSLC before the dot") {
+    val code =
+      """|object A {
+         |  xs
+         |      // c1
+         |    .map(f)
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  xs
+         |    // c1
+         |  .map(f)
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("infix: DSLC under nested operands, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: // c2
+         |    Nil
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      Nil
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      Nil
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under three nested operands, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: // c2
+         |    c :: // c3
+         |    Nil
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      c :: // c3
+         |        Nil
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      c :: // c3
+         |        Nil
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under operands nested by precedence, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a || // c1
+         |    b && // c2
+         |    c
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a || // c1
+         |    b && // c2
+         |      c
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a || // c1
+         |    b && // c2
+         |      c
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under nested operands with DSLCs, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a ::
+         |    // c1
+         |    b ::
+         |    // c2
+         |    Nil
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a ::
+         |    // c1
+         |    b ::
+         |      // c2
+         |      Nil
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a ::
+         |    // c1
+         |    b ::
+         |      // c2
+         |      Nil
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under nested operands, before `else`") {
+    val code =
+      """|object A {
+         |  if (x)
+         |    a :: // c1
+         |    b :: // c2
+         |    Nil
+         |    // c
+         |  else Nil
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  if (x) a :: // c1
+         |    b :: // c2
+         |      Nil
+         |    // c
+         |  else Nil
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  if (x) a :: // c1
+         |    b :: // c2
+         |      Nil
+         |  // c
+         |  else Nil
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under nested operands, before `match`") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: // c2
+         |    Nil
+         |    // c
+         |  match {
+         |    case _ => 1
+         |  }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      Nil
+         |    // c
+         |  match {
+         |    case _ => 1
+         |  }
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      Nil
+         |  // c
+         |  match {
+         |    case _ => 1
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix type: DSLC under nested operands, before a statement") {
+    val code =
+      """|object A {
+         |  type T =
+         |    A :+: // c1
+         |    B :+: // c2
+         |    CNil
+         |    // c
+         |  type U = Int
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = A :+: // c1
+         |    B :+: // c2
+         |      CNil
+         |    // c
+         |  type U = Int
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = A :+: // c1
+         |    B :+: // c2
+         |      CNil
+         |  // c
+         |  type U = Int
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("lambda: DSLC under a nested lambda, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    (x: Int) => // c1
+         |    (y: Int) => // c2
+         |    x + y
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = (x: Int) => // c1
+         |    (y: Int) => // c2
+         |      x + y
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = (x: Int) => // c1
+         |    (y: Int) => // c2
+         |      x + y
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("if: DSLC under a nested if, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    if (a) // c1
+         |    if (b) // c2
+         |    c
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = if (a) // c1
+         |    if (b) // c2
+         |      c
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = if (a) // c1
+         |    if (b) // c2
+         |      c
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under nested operands that end in a left-associative infix") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: // c2
+         |    x + // c3
+         |    y + z
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      (x + // c3
+         |        y + z)
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      (x + // c3
+         |        y + z)
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under nested operands that end in a block") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: // c2
+         |    xs.map { x =>
+         |      x
+         |    }
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      xs.map {
+         |        x => x
+         |      }
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      xs.map {
+         |        x => x
+         |      }
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under nested operands in parens, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    x ++ (a :: // c1
+         |    b :: // c2
+         |    Nil)
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = x ++ (a :: // c1
+         |    b :: // c2
+         |      Nil)
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("infix type: DSLC under nested operands, before `=`") {
+    val code =
+      """|object A {
+         |  def f: A :+: // c1
+         |    B :+: // c2
+         |    CNil
+         |    // c
+         |    = x
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  def f: A :+: // c1
+         |    B :+: // c2
+         |      CNil
+         |    // c
+         |    = x
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("infix: DSLC under an operand after a line comment, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    // c0
+         |    a :: // c1
+         |    Nil
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y =
+         |    // c0
+         |    a :: // c1
+         |      Nil
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y =
+         |    // c0
+         |    a :: // c1
+         |      Nil
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under an operand after `else` and a line comment, before a statement") {
+    val code =
+      """|object A {
+         |  if (x) a
+         |  else // c1
+         |    b :: // c2
+         |    Nil
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  if (x) a else // c1
+         |    b :: // c2
+         |      Nil
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  if (x) a else // c1
+         |    b :: // c2
+         |      Nil
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under nested operands that end in a braced argument") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a || // c1
+         |    b && // c2
+         |    c && xs.exists { x =>
+         |      x
+         |    }
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a || // c1
+         |    b && // c2
+         |      c && xs.exists {
+         |      x => x
+         |    }
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a || // c1
+         |    b && // c2
+         |      c && xs.exists {
+         |      x => x
+         |    }
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under nested operands that end in a match") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: // c2
+         |    Nil match {
+         |      case _ => 1
+         |    }
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      Nil match {
+         |    case _ => 1
+         |  }
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      Nil match {
+         |    case _ => 1
+         |  }
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under an operand after a line comment, ending in a braced argument") {
+    val code =
+      """|object A {
+         |  val y =
+         |    // c0
+         |    a + // c1
+         |    b + xs.map { x =>
+         |      x
+         |    }
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y =
+         |    // c0
+         |    a + // c1
+         |      b + xs.map {
+         |      x => x
+         |    }
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  val y =
+         |    // c0
+         |    a + // c1
+         |      b + xs.map {
+         |      x => x
+         |    }
+         |  // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("infix: DSLC under left-associative operands, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a + // c1
+         |    b + // c2
+         |    c
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a + // c1
+         |    b + // c2
+         |    c
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("infix: DSLC under one nested operand, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: Nil
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: Nil
+         |    // c
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("infix: DSLC and blank line under nested operands, before a statement") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: // c2
+         |    Nil
+         |    // c
+         |
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = a :: // c1
+         |    b :: // c2
+         |      Nil
+         |  // c
+         |
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("if: DSLC and blank line under the then branch, before `else`") {
+    val code =
+      """|object A {
+         |  if (a)
+         |    b
+         |    // c
+         |
+         |  else d
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  if (a) b
+         |  // c
+         |
+         |  else d
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("infix: DSLC and blank line under nested operands, before `else`") {
+    val code =
+      """|object A {
+         |  if (x)
+         |    a :: // c1
+         |    b :: // c2
+         |    Nil
+         |    // c
+         |
+         |  else Nil
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  if (x) a :: // c1
+         |    b :: // c2
+         |      Nil
+         |  // c
+         |
+         |  else Nil
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("block: DSLC and blank line under a statement, before the next") {
+    val code =
+      """|object A {
+         |  def f = {
+         |    a
+         |      // c
+         |
+         |    b
+         |  }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  def f = {
+         |    a
+         |    // c
+         |
+         |    b
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("infix: DSLC under nested operands, before a statement in Scala 3") {
+    val code =
+      """|object A {
+         |  val y =
+         |    a :: // c1
+         |    b :: // c2
+         |    Nil
+         |    // c
+         |  val z = 1
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val y = {
+         |    a :: // c1
+         |      b :: // c2
+         |        Nil
+         |    // c
+         |  }
+         |  val z = 1
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
+  }
+
+  test("infix in parens: DSLC under nested operands") {
+    val code =
+      """|object A {
+         |  f(
+         |    a :: // c1
+         |    b :: // c2
+         |    Nil
+         |    // c
+         |  )
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  f(
+         |    a :: // c1
+         |      b :: // c2
+         |        Nil
+         |    // c
+         |  )
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
   test("infix pattern in parens: blank line and DSLC before the operator") {
     val code =
       """|object A {
