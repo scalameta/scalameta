@@ -3151,12 +3151,12 @@ final def f = 1"""
 
   test("quasiquote with runs of spaces: positions, grouped whitespace") {
     val expected =
-      """|0 Term.Apply [java.util.NoSuchElementException: token 13 out of 12]
+      """|0 Term.Apply [f(a,  b,  c)]
          |1 Term.Name [f]
-         |2 Term.ArgClause [java.util.NoSuchElementException: token 12 out of 12]
+         |2 Term.ArgClause [(a,  b,  c)]
          |3 Term.Name [a]
-         |4 Term.Name [,]
-         |5 Term.Name []
+         |4 Term.Name [b]
+         |5 Term.Name [c]
          |""".stripMargin
     TokenizerOptions.global
       .withValue(withGroupedWhitespace)(assertNoDiff(positionsOrErrors(withRunsOfSpaces()), expected))
@@ -3164,12 +3164,12 @@ final def f = 1"""
 
   test("quasiquote with runs of spaces: positions, options with a Tokenize that groups") {
     val expected =
-      """|0 Term.Apply [java.util.NoSuchElementException: token 13 out of 12]
+      """|0 Term.Apply [f(a,  b,  c)]
          |1 Term.Name [f]
-         |2 Term.ArgClause [java.util.NoSuchElementException: token 12 out of 12]
+         |2 Term.ArgClause [(a,  b,  c)]
          |3 Term.Name [a]
-         |4 Term.Name [,]
-         |5 Term.Name []
+         |4 Term.Name [b]
+         |5 Term.Name [c]
          |""".stripMargin
     TokenizerOptions.global.withValue(
       TokenizerOptions.default.withTokenize(Some(groupingTokenize)),
@@ -3178,12 +3178,12 @@ final def f = 1"""
 
   test("quasiquote with runs of spaces: positions, a global Tokenize that groups") {
     val expected =
-      """|0 Term.Apply [java.util.NoSuchElementException: token 13 out of 12]
+      """|0 Term.Apply [f(a,  b,  c)]
          |1 Term.Name [f]
-         |2 Term.ArgClause [java.util.NoSuchElementException: token 12 out of 12]
+         |2 Term.ArgClause [(a,  b,  c)]
          |3 Term.Name [a]
-         |4 Term.Name [,]
-         |5 Term.Name []
+         |4 Term.Name [b]
+         |5 Term.Name [c]
          |""".stripMargin
     Tokenize.global
       .withValue(groupingTokenize)(assertNoDiff(positionsOrErrors(withRunsOfSpaces()), expected))
@@ -3217,10 +3217,12 @@ final def f = 1"""
          |LeftParen [1..2)
          |Ident(a) [2..3)
          |Comma [3..4)
-         |MultiHS(2) [4..6)
+         |Space [4..5)
+         |Space [5..6)
          |Ident(b) [6..7)
          |Comma [7..8)
-         |MultiHS(2) [8..10)
+         |Space [8..9)
+         |Space [9..10)
          |Ident(c) [10..11)
          |RightParen [11..12)
          |EOF [12..12)
@@ -3243,12 +3245,12 @@ final def f = 1"""
 
   test("quasiquote with runs of spaces after an unquote: positions, grouped whitespace") {
     val expected =
-      """|0 Term.Apply [java.util.NoSuchElementException: token 13 out of 12]
+      """|0 Term.Apply [f(`{$}x`,  b,  c)]
          |1 Term.Name [f]
-         |2 Term.ArgClause [java.util.NoSuchElementException: token 12 out of 12]
+         |2 Term.ArgClause [(`{$}x`,  b,  c)]
          |3 Term.Name [a]
-         |4 Term.Name [,]
-         |5 Term.Name []
+         |4 Term.Name [b]
+         |5 Term.Name [c]
          |""".stripMargin
     TokenizerOptions.global.withValue(withGroupedWhitespace)(
       assertNoDiff(positionsOrErrors(withRunsOfSpacesAfterUnquote()), expected),
@@ -3306,10 +3308,12 @@ final def f = 1"""
          |LeftParen [1..2)
          |Ident({$}x) [2..8)
          |Comma [8..9)
-         |MultiHS(2) [9..11)
+         |Space [9..10)
+         |Space [10..11)
          |Ident(b) [11..12)
          |Comma [12..13)
-         |MultiHS(2) [13..15)
+         |Space [13..14)
+         |Space [14..15)
          |Ident(c) [15..16)
          |RightParen [16..17)
          |EOF [17..17)
@@ -3329,9 +3333,9 @@ final def f = 1"""
 
   test("multi-line quasiquote: positions, grouped whitespace") {
     val expected =
-      """|0 Term.Block [java.util.NoSuchElementException: token 24 out of 12]
-         |1 Term.Name [    ]
-         |2 Term.Name [java.util.NoSuchElementException: token 17 out of 12]
+      """|0 Term.Block [{\n      a\n      b\n    }]
+         |1 Term.Name [a]
+         |2 Term.Name [b]
          |""".stripMargin
     TokenizerOptions.global
       .withValue(withGroupedWhitespace)(assertNoDiff(positionsOrErrors(multiLine()), expected))
