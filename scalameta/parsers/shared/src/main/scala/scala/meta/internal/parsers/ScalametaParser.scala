@@ -959,21 +959,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         val outdentPos = findOutdentPos(prev, next, indent, okBlank = true)
         if (outdentPos <= idx) outdentPos
         else {
-          var i = beforeFrom
-          var depth = 0
-          while (i > 0 && {
-              tokens(i) match {
-                case _: CloseDelim =>
-                  depth += 1
-                  true
-                case _: OpenDelim =>
-                  depth -= 1
-                  true
-                case _: AtEOL => depth > 0
-                case _ => true
-              }
-            }) i -= 1
-          val newIndent = indent.max(lineIndent(i + 1))
+          val newIndent = indent.max(groupLineIndent(beforeFrom))
           if (newIndent == indent) outdentPos
           else findOutdentPos(prev, next, newIndent, okBlank = true)
         }
@@ -996,6 +982,28 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   private def lineIndent(idx: Int): Int = {
     val lineBeg = tokens.rskipIf(isHToken, idx, -1) + 1
     tokens.findNotOrNull(_.is[HSpace], lineBeg).start - tokens(lineBeg).start
+  }
+
+  /**
+   * The indentation of the line of `idx`. If that line closes a group at or before `idx`, the
+   * indentation of the line that opens the outermost one.
+   */
+  private def groupLineIndent(idx: Int): Int = {
+    var i = idx
+    var depth = 0
+    while (i > 0 && {
+        tokens(i) match {
+          case _: CloseDelim =>
+            depth += 1
+            true
+          case _: OpenDelim =>
+            depth -= 1
+            true
+          case _: AtEOL => depth > 0
+          case _ => true
+        }
+      }) i -= 1
+    lineIndent(i + 1)
   }
 
   def atPosTry[T <: Tree](start: StartPos, end: EndPos)(body: => Try[T]): Try[T] = {
