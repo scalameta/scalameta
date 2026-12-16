@@ -1620,6 +1620,520 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
   }
 
+  test("with type in brackets: DSLC before `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |    with B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |      with B
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |      // c1
+         |      B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("with type in brackets: DSLC and blank line before `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |
+         |    with B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |    // c1
+         |
+         |      with B
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |      // c1
+         |
+         |      B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("with type in brackets: DSLC before `with` in Scala 3") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |    with B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |      with B
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |      // c1
+         |      B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
+  }
+
+  test("with type in brackets: DSLC and blank line before `with` in Scala 3") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |
+         |    with B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |    // c1
+         |
+         |      with B
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |      // c1
+         |
+         |      B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
+  }
+
+  test("with type in brackets: DSLC before the lhs and before `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    // c0
+         |    A
+         |      // c1
+         |    with B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    // c0
+         |    A
+         |      // c1
+         |      with B
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    // c0
+         |    A with
+         |      // c1
+         |      B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("with type in brackets: ASLC after the lhs") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A // c1
+         |    with B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A // c1
+         |      with B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("with type in parens: DSLC before `with`") {
+    val code =
+      """|object A {
+         |  type T = (A
+         |    // c1
+         |    with B)
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = A with
+         |    // c1
+         |    B
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("with type: DSLC before `with`") {
+    val code =
+      """|object A {
+         |  type T =
+         |    A
+         |      // c1
+         |    with B
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = A
+         |    // c1
+         |    with B
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = A with
+         |    // c1
+         |    B
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("with type: DSLC before `with` in Scala 3") {
+    val code =
+      """|object A {
+         |  type T =
+         |    A
+         |      // c1
+         |    with B
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = A
+         |    // c1
+         |    with B
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = A with
+         |    // c1
+         |    B
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
+  }
+
+  test("with type in brackets: DSLC before each `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |    with B
+         |      // c2
+         |    with C
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |      with B
+         |      // c2
+         |      with C
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |      // c1
+         |      B with
+         |      // c2
+         |      C
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("with type in brackets: DSLC after `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |      // c1
+         |      B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |      // c1
+         |      B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("refinement in brackets: DSLC before `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |    with B { def f: Int }
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |      with B {
+         |      def f: Int
+         |    }
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |      // c1
+         |      B {
+         |      def f: Int
+         |    }
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("refinement in brackets: DSLC before the body") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |    { def f: Int }
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |      {
+         |        def f: Int
+         |      }
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("with type in brackets: blank line and DSLC before `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |
+         |      // c1
+         |    with B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |
+         |      // c1
+         |      with B
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A with
+         |
+         |      // c1
+         |      B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("with type in brackets: ASLC and DSLC before `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A // c1
+         |      // c2
+         |    with B
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A // c1
+         |      // c2
+         |      with B
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A // c1
+         |      with
+         |      // c2
+         |      B
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("with type in brackets: a function type lhs, DSLC before `with`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    (A => B)
+         |      // c1
+         |    with C
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    (A => B
+         |      // c1
+         |    ) with C
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("match type in brackets: DSLC before `match`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    X
+         |      // c1
+         |    match {
+         |      case Int => String
+         |    }
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    X
+         |      // c1
+         |      match {
+         |      case Int => String
+         |    }
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    X match
+         |      // c1
+         |      {
+         |        case Int => String
+         |      }
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
+  }
+
+  test("existential type in brackets: DSLC before `forSome`") {
+    val code =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |    forSome { type A }
+         |  ]
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  type T = F[
+         |    A
+         |      // c1
+         |      forSome {
+         |      type A
+         |    }
+         |  ]
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  type T = F[
+         |    A forSome
+         |      // c1
+         |      {
+         |        type A
+         |      }
+         |  ]
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("template: DSLC before `with`") {
+    val code =
+      """|class C extends A
+         |    // c1
+         |  with B
+         |""".stripMargin
+    val first =
+      """|class C extends A
+         |  // c1
+         |  with B""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
   test("infix pattern in parens: blank line and DSLC before the operator") {
     val code =
       """|object A {
