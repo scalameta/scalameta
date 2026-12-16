@@ -3699,7 +3699,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def h = xs.foreach {
-         |    x => g(x)
+         |    (x => g(x))
          |    k(x)
          |  }
          |}
@@ -3718,7 +3718,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
         ),
       )),
     )))
-    parseAndCheckTree[Source](code, layout)(tree)
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("a carriage return in the indent of the second definition of an indented object body") {
@@ -13049,7 +13049,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|def f = {
          |  val y = xs.filter {
-         |    s => a
+         |    (s => a)
          |    ||b
          |  }.headOption
          |  y
@@ -13076,7 +13076,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
         tname("y"),
       ),
     )
-    parseAndCheckTree[Stat](code, layout)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("a lambda at the end of the line of `{`, an expression on a deeper next line, a leading infix operator at a smaller column on each of the two lines after") {

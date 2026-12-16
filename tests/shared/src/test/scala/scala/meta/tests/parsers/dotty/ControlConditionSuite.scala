@@ -11322,7 +11322,7 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def h = xs.foreach {
-         |    x => g(x)
+         |    (x => g(x))
          |    if (c && foo {
          |      z && w
          |    }) 1 else 2
@@ -11350,7 +11350,7 @@ class ControlConditionSuite extends BaseDottySuite {
         ),
       )),
     )))
-    parseAndCheckTree[Source](code, layout)(tree)
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("leading infix after a colon argument: `x: Int =>` on the line after a brace and a deeper next line, the argument in a condition on a shallower line, `&&` at the column of that line") {

@@ -7984,7 +7984,7 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def h = xs.foreach {
-         |    x => g(x)
+         |    (x => g(x))
          |    k(x)
          |  }
          |}
@@ -8003,7 +8003,7 @@ class FewerBracesSuite extends BaseDottySuite {
         ),
       )),
     )))
-    parseAndCheckTree[Source](code, layout)(tree)
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("colon lambda in then, else on the body line") {
@@ -10150,7 +10150,7 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => a
+         |    (x => a)
          |    b
          |  }
          |  def g = 1
@@ -10170,7 +10170,7 @@ class FewerBracesSuite extends BaseDottySuite {
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
       ),
     )))
-    parseAndCheckTree[Source](code, layout)(tree)
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("`=>` of a lambda in braces at the end of the line of `def`, a call on a deeper next line, a call at a shallower column on the line after") {
@@ -10185,7 +10185,7 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach {
-         |    x => println(x)
+         |    (x => println(x))
          |    println(2)
          |  }
          |  def g = 1
@@ -10211,7 +10211,7 @@ class FewerBracesSuite extends BaseDottySuite {
         Defn.Def(Nil, tname("g"), Nil, None, int(1)),
       ),
     )))
-    parseAndCheckTree[Source](code, layout)(tree)
+    runTestAssert[Source](code, layout)(tree)
   }
 
   test("`match` at the end of the line of `def` after the arrow of a lambda in braces, the cases on the next lines") {

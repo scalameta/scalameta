@@ -4984,14 +4984,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(blk(tfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b")))).structure),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a block, a lambda then a statement, scala 2.13") {
@@ -5001,14 +4998,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(blk(tfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b")))).structure),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a block argument, a lambda then a statement") {
@@ -5018,17 +5012,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|g {
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        tapply(tname("g"), blk(tfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b")))))
-          .structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a block, a statement, a lambda, a statement") {
@@ -5039,14 +5027,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  c
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(blk(tname("c"), tfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b")))).structure),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a block, a context lambda then a statement") {
@@ -5056,14 +5041,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{
-         |  (x: Int) ?=> a
+         |  ((x: Int) ?=> a)
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(blk(tctxfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b")))).structure),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a case body, a lambda then a statement") {
@@ -5074,20 +5056,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|y match {
          |  case 1 =>
-         |    (x: Int) => a
+         |    ((x: Int) => a)
          |    b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        Term.Match(
-          tname("y"),
-          List(Case(int(1), None, tfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b"))))),
-          Nil,
-        ).structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a block, a polymorphic lambda then a statement") {
@@ -5097,17 +5070,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{
-         |  [T] => (x: T) => x
+         |  ([T] => (x: T) => x)
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        blk(tpolyfunc(pparam("T"))(tfunc(tparam("x", pname("T")))(blk(tname("x"), tname("b")))))
-          .structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a lambda body, a lambda then a statement") {
@@ -5117,18 +5084,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{ (y: Int) =>
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        blk(tfunc(tparam("y", pname("Int")))(
-          tfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b"))),
-        )).structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a constructor body, a lambda then a statement") {
@@ -5153,15 +5113,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|class F(i: Int) {
          |  def this() = {
          |    this(1)
-         |    (x: Int) => a
+         |    ((x: Int) => a)
          |    b
          |  }
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(ctorClass(tfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b")))).structure),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a block, a lambda with a line comment, then a statement") {
@@ -5171,14 +5128,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{
-         |  (x: Int) => a // foo
+         |  ((x: Int) => a) // foo
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(blk(tfunc(tparam("x", pname("Int")))(blk(withLineComment("a"), tname("b")))).structure),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a block, a lambda whose body has a line comment, then a statement") {
@@ -5188,13 +5142,14 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{
-         |  (x: Int) => a // foo
+         |  ((x: Int) => a // foo
+         |  )
          |  b
          |}""".stripMargin,
     )
     assertEquals(
       parsed.map(_.structure),
-      Right(blk(tfunc(tparam("x", pname("Int")))(blk(withLineComment("a"), tname("b")))).structure),
+      Right(blk(lambdaStat.toBuilder.endComment(Seq("// foo")).result(), tname("b")).structure),
     )
   }
 
@@ -5206,19 +5161,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  // foo
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |  b
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        blk(
-          tfunc(tparam("x", pname("Int")))(blk(tname("a"), tname("b"))).toBuilder
-            .begComment(Seq("// foo")).result(),
-        ).structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("lambda statement: a block, a statement then a lambda") {
