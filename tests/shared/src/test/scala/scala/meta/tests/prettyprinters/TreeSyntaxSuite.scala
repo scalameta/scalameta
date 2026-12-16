@@ -1692,10 +1692,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val printed =
       """|object A {
-         |  f {
+         |  f(using {
          |    b
          |    c
-         |  }
+         |  })
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
   }
@@ -1711,10 +1711,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val printed =
       """|object A {
-         |  f {
+         |  f(using {
          |    case 1 => b
          |    case 2 => c
-         |  }
+         |  })
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
   }
@@ -1730,10 +1730,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val printed =
       """|object A {
-         |  f { implicit x =>
+         |  f(using { implicit x =>
          |    b
          |    c
-         |  }
+         |  })
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
   }
@@ -1744,20 +1744,15 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  f(using implicit x => b)
          |}
          |""".stripMargin
-    val first = "object A { f { implicit x => b } }"
-    val second =
-      """|object A {
-         |  f {
-         |    implicit x => b
-         |  }
-         |}""".stripMargin.lf2nl
+    val first = "object A { f(using implicit x => b) }"
+    val second = first
     assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
   }
 
   test("args: using, an infix argument built in code") {
     val args = Term.ArgClause(List(tname("b")), Some(Mod.Using()))
     val tree = Term.ApplyInfix(tname("a"), tname("op"), Type.ArgClause(Nil), args)
-    assertEquals(TreeSyntax.reprint(tree)(dialects.Scala3).toString, "a op b")
+    assertEquals(TreeSyntax.reprint(tree)(dialects.Scala3).toString, "a op (using b)")
   }
 
   test("infix in parens: blank line and DSLC before the operator") {
