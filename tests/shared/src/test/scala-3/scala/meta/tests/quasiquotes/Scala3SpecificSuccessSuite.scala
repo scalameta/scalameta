@@ -116,4 +116,49 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
     assertTree(quoted)(blk(tname("Foo"), lit("any message")))
   }
 
+  test("a given: tokens") {
+    assertTokensAsStructureLines(
+      q"given x: Int = 1".tokens,
+      """|BOF [0..0)
+         |Ident(given) [0..5)
+         |Space [5..6)
+         |Ident(x) [6..7)
+         |Colon [7..8)
+         |Space [8..9)
+         |Ident(Int) [9..12)
+         |Space [12..13)
+         |Equals [13..14)
+         |Space [14..15)
+         |Constant.Int(1) [15..16)
+         |EOF [16..16)
+         |""".stripMargin,
+    )
+  }
+
+  test("a given: dialect") {
+    val tree = q"given x: Int = 1"
+    assertEquals(tree.origin.dialectOpt, Some(dialects.Scala213))
+  }
+
+  test("an import with a spliced ref, a rename and a wildcard: text") {
+    val ref = q"a"
+    assertNoDiff(q"import $ref.{b as c, *}".text, "import a.{b => c, _}")
+  }
+
+  test("a macro quote: tokens") {
+    val tree = q"'{ x }"
+    assertTokensAsStructureLines(
+      tree.tokens,
+      """|BOF [0..0)
+         |Invalid(unclosed character literal) [1..1)
+         |LeftBrace [1..2)
+         |Space [2..3)
+         |Ident(x) [3..4)
+         |Space [4..5)
+         |RightBrace [5..6)
+         |EOF [6..6)
+         |""".stripMargin,
+    )
+  }
+
 }
