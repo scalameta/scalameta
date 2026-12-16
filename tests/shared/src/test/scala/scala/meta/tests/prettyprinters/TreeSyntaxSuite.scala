@@ -2517,7 +2517,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  val y = a :: // c1
          |    b :: // c2
          |      Nil
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2550,7 +2550,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |    b :: // c2
          |      c :: // c3
          |        Nil
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2580,7 +2580,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  val y = a || // c1
          |    b && // c2
          |      c
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2616,7 +2616,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |    b ::
          |      // c2
          |      Nil
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2646,7 +2646,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  if (x) a :: // c1
          |    b :: // c2
          |      Nil
-         |  // c
+         |    // c
          |  else Nil
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2680,7 +2680,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  val y = a :: // c1
          |    b :: // c2
          |      Nil
-         |  // c
+         |    // c
          |  match {
          |    case _ => 1
          |  }
@@ -2712,7 +2712,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  type T = A :+: // c1
          |    B :+: // c2
          |      CNil
-         |  // c
+         |    // c
          |  type U = Int
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2742,7 +2742,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  val y = (x: Int) => // c1
          |    (y: Int) => // c2
          |      x + y
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2772,7 +2772,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  val y = if (a) // c1
          |    if (b) // c2
          |      c
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2805,7 +2805,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |    b :: // c2
          |      (x + // c3
          |        y + z)
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2841,7 +2841,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      xs.map {
          |        x => x
          |      }
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2916,7 +2916,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |    // c0
          |    a :: // c1
          |      Nil
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2946,7 +2946,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  if (x) a else // c1
          |    b :: // c2
          |      Nil
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -2982,7 +2982,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      c && xs.exists {
          |      x => x
          |    }
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -3018,7 +3018,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      Nil match {
          |    case _ => 1
          |  }
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
@@ -3056,7 +3056,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      b + xs.map {
          |      x => x
          |    }
-         |  // c
+         |    // c
          |  val z = 1
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (first, second))

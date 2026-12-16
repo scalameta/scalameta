@@ -9812,7 +9812,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Term.Function, Term.If, Term.Apply, Term.ArgClause: // c"),
-    )("end Term.Function: // c")
+    )("end Term.Function, Term.If, Term.Apply, Term.ArgClause: // c")
   }
 
   test("def: multi-line body, blank line, DSLC deeper than the def") {
@@ -9831,11 +9831,11 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = a :: Nil
          |
-         |  // c
+         |    // c
          |  def g = 1
          |}
          |""".stripMargin,
-    )("beg Defn.Def: // c")
+    )("end Defn.Def, Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("match: last case, body on its own line, DSLC at the case's indentation") {

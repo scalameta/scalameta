@@ -165,6 +165,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   def next() = {
     in.next()
+    val regions = if (statIndents eq null) null else in.currRegions
+    if (regions ne lastRegions) recordStatIndent(regions)
     currToken match {
       case t: Invalid => reporter.syntaxError(t.error, at = t)
       case _ =>
@@ -877,6 +879,12 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   // reused by each trailing scan: `asComments` copies what it holds
   private val trailingBuf = new ListBuffer[Tree.Comment]
 
+  private var lastRegions: List[SepRegion] = null
+
+  /** where `statIndentAfter` changes: the new column, packed with the index of the token */
+  private var statIndents: Array[Long] = if (options.captureComments) new Array[Long](16) else null
+  private var statIndentsSize = 0
+
   /* Trailing comments from `from` on, up to `bound`. Attached ones only, unless `detached`: then
    * the detached ones on the lines that follow, to a blank line unless `pastBlank`. After the
    * attached ones of a tree that ends at `from`, also the detached ones that stay with it. */
@@ -943,10 +951,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     if (!tokens.getOrNull(nextNonWS).isInstanceOf[HTrivia] || !endsTree(beforeFrom, arrowEnds = true))
       return end
 
-    // also take the comments indented deeper than the line of the code after them
+    // also take the comments indented deeper than next line but not less than the surrounding block
     val next = nextNonTriviaAt(nextNonWS)
     val tokenAtNext = tokens.getOrNull(next)
-    // but none indented less than the line that opens the tree's last delimited group
     val stay =
       // the tree after a colon at the end of its line takes the comments before the colon
       if (tokenAtNext.is[Colon]) if (nextNonHTrivia(next).isInstanceOf[AtEOLorF]) idx else next
@@ -959,7 +966,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         val outdentPos = findOutdentPos(prev, next, indent, okBlank = true)
         if (outdentPos <= idx) outdentPos
         else {
-          val newIndent = indent.max(groupLineIndent(beforeFrom))
+          val statColumn = statIndentAfter(beforeFrom)
+          val newIndent =
+            if (statColumn < indent) indent
+            else {
+              val groupIndent = groupLineIndent(beforeFrom)
+              if (groupIndent > statColumn) statColumn + 1 else indent.max(groupIndent)
+            }
           if (newIndent == indent) outdentPos
           else findOutdentPos(prev, next, newIndent, okBlank = true)
         }
@@ -986,7 +999,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   /**
    * The indentation of the line of `idx`. If that line closes a group at or before `idx`, the
-   * indentation of the line that opens the outermost one.
+   * indentation of the line where the earliest of them opens.
    */
   private def groupLineIndent(idx: Int): Int = {
     var i = idx
@@ -1004,6 +1017,47 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         }
       }) i -= 1
     lineIndent(i + 1)
+  }
+
+  /**
+   * The column of the statements of the innermost region with an indent after the token at `idx`.
+   * Int.MaxValue if `idx` precedes every token that the parser read.
+   */
+  private def statIndentAfter(idx: Int): Int = {
+    var lo = 0
+    var hi = statIndentsSize
+    while (lo < hi) {
+      val mid = lo + hi >>> 1
+      if (Tokens.indexOf(statIndents(mid)) <= idx) lo = mid + 1 else hi = mid
+    }
+    if (lo == 0) Int.MaxValue else Tokens.countOf(statIndents(lo - 1))
+  }
+
+  /**
+   * Records the column after the current token, if it changes there. After a backtrack, the parser
+   * reads the same tokens again, so only a token past the last entry counts.
+   */
+  private def recordStatIndent(regions: List[SepRegion]): Unit = {
+    val idx = currIndex
+    // an indent or an outdent may share the index of the token before it
+    if (currToken ne tokens.getOrNull(idx)) return
+    lastRegions = regions
+    val size = statIndentsSize
+    val last = if (size > 0) statIndents(size - 1) else -1L
+    if (size > 0 && idx <= Tokens.indexOf(last)) return
+    val indent = statIndent(regions)
+    if (size > 0 && indent == Tokens.countOf(last)) return
+    if (size == statIndents.length) statIndents = java.util.Arrays.copyOf(statIndents, size * 2)
+    statIndents(size) = Tokens.pack(indent, idx)
+    statIndentsSize = size + 1
+  }
+
+  @tailrec
+  private def statIndent(regions: List[SepRegion]): Int = regions match {
+    case head :: tail =>
+      val indent = if (head.isInstanceOf[RegionLine]) -1 else head.indent
+      if (indent >= 0) indent else statIndent(tail)
+    case _ => 0
   }
 
   def atPosTry[T <: Tree](start: StartPos, end: EndPos)(body: => Try[T]): Try[T] = {
