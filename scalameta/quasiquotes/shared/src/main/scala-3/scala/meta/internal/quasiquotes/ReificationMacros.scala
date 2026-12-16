@@ -338,7 +338,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
     }
 
     val (psourceVal, psourceExpr) = getValRef("psource")('{
-      new Origin.ParsedSource(Input.String(${ Expr(TokensToString.quasi(meta.tokens, input)) }))
+      QuasiquoteTokenize.parsedSource(${ Expr(TokensToString.quasi(meta.tokens, input)) })
     })
     // the source of a quasiquote that lifts only its holes stays unused
     def valDefs(body: List[Tree]): List[ValDef] = {

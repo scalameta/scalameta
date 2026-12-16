@@ -51,6 +51,8 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
 
   val InternalLift = c.mirror.staticModule("scala.meta.internal.quasiquotes.Lift")
   val InternalUnlift = c.mirror.staticModule("scala.meta.internal.quasiquotes.Unlift")
+  val InternalQuasiquoteTokenize = c.mirror
+    .staticModule("scala.meta.internal.quasiquotes.QuasiquoteTokenize")
   val QuasiquotePrefix = c.freshName("quasiquote")
 
   private val OriginModule = q"_root_.scala.meta.trees.Origin"
@@ -368,8 +370,8 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
       val source =
         if (reads)
           q"""
-            val $sourceName = new $OriginModule.ParsedSource(
-              _root_.scala.meta.inputs.Input.String(${TokensToString.quasi(meta.tokens, input)})
+            val $sourceName = $InternalQuasiquoteTokenize.parsedSource(
+              ${TokensToString.quasi(meta.tokens, input)}
             )
           """ :: Nil
         else Nil
