@@ -494,6 +494,196 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
+  test("postfix: a guard in braces, a comment under it, then a generator") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- xs
+         |    if (x nonEmpty)
+         |      // c
+         |    y <- ys
+         |  } yield x
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  for {
+         |    x <- xs
+         |    if x nonEmpty
+         |      // c
+         |
+         |    y <- ys
+         |  } yield x
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  for {
+         |    x <- xs
+         |    if x nonEmpty
+         |    // c
+         |
+         |    y <- ys
+         |  } yield x
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a statement, a comment under it, then another") {
+    val code =
+      """|object A {
+         |  (xs toList)
+         |    // c
+         |  b
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  xs toList
+         |    // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  xs toList
+         |  // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a statement, a comment after it and one under it, then another") {
+    val code =
+      """|object A {
+         |  (xs toList) // a
+         |    // c
+         |  b
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  xs toList // a
+         |    // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  xs toList // a
+         |  // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a statement, a comment under it, a blank line, then another") {
+    val code =
+      """|object A {
+         |  (xs toList)
+         |    // c
+         |
+         |  b
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  xs toList
+         |  // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, printed))
+  }
+
+  test("postfix: a statement, a blank line, a comment under it, then another") {
+    val code =
+      """|object A {
+         |  (xs toList)
+         |
+         |    // c
+         |  b
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  xs toList
+         |
+         |    // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  xs toList
+         |
+         |  // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a case body statement, a comment under it, then another") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      (xs toList)
+         |        // c
+         |      b
+         |  }
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      xs toList
+         |        // c
+         |
+         |      b
+         |  }
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      xs toList
+         |      // c
+         |
+         |      b
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("a statement, a comment under it, then a tuple") {
+    val code =
+      """|object A {
+         |  f
+         |    // c
+         |  (a, b)
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  f
+         |    // c
+         |
+         |  (a, b)
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  f
+         |  // c
+         |
+         |  (a, b)
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
   locally {
     import scala.meta.prettyprinters.Show
     import scala.meta.prettyprinters.Show.{blank, newline as n, sequence as s}
