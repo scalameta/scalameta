@@ -360,14 +360,16 @@ object TreeSyntax {
         m(SimpleExpr1, partsArgs)
 
       case t: Term.ArgClause => t.parent match {
-          // an infix argument drops its parentheses unless its kind needs them
-          case Some(ai: Term.ApplyInfix) if (t.values match {
-                case (_: Lit.Unit) :: Nil => false
-                case (_: Lit | _: Term.Ref | _: Term.Function | _: Term.Apply |
-                    _: Term.Placeholder | _: Term.MatchLike | _: Term.ApplyInfix |
-                    _: Term.MacroLike | _: Term.If) :: Nil => !hasBlankComment(t.values.head)
-                case _ => false
-              }) => p(new InfixExpr(ai), t.values.head)
+          // an infix argument drops its parentheses unless its kind or its modifier needs them
+          case Some(ai: Term.ApplyInfix)
+              if t.mod.isEmpty &&
+                (t.values match {
+                  case (_: Lit.Unit) :: Nil => false
+                  case (_: Lit | _: Term.Ref | _: Term.Function | _: Term.Apply |
+                      _: Term.Placeholder | _: Term.MatchLike | _: Term.ApplyInfix |
+                      _: Term.MacroLike | _: Term.If) :: Nil => !hasBlankComment(t.values.head)
+                  case _ => false
+                }) => p(new InfixExpr(ai), t.values.head)
           case _ if t.isEmpty => nosp(emptyBlock(t, comments, "(", ")"))
           case _ => delimited(t, "(", t.values, ")", o(t.mod, " "), nosplit = true)(showTree)
         }
@@ -1029,9 +1031,9 @@ object TreeSyntax {
     // Multiples and optionals
     private def printApplyArgs(args: Term.ArgClause, beforeBrace: String): Show.Result =
       args.values match {
-        case Seq(b @ (_: Term.Block | _: Term.PartialFunction)) if !hasBlankComment(b) =>
-          s(beforeBrace, withComments(args)(b))
-        case Seq(f: Term.Function) if f.paramClause.mod.isDefined =>
+        case Seq(b @ (_: Term.Block | _: Term.PartialFunction))
+            if args.mod.isEmpty && !hasBlankComment(b) => s(beforeBrace, withComments(args)(b))
+        case Seq(f: Term.Function) if f.paramClause.mod.isDefined && args.mod.isEmpty =>
           s(beforeBrace, withComments(args)(s("{ ", f, spn("}"))))
         case _ => s(args)
       }
