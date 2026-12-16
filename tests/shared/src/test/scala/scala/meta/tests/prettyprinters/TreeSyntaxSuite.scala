@@ -1681,6 +1681,85 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
   }
 
+  test("args: using, then a block") {
+    val code =
+      """|object A {
+         |  f(using {
+         |    b
+         |    c
+         |  })
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  f {
+         |    b
+         |    c
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
+  }
+
+  test("args: using, then a partial function") {
+    val code =
+      """|object A {
+         |  f(using {
+         |    case 1 => b
+         |    case 2 => c
+         |  })
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  f {
+         |    case 1 => b
+         |    case 2 => c
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
+  }
+
+  test("args: using, then a lambda with an implicit param in braces") {
+    val code =
+      """|object A {
+         |  f(using { implicit x =>
+         |    b
+         |    c
+         |  })
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  f { implicit x =>
+         |    b
+         |    c
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
+  }
+
+  test("args: using, then a lambda with an implicit param") {
+    val code =
+      """|object A {
+         |  f(using implicit x => b)
+         |}
+         |""".stripMargin
+    val first = "object A { f { implicit x => b } }"
+    val second =
+      """|object A {
+         |  f {
+         |    implicit x => b
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
+  }
+
+  test("args: using, an infix argument built in code") {
+    val args = Term.ArgClause(List(tname("b")), Some(Mod.Using()))
+    val tree = Term.ApplyInfix(tname("a"), tname("op"), Type.ArgClause(Nil), args)
+    assertEquals(TreeSyntax.reprint(tree)(dialects.Scala3).toString, "a op b")
+  }
+
   test("infix in parens: blank line and DSLC before the operator") {
     val code =
       """|object A {
