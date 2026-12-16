@@ -477,7 +477,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  for {
          |    x <- xs toList
-         |      // c
+         |    // c
          |
          |    y <- ys
          |  } yield x
@@ -510,7 +510,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  for {
          |    x <- xs
          |    if x nonEmpty
-         |      // c
+         |    // c
          |
          |    y <- ys
          |  } yield x
@@ -539,7 +539,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  xs toList
-         |    // c
+         |  // c
          |
          |  b
          |}""".stripMargin.lf2nl
@@ -564,7 +564,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  xs toList // a
-         |    // c
+         |  // c
          |
          |  b
          |}""".stripMargin.lf2nl
@@ -610,7 +610,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  xs toList
          |
-         |    // c
+         |  // c
          |
          |  b
          |}""".stripMargin.lf2nl
@@ -641,7 +641,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  x match {
          |    case 1 =>
          |      xs toList
-         |        // c
+         |      // c
          |
          |      b
          |  }
@@ -670,7 +670,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  f
-         |    // c
+         |  // c
          |
          |  (a, b)
          |}""".stripMargin.lf2nl
