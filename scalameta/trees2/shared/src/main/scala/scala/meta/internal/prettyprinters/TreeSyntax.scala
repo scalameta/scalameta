@@ -1222,7 +1222,10 @@ object TreeSyntax {
                 })
               }
             }
-            printStat(prevStat, prevCode, needNL)
+            // in a block, the parser would read the statements after a lambda as its body
+            val needParens = prevStat.is[Term.FunctionLike] &&
+              prevStat.parent.isAny[Term.Block, Ctor.Block]
+            printStat(prevStat, w("(", prevCode, ")", needParens), needNL)
             iter(rest, stat, code)
           }
         case _ => if (null ne prevStat) printStat(prevStat, prevCode, blankAfter = false)
