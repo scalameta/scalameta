@@ -647,7 +647,6 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = {
          |    foo
-         |
          |    /* x
          |
          |       y */
@@ -709,7 +708,6 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = {
          |    foo
-         |
          |    /* x
          |
          |       y */
@@ -748,7 +746,6 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = {
          |    foo
-         |
          |    /*// x
          |
          |       y */
@@ -782,7 +779,6 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = {
          |    new A
-         |
          |    /* x
          |
          |       y */
@@ -847,7 +843,6 @@ class CommentSuite extends ParseSuite {
          |    foo /* x
          |
          |       y */
-         |
          |    {
          |      z
          |    }
@@ -964,7 +959,6 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  class B extends C
-         |
          |  /* x
          |
          |     y */

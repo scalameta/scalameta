@@ -857,7 +857,6 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object A {
          |  class B extends C
-         |
          |  /* x
          |
          |     y */
