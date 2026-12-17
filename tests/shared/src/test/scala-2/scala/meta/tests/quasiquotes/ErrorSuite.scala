@@ -1002,8 +1002,10 @@ class ErrorSuite extends TreeSuiteBase {
     """,
     )
     assertNoDiff(
-      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
-      "<macro>:4: exception during macro expansion:",
+      error,
+      """|<macro>:4: can't unquote inside a comment of a pattern
+         |      q"0" match { case q"0 /* $c */" => c.toString; case _ => "none" }
+         |                                ^""".stripMargin,
     )
   }
 
@@ -1016,8 +1018,10 @@ class ErrorSuite extends TreeSuiteBase {
     """,
     )
     assertNoDiff(
-      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
-      "<macro>:4: exception during macro expansion:",
+      error,
+      """|<macro>:4: can't unquote inside a comment of a pattern
+         |      q"0" match { case q"0 // $c" => c.toString; case _ => "none" }
+         |                                ^""".stripMargin,
     )
   }
 
@@ -1030,8 +1034,10 @@ class ErrorSuite extends TreeSuiteBase {
     """,
     )
     assertNoDiff(
-      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
-      "<macro>:4: exception during macro expansion:",
+      error,
+      """|<macro>:4: can't unquote inside a comment of a pattern
+         |      q"0" match { case q"/* $c */ 0" => c.toString; case _ => "none" }
+         |                              ^""".stripMargin,
     )
   }
 
@@ -1044,18 +1050,10 @@ class ErrorSuite extends TreeSuiteBase {
     """,
     )
     assertNoDiff(
-      // Scala 2.12 prints the method type without a colon
-      error.replace("(_1: T1, _2: T2)(T1, T2)", "(_1: T1, _2: T2): (T1, T2)"),
-      """|<macro>:4: no type parameters for method apply: (_1: T1, _2: T2): (T1, T2) in object Tuple2 exist so that it can be applied to arguments (Option[scala.meta.Stat], <notype>)
-         | --- because ---
-         |argument expression's type is not compatible with formal parameter type;
-         | found   : <notype>
-         | required: ?T2
-         |Note that <none> extends Any, not AnyRef.
-         |Such types can participate in value classes, but instances
-         |cannot appear in singleton types or in reference comparisons.
+      error,
+      """|<macro>:4: can't unquote inside a comment of a pattern
          |      q"0" match { case q"$x /* $c */" => c.toString; case _ => "none" }
-         |                        ^""".stripMargin,
+         |                                 ^""".stripMargin,
     )
   }
 
@@ -1068,8 +1066,10 @@ class ErrorSuite extends TreeSuiteBase {
     """,
     )
     assertNoDiff(
-      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
-      "<macro>:4: exception during macro expansion:",
+      error,
+      """|<macro>:4: can't unquote inside a comment of a pattern
+       |      q"0" match { case qQQQ0 /* $c */QQQ => c.toString; case _ => "none" }
+       |                                  ^""".replace("QQQ", "\"\"\"").stripMargin,
     )
   }
 
@@ -1082,8 +1082,10 @@ class ErrorSuite extends TreeSuiteBase {
     """,
     )
     assertNoDiff(
-      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
-      "<macro>:4: exception during macro expansion:",
+      error,
+      """|<macro>:4: can't unquote inside a comment of a pattern
+         |      q"0" match { case q"f(0 /* $c */)" => c.toString; case _ => "none" }
+         |                                  ^""".stripMargin,
     )
   }
 

@@ -405,6 +405,8 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
             val patterns = new mutable.ListBuffer[ReflectTree]
             val terms = new mutable.ListBuffer[ReflectTree]
             mode.holes.foreach { h =>
+              // a pattern does not lift comments; only an unquote in one lacks a reifier
+              if (h.reifier.isEmpty) c.abort(h.arg.pos, Messages.QuasiquoteUnquoteInPatternComment)
               val name = TermName(QuasiquotePrefix + "$result$" + h.idx)
               reifers += h.reifier
               patterns += pq"_root_.scala.Some($name)"

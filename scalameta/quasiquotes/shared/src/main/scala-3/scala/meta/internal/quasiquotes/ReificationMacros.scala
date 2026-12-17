@@ -328,7 +328,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       qType: QuasiquoteType,
       dialectExpr: Expr[Dialect],
       input: Input,
-  ): Expr[Any] = {
+  )(using strCtxExpr: Expr[StringContext]): Expr[Any] = {
     val pendingQuasis = mutable.Stack[Quasi]()
 
     def getValRef[T: Type](name: String)(obj: Expr[T]): (ValDef, Expr[T]) = {
@@ -643,7 +643,13 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
 
         val pattern = Internal.liftTree(meta)
 
-        val args = holes.map(hole => hole.reifier.get.asInstanceOf[Term])
+        val args = holes.map(hole =>
+          // a pattern does not lift comments; only an unquote in one lacks a reifier
+          hole.reifier.getOrElse(report.errorAndAbort(
+            Messages.QuasiquoteUnquoteInPatternComment,
+            Position(strCtxExpr.asTerm.pos.sourceFile, hole.posStart, hole.posEnd),
+          )).asInstanceOf[Term],
+        )
         val argsContents = args.flatMap(
           _.tpe match
             case AppliedType(tpe, content) if tpe =:= TypeRepr.of[Option] => content,
