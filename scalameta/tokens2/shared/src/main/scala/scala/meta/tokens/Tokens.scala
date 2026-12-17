@@ -319,6 +319,11 @@ final class Tokens private (private[meta] val tokens: Array[Token], val start: I
     }
   }
 
+  private[meta] def lineIndent(idx: Int): Int = {
+    val lineBeg = rskipIf(Token.isHToken, idx, -1) + 1
+    findNotOrNull(Token.isHSpace, lineBeg).start - get(lineBeg).start
+  }
+
 }
 
 object Tokens {
