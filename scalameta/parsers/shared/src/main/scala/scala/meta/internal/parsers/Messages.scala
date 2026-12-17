@@ -20,4 +20,6 @@ object Messages {
     QuasiquoteRankMismatch(rank, rank - 1, hint)
   }
 
+  val QuasiquoteUnquoteInPatternComment = "can't unquote inside a comment of a pattern"
+
 }
