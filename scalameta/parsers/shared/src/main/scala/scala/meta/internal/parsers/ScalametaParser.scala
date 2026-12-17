@@ -961,7 +961,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       else if (tokenAtNext.is[Comma]) idx
       else if (commentsTrail(tokenAtNext)) next
       else {
-        val indent = lineIndent(next) + 1
+        val indent = tokens.lineIndent(next) + 1
         val prev = prevNonTriviaAt(idx)
         val outdentPos = findOutdentPos(prev, next, indent, okBlank = true)
         if (outdentPos <= idx) outdentPos
@@ -991,12 +991,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     case _ =>
   }
 
-  // the indentation of the line that holds the token at `idx`
-  private def lineIndent(idx: Int): Int = {
-    val lineBeg = tokens.rskipIf(isHToken, idx, -1) + 1
-    tokens.findNotOrNull(_.is[HSpace], lineBeg).start - tokens(lineBeg).start
-  }
-
   /**
    * The indentation of the line of `idx`. If that line closes a group at or before `idx`, the
    * indentation of the line where the earliest of them opens.
@@ -1016,7 +1010,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           case _ => true
         }
       }) i -= 1
-    lineIndent(i + 1)
+    tokens.lineIndent(i + 1)
   }
 
   /**

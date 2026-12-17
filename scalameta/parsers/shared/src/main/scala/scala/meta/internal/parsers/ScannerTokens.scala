@@ -1730,17 +1730,11 @@ private[meta] object ScannerTokens {
 
   case class OutdentInfo(outdent: SepRegionIndented, regions: List[SepRegion], done: Boolean = false)
 
-  val isWhitespace: Token => Boolean = _.is[Whitespace]
-  val isTrivia: Token => Boolean = _.is[Trivia]
-  val isHTrivia: Token => Boolean = _.is[HTrivia]
-
   val isHTriviaNoNL: Token => Boolean = {
     case t: CommentValue => !t.pos.hasNewlines
     case _: HTrivia => true
     case _ => false
   }
-
-  val isHToken: Token => Boolean = !_.is[AtEOL]
 
   def multilineCommentIndent(t: CommentValue): Int = {
     val str: String = t.value

@@ -70,8 +70,10 @@ object Token {
 
   @branch
   trait Trivia extends Token
+  private[meta] val isTrivia: Token => Boolean = _.isInstanceOf[Trivia]
   @branch
   trait HTrivia extends Trivia
+  private[meta] val isHTrivia: Token => Boolean = _.isInstanceOf[HTrivia]
   @branch
   trait CommentLike extends HTrivia
 
@@ -82,8 +84,10 @@ object Token {
 
   @branch
   trait Whitespace extends Trivia
+  private[meta] val isWhitespace: Token => Boolean = _.isInstanceOf[Whitespace]
   @branch
   trait HSpace extends Whitespace with HTrivia
+  private[meta] val isHSpace: Token => Boolean = _.isInstanceOf[HSpace]
   @branch
   trait AtEOLorF extends Token
 
@@ -91,6 +95,8 @@ object Token {
   trait AtEOL extends Whitespace with AtEOLorF with StatDelim {
     def newlines: Int = 1
   }
+
+  private[meta] val isHToken: Token => Boolean = !_.isInstanceOf[AtEOL]
 
   @branch
   trait EOL extends AtEOL
