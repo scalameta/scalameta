@@ -1390,7 +1390,7 @@ class CommentSuite extends ParseSuite {
          |  def f = foo(
          |    // d
          |    (x.y
-         |    // c
+         |      // c
          |
          |    ) + b
          |  )
@@ -1417,7 +1417,7 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = foo(
          |    (a
-         |    // c
+         |      // c
          |
          |    ) + b
          |  )
@@ -5752,12 +5752,11 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = x
          |
-         |  // c
+         |    // c
          |
          |  def g = 1
          |}
          |""".stripMargin,
-      reprinted = Seq("beg Defn.Def: // c"),
     )("end Defn.Def, Term.Name: // c")
   }
 
@@ -5776,12 +5775,11 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  if (cond) doIt()
-         |  // c
+         |    // c
          |
          |  else other()
          |}
          |""".stripMargin,
-      reprinted = Seq("beg Term.Apply, Term.Name: // c"),
     )("end Term.Apply, Term.ArgClause: // c")
   }
 

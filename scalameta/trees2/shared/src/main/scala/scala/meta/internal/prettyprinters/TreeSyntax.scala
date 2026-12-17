@@ -1781,6 +1781,24 @@ object TreeSyntax {
     case _ => false
   }
 
+  /**
+   * Whether the source puts the first of `xs` deeper than the next code line after the last; the
+   * parser keeps such a line with the tree before it across a blank line.
+   */
+  private def isDeeperThanNextLine(xs: List[Tree.Comment]): Boolean = xs.head.origin match {
+    case beg: Origin.Parsed => xs.last.origin match {
+        case end: Origin.Parsed if beg.source eq end.source =>
+          val tokens = beg.allInputTokens()
+          val next = tokens.skipIf(T.isTrivia, end.endTokenIdx)
+          tokens.getOrNull(next) match {
+            case null | _: T.EOF => false
+            case _ => tokens.lineIndent(beg.begTokenIdx) > tokens.lineIndent(next)
+          }
+        case _ => false
+      }
+    case _ => false
+  }
+
   private def printComments(t: Tree.Comments): Show.Result = printComments(t.values)
   private def printComments(xs: List[Tree.Comment]): Show.Result =
     collect(xs)(x => printComment(x, post = printNewlines(x.getNewlinesAfter, spn())))
@@ -1803,7 +1821,8 @@ object TreeSyntax {
         case n => n + 1
       }
     val (line, under) = t.values.splitAt(onLine)
-    if (under.isEmpty || blankAfter || under.last.hasBlankAfter) printEndComments(t)
+    if (under.isEmpty || (blankAfter || under.last.hasBlankAfter) && !isDeeperThanNextLine(under))
+      printEndComments(t)
     else {
       val blankBefore = line.lastOrNull.nnFold(t.hasBlankBefore)(_.hasBlankAfter)
       val res = s(blank(blankBefore), printComments(under))

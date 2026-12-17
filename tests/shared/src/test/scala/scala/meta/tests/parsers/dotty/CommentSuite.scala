@@ -1716,7 +1716,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|def f = foo(
          |  (a
-         |  // c
+         |    // c
          |
          |  ) + b
          |)
@@ -1816,7 +1816,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|def f = foo(
          |  (a || x
-         |  // c
+         |    // c
          |
          |  ) + b
          |)
@@ -1838,15 +1838,11 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|def f = foo(
          |  (a // x
-         |  // c
+         |    // c
          |
          |  ) + b
          |)
          |""".stripMargin,
-      reprinted = Seq(
-        """|end Term.Name: // x
-           |  // c""".stripMargin,
-      ),
     )(
       """|end Term.Name: // x
          |    // c""".stripMargin,
@@ -1866,7 +1862,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|def f = foo(
          |  (a + x
-         |  // c
+         |    // c
          |
          |  ) + b
          |)
@@ -1887,7 +1883,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|type T = F[
          |  (A
-         |  // c
+         |    // c
          |
          |  ) | B
          |]
@@ -1910,7 +1906,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|def f = x match {
          |  case (a
-         |  // c
+         |    // c
          |
          |  ) :: b => 1
          |}
