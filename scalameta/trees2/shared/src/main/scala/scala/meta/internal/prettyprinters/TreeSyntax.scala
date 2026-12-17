@@ -274,6 +274,8 @@ object TreeSyntax {
       case _: Decl.Val | _: Decl.Var | _: Decl.Def | _: Defn.Type => true
       case _: Term.Ref | _: Member.Apply | _: Term.Ascribe | _: Term.Tuple | _: Term.New |
           _: Term.Interpolate | _: Term.Xml | _: Lit => !dialect.allowSignificantIndentation
+      // if lambda prints in parentheses, without a blank a next `{` would read as an argument
+      case _: Term.FunctionLike => !dialect.allowSignificantIndentation
       case t: Stat.WithTemplate => t.templ.self.isEmpty && t.templ.stats.isEmpty
       case _: Term.ApplyInfix => true
       case _ => false
@@ -879,10 +881,11 @@ object TreeSyntax {
               o(emptyBlock(t, comments), leading || comments && t.endComment.isDefined)
             else s("{ ", self, spn("}"))
           case stat :: Nil =>
-            def fallback = s("{ ", self, i(stat), n("}"))
+            val code = withComments(stat)(showStat(stat, isLast = true))
+            def fallback = s("{ ", self, i(code), n("}"))
             if (leading || detachAfterSelf) fallback
             else {
-              val statStr = s(stat).toString
+              val statStr = code.toString
               if (statStr.contains(EOL)) fallback else s("{ ", self, " ", statStr, spn("}"))
             }
           case stats => s("{ ", self, stats, n("}"))
@@ -1184,6 +1187,13 @@ object TreeSyntax {
       case _ => false
     }
 
+    /** a lambda prints bare only as a block's last statement */
+    private def needsParens(stat: Stat, isLast: Boolean): Boolean = stat
+      .isInstanceOf[Term.FunctionLike] && !(isLast && stat.parent.is[Term.Block])
+
+    private def showStat(stat: Stat, isLast: Boolean): Show.Result =
+      w("(", showTree(stat), ")", needsParens(stat, isLast))
+
     private def printStats(stats: Seq[Stat], indent: Boolean = true) = {
       val lines = List.newBuilder[Show.Result]
       def printStat(stat: Stat, code: Show.Result, blankAfter: Boolean): Unit = {
@@ -1194,11 +1204,12 @@ object TreeSyntax {
       @tailrec
       def iter(stats: List[Stat], prevStat: Stat, prevCode: Show.Result): Unit = stats match {
         case stat :: rest =>
-          val code = showTree(stat)
+          val code = showStat(stat, isLast = rest.isEmpty)
           if (code.isEmpty && !hasComments(stat)) iter(rest, prevStat, prevCode)
           else if (null eq prevStat) iter(rest, stat, code)
           else {
-            val lastPrevExpr = lastExpr(prevStat)
+            val lastPrevExpr = // a lambda in parentheses ends its statement's text
+              if (needsParens(prevStat, isLast = false)) prevStat else lastExpr(prevStat)
             // the parser would read the statement as part of the one before it
             val needNL = lastPrevExpr.is[Term.SelectPostfix] || {
               val elem = Show.firstSyntaxElem(code)
@@ -1225,10 +1236,7 @@ object TreeSyntax {
                 })
               }
             }
-            // in a block, the parser would read the statements after a lambda as its body
-            val needParens = prevStat.is[Term.FunctionLike] &&
-              prevStat.parent.isAny[Term.Block, Ctor.Block]
-            printStat(prevStat, w("(", prevCode, ")", needParens), needNL)
+            printStat(prevStat, prevCode, needNL)
             iter(rest, stat, code)
           }
         case _ => if (null ne prevStat) printStat(prevStat, prevCode, blankAfter = false)

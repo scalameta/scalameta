@@ -1477,7 +1477,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  case class Foo(a: Int)
          |
-         |  () => 1
+         |  (() => 1)
          |}""".stripMargin.lf2nl
     val second = first
     assertEquals(reprintTwice(code), (first, second))
@@ -5497,7 +5497,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  def this() = {
          |    this(1)
          |    b
-         |    (x: Int) => a
+         |    ((x: Int) => a)
          |  }
          |}""".stripMargin,
     )
@@ -5573,7 +5573,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|class A {
          |  c
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |  b
          |}""".stripMargin,
     )
@@ -5589,7 +5589,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|class A {
          |  c
          |
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |  b
          |}""".stripMargin,
     )
@@ -5605,7 +5605,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|class A {
          |  c
-         |  (x: Int) ?=> a
+         |  ((x: Int) ?=> a)
          |  b
          |}""".stripMargin,
     )
@@ -5621,7 +5621,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|class A {
          |  c
-         |  [T] => (x: T) => x
+         |  ([T] => (x: T) => x)
          |  b
          |}""".stripMargin,
     )
@@ -5636,7 +5636,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|class A {
          |  c
-         |  (x: Int) => a
+         |  ((x: Int) => a)
          |}""".stripMargin,
     )
     assertEquals(parsed.map(_.structure), Right(tree.structure))
@@ -5646,7 +5646,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     implicit val dialect: Dialect = dialects.Scala3
     val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(lambdaStat))
     val (printed, parsed) = printAndParse(tree)
-    assertNoDiff(printed, "class A { (x: Int) => a }")
+    assertNoDiff(printed, "class A { ((x: Int) => a) }")
     assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
@@ -5654,7 +5654,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     implicit val dialect: Dialect = dialects.Scala3
     val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(self("s", pname("B")), lambdaStat))
     val (printed, parsed) = printAndParse(tree)
-    assertNoDiff(printed, "class A { s: B => (x: Int) => a }")
+    assertNoDiff(printed, "class A { s: B => ((x: Int) => a) }")
     assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
@@ -5666,7 +5666,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|class A {
-         |  (x: Int) => a // foo
+         |  ((x: Int) => a) // foo
          |}""".stripMargin,
     )
     assertEquals(parsed.map(_.structure), Right(tree.structure))
