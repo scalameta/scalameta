@@ -17,6 +17,11 @@ concurrency:
 # No event guard, so they run post-merge too, where the post-* jobs
 # (if: push) add everything else — one definition, no drift.
 
+env:
+  SBT_OPTS: -Dsbt.override.build.repos=true -Dsbt.repository.config=${{ github.workspace }}/.github/sbt-repositories
+  # the same chain for coursier outside sbt, such as the semanticdb tests
+  COURSIER_REPOSITORIES: ivy2Local|https://maven-central.storage-download.googleapis.com/maven2|central
+
 jobs:
   post-jvm-other-jdks:
     if: ${{ github.event_name == 'push' }}

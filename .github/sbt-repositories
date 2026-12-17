@@ -1,0 +1,8 @@
+# Google's mirror first: repo1 rate-limits GitHub's runners (HTTP 429);
+# the last two repeat the build's resolvers, which the override drops
+[repositories]
+  local
+  google-maven-central: https://maven-central.storage-download.googleapis.com/maven2/
+  maven-central
+  scala-integration: https://scala-ci.typesafe.com/artifactory/scala-integration/
+  sonatype-central-snapshots: https://central.sonatype.com/repository/maven-snapshots/

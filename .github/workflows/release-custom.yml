@@ -16,6 +16,9 @@ on:
         description: "Scala version (e.g., 2.13.16)"
         required: false
 
+env:
+  SBT_OPTS: -Dsbt.override.build.repos=true -Dsbt.repository.config=${{ github.workspace }}/.github/sbt-repositories
+
 jobs:
   publish:
     runs-on: ubuntu-latest
