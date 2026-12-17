@@ -3269,6 +3269,297 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
   }
 
+  test("template: DSLC and blank line at the statements' column, before the next") {
+    val code =
+      """|object A {
+         |  a
+         |  // c
+         |
+         |  b
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  a
+         |  // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("template: DSLC two levels under a statement and a blank line, before the next") {
+    val code =
+      """|object A {
+         |  a
+         |      // c
+         |
+         |  b
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  a
+         |  // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("template: two DSLCs and a blank line under a statement, before the next") {
+    val code =
+      """|object A {
+         |  a
+         |    // c1
+         |    // c2
+         |
+         |  b
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  a
+         |  // c1
+         |  // c2
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("template: ASLC, then a DSLC and a blank line under a statement, before the next") {
+    val code =
+      """|object A {
+         |  a // c1
+         |    // c2
+         |
+         |  b
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  a // c1
+         |  // c2
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("template: DSLC and blank line under a statement, before the next in Scala 3") {
+    val code =
+      """|object A:
+         |  a
+         |    // c
+         |
+         |  b
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  a
+         |  // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
+  }
+
+  test("if: DSLC and blank line under the then branch, before `else` in Scala 3") {
+    val code =
+      """|object A:
+         |  if a then
+         |    b
+         |    // c
+         |
+         |  else d
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  if (a) {
+         |    b
+         |    // c
+         |
+         |  } else d
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
+  }
+
+  test("try: DSLC and blank line under the body, before `catch`") {
+    val code =
+      """|object A {
+         |  try
+         |    a
+         |      // c
+         |
+         |  catch {
+         |    case e: E => b
+         |  }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  try a
+         |  // c
+         |
+         |  catch {
+         |    case e: E => b
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("try: DSLC and blank line under the cases block, before `finally`") {
+    val code =
+      """|object A {
+         |  try a
+         |  catch {
+         |    case e: E => b
+         |  }
+         |    // c
+         |
+         |  finally d
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  try a catch {
+         |    case e: E => b
+         |  }
+         |  // c
+         |
+         |  finally d
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("match: DSLC and blank line under the selector, before `match`") {
+    val code =
+      """|object A {
+         |  val x =
+         |    a
+         |      // c
+         |
+         |    match {
+         |      case 1 => 2
+         |    }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  val x = a
+         |  // c
+         |
+         |  match {
+         |    case 1 => 2
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("try: DSLC and blank line under the body, before `finally`") {
+    val code =
+      """|object A {
+         |  try
+         |    a
+         |      // c
+         |
+         |  finally b
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  try a
+         |  // c
+         |
+         |  finally b
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("match: empty case body, DSLC and blank line under it, before the next case") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      // c
+         |
+         |    case 2 => b
+         |  }
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |    // c
+         |
+         |    case 2 => b
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("select: DSLC and blank line under the qualifier, before the dot") {
+    val code =
+      """|object A {
+         |  xs
+         |      // c
+         |
+         |    .map(f)
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  xs
+         |  // c
+         |
+         |  .map(f)
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
+  }
+
+  test("template: DSLC and blank line under an init, before `with`") {
+    val code =
+      """|object A {
+         |  class B extends P
+         |      // c
+         |
+         |    with Q
+         |}
+         |""".stripMargin
+    val first =
+      """|object A {
+         |  class B extends P
+         |  // c
+         |
+         |    with Q
+         |}""".stripMargin.lf2nl
+    val second =
+      """|object A {
+         |  class B extends P
+         |    // c
+         |
+         |    with Q
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (first, second))
+  }
+
+  test("template: a statement built with a DSLC and a blank line after it, before the next") {
+    val comment = Tree.Comment.newBuilder(List(Lit.String("// c"))).newlinesAfter(2).result()
+    val comments = Tree.Comments.newBuilder(List(comment)).newlinesBefore(1).result()
+    val stat = tname("a").toBuilder.endComment(Some(comments)).result()
+    val tree = Defn.Object(Nil, tname("A"), tpl(stat, tname("b")))
+    val printed =
+      """|object A {
+         |  a
+         |  // c
+         |
+         |  b
+         |}""".stripMargin.lf2nl
+    assertEquals(TreeSyntax.reprint(tree)(dialects.Scala213).toString, printed)
+  }
+
   test("infix: DSLC under nested operands, before a statement in Scala 3") {
     val code =
       """|object A {
