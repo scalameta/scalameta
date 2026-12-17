@@ -5672,4 +5672,500 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
+  private val newA = Term.New(init("A"))
+
+  private def anonA(stats: Stat*) = Term.NewAnonymous(tpl(List(init("A")), stats.toList))
+
+  test("new statement: new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(newA, blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(blk(anonA(tname("c"))).structure))
+  }
+
+  test("new statement: new with arguments, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val newA1 = Term.New(init(pname("A"), List(int(1))))
+    val tree = blk(newA1, blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A(1)
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(
+      parsed.map(_.structure),
+      Right(
+        blk(Term.NewAnonymous(tpl(List(init(pname("A"), List(int(1)))), List(tname("c")))))
+          .structure,
+      ),
+    )
+  }
+
+  test("new statement: a val with new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    def valX(rhs: Term) = Defn.Val(Nil, List(patvar("x")), None, rhs)
+    val tree = blk(valX(newA), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  val x = new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(blk(valX(anonA(tname("c")))).structure))
+  }
+
+  test("new statement: a val with a line comment before new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val rhs = newA.toBuilder.begComment(Seq("// c")).result()
+    val tree = blk(Defn.Val(Nil, List(patvar("x")), None, rhs), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  val x = // c
+         |    new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: an if with a line comment before new in else, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val elsep = newA.toBuilder.begComment(Seq("// c")).result()
+    val tree = blk(Term.If(tname("x"), tname("y"), elsep), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  if (x) y else // c
+         |    new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: a val with new and a line comment before it, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    def valX(rhs: Term) = Defn.Val(Nil, List(patvar("x")), None, rhs).toBuilder
+      .begComment(Seq("// c")).result()
+    val tree = blk(valX(newA), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  // c
+         |  val x = new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(blk(valX(anonA(tname("c")))).structure))
+  }
+
+  test("new statement: an if without else, a line comment before new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val thenp = newA.toBuilder.begComment(Seq("// c")).result()
+    val tree = blk(Term.If(tname("x"), thenp, Lit.Unit()), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  if (x) // c
+         |    new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: an if with a detached comment before new in else, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    def ifX(elsep: Term) = Term.If(tname("x"), tname("y"), elsep)
+    val comment = detachedComments("// c")
+    val tree = blk(ifX(newA.toBuilder.begComment(comment).result()), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  if (x) y
+         |  // c
+         |  else new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(
+      parsed.map(_.structure),
+      Right(blk(ifX(anonA(tname("c")).toBuilder.begComment(comment).result())).structure),
+    )
+  }
+
+  test("new statement: a for with a block comment before new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val body = newA.toBuilder.begComment(Seq("/* c */")).result()
+    val loop = Term.For(List(Enumerator.Generator(patvar("y"), tname("ys"))), body)
+    val tree = blk(loop, blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  for (y <- ys)
+         |    /* c */ new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: a throw with new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(Term.Throw(newA), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  throw new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(blk(Term.Throw(anonA(tname("c")))).structure))
+  }
+
+  test("new statement: an infix with new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(tinfix(tname("b"), tname("+"), newA), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  b + (new A)
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: new with a line comment, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(newA.toBuilder.endComment(Seq("// foo")).result(), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A // foo
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(
+      parsed.map(_.structure),
+      Right(
+        blk(Term.NewAnonymous(tpl(
+          List(Init(pname("A"), anon, Nil).toBuilder.endComment(Seq("// foo")).result()),
+          List(tname("c")),
+        ))).structure,
+      ),
+    )
+  }
+
+  test("new statement: a template, new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    def classC(stats: Stat*) = Defn.Class(Nil, pname("C"), Nil, EmptyCtor(), tpl(stats*))
+    val tree = classC(newA, blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|class C {
+         |  new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(classC(anonA(tname("c"))).structure))
+  }
+
+  test("new statement: new, then a block with a line comment before it") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(newA, Term.Block.newBuilder(List(tname("c"))).begComment(Seq("// x")).result())
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A
+         |  // x
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(
+      parsed.map(_.structure),
+      Right(
+        blk(Term.NewAnonymous(
+          tpl(List(init("A")), tplBody(tname("c")).toBuilder.begComment(Seq("// x")).result()),
+        )).structure,
+      ),
+    )
+  }
+
+  test("new statement: new, then a block with a block comment holding a blank line") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val comment = Tree.Comment.newBuilder(List(Lit.String("/* x\n\ny */"))).newlinesAfter(1).result()
+    val block = Term.Block.newBuilder(List(tname("c"))).begComment(comment).result()
+    val tree = blk(newA, block)
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A
+         |  /* x
+         |
+         |y */
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: new, then a block with a block comment holding a blank line, scala 2.13") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val comment = Tree.Comment.newBuilder(List(Lit.String("/* x\n\ny */"))).newlinesAfter(1).result()
+    val block = Term.Block.newBuilder(List(tname("c"))).begComment(comment).result()
+    val tree = blk(newA, block)
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A
+         |
+         |  /* x
+         |
+         |y */
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("blank comment: a comment line, a blank line, then a block, scala 2.13") {
+    val code =
+      """|object A {
+         |  foo
+         |  // c
+         |
+         |  { z }
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  foo
+         |  // c
+         |
+         |  {
+         |    z
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (printed, printed))
+  }
+
+  test("blank comment: trailing comments around a blank line, then a block, scala 2.13") {
+    val code =
+      """|object A {
+         |  foo // a
+         |
+         |    // b
+         |  { z }
+         |}
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  foo // a
+         |
+         |    // b
+         |
+         |  {
+         |    z
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (printed, printed))
+  }
+
+  test("new statement: new, then a tuple") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(newA, Term.Tuple(List(tname("c"), tname("d"))))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A
+         |  (c, d)
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: an ascription, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(Term.Ascribe(tname("x"), pname("A")), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  x: A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Left("illegal start of declaration"))
+  }
+
+  test("new statement: new with a template body, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(anonA(tname("d")), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A { d }
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: an infix with a lambda ending in new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val lambda = tfunc(tparam("y", None))(newA)
+    val tree = blk(tinfix(tname("xs"), tname("map"), lambda), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  xs map (y => new A)
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: an infix with an if ending in new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val cond = Term.If(tname("x"), tname("y"), newA)
+    val tree = blk(tinfix(tname("b"), tname("+"), cond), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  b + (if (x) y else new A)
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("new statement: a unary with new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(Term.ApplyUnary(tname("!"), newA), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  !new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(
+      parsed.map(_.structure),
+      Right(blk(Term.ApplyUnary(tname("!"), anonA(tname("c")))).structure),
+    )
+  }
+
+  test("new statement: an infix with a unary with new, then a block") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = blk(tinfix(tname("b"), tname("&&"), Term.ApplyUnary(tname("!"), newA)), blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  b && !new A
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(
+      parsed.map(_.structure),
+      Right(
+        blk(tinfix(tname("b"), tname("&&"), Term.ApplyUnary(tname("!"), anonA(tname("c")))))
+          .structure,
+      ),
+    )
+  }
+
+  test("new statement: new, then a block, scala 2.13") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = blk(newA, blk(tname("c")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|{
+         |  new A
+         |
+         |  {
+         |    c
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
 }
