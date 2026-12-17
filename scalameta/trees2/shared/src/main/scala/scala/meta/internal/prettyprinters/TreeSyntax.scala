@@ -269,11 +269,13 @@ object TreeSyntax {
       !isOnlyChildOfOnlyChild(t)
     }
 
-    def guessNeedsLineSepBeforeLeftDelim(t: Tree): Boolean = t match {
+    def guessNeedsLineSepBeforeLeftDelim(t: Tree, delim: Char): Boolean = t match {
       // a brace after a type, on the next line, refines it even in a dialect with indentation
       case _: Decl.Val | _: Decl.Var | _: Decl.Def | _: Defn.Type => true
-      case _: Term.Ref | _: Member.Apply | _: Term.Ascribe | _: Term.Tuple | _: Term.New |
-          _: Term.Interpolate | _: Term.Xml | _: Lit => !dialect.allowSignificantIndentation
+      // a brace after `new`, on the next line, opens its template body in every dialect
+      case _: Term.New => !dialect.allowSignificantIndentation || delim == '{'
+      case _: Term.Ref | _: Member.Apply | _: Term.Ascribe | _: Term.Tuple | _: Term.Interpolate |
+          _: Term.Xml | _: Lit => !dialect.allowSignificantIndentation
       // if lambda prints in parentheses, without a blank a next `{` would read as an argument
       case _: Term.FunctionLike => !dialect.allowSignificantIndentation
       case t: Stat.WithTemplate => t.templ.self.isEmpty && t.templ.stats.isEmpty
@@ -1206,7 +1208,8 @@ object TreeSyntax {
         val elem = Show.firstSyntaxElem(code)
         if (null eq elem) return false
         val firstch = elem.charAt(0)
-        if (firstch == '{' || firstch == '(') return guessNeedsLineSepBeforeLeftDelim(lastPrevExpr)
+        if (firstch == '{' || firstch == '(')
+          return guessNeedsLineSepBeforeLeftDelim(lastPrevExpr, firstch)
         if (!dialect.allowInfixOperatorAfterNL) return false
         elem == "$" || // quasi
         elem.startsWith("..") || // ellipsis
@@ -1233,7 +1236,7 @@ object TreeSyntax {
           else if (null eq prevStat) iter(rest, stat, code)
           else {
             // the parser would read the statement as part of the one before it
-            val needNL = {
+            val needNL = !hasBlankAroundBegComment(stat) && !hasBlankAroundEndComment(prevStat) && {
               val lastPrevExpr = // a lambda in parentheses ends its statement's text
                 if (needsParens(prevStat, isLast = false)) prevStat else lastExpr(prevStat)
               continuesPrevStat(lastPrevExpr, stat, code)

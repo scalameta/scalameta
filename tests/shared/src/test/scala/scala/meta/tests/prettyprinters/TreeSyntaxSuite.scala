@@ -611,7 +611,6 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  xs toList
          |
          |    // c
-         |
          |  b
          |}""".stripMargin.lf2nl
     val reprinted =
@@ -619,7 +618,6 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  xs toList
          |
          |    // c
-         |
          |  b
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code), (printed, reprinted))
@@ -5684,12 +5682,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  new A
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Right(blk(anonA(tname("c"))).structure))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: new with arguments, then a block") {
@@ -5701,18 +5700,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  new A(1)
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        blk(Term.NewAnonymous(tpl(List(init(pname("A"), List(int(1)))), List(tname("c")))))
-          .structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: a val with new, then a block") {
@@ -5724,12 +5718,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  val x = new A
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Right(blk(valX(anonA(tname("c")))).structure))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: a val with a line comment before new, then a block") {
@@ -5742,6 +5737,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|{
          |  val x = // c
          |    new A
+         |
          |  {
          |    c
          |  }
@@ -5760,6 +5756,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|{
          |  if (x) y else // c
          |    new A
+         |
          |  {
          |    c
          |  }
@@ -5779,12 +5776,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|{
          |  // c
          |  val x = new A
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Right(blk(valX(anonA(tname("c")))).structure))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: an if without else, a line comment before new, then a block") {
@@ -5797,6 +5795,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|{
          |  if (x) // c
          |    new A
+         |
          |  {
          |    c
          |  }
@@ -5817,15 +5816,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  if (x) y
          |  // c
          |  else new A
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(blk(ifX(anonA(tname("c")).toBuilder.begComment(comment).result())).structure),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: a for with a block comment before new, then a block") {
@@ -5839,6 +5836,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|{
          |  for (y <- ys)
          |    /* c */ new A
+         |
          |  {
          |    c
          |  }
@@ -5855,12 +5853,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  throw new A
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Right(blk(Term.Throw(anonA(tname("c")))).structure))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: an infix with new, then a block") {
@@ -5871,6 +5870,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  b + (new A)
+         |
          |  {
          |    c
          |  }
@@ -5887,20 +5887,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  new A // foo
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        blk(Term.NewAnonymous(tpl(
-          List(Init(pname("A"), anon, Nil).toBuilder.endComment(Seq("// foo")).result()),
-          List(tname("c")),
-        ))).structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: a template, new, then a block") {
@@ -5912,12 +5905,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|class C {
          |  new A
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(parsed.map(_.structure), Right(classC(anonA(tname("c"))).structure))
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: new, then a block with a line comment before it") {
@@ -5928,20 +5922,14 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  new A
+         |
          |  // x
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        blk(Term.NewAnonymous(
-          tpl(List(init("A")), tplBody(tname("c")).toBuilder.begComment(Seq("// x")).result()),
-        )).structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: new, then a block with a block comment holding a blank line") {
@@ -5975,7 +5963,6 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  new A
-         |
          |  /* x
          |
          |y */
@@ -6022,7 +6009,6 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  foo // a
          |
          |    // b
-         |
          |  {
          |    z
          |  }
@@ -6085,6 +6071,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  xs map (y => new A)
+         |
          |  {
          |    c
          |  }
@@ -6102,6 +6089,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  b + (if (x) y else new A)
+         |
          |  {
          |    c
          |  }
@@ -6118,15 +6106,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  !new A
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(blk(Term.ApplyUnary(tname("!"), anonA(tname("c")))).structure),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: an infix with a unary with new, then a block") {
@@ -6137,18 +6123,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       printed,
       """|{
          |  b && !new A
+         |
          |  {
          |    c
          |  }
          |}""".stripMargin,
     )
-    assertEquals(
-      parsed.map(_.structure),
-      Right(
-        blk(tinfix(tname("b"), tname("&&"), Term.ApplyUnary(tname("!"), anonA(tname("c")))))
-          .structure,
-      ),
-    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
 
   test("new statement: new, then a block, scala 2.13") {
