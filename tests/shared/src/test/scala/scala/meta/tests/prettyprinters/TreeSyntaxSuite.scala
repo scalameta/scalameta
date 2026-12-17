@@ -5342,6 +5342,20 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   private val lambdaStat = tfunc(tparam("x", pname("Int")))(tname("a"))
 
+  private def ctorClass(stats: Stat*) = Defn.Class(
+    Nil,
+    pname("F"),
+    Nil,
+    ctorp(tparam("i", pname("Int"))),
+    tpl(Ctor.Secondary(
+      Nil,
+      Name.This(),
+      List(Nil),
+      init(Type.Singleton(Term.This(anon)), List(int(1))),
+      stats.toList,
+    )),
+  )
+
   test("lambda statement: a block, a lambda then a statement") {
     implicit val dialect: Dialect = dialects.Scala3
     val tree = blk(lambdaStat, tname("b"))
@@ -5458,19 +5472,6 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   test("lambda statement: a constructor body, a lambda then a statement") {
     implicit val dialect: Dialect = dialects.Scala3
-    def ctorClass(stats: Stat*) = Defn.Class(
-      Nil,
-      pname("F"),
-      Nil,
-      ctorp(tparam("i", pname("Int"))),
-      tpl(Ctor.Secondary(
-        Nil,
-        Name.This(),
-        List(Nil),
-        init(Type.Singleton(Term.This(anon)), List(int(1))),
-        stats.toList,
-      )),
-    )
     val tree = ctorClass(lambdaStat, tname("b"))
     val (printed, parsed) = printAndParse(tree)
     assertNoDiff(
@@ -5480,6 +5481,23 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |    this(1)
          |    ((x: Int) => a)
          |    b
+         |  }
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("lambda statement: a constructor body, a statement then a lambda") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = ctorClass(tname("b"), lambdaStat)
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|class F(i: Int) {
+         |  def this() = {
+         |    this(1)
+         |    b
+         |    (x: Int) => a
          |  }
          |}""".stripMargin,
     )
@@ -5557,6 +5575,98 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  c
          |  (x: Int) => a
          |  b
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("lambda statement: a template, a lambda then a statement, scala 2.13") {
+    implicit val dialect: Dialect = dialects.Scala213
+    val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(tname("c"), lambdaStat, tname("b")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|class A {
+         |  c
+         |
+         |  (x: Int) => a
+         |  b
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("lambda statement: a template, a context lambda then a statement") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val lambda = tctxfunc(tparam("x", pname("Int")))(tname("a"))
+    val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(tname("c"), lambda, tname("b")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|class A {
+         |  c
+         |  (x: Int) ?=> a
+         |  b
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("lambda statement: a template, a polymorphic lambda then a statement") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val lambda = tpolyfunc(pparam("T"))(tfunc(tparam("x", pname("T")))(tname("x")))
+    val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(tname("c"), lambda, tname("b")))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|class A {
+         |  c
+         |  [T] => (x: T) => x
+         |  b
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("lambda statement: a template, a statement then a lambda") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(tname("c"), lambdaStat))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|class A {
+         |  c
+         |  (x: Int) => a
+         |}""".stripMargin,
+    )
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("lambda statement: a template with a lambda only") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(lambdaStat))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(printed, "class A { (x: Int) => a }")
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("lambda statement: a template with a self type and a lambda only") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(self("s", pname("B")), lambdaStat))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(printed, "class A { s: B => (x: Int) => a }")
+    assertEquals(parsed.map(_.structure), Right(tree.structure))
+  }
+
+  test("lambda statement: a template with a lambda only, with a line comment") {
+    implicit val dialect: Dialect = dialects.Scala3
+    val lambda = lambdaStat.toBuilder.endComment(Seq("// foo")).result()
+    val tree = Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), tpl(lambda))
+    val (printed, parsed) = printAndParse(tree)
+    assertNoDiff(
+      printed,
+      """|class A {
+         |  (x: Int) => a // foo
          |}""".stripMargin,
     )
     assertEquals(parsed.map(_.structure), Right(tree.structure))
