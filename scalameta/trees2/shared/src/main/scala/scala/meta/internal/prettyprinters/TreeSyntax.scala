@@ -269,7 +269,7 @@ object TreeSyntax {
       !isOnlyChildOfOnlyChild(t)
     }
 
-    def guessNeedsLineSep(t: Tree): Boolean = t match {
+    def guessNeedsLineSepBeforeLeftDelim(t: Tree): Boolean = t match {
       // a brace after a type, on the next line, refines it even in a dialect with indentation
       case _: Decl.Val | _: Decl.Var | _: Decl.Def | _: Defn.Type => true
       case _: Term.Ref | _: Member.Apply | _: Term.Ascribe | _: Term.Tuple | _: Term.New |
@@ -1203,7 +1203,8 @@ object TreeSyntax {
             val needNL = lastPrevExpr.is[Term.SelectPostfix] || {
               val elem = Show.firstSyntaxElem(code)
               if (elem eq null) false
-              else if (elem.head == '{' || elem.head == '(') guessNeedsLineSep(lastPrevExpr)
+              else if (elem.head == '{' || elem.head == '(')
+                guessNeedsLineSepBeforeLeftDelim(lastPrevExpr)
               else dialect.allowInfixOperatorAfterNL && {
                 elem == "$" || // quasi
                 elem.startsWith("..") || // ellipsis
