@@ -993,4 +993,98 @@ class ErrorSuite extends TreeSuiteBase {
     assertNoDiff(error, "")
   }
 
+  test("comments: an unquote in a comment of a pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"0" match { case q"0 /* $c */" => c.toString; case _ => "none" }
+    """,
+    )
+    assertNoDiff(
+      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
+      "<macro>:4: exception during macro expansion:",
+    )
+  }
+
+  test("comments: an unquote in a line comment of a pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"0" match { case q"0 // $c" => c.toString; case _ => "none" }
+    """,
+    )
+    assertNoDiff(
+      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
+      "<macro>:4: exception during macro expansion:",
+    )
+  }
+
+  test("comments: an unquote in a comment before a pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"0" match { case q"/* $c */ 0" => c.toString; case _ => "none" }
+    """,
+    )
+    assertNoDiff(
+      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
+      "<macro>:4: exception during macro expansion:",
+    )
+  }
+
+  test("comments: an unquote in code and one in a comment of a pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"0" match { case q"$x /* $c */" => c.toString; case _ => "none" }
+    """,
+    )
+    assertNoDiff(
+      // Scala 2.12 prints the method type without a colon
+      error.replace("(_1: T1, _2: T2)(T1, T2)", "(_1: T1, _2: T2): (T1, T2)"),
+      """|<macro>:4: no type parameters for method apply: (_1: T1, _2: T2): (T1, T2) in object Tuple2 exist so that it can be applied to arguments (Option[scala.meta.Stat], <notype>)
+         | --- because ---
+         |argument expression's type is not compatible with formal parameter type;
+         | found   : <notype>
+         | required: ?T2
+         |Note that <none> extends Any, not AnyRef.
+         |Such types can participate in value classes, but instances
+         |cannot appear in singleton types or in reference comparisons.
+         |      q"0" match { case q"$x /* $c */" => c.toString; case _ => "none" }
+         |                        ^""".stripMargin,
+    )
+  }
+
+  test("comments: an unquote in a comment of a triple-quoted pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"0" match { case qQQQ0 /* $c */QQQ => c.toString; case _ => "none" }
+    """,
+    )
+    assertNoDiff(
+      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
+      "<macro>:4: exception during macro expansion:",
+    )
+  }
+
+  test("comments: an unquote in a comment of an inner tree of a pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"0" match { case q"f(0 /* $c */)" => c.toString; case _ => "none" }
+    """,
+    )
+    assertNoDiff(
+      error.linesIterator.find(_.contains("exception during macro expansion")).getOrElse(""),
+      "<macro>:4: exception during macro expansion:",
+    )
+  }
+
 }

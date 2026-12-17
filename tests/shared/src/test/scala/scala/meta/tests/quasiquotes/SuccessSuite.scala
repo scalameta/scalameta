@@ -3032,6 +3032,30 @@ final def f = 1"""
     )
   }
 
+  test("comments: a pattern with a comment, a tree without one")(assertEquals(
+    q"0" match {
+      case q"0 /* a */" => true
+      case _ => false
+    },
+    true,
+  ))
+
+  test("comments: a pattern without a comment, a tree with one")(assertEquals(
+    q"0 /* a */" match {
+      case q"0" => true
+      case _ => false
+    },
+    true,
+  ))
+
+  test("comments: a pattern with an unquote and a comment")(assertEquals(
+    q"f(0)" match {
+      case q"f($x /* a */)" => x.syntax
+      case _ => "none"
+    },
+    "0",
+  ))
+
   test("#4434 quasiquote in braces") {
     val fooTypes = Seq(q"Foo", q"Bar")
     val quoted: Tree = q"""${fooTypes(0)}; "any message""""
