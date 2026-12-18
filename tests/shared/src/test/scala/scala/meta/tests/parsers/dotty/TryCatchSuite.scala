@@ -1992,11 +1992,19 @@ class TryCatchSuite extends BaseDottySuite {
          |    (x)
          |  catch case _ => 1
          |""".stripMargin
-    val error =
-      """|<input>:4: error: `outdent` expected but `catch` found
-         |  catch case _ => 1
-         |  ^""".stripMargin
-    runTestError[Stat](code, error)
+    val layout =
+      """|def f = try foo(x) catch {
+         |  case _ => 1
+         |}
+         |""".stripMargin
+    val tree = Defn.Def(
+      Nil,
+      "f",
+      Nil,
+      None,
+      Term.Try(tapply(tname("foo"), tname("x")), List(Case(Pat.Wildcard(), None, lit(1))), None),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("inline try body in braces, an argument on a deeper line, finally on the next line") {
@@ -2007,11 +2015,13 @@ class TryCatchSuite extends BaseDottySuite {
          |  finally bar
          |}
          |""".stripMargin
-    val error =
-      """|<input>:4: error: `}` expected but `finally` found
-         |  finally bar
-         |  ^""".stripMargin
-    runTestError[Stat](code, error)
+    val layout =
+      """|{
+         |  try foo(x) finally bar
+         |}
+         |""".stripMargin
+    val tree = blk(Term.Try(tapply(tname("foo"), tname("x")), Nil, Some(tname("bar"))))
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("inline try body in braces, an argument on a deeper line, the closing brace on the next line") {
@@ -2023,11 +2033,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|{
-         |  try foo
-         |  x
+         |  try foo(x)
          |}
          |""".stripMargin
-    val tree = blk(Term.Try(tname("foo"), Nil, None), tname("x"))
+    val tree = blk(Term.Try(tapply(tname("foo"), tname("x")), Nil, None))
     runTestAssert[Stat](code, layout)(tree)
   }
 

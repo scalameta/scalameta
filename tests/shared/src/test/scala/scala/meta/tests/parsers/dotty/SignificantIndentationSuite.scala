@@ -16991,15 +16991,14 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|x match {
          |  case 1 =>
-         |    foo
-         |    z
+         |    foo(z)
          |  case 2 =>
          |    bar
          |}
          |""".stripMargin
     val tree = tmatch(
       tname("x"),
-      Case(int(1), None, blk(tname("foo"), tname("z"))),
+      Case(int(1), None, tapply(tname("foo"), tname("z"))),
       Case(int(2), None, tname("bar")),
     )
     runTestAssert[Stat](code, layout)(tree)
@@ -17015,12 +17014,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|try a catch {
          |  case e =>
-         |    foo
-         |    z
+         |    foo(z)
          |}
          |""".stripMargin
     val tree = Term
-      .Try(tname("a"), List(Case(patvar("e"), None, blk(tname("foo"), tname("z")))), None)
+      .Try(tname("a"), List(Case(patvar("e"), None, tapply(tname("foo"), tname("z")))), None)
     runTestAssert[Stat](code, layout)(tree)
   }
 
@@ -17034,13 +17032,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|xs.map {
          |  case 1 =>
-         |    foo
-         |    z
+         |    foo(z)
          |}
          |""".stripMargin
     val tree = tapply(
       tselect(tname("xs"), tname("map")),
-      Term.PartialFunction(List(Case(int(1), None, blk(tname("foo"), tname("z"))))),
+      Term.PartialFunction(List(Case(int(1), None, tapply(tname("foo"), tname("z"))))),
     )
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -17058,12 +17055,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|x match {
          |  case 1 =>
-         |    foo
-         |    z
-         |    w
+         |    foo(z)(w)
          |}
          |""".stripMargin
-    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("z"), tname("w"))))
+    val tree =
+      tmatch(tname("x"), Case(int(1), None, tapply(tapply(tname("foo"), tname("z")), tname("w"))))
     runTestAssert[Stat](code, layout)(tree)
   }
 
@@ -17077,13 +17073,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|x match {
          |  case 1 =>
-         |    foo
-         |    {
+         |    foo {
          |      z
          |    }
          |}
          |""".stripMargin
-    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), blk(tname("z")))))
+    val tree = tmatch(tname("x"), Case(int(1), None, tapply(tname("foo"), blk(tname("z")))))
     runTestAssert[Stat](code, layout)(tree)
   }
 
@@ -17097,11 +17092,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|x match {
          |  case 1 =>
-         |    if (p) foo
-         |    z
+         |    if (p) foo(z)
          |}
          |""".stripMargin
-    val tree = tmatch(tname("x"), Case(int(1), None, blk(tif(tname("p"), tname("foo")), tname("z"))))
+    val tree = tmatch(tname("x"), Case(int(1), None, tif(tname("p"), tapply(tname("foo"), tname("z")))))
     runTestAssert[Stat](code, layout)(tree)
   }
 
@@ -17142,11 +17136,17 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  finally bar
          |}
          |""".stripMargin
-    val error =
-      """|<input>:4: error: `}` expected but `finally` found
-         |  finally bar
-         |  ^""".stripMargin
-    runTestError[Stat](code, error)
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    try foo(z) finally bar
+         |}
+         |""".stripMargin
+    val tree = tmatch(
+      tname("x"),
+      Case(int(1), None, Term.Try(tapply(tname("foo"), tname("z")), Nil, Some(tname("bar")))),
+    )
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("a case in braces with its body on the line of `=>`, `(` on the next line at the column of `case`") {
@@ -17214,11 +17214,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
       """|x match {
          |  case 1 =>
          |    foo
-         |    bar
-         |    z
+         |    bar(z)
          |}
          |""".stripMargin
-    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("bar"), tname("z"))))
+    val tree =
+      tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tapply(tname("bar"), tname("z")))))
     runTestAssert[Stat](code, layout)(tree)
   }
 
@@ -17233,13 +17233,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|x match {
          |  case 1 =>
-         |    foo + bar
-         |    z
+         |    foo + bar(z)
          |}
          |""".stripMargin
     val tree = tmatch(
       tname("x"),
-      Case(int(1), None, blk(tinfix(tname("foo"), tname("+"), tname("bar")), tname("z"))),
+      Case(int(1), None, tinfix(tname("foo"), tname("+"), tapply(tname("bar"), tname("z")))),
     )
     runTestAssert[Stat](code, layout)(tree)
   }
