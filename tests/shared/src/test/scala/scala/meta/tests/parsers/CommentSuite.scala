@@ -11591,6 +11591,11 @@ class CommentSuite extends ParseSuite {
     )
   }
 
+  test("a line comment with two dollars") {
+    val tree = Lit.Int.newBuilder(0).endComment(Seq("// a $$ b")).result()
+    runTestAssert[Stat]("0 // a $$ b")(tree)
+  }
+
   test("checkComments: reprint error, layout equal to the code") {
     def check() = checkComments("object A", reprintError = "an error")()
     intercept[munit.ComparisonFailException](check())

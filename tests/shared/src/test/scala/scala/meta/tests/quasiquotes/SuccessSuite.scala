@@ -2495,6 +2495,45 @@ class SuccessSuite extends TreeSuiteBase {
     assertNoDiff(tree.reprint, "0 /* morereal content */")
   }
 
+  test("an escaped dollar before an unquote") {
+    val x = q"x"
+    val tree = q"f(a$$b, $x)"
+    assertNoDiff(tree.reprint, "f(a$b, x)")
+    assertNoDiff(
+      positionsOrErrors(tree),
+      """|0 Term.Apply [f(a$$b, `{$}x`)]
+         |1 Term.Name [f]
+         |2 Term.ArgClause [(a$$b, `{$}x`)]
+         |3 Term.Name [a$$b]
+         |4 Term.Name [x]
+         |""".stripMargin,
+    )
+  }
+
+  test("comments: an escaped dollar before an unquote in a block comment") {
+    val content = q""""real content""""
+    val tree = q"0 /* a $$ $content */"
+    assertNoDiff(tree.reprint, "0 /* a $$ real content */")
+  }
+
+  test("comments: positions after a line comment with an escaped dollar before an unquote") {
+    val x = q"x"
+    val tree =
+      q"""{
+  a // b $$ c
+  d
+  $x
+}"""
+    assertNoDiff(
+      positionsOrErrors(tree),
+      """|0 Term.Block [{\n  a // b $$ c\n  d\n  `{$}x`\n}]
+         |1 Term.Name [a]
+         |2 Term.Name [d]
+         |3 Term.Name [x]
+         |""".stripMargin,
+    )
+  }
+
   test("comments: multi-line: with comma and eol") {
     val content = q""""real content""""
     val tree =
