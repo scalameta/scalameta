@@ -1865,8 +1865,9 @@ private[meta] object ScannerTokens {
   @tailrec
   private[parsers] def isDeeperLine(regions: List[SepRegion], indent: Int): Boolean =
     regions match {
-      case RegionThen :: rs => isDeeperLine(rs, indent)
-      case r :: _ => r.width >= 0 && r.width < indent
+      case r :: rs =>
+        if (r.width >= 0) r.width < indent
+        else r.isInstanceOf[RegionDeferring] && isDeeperLine(rs, indent)
       case Nil => true // at the top level
     }
 
