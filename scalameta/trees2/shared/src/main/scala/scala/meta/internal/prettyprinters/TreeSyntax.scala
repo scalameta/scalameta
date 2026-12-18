@@ -1201,6 +1201,30 @@ object TreeSyntax {
         lines += (if (indent) i(res) else n(res))
         if (blankAfter) lines += blank()
       }
+      def continuesPrevStat(lastPrevExpr: Tree, next: Tree, code: Show.Result): Boolean = {
+        if (lastPrevExpr.is[Term.SelectPostfix]) return true
+        val elem = Show.firstSyntaxElem(code)
+        if (null eq elem) return false
+        val firstch = elem.charAt(0)
+        if (firstch == '{' || firstch == '(') return guessNeedsLineSepBeforeLeftDelim(lastPrevExpr)
+        if (!dialect.allowInfixOperatorAfterNL) return false
+        elem == "$" || // quasi
+        elem.startsWith("..") || // ellipsis
+        // the parser would read the name as an operator that continues the line before
+        elem.isIdentSymbolicInfixOperator && {
+          val n = leftmost(next)
+          n.isInstanceOf[Term.Name] &&
+          (n.parent match {
+            case Some(p: Term.ApplyInfix) if p.lhs eq n =>
+              val opn = p.op
+              opn.isInstanceOf[Quasi] || {
+                val op = opn.value
+                op.isUnaryOp || !op.isIdentSymbolicInfixOperator
+              }
+            case _ => false
+          })
+        }
+      }
       @tailrec
       def iter(stats: List[Stat], prevStat: Stat, prevCode: Show.Result): Unit = stats match {
         case stat :: rest =>
@@ -1208,33 +1232,11 @@ object TreeSyntax {
           if (code.isEmpty && !hasComments(stat)) iter(rest, prevStat, prevCode)
           else if (null eq prevStat) iter(rest, stat, code)
           else {
-            val lastPrevExpr = // a lambda in parentheses ends its statement's text
-              if (needsParens(prevStat, isLast = false)) prevStat else lastExpr(prevStat)
             // the parser would read the statement as part of the one before it
-            val needNL = lastPrevExpr.is[Term.SelectPostfix] || {
-              val elem = Show.firstSyntaxElem(code)
-              if (elem eq null) false
-              else if (elem.head == '{' || elem.head == '(')
-                guessNeedsLineSepBeforeLeftDelim(lastPrevExpr)
-              else dialect.allowInfixOperatorAfterNL && {
-                elem == "$" || // quasi
-                elem.startsWith("..") || // ellipsis
-                // the parser would read the name as an operator that continues the line before
-                elem.isIdentSymbolicInfixOperator &&
-                (leftmost(stat) match {
-                  case n: Term.Name => n.parent.exists {
-                      case p: Term.ApplyInfix if p.lhs eq n =>
-                        p.op match {
-                          case _: Quasi => true
-                          case opn =>
-                            val op = opn.value
-                            op.isUnaryOp || !op.isIdentSymbolicInfixOperator
-                        }
-                      case _ => false
-                    }
-                  case _ => false
-                })
-              }
+            val needNL = {
+              val lastPrevExpr = // a lambda in parentheses ends its statement's text
+                if (needsParens(prevStat, isLast = false)) prevStat else lastExpr(prevStat)
+              continuesPrevStat(lastPrevExpr, stat, code)
             }
             printStat(prevStat, prevCode, needNL)
             iter(rest, stat, code)
