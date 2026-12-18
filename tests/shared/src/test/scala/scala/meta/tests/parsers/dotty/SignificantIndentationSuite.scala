@@ -16980,4 +16980,364 @@ class SignificantIndentationSuite extends BaseDottySuite {
     assertTree(source(code))(Source(List(Defn.Object(Nil, tname("O"), tpl(f, end, g)))))
   }
 
+  test("a case in braces with its body on the line of `=>`, `(` on a deeper next line") {
+    val code =
+      """|x match {
+         |  case 1 => foo
+         |    (z)
+         |  case 2 => bar
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    z
+         |  case 2 =>
+         |    bar
+         |}
+         |""".stripMargin
+    val tree = tmatch(
+      tname("x"),
+      Case(int(1), None, blk(tname("foo"), tname("z"))),
+      Case(int(2), None, tname("bar")),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line of `=>`, `(` on a deeper next line, a `catch`") {
+    val code =
+      """|try a catch {
+         |  case e => foo
+         |    (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|try a catch {
+         |  case e =>
+         |    foo
+         |    z
+         |}
+         |""".stripMargin
+    val tree = Term
+      .Try(tname("a"), List(Case(patvar("e"), None, blk(tname("foo"), tname("z")))), None)
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line of `=>`, `(` on a deeper next line, a partial function") {
+    val code =
+      """|xs.map {
+         |  case 1 => foo
+         |    (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|xs.map {
+         |  case 1 =>
+         |    foo
+         |    z
+         |}
+         |""".stripMargin
+    val tree = tapply(
+      tselect(tname("xs"), tname("map")),
+      Term.PartialFunction(List(Case(int(1), None, blk(tname("foo"), tname("z"))))),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test(
+    "a case in braces with its body on the line of `=>`, `(` on each of the two deeper next lines",
+  ) {
+    val code =
+      """|x match {
+         |  case 1 => foo
+         |    (z)
+         |    (w)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    z
+         |    w
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("z"), tname("w"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line of `=>`, `{` on a deeper next line") {
+    val code =
+      """|x match {
+         |  case 1 => foo
+         |    { z }
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    {
+         |      z
+         |    }
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), blk(tname("z")))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with an `if` body on the line of `=>`, `(` on a deeper next line") {
+    val code =
+      """|x match {
+         |  case 1 => if (p) foo
+         |    (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    if (p) foo
+         |    z
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, blk(tif(tname("p"), tname("foo")), tname("z"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with an `if` body on the line of `=>`, `(` on a deeper next line, `else` at its column") {
+    val code =
+      """|x match {
+         |  case 1 => if (p)
+         |    (a, b)
+         |    else (c, d)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    if (p) (a, b) else (c, d)
+         |}
+         |""".stripMargin
+    val tree = tmatch(
+      tname("x"),
+      Case(
+        int(1),
+        None,
+        tif(
+          tname("p"),
+          Term.Tuple(List(tname("a"), tname("b"))),
+          Term.Tuple(List(tname("c"), tname("d"))),
+        ),
+      ),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with a `try` body on the line of `=>`, `(` on a deeper next line") {
+    val code =
+      """|x match {
+         |  case 1 => try foo
+         |    (z)
+         |  finally bar
+         |}
+         |""".stripMargin
+    val error =
+      """|<input>:4: error: `}` expected but `finally` found
+         |  finally bar
+         |  ^""".stripMargin
+    runTestError[Stat](code, error)
+  }
+
+  test("a case in braces with its body on the line of `=>`, `(` on the next line at the column of `case`") {
+    val code =
+      """|x match {
+         |  case 1 => foo
+         |  (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    z
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("z"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line of `=>`, the case on the line of `{`, `(` on a deeper next line") {
+    val code =
+      """|x match { case 1 => foo
+         |    (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    z
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("z"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line of `=>`, a name on a deeper next line") {
+    val code =
+      """|x match {
+         |  case 1 => foo
+         |    bar
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    bar
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("bar"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line of `=>`, a name, then `(` at its column") {
+    val code =
+      """|x match {
+         |  case 1 => foo
+         |    bar
+         |    (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    bar
+         |    z
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("bar"), tname("z"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line of `=>`, a leading infix line, then `(` at its column") {
+    val code =
+      """|x match {
+         |  case 1 => foo
+         |    + bar
+         |    (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo + bar
+         |    z
+         |}
+         |""".stripMargin
+    val tree = tmatch(
+      tname("x"),
+      Case(int(1), None, blk(tinfix(tname("foo"), tname("+"), tname("bar")), tname("z"))),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with a `new` body on the line of `=>`, `(` on a deeper next line") {
+    val code =
+      """|x match {
+         |  case 1 => new Foo
+         |    (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    new Foo(z)
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, Term.New(init(pname("Foo"), List(tname("z"))))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line of `=>`, `.` on a deeper next line") {
+    val code =
+      """|x match {
+         |  case 1 => foo
+         |    .bar
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo.bar
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, tselect(tname("foo"), tname("bar"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case in braces with its body on the line after `=>`, `(` on a deeper next line") {
+    val code =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |      (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo(z)
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, tapply(tname("foo"), tname("z"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test(
+    "a case in braces with its body on the line after `=>`, `(` on the next line at its column",
+  ) {
+    val code =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    (z)
+         |}
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo
+         |    z
+         |}
+         |""".stripMargin
+    val tree = tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("z"))))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("a case without braces with its body on the line of `=>`, `(` on a deeper next line") {
+    val code =
+      """|x match
+         |  case 1 => foo
+         |    (z)
+         |  case 2 => bar
+         |""".stripMargin
+    val layout =
+      """|x match {
+         |  case 1 =>
+         |    foo(z)
+         |  case 2 =>
+         |    bar
+         |}
+         |""".stripMargin
+    val tree = tmatch(
+      tname("x"),
+      Case(int(1), None, tapply(tname("foo"), tname("z"))),
+      Case(int(2), None, tname("bar")),
+    )
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
 }
