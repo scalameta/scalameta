@@ -1999,6 +1999,38 @@ class TryCatchSuite extends BaseDottySuite {
     runTestError[Stat](code, error)
   }
 
+  test("inline try body in braces, an argument on a deeper line, finally on the next line") {
+    val code =
+      """|{
+         |  try foo
+         |    (x)
+         |  finally bar
+         |}
+         |""".stripMargin
+    val error =
+      """|<input>:4: error: `}` expected but `finally` found
+         |  finally bar
+         |  ^""".stripMargin
+    runTestError[Stat](code, error)
+  }
+
+  test("inline try body in braces, an argument on a deeper line, the closing brace on the next line") {
+    val code =
+      """|{
+         |  try foo
+         |    (x)
+         |}
+         |""".stripMargin
+    val layout =
+      """|{
+         |  try foo
+         |  x
+         |}
+         |""".stripMargin
+    val tree = blk(Term.Try(tname("foo"), Nil, None), tname("x"))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
   test("indented try body, an if without else and catch on the body line") {
     val code =
       """|def f =

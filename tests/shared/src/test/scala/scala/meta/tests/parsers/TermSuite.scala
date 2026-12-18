@@ -693,6 +693,33 @@ class TermSuite extends ParseSuite {
     )(tmatch(tname("x"), Case(int(1), None, tnameComments("foo")("// c")()))),
   )
 
+  test("a case in braces with its body on the line of `=>`, `(` on a deeper next line")(
+    assertTerm(
+      """|x match {
+         |  case 1 => foo
+         |    (z)
+         |}""".stripMargin,
+    )(tmatch(tname("x"), Case(int(1), None, blk(tname("foo"), tname("z"))))),
+  )
+
+  test("a case in braces with an `if` body on the line of `=>`, `(` on a deeper next line")(
+    assertTerm(
+      """|x match {
+         |  case 1 => if (p) foo
+         |    (z)
+         |}""".stripMargin,
+    )(tmatch(tname("x"), Case(int(1), None, blk(tif(tname("p"), tname("foo")), tname("z"))))),
+  )
+
+  test("a case in braces with a `try` body on the line of `=>`, `(` on a deeper next line")(
+    assertTerm(
+      """|x match {
+         |  case 1 => try foo
+         |    (z)
+         |}""".stripMargin,
+    )(tmatch(tname("x"), Case(int(1), None, blk(Term.Try(tname("foo"), Nil, None), tname("z"))))),
+  )
+
   test("a + (bs: _*) * c")(
     assertTerm("a + (bs: _*) * c")(tinfix("a", "+", tinfix(Term.Repeated("bs"), "*", "c"))),
   )
