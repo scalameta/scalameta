@@ -79,6 +79,35 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
     assertNoDiff(tree.reprint, "0 // one$$")
   }
 
+  test("comments: an escaped dollar in a line comment") {
+    val tree = q"0 // a $$ b"
+    assertNoDiff(tree.reprint, "0 // a $$")
+  }
+
+  test("comments: two escaped dollars in a line comment") {
+    val tree = q"0 // a $$$$ b"
+    assertNoDiff(tree.reprint, "0 // a $$$$")
+  }
+
+  test("a macro splice of an unquote with an escaped dollar in a quote") {
+    val x = q"x"
+    val tree = q"'{ $${ $x } }"
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.Apply(
+         |    Term.SplicedMacroExpr(Term.Name("$")),
+         |    Term.ArgClause(List(
+         |      Term.Block(List(
+         |        Term.Name("x")
+         |      ))
+         |    ))
+         |  )
+         |)))
+         |""".stripMargin,
+    )
+  }
+
   test("#4434 quasiquote in braces") {
     val fooTypes = Seq(q"Foo", q"Bar")
     val quoted: Tree = q"""${fooTypes(0)}; "any message""""
