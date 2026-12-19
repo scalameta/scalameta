@@ -2495,6 +2495,104 @@ class SuccessSuite extends TreeSuiteBase {
     assertNoDiff(tree.reprint, "0 /* morereal content */")
   }
 
+  test("an escaped dollar in an identifier") {
+    val tree = q"f(a$$b, c)"
+    assertNoDiff(tree.reprint, "f(a$b, c)")
+    assertNoDiff(tree.syntax, "f(a$b, c)")
+    assertNoDiff(
+      tree.structure,
+      """|Term.Apply(
+         |  Term.Name("f"),
+         |  Term.ArgClause(List(
+         |    Term.Name("a$b"),
+         |    Term.Name("c")
+         |  ))
+         |)
+         |""".stripMargin,
+    )
+    assertNoDiff(
+      positionsOrErrors(tree),
+      """|0 Term.Apply [f(a$b, c)]
+         |1 Term.Name [f]
+         |2 Term.ArgClause [(a$b, c)]
+         |3 Term.Name [a$b]
+         |4 Term.Name [c]
+         |""".stripMargin,
+    )
+  }
+
+  test("an escaped dollar as an identifier") {
+    val tree = q"f($$, c)"
+    assertNoDiff(tree.reprint, "f($, c)")
+    assertNoDiff(
+      tree.structure,
+      """|Term.Apply(
+         |  Term.Name("f"),
+         |  Term.ArgClause(List(
+         |    Term.Name("$"),
+         |    Term.Name("c")
+         |  ))
+         |)
+         |""".stripMargin,
+    )
+    assertNoDiff(
+      positionsOrErrors(tree),
+      """|0 Term.Apply [f($, c)]
+         |1 Term.Name [f]
+         |2 Term.ArgClause [($, c)]
+         |3 Term.Name [$]
+         |4 Term.Name [c]
+         |""".stripMargin,
+    )
+  }
+
+  test("an escaped dollar before an unquote in a pattern") {
+    val res = q"f(a$$b, c)" match {
+      case q"f(a$$b, $x)" => x.structure
+      case _ => "no match"
+    }
+    assertNoDiff(res, """Term.Name("c")""")
+  }
+
+  test("an escaped dollar in a string literal") {
+    val tree = q"""f("a$$b")"""
+    assertNoDiff(tree.reprint, """f("a$b")""")
+    assertNoDiff(tree.syntax, """f("a$b")""")
+    assertNoDiff(
+      tree.structure,
+      """|Term.Apply(
+         |  Term.Name("f"),
+         |  Term.ArgClause(List(
+         |    Lit.String("a$b")
+         |  ))
+         |)
+         |""".stripMargin,
+    )
+  }
+
+  test("an escaped dollar in a type") {
+    val tree = t"F[a$$b]"
+    assertNoDiff(tree.reprint, "F[a$b]")
+    assertNoDiff(
+      tree.structure,
+      """|Type.Apply(
+         |  Type.Name("F"),
+         |  Type.ArgClause(List(
+         |    Type.Name("a$b")
+         |  ))
+         |)
+         |""".stripMargin,
+    )
+  }
+
+  test("an escaped dollar after an unquote in a pattern") {
+    val res = q"f(c, a$$b)" match {
+      case q"f($x, a$$b)" => x.structure
+      case _ => "no match"
+    }
+    assertNoDiff(res, """Term.Name("c")""")
+  }
+
   test("an escaped dollar before an unquote") {
     val x = q"x"
     val tree = q"f(a$$b, $x)"
@@ -2508,6 +2606,45 @@ class SuccessSuite extends TreeSuiteBase {
          |4 Term.Name [x]
          |""".stripMargin,
     )
+  }
+
+  test("comments: an escaped dollar in a line comment") {
+    val tree = q"0 // a $$ b"
+    assertNoDiff(tree.reprint, "0 // a $ b")
+  }
+
+  test("comments: an escaped dollar in a block comment") {
+    val tree = q"0 /* a $$ b */"
+    assertNoDiff(tree.reprint, "0 /* a $ b */")
+  }
+
+  test("comments: an unquote and an escaped dollar in a block comment") {
+    val content = q""""real content""""
+    val tree = q"0 /* $content $$ b */"
+    assertNoDiff(tree.reprint, "0 /* real content $ b */")
+  }
+
+  test("comments: positions after a line comment with an escaped dollar after an unquote") {
+    val x = q"x"
+    val tree =
+      q"""{
+  $x
+  a // b $$ c
+  d
+}"""
+    assertNoDiff(
+      positionsOrErrors(tree),
+      """|0 Term.Block [{\n  `{$}x`\n  a // b $ c\n  d\n}]
+         |1 Term.Name [x]
+         |2 Term.Name [a]
+         |3 Term.Name [d]
+         |""".stripMargin,
+    )
+  }
+
+  test("comments: two escaped dollars in a line comment") {
+    val tree = q"0 // a $$$$ b"
+    assertNoDiff(tree.reprint, "0 // a $$ b")
   }
 
   test("comments: an escaped dollar before an unquote in a block comment") {
