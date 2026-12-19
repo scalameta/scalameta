@@ -170,7 +170,9 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       qType: QuasiquoteType,
   ): Expr[Any] = {
     given strCtxExpr: Expr[StringContext] = strCtx
-    expand(qType, extractModePattern(unapplySelector))
+    val file = sourceFile()
+    val parts = stringParts()
+    expand(qType, extractModePattern(file, parts, unapplySelector), metaInput(file, parts.last))
   }
 
   def expandApply(
@@ -179,34 +181,43 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       qType: QuasiquoteType,
   ): Expr[Any] = {
     given strCtxExpr: Expr[StringContext] = strCtx
-    expand(qType, extractModeTerm(args))
+    val file = sourceFile()
+    expand(qType, extractModeTerm(file, args), metaInput(file, stringParts().last))
   }
 
-  private def expand(qType: QuasiquoteType, mode: Mode)(using strCtxExpr: Expr[StringContext]) = {
-    val input = metaInput()
+  private def expand(qType: QuasiquoteType, mode: Mode, input: Input)(using
+      strCtxExpr: Expr[StringContext],
+  ) = {
     val (dialect, dialectExpr) = instantiateDialect(mode)
     val parser = instantiateParser(qType)
     val skeleton = parseSkeleton(parser, input, dialect)
     reifySkeleton(skeleton, mode, qType, dialectExpr, input)
   }
 
-  private def metaInput()(using strCtxExpr: Expr[StringContext]) = {
-    val pos = strCtxExpr.asTerm.pos
-    val reflectInput = pos.sourceFile
+  private def sourceFile()(using strCtxExpr: Expr[StringContext]): Input = {
+    val reflectInput = strCtxExpr.asTerm.pos.sourceFile
     val content = reflectInput.content.getOrElse(throwSourceFileError())
-    val metaInput = Input.VirtualFile(reflectInput.path, content)
-    Input.Slice(metaInput, pos.start, pos.end)
+    Input.VirtualFile(reflectInput.path, content)
   }
 
-  private def isMultiline()(using strCtxExpr: Expr[StringContext]) = {
+  private def stringParts()(using strCtxExpr: Expr[StringContext]): Seq[Expr[String]] = {
+    val '{ StringContext(${ Varargs(parts) }*) } = strCtxExpr: @unchecked
+    parts
+  }
+
+  private def metaInput(file: Input, lastPart: Expr[String])(using
+      strCtxExpr: Expr[StringContext],
+  ): Input = Input.Slice(file, strCtxExpr.asTerm.pos.start, lastPart.asTerm.pos.end)
+
+  private def isMultiline(file: Input)(using strCtxExpr: Expr[StringContext]) = {
     val pos = strCtxExpr.asTerm.pos
-    val content = pos.sourceFile.content.getOrElse(throwSourceFileError())
+    val content = file.text
     content(pos.start - 1) == '"' && content(pos.start - 2) == '"'
   }
 
-  private def extractModeTerm(
-      argsExpr: Expr[Seq[Any]],
-  )(using strCtxExpr: Expr[StringContext]): Mode = {
+  private def extractModeTerm(file: Input, argsExpr: Expr[Seq[Any]])(using
+      strCtxExpr: Expr[StringContext],
+  ): Mode = {
     val Varargs(args) = argsExpr: @unchecked
     val argsIter = args.iterator
 
@@ -220,14 +231,13 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
     }
     iter(0)
 
-    Mode.Term(isMultiline(), holes.result())
+    Mode.Term(isMultiline(file), holes.result())
   }
 
-  private def extractModePattern(
-      selectorExpr: Expr[Any],
-  )(using strCtxExpr: Expr[StringContext]): Mode = {
-    val '{ StringContext(${ Varargs(parts) }*) } = strCtxExpr: @unchecked
-    val partPosIter = parts.iterator.map(_.asTerm.pos)
+  private def extractModePattern(file: Input, parts: Seq[Expr[String]], selectorExpr: Expr[Any])(
+      using strCtxExpr: Expr[StringContext],
+  ): Mode = {
+    val partIter = parts.iterator
 
     // EXPERIMENT: Workaround mechanism for getting type declarations from unapply pattern.
     // Only works for `val q"${: T}" = (...)`, does nothing for pattern matching cases.
@@ -248,16 +258,16 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
 
     val holes = List.newBuilder[PatternHole]
     @tailrec
-    def iter(i: Int, prevPartPos: Position): Unit = if (partPosIter.hasNext) {
-      val partPos = partPosIter.next()
+    def iter(i: Int, prevPart: Expr[String]): Unit = if (partIter.hasNext) {
+      val part = partIter.next()
       val name = "quasiquote" + "$hole$" + i
       val argType = argTypes.map(_(i))
-      holes += PatternHole(name, prevPartPos.end, partPos.start, argType, None, None)
-      iter(i + 1, partPos)
+      holes += PatternHole(name, prevPart.asTerm.pos.end, part.asTerm.pos.start, argType, None, None)
+      iter(i + 1, part)
     }
-    if (partPosIter.hasNext) iter(0, partPosIter.next())
+    if (partIter.hasNext) iter(0, partIter.next())
 
-    Mode.Pattern(isMultiline(), holes.result(), selectorExpr)
+    Mode.Pattern(isMultiline(file), holes.result(), selectorExpr)
   }
 
   private def instantiateDialect(mode: Mode): (Dialect, Expr[Dialect]) = {
