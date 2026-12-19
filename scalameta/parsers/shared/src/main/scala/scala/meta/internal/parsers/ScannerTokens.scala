@@ -216,7 +216,7 @@ private[meta] final class ScannerTokens(
    */
   def isAlphaId(t: Ident): Boolean = {
     val value = t.value
-    t.len == value.length && !value.isEmpty && value.isAlphanumIdentifierNonEmpty
+    !value.isEmpty && t.input.chars(t.start) != '`' && value.isAlphanumIdentifierNonEmpty
   }
 
   def matchesAfterInlineMatchMod(token: Token): Boolean = token match {

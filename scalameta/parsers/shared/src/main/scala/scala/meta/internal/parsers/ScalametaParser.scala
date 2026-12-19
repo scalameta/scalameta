@@ -3834,7 +3834,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         atCurPosNext(Mod.VarParam())
       case t: Ident =>
         val id = t.text
-        def modUnknown(): Mod.SoftUnknown = atCurPosNext(Mod.SoftUnknown(id))
+        def modUnknown(): Mod.SoftUnknown = atCurPosNext(Mod.SoftUnknown(t.value))
         id match {
           case "+" => atCurPosNext(Mod.Covariant())
           case "-" => atCurPosNext(Mod.Contravariant())
