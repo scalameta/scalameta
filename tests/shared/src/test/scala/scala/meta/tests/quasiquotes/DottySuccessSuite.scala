@@ -753,4 +753,156 @@ $unquoted */ def g = 1""",
     assertTree(t"B^{..$xs}")(pcap(pname("B"), refs*))
   }
 
+  test("a macro splice with an escaped dollar") {
+    import dialects.Scala3
+    val tree = q"def f = $${ impl }"
+    assertNoDiff(tree.syntax, "def f = ${ impl }")
+    assertNoDiff(
+      tree.structure,
+      """|Defn.Def(
+         |  Nil,
+         |  Term.Name("f"),
+         |  Nil,
+         |  None,
+         |  Term.SplicedMacroExpr(Term.Block(List(
+         |    Term.Name("impl")
+         |  )))
+         |)
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an identifier with an escaped dollar in a quote") {
+    import dialects.Scala3
+    val tree = q"'{ $$x }"
+    assertNoDiff(tree.syntax, "'{ $x }")
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.SplicedMacroExpr(Term.Name("x"))
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of this with an escaped dollar in a quote") {
+    import dialects.Scala3
+    val tree = q"'{ $$this }"
+    assertNoDiff(tree.syntax, "'{ $this }")
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.SplicedMacroExpr(Term.This(Name.Anonymous()))
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of a block with an escaped dollar in a quote") {
+    import dialects.Scala3
+    val tree = q"'{ $${ x } }"
+    assertNoDiff(tree.syntax, "'{ ${ x } }")
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.SplicedMacroExpr(Term.Block(List(
+         |    Term.Name("x")
+         |  )))
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquote with an escaped dollar in a quote") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = q"'{ $${ $x } }"
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.SplicedMacroExpr(Term.Block(List(
+         |    Term.Name("x")
+         |  )))
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice with an escaped dollar in a quoted pattern") {
+    import dialects.Scala3
+    val tree = p"'{ $${ x } }"
+    assertNoDiff(tree.syntax, "'{ ${ x } }")
+    assertNoDiff(
+      tree.structure,
+      """|Pat.Macro(Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.SplicedMacroPat(Pat.Var(Term.Name("x")))
+         |))))
+         |""".stripMargin,
+    )
+  }
+
+  test("a backquoted identifier with an escaped dollar in a quote") {
+    import dialects.Scala3
+    val tree = q"'{ `$$x` }"
+    assertNoDiff(tree.syntax, "'{ `$x` }")
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.Name("$x")
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an identifier with an escaped dollar in a quoted type") {
+    import dialects.Scala3
+    val tree = q"'[ List[$$t] ]"
+    assertNoDiff(tree.syntax, "'[ List[$t] ]")
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroType(Type.Apply(
+         |  Type.Name("List"),
+         |  Type.ArgClause(List(
+         |    Type.Macro(Term.SplicedMacroExpr(Term.Name("t")))
+         |  ))
+         |))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of a block with an escaped dollar in a type") {
+    import dialects.Scala3
+    val tree = t"List[$${ x }]"
+    assertNoDiff(tree.syntax, "List[${ x }]")
+    assertNoDiff(
+      tree.structure,
+      """|Type.Apply(
+         |  Type.Name("List"),
+         |  Type.ArgClause(List(
+         |    Type.Macro(Term.SplicedMacroExpr(Term.Block(List(
+         |      Term.Name("x")
+         |    ))))
+         |  ))
+         |)
+         |""".stripMargin,
+    )
+  }
+
+  test("an interpolation with an escaped dollar before a quote") {
+    import dialects.Scala3
+    val tree = q"""s"a $$" b""""
+    assertNoDiff(tree.syntax, """s"a $" b"""")
+    assertNoDiff(
+      tree.structure,
+      """|Term.Interpolate(
+         |  Term.Name("s"),
+         |  List(
+         |    Lit.String("a \" b")
+         |  ),
+         |  Nil
+         |)
+         |""".stripMargin,
+    )
+  }
+
 }
