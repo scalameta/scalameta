@@ -11657,4 +11657,471 @@ class CommentSuite extends ParseSuite {
     intercept[munit.ComparisonFailException](check())
   }
 
+  test("val: an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  val a = x
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Defn.Val, Term.Name: // c")
+  }
+
+  test("val: DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  val a = x
+         |  // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Defn.Val: // c")
+  }
+
+  test("call: an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  foo(x)
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Term.Apply, Term.ArgClause: // c")
+  }
+
+  test("call: DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  foo(x)
+         |  // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Term.Apply: // c")
+  }
+
+  test("name: an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  foo
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  foo
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin,
+    )("end Term.Name: // c")
+  }
+
+  test("val: ASLC, an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  val a = x // c1
+         |    // c2
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)(
+      """|end Defn.Val, Term.Name: // c1
+         |    // c2""".stripMargin,
+    )
+  }
+
+  test("val: ASLC, DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  val a = x // c1
+         |  // c2
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)(
+      """|end Defn.Val, Term.Name: // c1
+         |  // c2""".stripMargin,
+    )
+  }
+
+  test("val: an indented DSLC, then one that is not, blank line, statement") {
+    val code =
+      """|object A {
+         |  val a = x
+         |    // c1
+         |  // c2
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  val a = x
+         |    // c1
+         |    // c2
+         |
+         |  z
+         |}
+         |""".stripMargin,
+      reprinted = Seq(
+        """|end Defn.Val, Term.Name: // c1
+           |    // c2""".stripMargin,
+      ),
+    )(
+      """|end Defn.Val, Term.Name: // c1
+         |  // c2""".stripMargin,
+    )
+  }
+
+  test("val: blank line, an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  val a = x
+         |
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Defn.Val, Term.Name: // c")
+  }
+
+  test("def: multi-line braced body, an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  def f = {
+         |    x
+         |    y
+         |  }
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Defn.Def, Term.Block: // c")
+  }
+
+  test("def: multi-line braced body, DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  def f = {
+         |    x
+         |    y
+         |  }
+         |  // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Defn.Def: // c")
+  }
+
+  test("for: enumerator, an indented DSLC, blank line, enumerator") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- a
+         |      // c
+         |
+         |    y <- b
+         |  } yield x
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  for {
+         |    x <- a
+         |      // c
+         |
+         |    y <- b
+         |  }
+         |  yield x
+         |}
+         |""".stripMargin,
+    )("end Enumerator.Generator, Term.Name: // c")
+  }
+
+  test("for: enumerator, DSLC, blank line, enumerator") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- a
+         |    // c
+         |
+         |    y <- b
+         |  } yield x
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  for {
+         |    x <- a
+         |    // c
+         |
+         |    y <- b
+         |  }
+         |  yield x
+         |}
+         |""".stripMargin,
+    )("end Enumerator.Generator: // c")
+  }
+
+  test("match: case body, DSLC at the case's indentation, blank line, next case") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      a
+         |    // c
+         |
+         |    case 2 => b
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(code)("end Case: // c")
+  }
+
+  test("name: blank line, an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  foo
+         |
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Term.Name: // c")
+  }
+
+  test("class: an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  class B
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Defn.Class, Type.Name: // c")
+  }
+
+  test("class: params, an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  class B(x: Int)
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(code)("end Defn.Class, Ctor.Primary, Term.ParamClause: // c")
+  }
+
+  test("class: self, an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  self =>
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  self =>
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin,
+    )("end Self: // c")
+  }
+
+  test("val: rhs in parens, an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  val a = (x)
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  val a = x
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin,
+    )("end Defn.Val, Term.Name: // c")
+  }
+
+  test("match: empty case body, DSLC at the case's indentation, blank line, next case") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |    // c
+         |
+         |    case 2 => b
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |    // c
+         |
+         |    case 2 => b
+         |  }
+         |}
+         |""".stripMargin,
+    )("end Case: // c")
+  }
+
+  test("for: postfix operator, an indented DSLC, then one that is not, blank line, enumerator") {
+    val code =
+      """|object A {
+         |  for {
+         |    x <- a foo
+         |      // c1
+         |    // c2
+         |
+         |    y <- b
+         |  } yield x
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  for {
+         |    x <- a foo
+         |      // c1
+         |      // c2
+         |
+         |    y <- b
+         |  }
+         |  yield x
+         |}
+         |""".stripMargin,
+      reprinted = Seq(
+        """|end Enumerator.Generator, Term.SelectPostfix, Term.Name: // c1
+           |      // c2""".stripMargin,
+      ),
+    )(
+      """|end Enumerator.Generator, Term.SelectPostfix, Term.Name: // c1
+         |    // c2""".stripMargin,
+    )
+  }
+
+  test("args: DSLC indented after a comma, blank line, next arg") {
+    val code =
+      """|object A {
+         |  f(
+         |    g(a),
+         |      // c
+         |
+         |    b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  f(
+         |    g(a),
+         |    // c
+         |
+         |    b
+         |  )
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.Apply: // c"),
+    )("end Term.Apply, Term.ArgClause: // c")
+  }
+
+  test("args: ASLC after a comma, an indented DSLC, blank line, next arg") {
+    val code =
+      """|object A {
+         |  f(
+         |    a, // c1
+         |      // c2
+         |
+         |    b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  f(
+         |    a, // c1
+         |      // c2
+         |
+         |    b
+         |  )
+         |}
+         |""".stripMargin,
+      reprinted = Seq(
+        """|end Term.Name: // c1
+           |      // c2""".stripMargin,
+      ),
+    )(
+      """|end Term.Name: // c1
+         |      // c2""".stripMargin,
+    )
+  }
+
+  test("args: ASLC after a comma, blank line, an indented DSLC, blank line, next arg") {
+    val code =
+      """|object A {
+         |  f(
+         |    a, // c1
+         |
+         |      // c2
+         |
+         |    b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(code)(
+      """|end Term.Name: // c1
+         |
+         |      // c2""".stripMargin,
+    )
+  }
+
+  test("import: DSLC indented after an importer's comma, blank line, importer") {
+    val code =
+      """|object A {
+         |  import a.b,
+         |      // c
+         |
+         |    c.d
+         |}
+         |""".stripMargin
+    checkComments(code)("end Importer, Importee.Name, Name.Indeterminate: // c")
+  }
+
 }
