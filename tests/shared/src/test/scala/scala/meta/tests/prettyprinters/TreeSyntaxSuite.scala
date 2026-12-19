@@ -833,6 +833,15 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(Show.sequence("a", Show.newline(Show.noBlankBefore("b"))).toString, "a\nb".lf2nl),
   )
 
+  test("show: indent without a newline")(assertEquals(
+    Show.sequence(
+      "a",
+      Show.indentOnly(Show.sequence(" b", Show.newline("c")), cond = true),
+      Show.newline("d"),
+    ).toString,
+    "a b\n  c\nd".lf2nl,
+  ))
+
   test("show: a deferred result is built once") {
     var built = 0
     val res = Show.defer {
@@ -4721,6 +4730,115 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  b
          |}""".stripMargin.lf2nl
     assertEquals(TreeSyntax.reprint(tree)(dialects.Scala213).toString, printed)
+  }
+
+  private def builtVal(blankAfter: Boolean, childHoldsToo: Boolean): String = {
+    val comment = Tree.Comment.newBuilder(List(Lit.String("// c")))
+      .newlinesAfter(if (blankAfter) 2 else 1).result()
+    val comments = Some(Tree.Comments.newBuilder(List(comment)).newlinesBefore(1).result())
+    val rhs = if (childHoldsToo) tname("x").toBuilder.endComment(comments).result() else tname("x")
+    val stat = Defn.Val(Nil, List(Pat.Var(tname("a"))), None, rhs).toBuilder.endComment(comments)
+      .result()
+    TreeSyntax.reprint(Defn.Object(Nil, tname("A"), tpl(stat, tname("z"))))(dialects.Scala213)
+      .toString
+  }
+
+  test("built val: the val and its rhs hold a DSLC, blank line, statement") {
+    val printed =
+      """|object A {
+         |  val a = x
+         |  // c
+         |
+         |  z
+         |}""".stripMargin.lf2nl
+    assertEquals(builtVal(blankAfter = true, childHoldsToo = true), printed)
+  }
+
+  test("built val: only the val holds a DSLC, blank line, statement") {
+    val printed =
+      """|object A {
+         |  val a = x
+         |  // c
+         |
+         |  z
+         |}""".stripMargin.lf2nl
+    assertEquals(builtVal(blankAfter = true, childHoldsToo = false), printed)
+  }
+
+  test("built val: the val and its rhs hold a DSLC, no blank line, statement") {
+    val printed =
+      """|object A {
+         |  val a = x
+         |    // c
+         |  z
+         |}""".stripMargin.lf2nl
+    assertEquals(builtVal(blankAfter = false, childHoldsToo = true), printed)
+  }
+
+  test("built val: only the val holds a DSLC, no blank line, statement") {
+    val printed =
+      """|object A {
+         |  val a = x
+         |    // c
+         |  z
+         |}""".stripMargin.lf2nl
+    assertEquals(builtVal(blankAfter = false, childHoldsToo = false), printed)
+  }
+
+  private def reprintVal(indented: Boolean)(f: Defn.Val => Stat): String = {
+    val code =
+      s"""|object A {
+          |  val a = foo(x)
+          |  ${if (indented) "  " else ""}// c
+          |
+          |  z
+          |}
+          |""".stripMargin
+    val stat = source(code)(dialects.Scala213).collect { case t: Defn.Val => t }.head
+    TreeSyntax.reprint(Defn.Object(Nil, tname("A"), tpl(f(stat), tname("z"))))(dialects.Scala213)
+      .toString
+  }
+
+  test("copied val: an indented DSLC, blank line, statement") {
+    val printed =
+      """|object A {
+         |  val b = foo(x)
+         |    // c
+         |
+         |  z
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintVal(indented = true)(_.copy(pats = List(Pat.Var(tname("b"))))), printed)
+  }
+
+  test("copied val: DSLC, blank line, statement") {
+    val printed =
+      """|object A {
+         |  val b = foo(x)
+         |  // c
+         |
+         |  z
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintVal(indented = false)(_.copy(pats = List(Pat.Var(tname("b"))))), printed)
+  }
+
+  test("parsed val: DSLC, blank line, DSLC built after it, blank line, statement") {
+    def append(stat: Defn.Val): Stat = {
+      val c = stat.endComment.get
+      val comment = Tree.Comment.newBuilder(List(Lit.String("// new"))).newlinesAfter(2).result()
+      val comments = Tree.Comments.newBuilder(c.values :+ comment).newlinesBefore(c.newlinesBefore)
+        .result()
+      stat.toBuilder.endComment(Some(comments)).result()
+    }
+    val printed =
+      """|object A {
+         |  val a = foo(x)
+         |  // c
+         |
+         |  // new
+         |
+         |  z
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintVal(indented = false)(append), printed)
   }
 
   test("infix: DSLC under nested operands, before a statement in Scala 3") {

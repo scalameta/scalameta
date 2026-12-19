@@ -12329,4 +12329,25 @@ class CommentSuite extends BaseDottySuite {
     assertNoDiff(tree.reprint, "class A extends B // c")
   }
 
+  test("enum: case comma, an indented DSLC, blank line, case") {
+    val code =
+      """|enum A {
+         |  case B,
+         |      // c
+         |
+         |    C
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|enum A {
+         |  case B,
+         |      // c
+         |
+         |    C
+         |}
+         |""".stripMargin,
+    )("end Term.Name: // c")
+  }
+
 }
