@@ -23,12 +23,17 @@ object TreeSyntax {
     nosplit as nosp, opt as o, repeat as r, sequence as s, sequenceFiltered as sf, spaceOnly as spc,
     spacei as spi, spacen as spn, wrap as w}
 
-  private def collect[T](xs: Seq[T])(f: T => Show.Result): Show.Result = {
+  /** Collects from `iter` up to and including the first element that satisfies `isLast`. */
+  private def collect[T](iter: Iterator[T], isLast: T => Boolean)(
+      f: T => Show.Result,
+  ): Show.Result = {
     val res = List.newBuilder[Show.Result]
-    val iter = xs.iterator
-    while (iter.hasNext) {
-      val x = f(iter.next())
+    var done = false
+    while (!done && iter.hasNext) {
+      val elem = iter.next()
+      val x = f(elem)
       if (x ne Show.None) res += x
+      done = isLast(elem)
     }
     sf(res.result()*)
   }
@@ -1672,6 +1677,8 @@ object TreeSyntax {
 
   private val sharesBegCommentWithParent: Tree => Boolean =
     x => x.begComment.isDefined && (ownBegComments(x) eq null)
+  private val sharesEndCommentWithParent: Tree => Boolean =
+    x => x.endComment.isDefined && (ownEndComments(x) eq null)
 
   private def sharesBegCommentWithParentAndChild(t: Tree): Boolean =
     sharesBegCommentWithParent(t) && t.hasChild(sharesBegCommentWithParent)
@@ -1682,7 +1689,7 @@ object TreeSyntax {
    */
   private def parensMoveComments(t: Tree): Boolean = sharesBegCommentWithParentAndChild(t) || {
     val x = t.lastChild
-    (x ne null) && x.endComment.isDefined && (ownEndComments(x) eq null)
+    (x ne null) && sharesEndCommentWithParent(x)
   }
 
   @tailrec
@@ -1839,8 +1846,14 @@ object TreeSyntax {
   }
 
   private def printComments(t: Tree.Comments): Show.Result = printComments(t.values)
-  private def printComments(xs: List[Tree.Comment]): Show.Result =
-    collect(xs)(x => printComment(x, post = printNewlines(x.getNewlinesAfter, spn())))
+
+  private def printComments(
+      xs: Iterator[Tree.Comment],
+      isLast: Tree.Comment => Boolean = _ => false,
+  ): Show.Result =
+    collect(xs, isLast)(x => printComment(x, post = printNewlines(x.getNewlinesAfter, spn())))
+
+  private def printComments(xs: Iterable[Tree.Comment]): Show.Result = printComments(xs.iterator)
   private def printBegComments(t: Tree.Comments): Show.Result =
     s(newlinesBefore(t, force = true), printComments(t))
   private def printEndComments(t: Tree.Comments): Show.Result =
@@ -1891,16 +1904,11 @@ object TreeSyntax {
   private def printLeading(xs: List[Tree.Comment], newlines: Int): Show.Result =
     if (xs.isEmpty) s()
     else if (newlines > 0) s(printNewlines(newlines, s()), printComments(xs))
-    /* attached comments stay on the line that introduces the tree, and the tree
-     * indents under a line comment; at the start of a line there is nothing to
-     * indent under, and the tree follows at the same indentation */
     else {
-      val onLine = xs.indexWhere(_.hasBreakAfter) match {
-        case -1 => xs.length
-        case n => n + 1
-      }
-      val (line, under) = xs.splitAt(onLine)
-      Show.LeadingComments(printComments(line), xs.hasBreakAfter, printComments(under))
+      val iter = xs.iterator
+      // the attached comments stay on the line that introduces the tree
+      val attached = printComments(iter, _.hasBreakAfter)
+      Show.LeadingComments(attached, xs.hasBreakAfter, printComments(iter))
     }
 
   private[prettyprinters] def withComments(

@@ -259,6 +259,12 @@ object Tree extends InternalTreeXtensions {
         case _ => false
       }
 
+      @tailrec
+      final def hasBlankBetween: Boolean = self match {
+        case x :: xs if xs.nonEmpty => x.hasBlankAfter || xs.hasBlankBetween
+        case _ => false
+      }
+
       final def hasBreakInside: Boolean = self.exists(_.hasBreakInside)
     }
 
@@ -279,6 +285,7 @@ object Tree extends InternalTreeXtensions {
     final def hasBreakBeforeOrAfter: Boolean = isDetached || hasBreakAfter
     final def hasBreakInside: Boolean = values.hasBreakInside
     final def hasBlankAfter: Boolean = values.hasBlankAfter
+    final def hasBlankBeforeOrBetween: Boolean = hasBlankBefore || values.hasBlankBetween
   }
 
 }
