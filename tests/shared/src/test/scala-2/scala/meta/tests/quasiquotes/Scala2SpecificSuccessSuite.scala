@@ -33,18 +33,18 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
 
   test("comments: an escaped dollar in a line comment") {
     val tree = q"0 // a $$ b"
-    assertNoDiff(tree.reprint, "0 // a $$ b")
+    assertNoDiff(tree.reprint, "0 // a $ b")
   }
 
   test("comments: an escaped dollar in a block comment") {
     val tree = q"0 /* a $$ b */"
-    assertNoDiff(tree.reprint, "0 /* a $$ b */")
+    assertNoDiff(tree.reprint, "0 /* a $ b */")
   }
 
   test("comments: an unquote and an escaped dollar in a block comment") {
     val content = q""""real content""""
     val tree = q"0 /* $content $$ b */"
-    assertNoDiff(tree.reprint, "0 /* real content $$ b */")
+    assertNoDiff(tree.reprint, "0 /* real content $ b */")
   }
 
   test("comments: positions after a line comment with an escaped dollar after an unquote") {
@@ -57,7 +57,7 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
 }"""
     assertNoDiff(
       positionsOrErrors(tree),
-      """|0 Term.Block [{\n  `{$}x`\n  a // b $$ c\n  d\n}]
+      """|0 Term.Block [{\n  `{$}x`\n  a // b $ c\n  d\n}]
          |1 Term.Name [x]
          |2 Term.Name [a]
          |3 Term.Name [d]
@@ -68,7 +68,7 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
   test("an escaped dollar in an identifier") {
     val tree = q"f(a$$b, c)"
     assertNoDiff(tree.reprint, "f(a$b, c)")
-    assertNoDiff(tree.syntax, "f(a$$b, c)")
+    assertNoDiff(tree.syntax, "f(a$b, c)")
     assertNoDiff(
       tree.structure,
       """|Term.Apply(
@@ -82,10 +82,10 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
     )
     assertNoDiff(
       positionsOrErrors(tree),
-      """|0 Term.Apply [f(a$$b, c)]
+      """|0 Term.Apply [f(a$b, c)]
          |1 Term.Name [f]
-         |2 Term.ArgClause [(a$$b, c)]
-         |3 Term.Name [a$$b]
+         |2 Term.ArgClause [(a$b, c)]
+         |3 Term.Name [a$b]
          |4 Term.Name [c]
          |""".stripMargin,
     )
@@ -107,10 +107,10 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
     )
     assertNoDiff(
       positionsOrErrors(tree),
-      """|0 Term.Apply [f($$, c)]
+      """|0 Term.Apply [f($, c)]
          |1 Term.Name [f]
-         |2 Term.ArgClause [($$, c)]
-         |3 Term.Name [$$]
+         |2 Term.ArgClause [($, c)]
+         |3 Term.Name [$]
          |4 Term.Name [c]
          |""".stripMargin,
     )
@@ -126,8 +126,8 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
 
   test("an escaped dollar in a string literal") {
     val tree = q"""f("a$$b")"""
-    assertNoDiff(tree.reprint, """f("a$$b")""")
-    assertNoDiff(tree.syntax, """f("a$$b")""")
+    assertNoDiff(tree.reprint, """f("a$b")""")
+    assertNoDiff(tree.syntax, """f("a$b")""")
     assertNoDiff(
       tree.structure,
       """|Term.Apply(
@@ -165,7 +165,7 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
 
   test("comments: two escaped dollars in a line comment") {
     val tree = q"0 // a $$$$ b"
-    assertNoDiff(tree.reprint, "0 // a $$$$ b")
+    assertNoDiff(tree.reprint, "0 // a $$ b")
   }
 
   test("a macro splice with an escaped dollar") {
@@ -177,14 +177,9 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
          |  Term.Name("f"),
          |  Nil,
          |  None,
-         |  Term.Apply(
-         |    Term.Name("$"),
-         |    Term.ArgClause(List(
-         |      Term.Block(List(
-         |        Term.Name("impl")
-         |      ))
-         |    ))
-         |  )
+         |  Term.SplicedMacroExpr(Term.Block(List(
+         |    Term.Name("impl")
+         |  )))
          |)
          |""".stripMargin,
     )
@@ -195,7 +190,7 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
     assertNoDiff(
       tree.structure,
       """|Term.QuotedMacroExpr(Term.Block(List(
-         |  Term.SplicedMacroExpr(Term.Name("$x"))
+         |  Term.SplicedMacroExpr(Term.Name("x"))
          |)))
          |""".stripMargin,
     )
@@ -206,7 +201,7 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
     assertNoDiff(
       tree.structure,
       """|Term.QuotedMacroExpr(Term.Block(List(
-         |  Term.SplicedMacroExpr(Term.Name("$this"))
+         |  Term.SplicedMacroExpr(Term.This(Name.Anonymous()))
          |)))
          |""".stripMargin,
     )
@@ -217,14 +212,9 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
     assertNoDiff(
       tree.structure,
       """|Term.QuotedMacroExpr(Term.Block(List(
-         |  Term.Apply(
-         |    Term.SplicedMacroExpr(Term.Name("$")),
-         |    Term.ArgClause(List(
-         |      Term.Block(List(
-         |        Term.Name("x")
-         |      ))
-         |    ))
-         |  )
+         |  Term.SplicedMacroExpr(Term.Block(List(
+         |    Term.Name("x")
+         |  )))
          |)))
          |""".stripMargin,
     )
@@ -236,14 +226,9 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
     assertNoDiff(
       tree.structure,
       """|Term.QuotedMacroExpr(Term.Block(List(
-         |  Term.Apply(
-         |    Term.SplicedMacroExpr(Term.Name("$")),
-         |    Term.ArgClause(List(
-         |      Term.Block(List(
-         |        Term.Name("x")
-         |      ))
-         |    ))
-         |  )
+         |  Term.SplicedMacroExpr(Term.Block(List(
+         |    Term.Name("x")
+         |  )))
          |)))
          |""".stripMargin,
     )
@@ -254,14 +239,7 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
     assertNoDiff(
       tree.structure,
       """|Pat.Macro(Term.QuotedMacroExpr(Term.Block(List(
-         |  Term.Apply(
-         |    Term.SplicedMacroExpr(Term.Name("$")),
-         |    Term.ArgClause(List(
-         |      Term.Block(List(
-         |        Term.Name("x")
-         |      ))
-         |    ))
-         |  )
+         |  Term.SplicedMacroPat(Pat.Var(Term.Name("x")))
          |))))
          |""".stripMargin,
     )
@@ -285,16 +263,33 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
       """|Term.QuotedMacroType(Type.Apply(
          |  Type.Name("List"),
          |  Type.ArgClause(List(
-         |    Type.Macro(Term.SplicedMacroExpr(Term.Name("$t")))
+         |    Type.Macro(Term.SplicedMacroExpr(Term.Name("t")))
          |  ))
          |))
          |""".stripMargin,
     )
   }
 
+  test("a macro splice of a block with an escaped dollar in a type") {
+    val tree = t"List[$${ x }]"
+    assertNoDiff(tree.syntax, "List[${ x }]")
+    assertNoDiff(
+      tree.structure,
+      """|Type.Apply(
+         |  Type.Name("List"),
+         |  Type.ArgClause(List(
+         |    Type.Macro(Term.SplicedMacroExpr(Term.Block(List(
+         |      Term.Name("x")
+         |    ))))
+         |  ))
+         |)
+         |""".stripMargin,
+    )
+  }
+
   test("an interpolation with an escaped dollar before a quote") {
     val tree = q"""s"a $$" b""""
-    assertNoDiff(tree.syntax, """s"a $$" """)
+    assertNoDiff(tree.syntax, """s"a $" b"""")
     assertNoDiff(
       tree.structure,
       """|Term.Interpolate(

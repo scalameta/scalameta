@@ -207,7 +207,16 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
 
   private def metaInput(file: Input, lastPart: Expr[String])(using
       strCtxExpr: Expr[StringContext],
-  ): Input = Input.Slice(file, strCtxExpr.asTerm.pos.start, lastPart.asTerm.pos.end)
+  ): Input = Input.Slice(file, strCtxExpr.asTerm.pos.start, partEnd(file, lastPart))
+
+  private def partEnd(file: Input, part: Expr[String]): Int = {
+    val pos = part.asTerm.pos
+    part.value match {
+      // `pos.end` may be one character short for each escape
+      case Some(x) => StringPart.end(file.text, pos.start, x.length)
+      case _ => pos.end
+    }
+  }
 
   private def isMultiline(file: Input)(using strCtxExpr: Expr[StringContext]) = {
     val pos = strCtxExpr.asTerm.pos
@@ -262,7 +271,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
       val part = partIter.next()
       val name = "quasiquote" + "$hole$" + i
       val argType = argTypes.map(_(i))
-      holes += PatternHole(name, prevPart.asTerm.pos.end, part.asTerm.pos.start, argType, None, None)
+      holes += PatternHole(name, partEnd(file, prevPart), part.asTerm.pos.start, argType, None, None)
       iter(i + 1, part)
     }
     if (partIter.hasNext) iter(0, partIter.next())

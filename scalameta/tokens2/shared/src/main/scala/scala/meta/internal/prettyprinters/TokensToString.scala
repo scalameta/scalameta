@@ -19,7 +19,7 @@ object TokensToString {
    *
    * This includes converting an Unquote into an Ident (to avoid `\${foo}` getting parsed as
    * multiple tokens); also, what was an escaped `$$` in the original input should be output as a
-   * single `$` (but we get it here for free since that `$$` was parsed as `Ident($)`).
+   * single `$`.
    */
   def quasi(tokens: Tokens, input: Input): String = {
     val sb = new java.lang.StringBuilder
@@ -43,7 +43,7 @@ object TokensToString {
           }) idx += 1
         sb.append('`')
       case t: Token.Ellipsis => sb.append("/* ").append(chars, t.start, t.len).append(" */")
-      case t => sb.append(chars, t.start, t.len)
+      case t => sb.append(t.text.replace("$$", "$"))
     }
     sb.toString
   }
