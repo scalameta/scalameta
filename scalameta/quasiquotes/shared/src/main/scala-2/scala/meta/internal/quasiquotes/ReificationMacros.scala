@@ -90,49 +90,44 @@ class ReificationMacros(val c: Context) extends AstReflection with AdtLiftables 
     res.result()
   }
 
-  private def extractQuasiquotee(): (Input, Mode) = {
-    val reflectInput = c.macroApplication.pos.source
-    def isMultiline(firstPart: ReflectTree) = reflectInput.content(firstPart.pos.start - 2) == '"'
-    val (parts, mode) =
-      try c.macroApplication match {
-          case q"$_($_.apply(..$parts)).$_.apply[..$_](..$args)($_)" =>
-            require(parts.length == args.length + 1)
-            val holes = mkHoles(args)
-            (parts, Mode.Term(isMultiline(parts.head), holes))
-          case q"$_($_.apply(..$parts)).$_.unapply[..$_](${unapplySelector: Ident})($_)" =>
-            require(unapplySelector.name == TermName("<unapply-selector>"))
-            val args = c.internal.subpatterns(unapplySelector).get
-            require(parts.length == args.length + 1)
-            val holes = mkHoles(args)
-            (parts, Mode.Pattern(isMultiline(parts.head), holes, unapplySelector))
-        }
-      catch {
-        case _: Exception => c.abort(
-            c.macroApplication.pos,
-            s"fatal error initializing quasiquote macro: ${showRaw(c.macroApplication)}",
-          )
-      }
-    val metaInput = {
-      val (firstPart, lastPart @ Literal(Constant(s_lastpart: String))) = (parts.head, parts.last)
-      val start = firstPart.pos.start // looks like we can trust this position to point to the character right after the opening quotes
-      val end = { // we have to infer this for ourselves, because there's no guarantee we run under -Yrangepos
-        var remaining = s_lastpart.length
-        var curr = lastPart.pos.start
-        while (remaining > 0) {
-          if (reflectInput.content(curr) == '$') {
-            curr += 1
-            require(reflectInput.content(curr) == '$')
-          }
-          curr += 1
-          remaining -= 1
-        }
-        curr
-      }
-      val metaInput = Input.VirtualFile(reflectInput.path, new String(reflectInput.content))
-      Input.Slice(metaInput, start, end)
+  private def extractQuasiquotee(app: ReflectTree): (Input, Mode) = {
+    def getInputAndMode(
+        parts: List[ReflectTree],
+        args: List[ReflectTree],
+        unapplySelector: ReflectTree,
+    ) = {
+      require(parts.length == args.length + 1)
+      val reflectInput = app.pos.source
+      val content = reflectInput.content
+      val metaInput = Input.VirtualFile(reflectInput.path, new String(content))
+      // looks like we can trust this position to point to the character right after the opening quotes
+      val start = parts.head.pos.start
+      val multiline = content(start - 2) == '"'
+      val lastPart @ Literal(Constant(s_lastpart: String)) = parts.last
+      val end = // we have to infer this for ourselves, because there's no guarantee we run under -Yrangepos
+        StringPart.end(metaInput.text, lastPart.pos.start, s_lastpart.length)
+      val input = Input.Slice(metaInput, start, end)
+      val holes = mkHoles(args)
+      val mode =
+        if (null eq unapplySelector) Mode.Term(multiline, holes)
+        else Mode.Pattern(multiline, holes, unapplySelector)
+      (input, mode)
     }
-    (metaInput, mode)
+    try app match {
+        case q"$_($_.apply(..$parts)).$_.apply[..$_](..$args)($_)" =>
+          getInputAndMode(parts, args, null)
+        case q"$_($_.apply(..$parts)).$_.unapply[..$_](${unapplySelector: Ident})($_)" =>
+          require(unapplySelector.name == TermName("<unapply-selector>"))
+          val args = c.internal.subpatterns(unapplySelector).get
+          getInputAndMode(parts, args, unapplySelector)
+      }
+    catch {
+      case _: Exception => c
+          .abort(app.pos, s"fatal error initializing quasiquote macro: ${showRaw(app)}")
+    }
   }
+
+  private def extractQuasiquotee(): (Input, Mode) = extractQuasiquotee(c.macroApplication)
 
   private implicit def metaPositionToReflectPosition(pos: MetaPosition): ReflectPosition =
     // WONTFIX: https://github.com/scalameta/scalameta/issues/383
