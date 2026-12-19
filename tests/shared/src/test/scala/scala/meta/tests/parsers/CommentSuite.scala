@@ -11718,7 +11718,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  foo
-         |    // c
+         |  // c
          |
          |  z
          |}
@@ -11771,14 +11771,14 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  val a = x
          |    // c1
-         |    // c2
+         |  // c2
          |
          |  z
          |}
          |""".stripMargin,
       reprinted = Seq(
         """|end Defn.Val, Term.Name: // c1
-           |    // c2""".stripMargin,
+           |  // c2""".stripMargin,
       ),
     )(
       """|end Defn.Val, Term.Name: // c1
@@ -11946,7 +11946,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  self =>
-         |    // c
+         |  // c
          |
          |  z
          |}
@@ -11991,7 +11991,7 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  x match {
          |    case 1 =>
-         |    // c
+         |      // c
          |
          |    case 2 => b
          |  }
@@ -12018,7 +12018,7 @@ class CommentSuite extends ParseSuite {
          |  for {
          |    x <- a foo
          |      // c1
-         |      // c2
+         |    // c2
          |
          |    y <- b
          |  }
@@ -12027,7 +12027,7 @@ class CommentSuite extends ParseSuite {
          |""".stripMargin,
       reprinted = Seq(
         """|end Enumerator.Generator, Term.SelectPostfix, Term.Name: // c1
-           |      // c2""".stripMargin,
+           |    // c2""".stripMargin,
       ),
     )(
       """|end Enumerator.Generator, Term.SelectPostfix, Term.Name: // c1
@@ -12077,7 +12077,7 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  f(
          |    a, // c1
-         |      // c2
+         |    // c2
          |
          |    b
          |  )
@@ -12085,7 +12085,7 @@ class CommentSuite extends ParseSuite {
          |""".stripMargin,
       reprinted = Seq(
         """|end Term.Name: // c1
-           |      // c2""".stripMargin,
+           |    // c2""".stripMargin,
       ),
     )(
       """|end Term.Name: // c1

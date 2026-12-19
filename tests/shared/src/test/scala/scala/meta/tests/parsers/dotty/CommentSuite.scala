@@ -12342,7 +12342,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|enum A {
          |  case B,
-         |      // c
+         |  // c
          |
          |    C
          |}
