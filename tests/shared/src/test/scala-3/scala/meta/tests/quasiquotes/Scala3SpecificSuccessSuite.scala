@@ -76,17 +76,17 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
   test("comments: single-line: a literal in braces and an escaped dollar") {
     def lit(s: String) = Lit.String(s)
     val tree = q"0 // ${lit("one")}$$y"
-    assertNoDiff(tree.reprint, "0 // one$$")
+    assertNoDiff(tree.reprint, "0 // one$y")
   }
 
   test("comments: an escaped dollar in a line comment") {
     val tree = q"0 // a $$ b"
-    assertNoDiff(tree.reprint, "0 // a $$")
+    assertNoDiff(tree.reprint, "0 // a $ b")
   }
 
   test("comments: two escaped dollars in a line comment") {
     val tree = q"0 // a $$$$ b"
-    assertNoDiff(tree.reprint, "0 // a $$$$")
+    assertNoDiff(tree.reprint, "0 // a $$ b")
   }
 
   test("a macro splice of an unquote with an escaped dollar in a quote") {
@@ -95,17 +95,18 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
     assertNoDiff(
       tree.structure,
       """|Term.QuotedMacroExpr(Term.Block(List(
-         |  Term.Apply(
-         |    Term.SplicedMacroExpr(Term.Name("$")),
-         |    Term.ArgClause(List(
-         |      Term.Block(List(
-         |        Term.Name("x")
-         |      ))
-         |    ))
-         |  )
+         |  Term.SplicedMacroExpr(Term.Block(List(
+         |    Term.Name("x")
+         |  )))
          |)))
          |""".stripMargin,
     )
+  }
+
+  test("an interpolation with an escaped dollar before a brace") {
+    val tree = q"""s"$${foo}bar""""
+    assertNoDiff(tree.syntax, """s"${foo}bar"""")
+    assertNoDiff(tree.reprint, """s"${foo}bar"""")
   }
 
   test("#4434 quasiquote in braces") {

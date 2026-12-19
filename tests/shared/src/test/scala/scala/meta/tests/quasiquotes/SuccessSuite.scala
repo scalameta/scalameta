@@ -2501,10 +2501,10 @@ class SuccessSuite extends TreeSuiteBase {
     assertNoDiff(tree.reprint, "f(a$b, x)")
     assertNoDiff(
       positionsOrErrors(tree),
-      """|0 Term.Apply [f(a$$b, `{$}x`)]
+      """|0 Term.Apply [f(a$b, `{$}x`)]
          |1 Term.Name [f]
-         |2 Term.ArgClause [(a$$b, `{$}x`)]
-         |3 Term.Name [a$$b]
+         |2 Term.ArgClause [(a$b, `{$}x`)]
+         |3 Term.Name [a$b]
          |4 Term.Name [x]
          |""".stripMargin,
     )
@@ -2513,7 +2513,7 @@ class SuccessSuite extends TreeSuiteBase {
   test("comments: an escaped dollar before an unquote in a block comment") {
     val content = q""""real content""""
     val tree = q"0 /* a $$ $content */"
-    assertNoDiff(tree.reprint, "0 /* a $$ real content */")
+    assertNoDiff(tree.reprint, "0 /* a $ real content */")
   }
 
   test("comments: positions after a line comment with an escaped dollar before an unquote") {
@@ -2526,7 +2526,7 @@ class SuccessSuite extends TreeSuiteBase {
 }"""
     assertNoDiff(
       positionsOrErrors(tree),
-      """|0 Term.Block [{\n  a // b $$ c\n  d\n  `{$}x`\n}]
+      """|0 Term.Block [{\n  a // b $ c\n  d\n  `{$}x`\n}]
          |1 Term.Name [a]
          |2 Term.Name [d]
          |3 Term.Name [x]

@@ -406,8 +406,10 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   private def asOrigin(beg: Int, end: Int): Origin = Origin.Parsed(originSource, beg, end)
   private def asOrigin(idx: Int): Origin = asOrigin(idx, idx + 1)
 
-  private def asString(token: Token, origin: Origin): Lit.String = Lit.String
-    ._ctor(origin = origin, value = token.text)
+  private def asString(token: Token, origin: Origin): Lit.String = Lit.String._ctor(
+    origin = origin,
+    value = if (dialect.allowUnquotes) token.text.replace("$$", "$") else token.text,
+  )
 
   /** Returns the quasi at the unquote's position, by which the macro finds the quasi's value. */
   private def unquoteAsString(token: CommentUnquote): Lit.String = unquoteAt[Lit.String](-1, token)
@@ -1212,8 +1214,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
     final def unapply(tok: Ident): Option[Term] =
       if (dialect.allowSpliceAndQuote) {
-        val value = tok.text
-        if (value.isEmpty || value.charAt(0) != '$') None
+        val value = tok.value
+        if (value.isEmpty || value.charAt(0) != '$' || tok.isBackquoted) None
         else if (value.length > 1)
           if (QuotedSpliceContext.isInside()) Some(autoPos(Term.SplicedMacroExpr {
             val ident = value.substring(1)
