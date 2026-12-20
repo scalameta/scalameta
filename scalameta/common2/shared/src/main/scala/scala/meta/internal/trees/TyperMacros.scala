@@ -132,8 +132,7 @@ class CommonTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHe
     terms.foldLeft(q"$base": Tree)((acc, t) => q"$acc + $t")
   }
 
-  // Applies `f` to each child in field order, visiting Option/List fields
-  // in place -- allocation-free (no intermediate List, unlike `children`).
+  // applies `f` to each child in source order, without the list that `children` builds
   def foreachChild[T](f: c.Tree)(implicit T: c.WeakTypeTag[T]): c.Tree = {
     val stmts = T.tpe.typeSymbol.asLeaf.sourceFields.flatMap {
       case x: SourceField if x.interlaced ne null =>
@@ -179,7 +178,7 @@ class CommonTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHe
         }
     }
 
-  // the first child in field order that `pred` accepts, or null; allocation-free
+  // the first child in source order that `pred` accepts, or null; allocation-free
   def findChild[T](pred: c.Tree)(implicit T: c.WeakTypeTag[T]): c.Tree = T.tpe.typeSymbol.asLeaf
     .sourceFields.foldRight(q"null": Tree) {
       case (sf: SourceField, later) if sf.interlaced ne null =>

@@ -93,10 +93,9 @@ private[meta] abstract class TransformerBase {
     if (subtree eq null) new Frame(transformNode(node), true) else new Frame(subtree, false)
   }
 
-  // While `transform` rebuilds one node, holds that node's transformed children in
-  // field order; `apply` reads them once each, in order, via `transformChild`.
-  private var pendingChildren: Array[Tree] = null
-  private var pendingIndex = 0
+  // node's state while `transform` rebuilds it
+  private var pendingChildren: Array[Tree] = null // transformed children
+  private var pendingIndex = 0 // index of next child
 
 }
 

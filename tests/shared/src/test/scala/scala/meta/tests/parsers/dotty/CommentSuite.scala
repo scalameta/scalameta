@@ -10703,7 +10703,7 @@ class CommentSuite extends BaseDottySuite {
          |  def f = 1
          |}
          |""".stripMargin,
-    )("beg Template.Body: // c2", "beg Type.Name: // c1")
+    )("beg Type.Name: // c1", "beg Template.Body: // c2")
   }
 
   test("val: DSLC, colon at the end of its line, type") {
@@ -12001,7 +12001,7 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  f(
          |    using a, b
-         |      // c
+         |    // c
          |  )
          |}
          |""".stripMargin,
@@ -12050,7 +12050,7 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  def f(
          |    using a: A, b: B
-         |      // c
+         |    // c
          |  ): C = d
          |}
          |""".stripMargin,
@@ -12069,7 +12069,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  type A <: B
-         |  // c
+         |    // c
          |    = C
          |}
          |""".stripMargin,
@@ -12090,7 +12090,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  class A derives B, C
-         |  // c
+         |    // c
          |    { a }
          |}
          |""".stripMargin,
@@ -12122,19 +12122,11 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  a match {
          |    case s"b${c
-         |    // c
+         |      // c
          |    }d" | e => f
          |  }
          |}
          |""".stripMargin,
-      reprinted = Nil,
-      twice =
-        """|object O {
-           |  a match {
-           |    case s"b${c}d" | e => f
-           |  }
-           |}
-           |""".stripMargin,
     )("end Pat.Var, Term.Name: // c")
   }
 
@@ -12250,7 +12242,7 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  def f[
          |    A <% B
-         |    // c
+         |      // c
          |      : C
          |  ]: D
          |}
@@ -12273,21 +12265,11 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  a match {
          |    case s"${b
-         |    // c
+         |      // c
          |    }" | d | e => f
          |  }
          |}
          |""".stripMargin,
-      reprinted = Seq("end Pat.Interpolate: // c"),
-      twice =
-        """|object O {
-           |  a match {
-           |    case s"${b}"
-           |      // c
-           |      | d | e => f
-           |  }
-           |}
-           |""".stripMargin,
     )("end Pat.Var, Term.Name: // c")
   }
 
@@ -12308,25 +12290,13 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  a match {
          |    case s"${b
-         |    // c1
+         |      // c1
          |    }" | d
-         |    // c2
-         |    | e => f
+         |      // c2
+         |      | e => f
          |  }
          |}
          |""".stripMargin,
-      reprinted = Seq("end Pat.Interpolate: // c1", "end Pat.Var: // c2"),
-      twice =
-        """|object O {
-           |  a match {
-           |    case s"${b}"
-           |      // c1
-           |      | d
-           |      // c2
-           |      | e => f
-           |  }
-           |}
-           |""".stripMargin,
     )("end Pat.Var, Term.Name: // c1", "end Pat.Var: // c2")
   }
 
@@ -12341,7 +12311,7 @@ class CommentSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     checkComments(code)(
-      "beg Term.Function, Term.ParamClause, Term.Param, Mod.Implicit, Mod.Implicit: // c",
+      "beg Term.Function, Term.ParamClause, Mod.Implicit, Term.Param, Mod.Implicit: // c",
     )
   }
 

@@ -39,10 +39,7 @@ trait InternalTree extends Product {
   private[meta] def loadFieldForParent(parent: Tree): Tree
   private[meta] def storeFieldInParent(parent: Tree, destination: String): Tree
 
-  /**
-   * Applies `f` to each direct child tree, in field order. Implemented per `@ast` node
-   * (allocation-free); `children`/`childrenCount` derive from it.
-   */
+  /** Applies `f` to each direct child tree, in source order, without allocating. */
   def foreachChild(f: Tree => Unit): Unit
 
   def children: List[Tree] = {

@@ -475,8 +475,14 @@ object Term {
 
   @branch
   trait Ref extends Term with sm.Ref
+
   @ast
-  class ArgClause(values: List[Term], mod: Option[Mod.ArgsType] = None) extends Member.ArgClause
+  class ArgClause(
+      values: List[Term],
+      @precedes("values")
+      mod: Option[Mod.ArgsType] = None,
+  ) extends Member.ArgClause
+
   @ast
   class CasesBlock(cases: List[Case] @nonEmpty) extends Tree.CasesBlock
 
@@ -509,10 +515,21 @@ object Term {
   class Select(qual: Term, name: Term.Name) extends SelectLike
   @ast
   class SelectPostfix(qual: Term, name: Term.Name) extends SelectLike
+
   @ast
-  class Interpolate(prefix: Name, parts: List[Lit] @nonEmpty, args: List[Term]) extends Term
+  class Interpolate(
+      prefix: Name,
+      parts: List[Lit] @nonEmpty,
+      @interlaces("parts")
+      args: List[Term],
+  ) extends Term
+
   @ast
-  class Xml(parts: List[Lit] @nonEmpty, args: List[Term]) extends Term
+  class Xml(
+      parts: List[Lit] @nonEmpty,
+      @interlaces("parts")
+      args: List[Term],
+  ) extends Term
 
   @ast
   class Apply(fun: Term, argClause: ArgClause) extends Term with Member.Apply {
@@ -571,7 +588,7 @@ object Term {
       cond: Term,
       thenp: Term,
       elsep: Term,
-      @newField("4.4.0")
+      @newField("4.4.0") @precedes("cond")
       mods: List[Mod] = Nil,
   ) extends Term with Tree.WithCond with Stat.WithMods
 
@@ -617,7 +634,7 @@ object Term {
   class Match(
       expr: Term,
       casesBlock: CasesBlock,
-      @newField("4.4.5")
+      @newField("4.4.5") @precedes("expr")
       mods: List[Mod] = Nil,
   ) extends MatchLike {
     @replacedField("4.9.9")
@@ -625,12 +642,23 @@ object Term {
   }
 
   @ast
-  class SelectMatch(expr: Term, casesBlock: CasesBlock, mods: List[Mod] = Nil) extends MatchLike
+  class SelectMatch(
+      expr: Term,
+      casesBlock: CasesBlock,
+      @precedes("expr")
+      mods: List[Mod] = Nil,
+  ) extends MatchLike
+
   // Scala 3 sub-cases: a `match` in a case guard, `case p if e match ...`,
   // whose sub-cases fall through to the enclosing match when none apply.
   // https://docs.scala-lang.org/scala3/reference/experimental/sub-cases.html
   @ast
-  class SubMatch(expr: Term, casesBlock: CasesBlock, mods: List[Mod] = Nil) extends MatchLike
+  class SubMatch(
+      expr: Term,
+      casesBlock: CasesBlock,
+      @precedes("expr")
+      mods: List[Mod] = Nil,
+  ) extends MatchLike
 
   @branch
   trait TryClause extends Term {
@@ -744,8 +772,11 @@ object Term {
       extends Member.Param with Tree.WithDeclTpeOpt
 
   @ast
-  class ParamClause(values: List[Param], mod: Option[Mod.ParamsType] = None)
-      extends Member.ParamClause
+  class ParamClause(
+      values: List[Param],
+      @precedes("values")
+      mod: Option[Mod.ParamsType] = None,
+  ) extends Member.ParamClause
 
   object ParamClause {
 
@@ -960,7 +991,7 @@ object Type {
       hi: Option[Type],
       @newField("4.12.3")
       context: List[sm.Type] = Nil,
-      @newField("4.12.3")
+      @newField("4.12.3") @precedes("context")
       view: List[Type] = Nil,
   ) extends Tree
 
@@ -969,7 +1000,11 @@ object Type {
   }
 
   @ast
-  class BoundsAlias(name: Type.Name, bounds: Type) extends Type.Ref
+  class BoundsAlias(
+      name: Type.Name,
+      @precedes("name")
+      bounds: Type,
+  ) extends Type.Ref
 
   @branch
   trait ByNameType extends FunctionLikeType {
@@ -1001,7 +1036,7 @@ object Type {
   class TypedParam(
       name: Name,
       typ: Type,
-      @newField("4.7.8")
+      @newField("4.7.8") @precedes("name")
       mods: List[Mod] = Nil,
   ) extends FunctionParamOrArg with Member.Type {
     override def nameOpt: Option[Name] = Some(name)
@@ -1123,9 +1158,20 @@ object Pat {
   }
 
   @ast
-  class Interpolate(prefix: Term.Name, parts: List[Lit] @nonEmpty, args: List[Pat]) extends Pat
+  class Interpolate(
+      prefix: Term.Name,
+      parts: List[Lit] @nonEmpty,
+      @interlaces("parts")
+      args: List[Pat],
+  ) extends Pat
+
   @ast
-  class Xml(parts: List[Lit] @nonEmpty, args: List[Pat]) extends Pat
+  class Xml(
+      parts: List[Lit] @nonEmpty,
+      @interlaces("parts")
+      args: List[Pat],
+  ) extends Pat
+
   @ast
   class Typed(lhs: Pat, rhs: Type) extends Pat
 
@@ -1516,7 +1562,7 @@ object Defn {
       name: sm.Type.Name,
       tparamClause: sm.Type.ParamClause,
       body: sm.Type,
-      @newField("4.4.0")
+      @newField("4.4.0") @precedes("body")
       bounds: sm.Type.Bounds = sm.Type.Bounds.empty,
   ) extends Defn with Stat.TypeDef with Tree.WithBody {
     @replacedField("4.6.0")
@@ -1668,7 +1714,7 @@ class Template(
     inits: List[Init],
     @replacesFields("4.9.9", Template.BodyCtor)
     body: Template.Body,
-    @newField("4.4.0")
+    @newField("4.4.0") @precedes("body")
     derives: List[Type] = Nil,
 ) extends Tree with Tree.WithStats {
 
