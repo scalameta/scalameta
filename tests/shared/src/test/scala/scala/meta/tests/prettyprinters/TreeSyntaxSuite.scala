@@ -864,6 +864,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(Show.sequence("a", " ", Show.newline("b")).toString, "a\n  b".lf2nl),
   )
 
+  test("show: indent only, with a separator from outside that indents a line inside it") {
+    val res = Show.indentOnly(Show.sequence(Show.newline("a"), Show.newline("b")), cond = true)
+    assertEquals(Show.sequence("x ", res, Show.newline("y")).toString, "x\n    a\n    b\ny".lf2nl)
+  }
+
   test("show: space, then an outer newline")(
     assertEquals(Show.sequence("a", " ", Show.outerNewline("b")).toString, "a\nb".lf2nl),
   )

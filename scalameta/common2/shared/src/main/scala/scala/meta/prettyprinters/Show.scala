@@ -15,6 +15,8 @@ trait Show[-T] {
 
 private[meta] object Show {
 
+  private final val IndentStep = "  "
+
   /**
    * A separator waiting for the next emission. If followed by a newline, this separator is dropped.
    * A chain of separators emits one space, if any of them has one.
@@ -55,7 +57,8 @@ private[meta] object Show {
 
     private def closePending(p: Pending): Unit = {
       if (pending eq p) pending = p.outer
-      if (p.prev >= 0) indentation.setLength(p.prev)
+      // if the separator indented a line inside a region that has ended, its end removed the indent
+      if (p.prev >= 0 && p.prev < indentation.length) indentation.setLength(p.prev)
     }
 
     private def takePending(): Pending = {
@@ -75,7 +78,7 @@ private[meta] object Show {
     private def indentPending(p: Pending): Unit = if (p ne null)
       if (p.indented) {
         p.prev = indentation.length
-        indentation.append("  ")
+        indentation.append(IndentStep)
       } else indentPending(p.outer)
 
     def result: String = sb.result()
@@ -219,11 +222,11 @@ private[meta] object Show {
 
     def nl(): Unit = if (afterEOL <= 0) nl(1)
 
-    // enter an indent scope: indent, and newline, return the restore action
-    private def taskIndent: Result = {
+    // enter an indent scope, return the restore action
+    private def taskIndent(newline: Boolean): Result = {
       val prev = indentation.length
-      indentation.append("  ")
-      nl()
+      indentation.append(IndentStep)
+      if (newline) nl()
       new RestoreIndent(prev)
     }
 
@@ -277,9 +280,9 @@ private[meta] object Show {
             pending = null // the newline replaces the separator, as an indent does
             nl()
             maybePush(res)
-          case Indent(res) =>
-            pending = null // the indent replaces the separator
-            push(taskIndent)
+          case Indent(res, newline) =>
+            if (newline) pending = null // the indent replaces the separator
+            push(taskIndent(newline))
             maybePush(res)
           case SpaceOrIndent(res, space) =>
             val p = addIndent(space)
@@ -386,7 +389,7 @@ private[meta] object Show {
     override def desc: String = s"Repeat(#${xs.length}, s=$sep)"
   }
 
-  final case class Indent(res: Result) extends Result {
+  final case class Indent(res: Result, newline: Boolean = true) extends Result {
     override def desc: String = s"Indent(r=${res.desc})"
   }
 
@@ -476,6 +479,10 @@ private[meta] object Show {
 
   def indent(res: Result): Result = if (res eq None) None else Indent(res)
   def indent(res: Result, cond: Boolean): Result = if (cond) indent(res) else res
+
+  /** Indents the lines that start in the result, without a newline before it. */
+  def indentOnly(res: Result, cond: Boolean): Result =
+    if (cond && (res ne None)) Indent(res, newline = false) else res
 
   def repeatFiltered(sep: String)(xs: Seq[Result]): Result = xs match {
     case Seq() => None
