@@ -42,6 +42,15 @@ private[meta] object Show {
 
     /** Whether the next text that starts a line goes at column 0, not at the indentation. */
     private var atColumn0 = false
+
+    private var inComment = false
+
+    /** Whether the current line holds only indentation and comments so far. */
+    private var lineHasOnlyComments = true
+
+    /** The number of hanging indents that end before the next code, or -1 if not counted yet. */
+    private var hangsBeforeCode = -1
+
     private var stack: List[Result] = Nil
 
     private var pending: Pending = _
@@ -130,6 +139,7 @@ private[meta] object Show {
     def appendTrimmed(value: String, beg: Int, end: Int): Unit = if (beg < end) {
       appendPrepare()
       appendImpl(CharBuffer.wrap(value, beg, end))
+      endText()
     }
 
     // leading and trailing spaces are a separator, not text
@@ -142,6 +152,12 @@ private[meta] object Show {
     def appendAsIs(value: String): Unit = if (value.nonEmpty) {
       appendPrepare()
       sb.append(value)
+      endText()
+    }
+
+    private def endText(): Unit = if (!inComment) {
+      lineHasOnlyComments = false
+      hangsBeforeCode = -1
     }
 
     private def appendPrepare(): Unit = {
@@ -153,7 +169,17 @@ private[meta] object Show {
       if (wasNL) indentPending(p) else if (!hasDelay) emitPending(p) // the separator replaces it
       appendDelay()
       if (wasNL) {
-        if (atColumn0) atColumn0 = false else sb.append(indentation)
+        lineHasOnlyComments = true
+        if (atColumn0) atColumn0 = false
+        else {
+          sb.append(indentation)
+          /* the comments that end a result may belong to the code around it, so they lose its
+           * indentation */
+          if (inComment) {
+            if (hangsBeforeCode < 0) hangsBeforeCode = countHangsBeforeCode()
+            sb.setLength(sb.length - IndentStep.length * hangsBeforeCode)
+          }
+        }
         afterEOL = 0
       }
     }
@@ -222,6 +248,25 @@ private[meta] object Show {
 
     def nl(): Unit = if (afterEOL <= 0) nl(1)
 
+    /** Whether only comments precede the next text on its line. */
+    private def startsLine: Boolean = wasNL || lineHasOnlyComments ||
+      hasDelay && delay.charAt(delay.length - 1) == '\n'
+
+    /** The number of hanging indents that end before the next code to print. */
+    private def countHangsBeforeCode(): Int = {
+      var count = 0
+      var rest = stack
+      while (rest.nonEmpty) {
+        rest.head match {
+          case Serializer.EndHanging => count += 1
+          case _: Task =>
+          case res => if (firstText(res) ne null) return count
+        }
+        rest = rest.tail
+      }
+      count
+    }
+
     // enter an indent scope, return the restore action
     private def taskIndent(newline: Boolean): Result = {
       val prev = indentation.length
@@ -258,6 +303,8 @@ private[meta] object Show {
             )
           case c: Comment =>
             atColumn0 = c.column0 && wasNL
+            inComment = true
+            push(Serializer.EndComment)
             maybePush(c.res)
           case LeadingComments(res, breakAtLineStart, under) =>
             val atLineStart = withPending(sb.length == 0 || sb.charAt(sb.length - 1) == '\n')
@@ -284,6 +331,12 @@ private[meta] object Show {
             if (newline) pending = null // the indent replaces the separator
             push(taskIndent(newline))
             maybePush(res)
+          case x: HangingIndent =>
+            if (!startsLine) {
+              push(Serializer.EndHanging)
+              push(taskIndent(newline = false))
+            }
+            maybePush(x.res)
           case SpaceOrIndent(res, space) =>
             val p = addIndent(space)
             push(new ClosePending(p))
@@ -314,6 +367,7 @@ private[meta] object Show {
               push(sepRun)
               maybePush(it.next())
             }
+          case r: Run => r.run(this)
           case t: RestoreIndent => indentation.setLength(t.length)
           case t: ClosePending => closePending(t.pending)
           case t: Delay => delay(t.value)
@@ -345,6 +399,8 @@ private[meta] object Show {
 
   // the tasks that need only the serializer, built once
   private object Serializer {
+    val EndComment = new Run(_.inComment = false)
+    val EndHanging = new Run(s => if (s.hangsBeforeCode > 0) s.hangsBeforeCode -= 1)
     val EndDelay = new Delay(null)
   }
 
@@ -409,6 +465,14 @@ private[meta] object Show {
     override def desc: String = s"Newline(r=${res.desc})"
   }
 
+  /**
+   * Indents the lines of the result after the first one, unless the result starts a line. The
+   * comments that end the result keep the indentation around it.
+   */
+  final case class HangingIndent(res: Result) extends Result {
+    override def desc: String = s"HangingIndent(r=${res.desc})"
+  }
+
   // a result that a blank line before would detach: one newline replaces the blank line
   final case class NoBlankBefore(res: Result) extends Result {
     override def desc: String = s"NoBlankBefore(r=${res.desc})"
@@ -448,6 +512,10 @@ private[meta] object Show {
 
   // a deferred action of the serializer, not a text to print
   private sealed abstract class Task extends Result
+
+  private final class Run(val run: Serializer => Unit) extends Task {
+    override def desc: String = "Run(...)"
+  }
 
   private final class RestoreIndent(val length: Int) extends Task {
     override def desc: String = s"RestoreIndent($length)"
@@ -567,6 +635,7 @@ private[meta] object Show {
         if (sep ne null) sep else firstText(xs, 1)
       }
     case x: Indent => firstText(x.res)
+    case x: HangingIndent => firstText(x.res)
     case x: SpaceOrIndent => firstText(x.res)
     case x: SpaceOrNewline => firstText(x.res)
     case x: Newline => firstText(x.res)
