@@ -173,7 +173,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case t"$x" => x.structure
       case _ => "no match"
     }
-    intercept[ClassCastException](load())
+    assertEquals(load(), "no match")
   }
 
   test("a pattern for the annotations of a method") {
@@ -190,7 +190,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case init"A(...$argss)" => argss.map(_.syntax)
       case _ => Nil
     }
-    intercept[ClassCastException](load())
+    assertEquals(load(), Nil)
   }
 
 }
