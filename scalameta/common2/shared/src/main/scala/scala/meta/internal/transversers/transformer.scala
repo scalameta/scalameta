@@ -17,8 +17,8 @@ class TransformerMacros(val c: Context) extends TransverserMacros {
 
   override def applyModifiers: Modifiers = Modifiers(Flag.PROTECTED)
 
-  def transformField(treeName: TermName)(f: Field): ValDef = {
-    def treeTransformer(input: Tree, tpe: Type): Tree = {
+  def transformField(treeName: TermName)(sourceField: SourceField): List[Tree] = {
+    def treeTransformer(f: Field)(input: Tree, tpe: Type): Tree = {
       val from = c.freshName(TermName("from"))
       val to = c.freshName(TermName("to"))
       q"""
@@ -49,29 +49,45 @@ class TransformerMacros(val c: Context) extends TransverserMacros {
           }
         """
     }
-    def listTransformer(input: Tree, tpe: Type, nested: (Tree, Type) => Tree): Tree = {
-      val fromlist = c.freshName(TermName("fromlist"))
-      q"""
-          val $fromlist = $input
-          var samelist = true
-          val tolist = $ListModule.newBuilder[$tpe]
-          $fromlist.foreach { src =>
-            val dst = ${nested(q"src", tpe)}
-            if (src ne dst) samelist = false
-            tolist += dst
+    def transformed(f: Field, rhs: Tree): Tree = q"val ${TermName(f.name.toString + "1")} = $rhs"
+    def listTransformer(x: SourceField): List[Tree] = {
+      val xs = x.field
+      val ys = x.interlaced
+      val lists = xs :: x.interlacedAsList
+      def from(f: Field) = TermName(f.name.toString + "From")
+      def same(f: Field) = TermName(f.name.toString + "Same")
+      def to(f: Field) = TermName(f.name.toString + "To")
+      val init = lists.flatMap { f =>
+        val ListTreeTpe(tpe) = f.tpe
+        q"val ${from(f)} = $treeName.${f.name}" :: q"var ${same(f)} = true" ::
+          q"val ${to(f)} = $ListModule.newBuilder[$tpe]" :: Nil
+      }
+      def step(f: Field) = {
+        val ListTreeTpe(tpe) = f.tpe
+        q"""
+          (src: $TreeClass) => {
+            val dst = ${treeTransformer(f)(q"src", tpe)}
+            if (src ne dst) ${same(f)} = false
+            ${to(f)} += dst
           }
-          if (samelist) $fromlist
-          else tolist.result()
         """
+      }
+      val walk =
+        if (ys eq null) q"${from(xs)}.foreach(${step(xs)})"
+        else q"$InterlacedListsModule.foreach(${from(xs)}, ${from(ys)}, ${step(xs)}, ${step(ys)})"
+      val results = lists
+        .map(f => transformed(f, q"if (${same(f)}) ${from(f)} else ${to(f)}.result()"))
+      init ::: walk :: results
     }
+    val f = sourceField.field
     val fname = q"$treeName.${f.name}"
-    val rhs = f.tpe match {
-      case tpe @ TreeTpe() => treeTransformer(fname, tpe)
-      case OptionTreeTpe(tpe) => optionTransformer(fname, tpe, treeTransformer)
-      case ListTreeTpe(tpe) => listTransformer(fname, tpe, treeTransformer)
-      case _ => fname
+    f.tpe match {
+      case tpe @ TreeTpe() => transformed(f, treeTransformer(f)(fname, tpe)) :: Nil
+      case OptionTreeTpe(tpe) =>
+        transformed(f, optionTransformer(fname, tpe, treeTransformer(f))) :: Nil
+      case ListTreeTpe(_) => listTransformer(sourceField)
+      case _ => transformed(f, fname) :: Nil
     }
-    q"val ${TermName(f.name.toString + "1")} = $rhs"
   }
 
   def leafHandler(l: Leaf, treeName: TermName): Tree = {
@@ -79,7 +95,7 @@ class TransformerMacros(val c: Context) extends TransverserMacros {
     val hasOnlyPrimitiveFields = l.fields
       .forall(f => f.tpe =:= typeOf[Any] || PrimitiveTpe.unapply(f.tpe))
     if (hasOnlyPrimitiveFields) return q"$treeName"
-    val transformedFields: List[ValDef] = l.fields.map(transformField(treeName))
+    val transformedFields = l.sourceFields.flatMap(transformField(treeName))
 
     val required = AstNamerMacros.getRequiredFieldNames(c.universe)(l.sym.companion)
     def transformed(f: Field) = TermName(f.name.toString + "1")

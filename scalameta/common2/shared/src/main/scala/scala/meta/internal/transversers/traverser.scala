@@ -14,9 +14,13 @@ class TraverserMacros(val c: Context) extends TransverserMacros {
   import c.universe.*
 
   def leafHandler(l: Leaf, treeName: TermName): Tree = {
-    val relevantFields = l.fields
-      .filter(f => !(f.tpe =:= typeOf[Any]) && !PrimitiveTpe.unapply(f.tpe))
-    val recursiveTraversals = relevantFields.map(f => q"this.apply($treeName.${f.name})")
+    val relevantFields = l.sourceFields
+      .filter(x => !(x.field.tpe =:= typeOf[Any]) && !PrimitiveTpe.unapply(x.field.tpe))
+    val recursiveTraversals = relevantFields.map {
+      case x: SourceField if x.interlaced ne null =>
+        q"this.apply($InterlacedListsModule($treeName.${x.field.name}, $treeName.${x.interlaced.name}))"
+      case x: SourceField => q"this.apply($treeName.${x.field.name})"
+    }
     q"..$recursiveTraversals"
   }
 

@@ -5,6 +5,8 @@ import org.scalameta.internal.AdtHelpers
 import scala.meta.internal.NullableOps.*
 import scala.meta.internal.trees.Metadata as AstMetadata
 
+import java.util as ju
+
 import scala.annotation.tailrec
 import scala.reflect.ClassTag
 import scala.reflect.api.Universe
@@ -31,6 +33,15 @@ trait Reflection {
     }
 
     def getAnnotation[T](implicit ctag: ClassTag[T]): Tree = getTagAnnotation(ctag)
+
+    /** The argument of an annotation that takes one string. */
+    def getTagAnnotationArg(ctag: ClassTag[?]): String = getTagAnnotation(ctag) match {
+      case null => null
+      case Apply(_, Literal(Constant(arg: String)) :: Nil) => arg
+      case ann => sys.error(s"$sym: expected a string literal in `$ann`")
+    }
+
+    def getAnnotationArg[T](implicit ctag: ClassTag[T]): String = getTagAnnotationArg(ctag)
 
   }
 
@@ -157,7 +168,85 @@ trait Reflection {
     def fields(isPrivateOK: Boolean): List[Field] = allFields
       .filter(_.sym.isPayloadField(isPrivateOK))
     def allFields: List[Field] = sym.allFields.map(_.asField)
+
+    /** The fields in the order of the source, as their annotations declare it. */
+    def sourceFields: List[SourceField] = {
+      val res = new ju.LinkedList[SourceField]()
+      SourceField.getSourceFields(fields, res)
+      val iter = res.descendingIterator()
+      var list: List[SourceField] = Nil
+      while (iter.hasNext) list = iter.next() :: list
+      list
+    }
+
     override def toString = s"leaf $prefix"
+  }
+
+  /** A field, and the list whose elements lie between its own in the source, if any. */
+  case class SourceField(field: Field, interlaced: Field = null) {
+    def interlacedAsList = if (null eq interlaced) Nil else interlaced :: Nil
+  }
+
+  object SourceField {
+    final val annoTags: List[(ClassTag[?], (Field, String, ju.LinkedList[SourceField]) => Unit)] =
+      List(Metadata.precedesClassTag -> precedes _, Metadata.interlacesClassTag -> interlaces _)
+
+    @tailrec
+    def getSourceFields(fields: List[Field], res: ju.LinkedList[SourceField]): Unit = fields match {
+      case f :: fs =>
+        var tags = annoTags
+        while (tags match {
+            case (t, func) :: ts =>
+              val arg = f.sym.getTagAnnotationArg(t)
+              if (null ne arg) {
+                if (ts.exists(x => null ne f.sym.getTagAnnotationArg(x._1)))
+                  sys.error(s"$f: has multiple field position annotations")
+                func(f, arg, res)
+                false
+              } else {
+                tags = ts
+                true
+              }
+            case _ =>
+              res.add(SourceField(f))
+              false
+          }) {}
+        getSourceFields(fs, res)
+      case _ =>
+    }
+
+    def indexOf(
+        f: Field,
+        name: String,
+        res: ju.LinkedList[SourceField],
+    ): ju.ListIterator[SourceField] = {
+      val iter = res.listIterator()
+      while (iter.hasNext) {
+        val elem = iter.next()
+        if (elem.field.name.toString == name) return iter
+      }
+      sys.error(s"$f: expected `$name` to be an earlier field that interlaces no other")
+    }
+
+    def precedes(f: Field, annp: String, res: ju.LinkedList[SourceField]): Unit = {
+      val iter = indexOf(f, annp, res)
+      iter.previous() // back before `annp`
+      // a field that precedes `annp` stays right before it
+      if (iter.hasPrevious) {
+        if (iter.previous().field.sym.getTagAnnotationArg(Metadata.precedesClassTag) == annp) sys
+          .error(s"$f: another field precedes `$annp`")
+        iter.next()
+      }
+      iter.add(SourceField(f))
+    }
+
+    def interlaces(f: Field, anni: String, res: ju.LinkedList[SourceField]): Unit = {
+      val iter = indexOf(f, anni, res)
+      val other = iter.previous()
+      if (null ne other.interlaced) sys.error(s"$f: another list interlaces `$anni`")
+      iter.set(other.copy(interlaced = f))
+    }
+
   }
 
   class Field(val sym: Symbol) {

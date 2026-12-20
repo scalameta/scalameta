@@ -20,6 +20,8 @@ class TransversersGenerateMacros(val c: Context) extends GenerateHelper with Ast
   private lazy val TreeAdt = TreeSymbol.asRoot
   private lazy val QuasiAdt = QuasiSymbol.asAdt
 
+  private val InterlacedLists = "scala.meta.internal.trees.InterlacedLists"
+
   private def allLeafsNonQuasi: List[Leaf] = TreeAdt.allLeafs.filter(l => !(l <:< QuasiAdt))
 
   private def categorize(leaves: List[Leaf]): (List[Leaf], List[Leaf], List[Leaf], List[Leaf]) = {
@@ -75,7 +77,49 @@ class TransversersGenerateMacros(val c: Context) extends GenerateHelper with Ast
                                             |          val original = tree.$fname
                                             |""".stripMargin
     val footer = "        }\n"
-    l.fields.foreach { f =>
+    def transformLists(x: SourceField): Unit = {
+      val xs = x.field
+      val ys = x.interlaced
+      val lists = xs :: x.interlacedAsList
+      def from(f: Field) = param(s"${f.name}_from")
+      def same(f: Field) = param(s"${f.name}_same")
+      def to(f: Field) = param(s"${f.name}_to")
+      def elemType(f: Field) = {
+        val ListTreeTpe(tpe) = f.tpe
+        getTpeName(tpe)
+      }
+      lists.foreach(f =>
+        sb.append(
+          s"""|        val ${from(f)} = tree.${f.name}
+              |        var ${same(f)} = true
+              |        val ${to(f)} = List.newBuilder[${elemType(f)}]
+              |""".stripMargin,
+        ),
+      )
+      def step(f: Field) =
+        s"""|{ from =>
+            |          transformChild(from) match {
+            |            case to: ${elemType(f)} =>
+            |              if (from ne to) ${same(f)} = false
+            |              ${to(f)} += to
+            |            case to =>
+            |              fail("${l.prefix}.${f.name}", from, to)
+            |          }
+            |        }""".stripMargin
+      val walk =
+        if (ys eq null) s"${from(xs)}.foreach ${step(xs)}"
+        else s"$InterlacedLists.foreach(${from(xs)}, ${from(ys)}, ${step(xs)}, ${step(ys)})"
+      sb.append("        ").append(walk).append("\n")
+      lists.foreach(f =>
+        sb.append(
+          s"""|        val ${param(f.name.toString)} =
+              |          if (${same(f)}) ${from(f)}
+              |          else { same = false; ${to(f)}.result() }
+              |""".stripMargin,
+        ),
+      )
+    }
+    def transformField(f: Field): Unit = {
       val fname = f.name.toString
       val code = f.tpe match {
         case tpe @ TreeTpe() =>
@@ -101,28 +145,18 @@ class TransversersGenerateMacros(val c: Context) extends GenerateHelper with Ast
               |            case None => None
               |          }
               |""".stripMargin
-        case ListTreeTpe(tpe) =>
-          val elemType = getTpeName(tpe)
-          s"""|          var samelist = true
-              |          val tolist = List.newBuilder[$elemType]
-              |          original.foreach { from =>
-              |            transformChild(from) match {
-              |              case to: $elemType =>
-              |                if (from ne to) samelist = false
-              |                tolist += to
-              |              case to =>
-              |                fail("${l.prefix}.$fname", from, to)
-              |            }
-              |          }
-              |          if (samelist) original
-              |          else { same = false; tolist.result() }
-              |""".stripMargin
         case _ => "          original\n"
       }
       sb.append(header(fname))
       sb.append(code)
       sb.append(footer)
     }
+    l.sourceFields.foreach(x =>
+      x.field.tpe match {
+        case ListTreeTpe(_) => transformLists(x)
+        case _ => transformField(x.field)
+      },
+    )
 
     val required = AstNamerMacros.getRequiredFieldNames(c.universe)(l.sym.companion)
     val requiredArgs = required.map(param).mkString(", ")
@@ -180,12 +214,16 @@ class TransversersGenerateMacros(val c: Context) extends GenerateHelper with Ast
   // ============== TRAVERSER ==============
 
   private def traverserSecondaryApply(name: String, leaves: List[Leaf]): String =
-    getSecondaryApply(name, leaves, "Unit")((l, sb) =>
-      l.fields.foreach(f =>
-        if (!(f.tpe =:= typeOf[Any]) && !PrimitiveTpe.unapply(f.tpe)) sb
-          .append("\n      this.apply(tree.").append(f.name).append(")"),
-      ),
-    )
+    getSecondaryApply(name, leaves, "Unit") { (l, sb) =>
+      def append(arg: String) = sb.append("\n      this.apply(").append(arg).append(")")
+      l.sourceFields.foreach {
+        case x: SourceField if x.interlaced ne null =>
+          append(s"$InterlacedLists(tree.${x.field.name}, tree.${x.interlaced.name})")
+        case x: SourceField =>
+          if (!(x.field.tpe =:= typeOf[Any]) && !PrimitiveTpe.unapply(x.field.tpe))
+            append(s"tree.${x.field.name}")
+      }
+    }
 
   def implTraverser(): c.Expr[List[String]] = {
     val (terms, types, defns, rest) = categorize(allLeafsNonQuasi)
