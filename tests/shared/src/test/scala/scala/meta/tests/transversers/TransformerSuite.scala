@@ -2,6 +2,7 @@ package scala.meta.tests.transversers
 
 import scala.meta.*
 import scala.meta.tests.TreeSuiteBase
+import scala.meta.tests.trees.ChildrenSuite
 
 class TransformerSuite extends TreeSuiteBase {
 
@@ -57,6 +58,48 @@ class TransformerSuite extends TreeSuiteBase {
 
     assertEquals(afterTree.toString, after)
     assertEquals(afterTree.origin.inputOpt, beforeTree.origin.inputOpt)
+  }
+
+  test("transform: fields not in the order of the source") {
+
+    import dialects.Scala3Future
+
+    def structures(tree: Tree) = tree.collect { case t => t.structure }
+    val code = ChildrenSuite.movedFields
+    val obtained = code.parse[Stat].get.transform {
+      case Term.Name("x") => Term.Name("xx")
+      case Type.Name("X") => Type.Name("XX")
+    }
+    val expected = code.replaceAll("\\b[xX]\\b", "$0$0").parse[Stat].get
+    assertEquals(structures(obtained), structures(expected))
+  }
+
+  test("transform: an interpolation with parts and args that do not match") {
+    def check(parts: Int, args: Int) = {
+      def tree(suffix: String) = Term.Interpolate(
+        Term.Name("s"),
+        List.tabulate(parts)(x => Lit.String(s"$x$suffix")),
+        List.tabulate(args)(x => Term.Name(s"a$x$suffix")),
+      )
+      val obtained = tree("").transform {
+        case Term.Name(x) if x != "s" => Term.Name(x + "b")
+        case Lit.String(x) => Lit.String(x + "b")
+      }
+      assertEquals(obtained.structure, tree("b").structure)
+    }
+    check(parts = 1, args = 2)
+    check(parts = 3, args = 1)
+  }
+
+  test("transform: a comment after the first of three alternatives") {
+    val code =
+      """|a match {
+         |  case Foo(x) // one
+         |    | Bar(y) // two
+         |    | Baz(z) => b
+         |}""".stripMargin
+    val tree = code.parse[Stat].get.transform { case Term.Name("Foo") => Term.Name("Foo1") }
+    assertEquals(tree.reprint.nl2lf, code.replace("Foo", "Foo1"))
   }
 
   test("transform: a replacement with a matchable child") {
