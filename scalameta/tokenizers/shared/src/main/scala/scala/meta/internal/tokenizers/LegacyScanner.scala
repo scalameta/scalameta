@@ -451,7 +451,7 @@ private[meta] final class LegacyScanner(input: Input, initialDialect: Dialect) {
           } else orElse
         def fetchSingleQuote() = {
           withAllowUnicodeEscape(nextRawChar())(allow = true)
-          if (isUnquoteDollar()) {
+          if (!dialect.allowSpliceAndQuote && isUnquoteDollar()) {
             setInvalidToken(next)("can't unquote into character literals")
             nextRawChar()
           }
