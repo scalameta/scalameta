@@ -3109,7 +3109,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           if (argOpt eq null) syntaxError("expected fewer-braces method body", colon)
           argOpt
         // spec: fewer-braces lambda arg might start only after certain tokens
-        case _ if !isFewerBracesPrefix(prevToken, allowUnquote = true) => null
+        case _ if !isFewerBracesPrefix(prevToken) => null
         // dotc: a colon in a parenthesized expression before `) =>` types a parameter
         case _ if (location eq PostfixStat) && inRegionParen && {
               val end = findCloseDelim(currIndex)

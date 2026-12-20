@@ -707,13 +707,60 @@ private[meta] final class ScannerTokens(
         case (_: RegionParen | _: RegionBracket) :: _ => false
         // a declaration, a template or a pattern, where a type follows the colon
         case (_: RegionHasParamMark | _: RegionTemplateDecl | _: RegionCaseExpr) :: _ => false
-        case Nil => (treeType ne classOf[Term.Param]) && (treeType ne classOf[Type.Param])
+        case Nil => (treeType ne classOf[Term.Param]) && (treeType ne classOf[Type.Param]) &&
+          (treeType ne classOf[Pat]) && (treeType ne classOf[Self])
         case _ => true
       }
+
+    /** whether the colon at a line end might type the unquote before it */
+    def mightTypeUnquote(sepRegions: List[SepRegion]): Boolean = {
+      val pos = nonTriviaBeforePrev
+      val regions = dropRegionLine(sepRegions)
+      // whether a statement or the whole input in `rs` might start with a typed name
+      def startsWithTypedName(rs: List[SepRegion]) = rs match {
+        case _ :: (_: RegionFor) :: _ => true
+        case _ :: (_: RegionTemplateBody) :: _ => precedesTypedName(pos)
+        case _ :: Nil => (treeType eq classOf[Template]) && precedesTypedName(pos)
+        // a lone parameter, type parameter, pattern, self type or enumerator
+        case Nil => !mightStartColonArg(rs) || (treeType eq classOf[Enumerator])
+        case _ => false
+      }
+      // whether a typed name may stand at `pos`, after the token at `i` in the regions `rs`
+      @tailrec
+      def iter(i: Int, rs: List[SepRegion]): Boolean = tokens.getOrNull(i) match {
+        case _: CloseDelim => iter(findOpenDelim(i) - 1, rs)
+        case _: Comma if inParens(rs) => iter(findOpenDelim(i), rs)
+        case _: LeftParen => nextNonTrivia(findCloseDelim(i)) match {
+            case _: LeftArrow | _: Equals => true
+            // the arrow of a case ends its guard, not a lambda
+            case _: FunctionArrow if !rs.drop(1).headOrNull.isInstanceOf[RegionCaseGuard] => true
+            case _ => iter(i - 1, dropRegionLine(rs.drop(1)))
+          }
+        case _: KwCase | _: KwImplicit | _: DeclBegKeyword => true
+        case _: KwFor => rs.headOrNull.isInstanceOf[RegionFor]
+        // a name and `=` precede a pattern only directly in parentheses
+        case _: Equals => (rs eq regions) && rs.headOrNull.isInstanceOf[RegionParen] &&
+          iter(i - 1, rs)
+        case _: Subtype | _: Supertype => treeType eq classOf[Type.Param]
+        case _: FunctionArrow | _: LeftArrow | _: CtrlKeyword | _: KwExtends => false
+        case null | _: BOF | _: LeftBrace | _: Semicolon => startsWithTypedName(rs)
+        // the next line starts a statement
+        case _: AtEOL
+            if canProduceLF(rs) && !isInfixOp(prevNonTriviaAt(i)) &&
+              !nextNonTrivia(i).isAny[Dot, LeftParen, LeftBracket] => startsWithTypedName(rs)
+        case _ => iter(i - 1, rs)
+      }
+      // no typed name follows a `.`
+      !prevNonTrivia(pos).is[Dot] && iter(pos - 1, regions)
+    }
 
     def isFewerBracesColon(sepRegions: List[SepRegion]): Boolean = sepRegions match {
       case (_: RegionBracket | _: RegionHasParamMark | _: RegionCaseExprPat) :: _ => false
       case (_: RegionParen) :: (_: RegionHasParamMark | _: RegionCaseExprPat) :: _ => false
+      case _ if tokens(nonTriviaBeforePrev).is[Unquote] =>
+        val arrow = colonLambdaArrowAt(nextPos)
+        // the arrow opens the region of a lambda with its body on a later line
+        (arrow < 0 || hasBodySameLine(arrow)) && !mightTypeUnquote(sepRegions)
       case _ :: (_: RegionTemplateBody) :: _ =>
         val namePos = nonTriviaBeforePrev
         (!precedesTypedName(namePos) || nextIndent > countIndent(namePos, skipNonTrivia = true)) &&
@@ -870,8 +917,7 @@ private[meta] final class ScannerTokens(
         currRef(RegionDefMark :: sepRegions)
       case _: Colon => sepRegions match {
           case RegionDefMark :: rs => currRef(RegionDefType :: rs)
-          case (_: RegionCaseGuard) :: _
-              if dialect.allowFewerBraces && isFewerBracesPrefix(prev, allowUnquote = true) =>
+          case (_: RegionCaseGuard) :: _ if dialect.allowFewerBraces && isFewerBracesPrefix(prev) =>
             // to distinguish `=>` from lambda and end of case expr
             currRef(RegionColonMaybeFewerBraces :: sepRegions)
           case _ if startsColonLambda(sepRegions) =>
@@ -1266,7 +1312,7 @@ private[meta] final class ScannerTokens(
               case _: Colon =>
                 def isFewerBraces(indented: Boolean): Boolean = dialect.allowFewerBraces && {
                   if (indented && next.isAny[KwVal, KwDef, KwType, Semicolon]) // refined decl
-                    isFewerBracesPrefix(prevNonTrivia(prevPos), allowUnquote = true)
+                    isFewerBracesPrefix(prevNonTrivia(prevPos))
                   else isFewerBracesColon(sepRegions)
                 }
                 sepRegions match {
@@ -1446,7 +1492,7 @@ private[meta] final class ScannerTokens(
    * Returns true if the parser reads the identifier at `pos`, at a line end, as an infix operator.
    * The expression then continues on the next line.
    */
-  private def isInfixOp(pos: Int): Boolean = tokens(pos).is[Ident] && {
+  private def isInfixOp(pos: Int): Boolean = tokens(pos).isAny[Ident, Unquote] && {
     // as the parser's `prefixExpr`, with or without a space before the operand
     def isPrefixOp(i: Int): Boolean = i < pos && tokens(i).text.isUnaryOp
     // the first identifier of the run that ends at `pos` on its line
@@ -1454,15 +1500,19 @@ private[meta] final class ScannerTokens(
     var beforePos = 0
     while ({
       beforePos = prevNonHTriviaAt(start)
-      beforePos >= 0 && tokens(beforePos).is[Ident]
+      beforePos >= 0 && tokens(beforePos).isAny[Ident, Unquote]
     }) start = beforePos
     val firstOp = tokens.getOrNull(beforePos) match {
       case null | _: AtEOL | _: BOF => // a leading infix operator, or a prefix one
         tokens(start).isSymbolicInfixOperator && tokens(start + 1).is[Whitespace] ||
-        isPrefixOp(start)
+        isPrefixOp(start) ||
+        // the parser does not read an unquote in an end marker
+        tokens(pos).is[Unquote] &&
+        isEndMarkerIdentifier(tokens(start)) && nextNonHTriviaAt(start) == pos
       case _: Dot | _: Hash => false
       // the body starts after the header of a control statement
       case _: RightParen => !isControlHeaderEnd(beforePos) || isPrefixOp(start)
+      case _: RightBrace => !isForHeaderEnd(beforePos) || isPrefixOp(start)
       case _: CloseDelim | _: Literal | _: Underscore | _: KwThis | _: Interpolation.End |
           _: Xml.End => true
       case _ => isPrefixOp(start)
@@ -1481,6 +1531,12 @@ private[meta] final class ScannerTokens(
     open > 0 && prevNonTrivia(open).isAny[KwIf, KwWhile, KwFor]
   }
 
+  /** Returns true if the `}` at `pos` ends the enumerators of a `for` */
+  private def isForHeaderEnd(pos: Int): Boolean = {
+    val open = findOpenDelim(pos)
+    open > 0 && prevNonTrivia(open).is[KwFor]
+  }
+
   /** Returns true if `cond` continues past `)` to the token at `pos`, as dotty's `toBeContinued` */
   private def isCondContinued(cond: RegionControlMaybeCond, pos: Int): Boolean = {
     val token = tokens(pos)
@@ -1488,7 +1544,7 @@ private[meta] final class ScannerTokens(
     !mightStartStat(token) ||
     (token match {
       // might continue cond or start body
-      case _: Ident | _: LeftBrace | _: LeftBracket | _: LeftParen | _: Underscore =>
+      case _: Ident | _: Unquote | _: LeftBrace | _: LeftBracket | _: LeftParen | _: Underscore =>
         dialect.allowQuietSyntax && condEndAt(cond, pos) >= 0
       case _ => false
     })
@@ -1527,14 +1583,10 @@ private[meta] final class ScannerTokens(
   }
 
   /** dotc: whether a colon after `token` might start a colon argument or a refinement */
-  private[parsers] def isFewerBracesPrefix(
-      token: Token,
-      allowUnquote: Boolean = false, // unquote masks the real token, so only caller can advise
-  ): Boolean = token match {
-    case _: Unquote => allowUnquote
+  private[parsers] def isFewerBracesPrefix(token: Token): Boolean = token match {
     case t: Ident => t.value.nonEmpty &&
       (t.value.isAlphanumIdentifierNonEmpty || t.text.isBackquotedNonEmpty)
-    case _: RightParen | _: RightBracket | _: KwThis | _: KwSuper | _: KwNew => true
+    case _: RightParen | _: RightBracket | _: KwThis | _: KwSuper | _: KwNew | _: Unquote => true
     case _ => false
   }
 
