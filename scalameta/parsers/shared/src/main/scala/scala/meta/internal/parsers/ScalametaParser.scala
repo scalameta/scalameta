@@ -1230,6 +1230,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
             })
           case t: Ident if t.value.nonEmpty && QuotedSpliceContext.isInside() =>
             Some(autoPos(next(Term.SplicedMacroExpr(termName(t)))))
+          case _: Unquote if QuotedSpliceContext.isInside() =>
+            Some(autoPos(next(Term.SplicedMacroExpr(termName()))))
           case _: KwThis if QuotedSpliceContext.isInside() =>
             Some(autoPos(next(Term.SplicedMacroExpr(anonThis()))))
           case _ => None
@@ -1245,7 +1247,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       currToken match {
         case _: LeftBrace => Term.QuotedMacroExpr(autoPos(inBracesOnOpen(blockRaw())))
         case _: LeftBracket => Term.QuotedMacroType(inBracketsOnOpen(typeBlock()))
-        case t: Ident => Term.QuotedMacroExpr(termName(t))
+        case _: Ident | _: Unquote => Term.QuotedMacroExpr(termName())
         case _: KwThis => Term.QuotedMacroExpr(anonThis())
         case t => syntaxError("Macro quote must be followed by id, brace or bracket", at = t)
       }
