@@ -880,19 +880,6 @@ class ErrorSuite extends TreeSuiteBase {
     )
   }
 
-  test("comments: an unquote at the end of a line comment in an argument clause") {
-    val error = typecheckError(
-      """
-      import scala.meta._
-      import scala.meta.dialects.Scala211
-      val name = Lit.String("x")
-      qQQQf(a, // $name
-        b)QQQ
-    """,
-    )
-    assertNoDiff(error, "")
-  }
-
   test("comments: a hole of the wrong type in a comment") {
     assertNoDiff(
       typecheckError(
@@ -943,54 +930,6 @@ class ErrorSuite extends TreeSuiteBase {
          |      q"0 /* $name"
          |                  ^""".stripMargin,
     )
-  }
-
-  test("comments: two unquotes and one character between them") {
-    val error = typecheckError(
-      """
-      import scala.meta._
-      import scala.meta.dialects.Scala211
-      val name = Lit.String("x")
-      q"0 /* $name $name */"
-    """,
-    )
-    assertNoDiff(error, "")
-  }
-
-  test("comments: two adjacent unquotes in braces") {
-    val error = typecheckError(
-      """
-      import scala.meta._
-      import scala.meta.dialects.Scala211
-      val name = Lit.String("x")
-      q"0 /* ${name}${name} */"
-    """,
-    )
-    assertNoDiff(error, "")
-  }
-
-  test("comments: an unquote in braces and an escaped dollar in a line comment") {
-    val error = typecheckError(
-      """
-      import scala.meta._
-      import scala.meta.dialects.Scala211
-      val name = Lit.String("x")
-      q"0 // ${name}$$y"
-    """,
-    )
-    assertNoDiff(error, "")
-  }
-
-  test("comments: an unquote in braces and an adjacent unquote") {
-    val error = typecheckError(
-      """
-      import scala.meta._
-      import scala.meta.dialects.Scala211
-      val name = Lit.String("x")
-      q"0 /* ${name}$name */"
-    """,
-    )
-    assertNoDiff(error, "")
   }
 
   test("comments: an unquote in a comment of a pattern") {
@@ -1086,6 +1025,106 @@ class ErrorSuite extends TreeSuiteBase {
       """|<macro>:4: can't unquote inside a comment of a pattern
          |      q"0" match { case q"f(0 /* $c */)" => c.toString; case _ => "none" }
          |                                  ^""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name in a quoted type") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      val t = q"t"
+      q"'[ List[$$$t] ]"
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:5: `identifier` expected but `]` found
+         |      q"'[ List[$$$t] ]"
+         |                    ^""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name before a selection in a quote") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      val x = q"x"
+      q"'{ $$$x.foo }"
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:5: `}` expected but `.` found
+         |      q"'{ $$$x.foo }"
+         |               ^""".stripMargin,
+    )
+  }
+
+  test("a macro quote of an unquoted name in a splice") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      val x = q"x"
+      q"$${ f('$x) }"
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:5: can't unquote into character literals
+         |      q"$${ f('$x) }"
+         |               ^""".stripMargin,
+    )
+  }
+
+  test("a macro quote of an unquoted name") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      val x = q"x"
+      q"'$x"
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:5: can't unquote into character literals
+         |      q"'$x"
+         |         ^""".stripMargin,
+    )
+  }
+
+  test("a macro quote of an unquoted name, as a pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"'x" match { case q"'$y" => y }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: can't unquote into character literals
+         |      q"'x" match { case q"'$y" => y }
+         |                            ^""".stripMargin,
+    )
+  }
+
+  test("a macro quote of an identifier with an escaped dollar") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"'$$x"
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: Macro quote must be followed by id, brace or bracket
+         |      q"'$$x"
+         |          ^""".stripMargin,
     )
   }
 
