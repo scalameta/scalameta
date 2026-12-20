@@ -1231,9 +1231,13 @@ $unquoted */ def g = 1""",
     assertNoDiff(
       tree.structure,
       """|Term.Block(List(
-         |  Term.Ascribe(
+         |  Term.Apply(
          |    Term.Name("f"),
-         |    Type.Name("y")
+         |    Term.ArgClause(List(
+         |      Term.Block(List(
+         |        Term.Name("y")
+         |      ))
+         |    ))
          |  )
          |))
          |""".stripMargin,
@@ -1254,7 +1258,7 @@ $unquoted */ def g = 1""",
       }""" => s"$f, $y"
       case _ => "no match"
     }
-    assertEquals(res, "no match")
+    assertEquals(res, "f, y")
   }
 
 }

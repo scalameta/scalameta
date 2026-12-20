@@ -404,7 +404,7 @@ class QuasiquoteSuite extends ParseSuite {
         """|$f:
            |  y
            |""".stripMargin
-      assertTree(stat(code))(Term.Ascribe(Term.Quasi(0, tname("f")), pname("y")))
+      assertTree(stat(code))(tapply(Term.Quasi(0, tname("f")), blk(tname("y"))))
     }
 
     test("unquote, colon at line end, unquote on the next line") {
@@ -412,7 +412,7 @@ class QuasiquoteSuite extends ParseSuite {
         """|$f:
            |  $y
            |""".stripMargin
-      assertTree(stat(code))(Term.Ascribe(Term.Quasi(0, tname("f")), Type.Quasi(0, tname("y"))))
+      assertTree(stat(code))(tapply(Term.Quasi(0, tname("f")), blk(Stat.Quasi(0, tname("y")))))
     }
 
     test("unquote, colon at line end, two statements") {
@@ -423,7 +423,7 @@ class QuasiquoteSuite extends ParseSuite {
            |    z
            |}
            |""".stripMargin
-      assertTree(term(code))(blk(Term.Ascribe(Term.Quasi(0, tname("f")), pname("y")), tname("z")))
+      assertTree(term(code))(blk(tapply(Term.Quasi(0, tname("f")), blk(tname("y"), tname("z")))))
     }
 
     test("unquote, colon at line end, select after the argument") {
@@ -432,9 +432,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  y
            |.g
            |""".stripMargin
-      assertTree(
-        stat(code),
-      )(Term.Ascribe(Term.Quasi(0, tname("f")), Type.Select(tname("y"), pname("g"))))
+      assertTree(stat(code))(tselect(tapply(Term.Quasi(0, tname("f")), blk(tname("y"))), "g"))
     }
 
     test("unquote, colon at line end, case on the next line") {
@@ -442,11 +440,8 @@ class QuasiquoteSuite extends ParseSuite {
         """|$f:
            |  case 1 => 2
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `identifier` expected but `case` found
-           |  case 1 => 2
-           |  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      val pf = Term.PartialFunction(List(Case(int(1), None, int(2))))
+      assertTree(stat(code))(tapply(Term.Quasi(0, tname("f")), pf))
     }
 
     test("unquote as a method, colon at line end, name on the next line") {
@@ -455,7 +450,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  y
            |""".stripMargin
       val fun = Term.Select(tname("xs"), Term.Name.Quasi(0, tname("m")))
-      assertTree(stat(code))(Term.Ascribe(fun, pname("y")))
+      assertTree(stat(code))(tapply(fun, blk(tname("y"))))
     }
 
     test("unquote as an infix operator, colon at line end, name on the next line") {
@@ -464,7 +459,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  y
            |""".stripMargin
       val op = Term.Name.Quasi(0, tname("m"))
-      assertTree(stat(code))(Term.Ascribe(Term.SelectPostfix(tname("a"), op), pname("y")))
+      assertTree(stat(code))(tinfix(tname("a"), op, blk(tname("y"))))
     }
 
     test("unquote as an infix operand, colon at line end, name on the next line") {
@@ -472,8 +467,8 @@ class QuasiquoteSuite extends ParseSuite {
         """|a + $f:
            |  y
            |""".stripMargin
-      val infix = tinfix(tname("a"), "+", Term.Quasi(0, tname("f")))
-      assertTree(stat(code))(Term.Ascribe(infix, pname("y")))
+      val infix = tinfix(tname("a"), "+", tapply(Term.Quasi(0, tname("f")), blk(tname("y"))))
+      assertTree(stat(code))(infix)
     }
 
     test("unquote as a macro splice, colon at line end, name on the next line") {
@@ -484,7 +479,7 @@ class QuasiquoteSuite extends ParseSuite {
            |}
            |""".stripMargin
       val splice = Term.SplicedMacroExpr(Term.Name.Quasi(0, tname("f")))
-      assertTree(stat(code))(Term.QuotedMacroExpr(blk(Term.Ascribe(splice, pname("y")))))
+      assertTree(stat(code))(Term.QuotedMacroExpr(blk(tapply(splice, blk(tname("y"))))))
     }
 
     test("argument, unquote, colon at line end, name on the next line") {
@@ -492,7 +487,7 @@ class QuasiquoteSuite extends ParseSuite {
         """|g($f:
            |  y)
            |""".stripMargin
-      assertTree(stat(code))(tapply(tname("g"), Term.Ascribe(Term.Quasi(0, tname("f")), pname("y"))))
+      assertTree(stat(code))(tapply(tname("g"), tapply(Term.Quasi(0, tname("f")), blk(tname("y")))))
     }
 
     test("if condition, unquote, colon at line end, name on the next line") {
@@ -501,7 +496,7 @@ class QuasiquoteSuite extends ParseSuite {
            |    y
            |  then 1 else 2
            |""".stripMargin
-      val cond = Term.Ascribe(Term.Quasi(0, tname("f")), pname("y"))
+      val cond = tapply(Term.Quasi(0, tname("f")), blk(tname("y")))
       assertTree(stat(code))(Term.If(cond, int(1), int(2), Nil))
     }
 
@@ -520,11 +515,8 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("unquote, colon, case on the same line") {
       val code = "$f: case 1 => 2"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `case` found
-           |$f: case 1 => 2
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      val pf = Term.PartialFunction(List(Case(int(1), None, int(2))))
+      assertTree(stat(code))(tapply(Term.Quasi(0, tname("f")), pf))
     }
 
     test("unquote as a method, colon, lambda on the same line, select on the next line") {
@@ -533,7 +525,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  .b
            |""".stripMargin
       val fun = Term.Select(tname("xs"), Term.Name.Quasi(0, tname("m")))
-      assertTree(stat(code))(tapply(fun, blk(tfunc(tparam("x"))(tselect("x", "b")))))
+      assertTree(stat(code))(tselect(tapply(fun, blk(tfunc(tparam("x"))(tname("x")))), "b"))
     }
 
     test("argument, unquote, colon, function type on the same line")(
@@ -604,10 +596,8 @@ class QuasiquoteSuite extends ParseSuite {
            |    b
            |}
            |""".stripMargin
-      val body = tpostfix(Term.Quasi(0, tname("x")), "+")
-      assertTree(
-        term(code),
-      )(blk(Term.Try(tname("a"), List(Case(patvar("e"), None, body)), None), tname("b")))
+      val body = tinfix(Term.Quasi(0, tname("x")), "+", tname("b"))
+      assertTree(term(code))(blk(Term.Try(tname("a"), List(Case(patvar("e"), None, body)), None)))
     }
 
     test("catch case on the same line, unquote as an operator at line end") {
@@ -617,10 +607,8 @@ class QuasiquoteSuite extends ParseSuite {
            |    b
            |}
            |""".stripMargin
-      val body = Term.SelectPostfix(tname("x"), Term.Name.Quasi(0, tname("op")))
-      assertTree(
-        term(code),
-      )(blk(Term.Try(tname("a"), List(Case(patvar("e"), None, body)), None), tname("b")))
+      val body = tinfix(tname("x"), Term.Name.Quasi(0, tname("op")), tname("b"))
+      assertTree(term(code))(blk(Term.Try(tname("a"), List(Case(patvar("e"), None, body)), None)))
     }
 
     test("catch case on the same line, unquote at line end") {
@@ -644,29 +632,21 @@ class QuasiquoteSuite extends ParseSuite {
            |  else c
            |else d
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:5: error: `;` expected but `else` found
-           |else d
-           |^""".stripMargin.lf2nl,
-      )(stat(code))
+      val inner = Term
+        .If(tname("b"), tinfix(Term.Quasi(0, tname("x")), "&&", tname("y")), tname("c"), Nil)
+      assertTree(stat(code))(Term.If(tname("a"), inner, tname("d"), Nil))
     }
 
     test("if, unquote as an operator after the parentheses, then") {
       val code = "if (a) $op b then c"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `then` found
-           |if (a) $op b then c
-           |             ^""".stripMargin.lf2nl,
-      )(stat(code))
+      val cond = tinfix(tname("a"), Term.Name.Quasi(0, tname("op")), tname("b"))
+      assertTree(stat(code))(Term.If(cond, tname("c"), lit(), Nil))
     }
 
     test("while, unquote as an operator after the parentheses, do") {
       val code = "while (a) $op b do c"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `do` found
-           |while (a) $op b do c
-           |                ^""".stripMargin.lf2nl,
-      )(stat(code))
+      val cond = tinfix(tname("a"), Term.Name.Quasi(0, tname("op")), tname("b"))
+      assertTree(stat(code))(Term.While(cond, tname("c")))
     }
 
     test("if, unquote as the body after the parentheses, else")(assertTree(stat("if (a) $b else c"))(
@@ -866,7 +846,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  y)
            |""".stripMargin
       val fun = Term.Select(tname("xs"), Term.Name.Quasi(0, tname("m")))
-      assertTree(stat(code))(tapply(tname("g"), Term.Ascribe(fun, pname("y"))))
+      assertTree(stat(code))(tapply(tname("g"), tapply(fun, blk(tname("y")))))
     }
 
     test("argument, lambda body, unquote, colon at line end, name on the next line") {
@@ -874,7 +854,7 @@ class QuasiquoteSuite extends ParseSuite {
         """|g(x => $f:
            |  y)
            |""".stripMargin
-      val body = Term.Ascribe(Term.Quasi(0, tname("f")), pname("y"))
+      val body = tapply(Term.Quasi(0, tname("f")), blk(tname("y")))
       assertTree(stat(code))(tapply(tname("g"), tfunc(tparam("x"))(body)))
     }
 
@@ -883,11 +863,11 @@ class QuasiquoteSuite extends ParseSuite {
         """|type T = $A:
            |  ..$stats
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `:` found
-           |type T = $A:
-           |           ^""".stripMargin.lf2nl,
-      )(stat(code))
+      val refine = Type.Refine(
+        Some(Type.Quasi(0, tname("A"))),
+        Stat.Block.Quasi(0, Stat.Block.Quasi(0, tname("stats"))),
+      )
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("pattern bound to a name, unquote, colon at line end, type on the next line") {
@@ -918,7 +898,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  .b
            |""".stripMargin
       val fun = Term.Select(tname("xs"), Term.Name.Quasi(0, tname("m")))
-      assertTree(stat(code))(tapply(fun, blk(tfunc(tparam("x"))(tselect("x", "b")))))
+      assertTree(stat(code))(tselect(tapply(fun, blk(tfunc(tparam("x"))(tname("x")))), "b"))
     }
 
     test("lambda block in parentheses, val, unquote, colon at line end, name on the next line") {
@@ -929,7 +909,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  g(a))
            |""".stripMargin
       val defn = Defn
-        .Val(Nil, List(patvar("a")), None, Term.Ascribe(Term.Quasi(0, tname("f")), pname("y")))
+        .Val(Nil, List(patvar("a")), None, tapply(Term.Quasi(0, tname("f")), blk(tname("y"))))
       val body = blk(defn, tapply(tname("g"), tname("a")))
       assertTree(stat(code))(tapply(tselect("xs", "foreach"), tfunc(tparam("x"))(body)))
     }
@@ -943,7 +923,7 @@ class QuasiquoteSuite extends ParseSuite {
            |} yield a
            |""".stripMargin
       val fun = Term.Select(tname("xs"), Term.Name.Quasi(0, tname("m")))
-      val enums = List(Enumerator.Generator(patvar("a"), Term.Ascribe(fun, pname("y"))))
+      val enums = List(Enumerator.Generator(patvar("a"), tapply(fun, blk(tname("y")))))
       assertTree(stat(code))(Term.ForYield(enums, tname("a")))
     }
 
@@ -954,10 +934,8 @@ class QuasiquoteSuite extends ParseSuite {
            |    b
            |}
            |""".stripMargin
-      val body = Term.SelectPostfix(blk(tname("x")), Term.Name.Quasi(0, tname("op")))
-      assertTree(
-        term(code),
-      )(blk(Term.Try(tname("a"), List(Case(patvar("e"), None, body)), None), tname("b")))
+      val body = tinfix(blk(tname("x")), Term.Name.Quasi(0, tname("op")), tname("b"))
+      assertTree(term(code))(blk(Term.Try(tname("a"), List(Case(patvar("e"), None, body)), None)))
     }
 
     test("catch case on the same line, end marker with an unquote") {
@@ -981,8 +959,8 @@ class QuasiquoteSuite extends ParseSuite {
         """|g(a + $f:
            |  y)
            |""".stripMargin
-      val infix = tinfix(tname("a"), "+", Term.Quasi(0, tname("f")))
-      assertTree(stat(code))(tapply(tname("g"), Term.Ascribe(infix, pname("y"))))
+      val infix = tinfix(tname("a"), "+", tapply(Term.Quasi(0, tname("f")), blk(tname("y"))))
+      assertTree(stat(code))(tapply(tname("g"), infix))
     }
 
     test("named argument, unquote, colon at line end, name on the next line") {
@@ -990,7 +968,7 @@ class QuasiquoteSuite extends ParseSuite {
         """|g(a = $f:
            |  y)
            |""".stripMargin
-      val arg = Term.Assign(tname("a"), Term.Ascribe(Term.Quasi(0, tname("f")), pname("y")))
+      val arg = Term.Assign(tname("a"), tapply(Term.Quasi(0, tname("f")), blk(tname("y"))))
       assertTree(stat(code))(tapply(tname("g"), arg))
     }
 
@@ -999,7 +977,7 @@ class QuasiquoteSuite extends ParseSuite {
         """|def f(x: Int = g($f:
            |  y)) = 1
            |""".stripMargin
-      val default = tapply(tname("g"), Term.Ascribe(Term.Quasi(0, tname("f")), pname("y")))
+      val default = tapply(tname("g"), tapply(Term.Quasi(0, tname("f")), blk(tname("y"))))
       val param = Term.Param(Nil, tname("x"), Some(pname("Int")), Some(default))
       assertTree(stat(code))(Defn.Def(Nil, tname("f"), List(pcg(tpc(param))), None, int(1)))
     }
@@ -1008,7 +986,7 @@ class QuasiquoteSuite extends ParseSuite {
       val code =
         """|x: Int = $f:
            |  y""".stripMargin
-      val default = Term.Ascribe(Term.Quasi(0, tname("f")), pname("y"))
+      val default = tapply(Term.Quasi(0, tname("f")), blk(tname("y")))
       assertTree(
         parseRule(code, Parse.parseTermParam),
       )(Term.Param(Nil, tname("x"), Some(pname("Int")), Some(default)))
@@ -1019,7 +997,7 @@ class QuasiquoteSuite extends ParseSuite {
         """|x match { case a if g($f:
            |  y) => b }
            |""".stripMargin
-      val guard = tapply(tname("g"), Term.Ascribe(Term.Quasi(0, tname("f")), pname("y")))
+      val guard = tapply(tname("g"), tapply(Term.Quasi(0, tname("f")), blk(tname("y"))))
       assertTree(stat(code))(tmatch(tname("x"), Case(patvar("a"), Some(guard), tname("b"))))
     }
 
@@ -1029,7 +1007,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  case A extends E($f:
            |    y)
            |""".stripMargin
-      val arg = Term.Ascribe(Term.Quasi(0, tname("f")), pname("y"))
+      val arg = tapply(Term.Quasi(0, tname("f")), blk(tname("y")))
       val enumCase = Defn.EnumCase(Nil, tname("A"), Nil, ctor, List(init("E", List(arg))))
       assertTree(stat(code))(Defn.Enum(Nil, pname("E"), Nil, ctor, tpl(enumCase)))
     }
@@ -1100,11 +1078,9 @@ class QuasiquoteSuite extends ParseSuite {
         """|type T <: $A:
            |  var x: Int
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `identifier` expected but `var` found
-           |  var x: Int
-           |  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      val decl = Decl.Var(Nil, List(patvar("x")), pname("Int"))
+      val refine = Type.Refine(Some(Type.Quasi(0, tname("A"))), List(decl))
+      assertTree(stat(code))(Decl.Type(Nil, pname("T"), Nil, hiBound(refine)))
     }
 
     test("template alone, unquote, colon at line end, type and arrow on the next line") {
