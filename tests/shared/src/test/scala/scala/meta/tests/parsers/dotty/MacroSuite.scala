@@ -56,7 +56,9 @@ class MacroSuite extends BaseDottySuite {
   )
 
   test("macro-quote-expr: if (b) '{ true } else '{ false }") {
-    val layout = "if (b) '{ true } else '{ false }"
+    val layout =
+      """|if (b) '{ true }
+         |else '{ false }""".stripMargin
     runTestAssert[Stat]("if (b) '{ true } else '{ false }", assertLayout = Some(layout))(
       Term.If(tname("b"), Term.QuotedMacroExpr(blk(bool(true))), Term.QuotedMacroExpr(blk(bool(false)))),
     )

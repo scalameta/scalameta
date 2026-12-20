@@ -521,9 +521,10 @@ class DefnSuite extends ParseSuite {
          |)
          |""".stripMargin
     val layout =
-      """|val foo = test(try 1 catch {
-         |  case _ => 2
-         |}, "bar")
+      """|val foo = test(try 1
+         |  catch {
+         |    case _ => 2
+         |  }, "bar")
          |""".stripMargin
     val tree = Defn.Val(
       Nil,
@@ -548,7 +549,9 @@ class DefnSuite extends ParseSuite {
       Some(pfunc("Int")("Int")),
       Term.If("b", tfunc(tparam("a", "Int"))("a"), "identity", Nil),
     )
-    val layout = "def f(b: Boolean): Int => Int = if (b) (a: Int) => a else identity"
+    val layout =
+      """|def f(b: Boolean): Int => Int = if (b) (a: Int) => a
+         |  else identity""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 

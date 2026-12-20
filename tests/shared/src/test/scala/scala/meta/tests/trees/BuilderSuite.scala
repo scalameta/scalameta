@@ -158,7 +158,9 @@ class BuilderSuite extends TreeSuiteBase {
     assert(tree.elsep.parent.contains(tree))
     assertEquals(tree.pos, Position.None)
     assertEquals(tree.cond.pos.start, 4)
-    val syntax = "if (a) b else 3"
+    val syntax =
+      """|if (a) b
+         |else 3""".stripMargin.lf2nl
     assertEquals(tree.syntax, syntax)
     assertTree(source)(Term.If(tname("a"), tname("b"), tname("c")))
     assert(source.cond.parent.contains(source))

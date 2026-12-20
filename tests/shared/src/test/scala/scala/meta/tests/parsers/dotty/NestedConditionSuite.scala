@@ -56,7 +56,10 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (if (a) b else c) d else e) g else h
+         |    if (if (if (a) b
+         |        else c) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -134,9 +137,11 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if ({
-         |      while (a) b
-         |      c
-         |    }) d else e) g else h
+         |        while (a) b
+         |        c
+         |      }) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -212,9 +217,10 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    while (if ({
-         |      if (a) b
-         |      c
-         |    }) d else e) g
+         |        if (a) b
+         |        c
+         |      }) d
+         |      else e) g
          |    k
          |  }
          |}
@@ -352,9 +358,11 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if ({
-         |      for (x <- xs) yield d
+         |      for (x <- xs)
+         |      yield d
          |      c
-         |    }) g else h
+         |    }) g
+         |    else h
          |    k
          |  }
          |}
@@ -430,7 +438,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if ({
          |      for (x <- xs) d
          |      c
-         |    }) g else h
+         |    }) g
+         |    else h
          |    k
          |  }
          |}
@@ -575,7 +584,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (for (x <- xs) yield d) g else h
+         |    if (for (x <- xs)
+         |      yield d) g
+         |    else h
          |    k
          |  }
          |}
@@ -647,7 +658,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (for (x <- xs) yield d) g else h
+         |    if (for (x <- xs)
+         |      yield d) g
+         |    else h
          |    k
          |  }
          |}
@@ -717,7 +730,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (for (x <- xs) yield d) g else h
+         |    if (for (x <- xs)
+         |      yield d) g
+         |    else h
          |    k
          |  }
          |}
@@ -851,7 +866,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (for (x <- xs) yield d) g else h
+         |    if (for (x <- xs)
+         |      yield d) g
+         |    else h
          |    k
          |  }
          |}
@@ -1065,7 +1082,8 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    for (x <- xs; y = if (a && b || c) d else e) g
+         |    for (x <- xs; y = if (a && b || c) d
+         |      else e) g
          |    k
          |  }
          |}
@@ -1148,7 +1166,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    for (x <- xs; y = if (a) b else c) yield y
+         |    for (x <- xs; y = if (a) b
+         |      else c)
+         |    yield y
          |    k
          |  }
          |}
@@ -1225,7 +1245,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    for (x <- xs; y = for (z <- zs) yield z) yield y
+         |    for (x <- xs; y = for (z <- zs)
+         |      yield z)
+         |    yield y
          |    k
          |  }
          |}
@@ -1384,7 +1406,8 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    for (x <- xs; if a && b || c) yield x
+         |    for (x <- xs; if a && b || c)
+         |    yield x
          |    k
          |  }
          |}
@@ -1465,8 +1488,10 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if ({
-         |      if (a && b || c) d else e
-         |    }) g else h
+         |      if (a && b || c) d
+         |      else e
+         |    }) g
+         |    else h
          |    k
          |  }
          |}
@@ -1548,7 +1573,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a && b || c) d else e) g else h
+         |    if (if (a && b || c) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -1771,7 +1798,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if ({
          |      if (a) b
          |      c
-         |    }) d else e
+         |    }) d
+         |    else e
          |    k
          |  }
          |}
@@ -1845,8 +1873,10 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if (a) f {
-         |      if (b) c else d
-         |    }) y else z
+         |      if (b) c
+         |      else d
+         |    }) y
+         |    else z
          |    g
          |  }
          |}
@@ -1922,8 +1952,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    z && w
-         |  }) c else d
+         |      z && w
+         |    }) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -1997,9 +2028,11 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if ({
-         |      if (a) b else c
+         |      if (a) b
+         |      else c
          |      d
-         |    }) g else h
+         |    }) g
+         |    else h
          |    k
          |  }
          |}
@@ -2068,7 +2101,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if ({
          |      for (x <- xs) d
          |      e
-         |    }) g else h
+         |    }) g
+         |    else h
          |    k
          |  }
          |}
@@ -2142,9 +2176,11 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if ({
-         |      if (a) b else c
+         |      if (a) b
+         |      else c
          |      d
-         |    }) g else h
+         |    }) g
+         |    else h
          |    k
          |  }
          |}
@@ -2354,7 +2390,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if ({
          |      if (a) b
          |      /* x */ c
-         |    }) d else e
+         |    }) d
+         |    else e
          |    k
          |  }
          |}
@@ -2427,7 +2464,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a && b || c) d else e) g else h
+         |    if (if (a && b || c) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -2496,7 +2535,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a) b else c) d else e
+         |    if (if (a) b
+         |      else c) d
+         |    else e
          |    k
          |  }
          |}
@@ -2619,7 +2660,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a) b else c) d else e
+         |    if (if (a) b
+         |      else c) d
+         |    else e
          |    k
          |  }
          |}
@@ -2871,7 +2914,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a && b) c else d) e else g
+         |    if (if (a && b) c
+         |      else d) e
+         |    else g
          |    k
          |  }
          |}
@@ -2939,7 +2984,8 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (while (a) b) c else d
+         |    if (while (a) b) c
+         |    else d
          |    k
          |  }
          |}
@@ -3020,7 +3066,10 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a f (s"${if (b) c else d}")) g else h) k else m
+         |    if (if (a f (s"${if (b) c
+         |        else d}")) g
+         |      else h) k
+         |    else m
          |    n
          |  }
          |}
@@ -3109,12 +3158,14 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if ({
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case _ =>
          |          if (b) c
          |      }
          |      d
-         |    }) e else g
+         |    }) e
+         |    else g
          |    k
          |  }
          |}
@@ -3190,11 +3241,13 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if ({
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case _ => c
          |      }
          |      d
-         |    }) e else g
+         |    }) e
+         |    else g
          |    k
          |  }
          |}
@@ -3321,7 +3374,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if (a) x match {
          |      case 1 => b
          |      case _ => c
-         |    } else d
+         |    }
+         |    else d
          |    k
          |  }
          |}
@@ -3389,7 +3443,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if (a) {
          |      b
          |      c
-         |    } else d
+         |    }
+         |    else d
          |    k
          |  }
          |}
@@ -3446,7 +3501,8 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = {
-         |  if (new B(a).ok) c else d
+         |  if (new B(a).ok) c
+         |  else d
          |  // comment
          |}
          |def g = 1
@@ -3501,7 +3557,8 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = {
-         |  if (new B(a).ok) c else d
+         |  if (new B(a).ok) c
+         |  else d
          |
          |  /* comment */
          |}
@@ -3557,7 +3614,8 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = {
-         |  if (new B(a).ok) c else d
+         |  if (new B(a).ok) c
+         |  else d
          |  /* comment */
          |}
          |def g = 1
@@ -3612,7 +3670,8 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = {
-         |  if (new B(a).ok) c else d
+         |  if (new B(a).ok) c
+         |  else d
          |
          |  // comment
          |}
@@ -3880,7 +3939,8 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = {
-         |  if (a && b) c else d
+         |  if (a && b) c
+         |  else d
          |  // comment
          |}
          |def g = 1
@@ -3933,7 +3993,8 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = {
-         |  if (a && b) c else d
+         |  if (a && b) c
+         |  else d
          |
          |  /* comment */
          |}
@@ -3987,7 +4048,8 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = {
-         |  if (a && b) c else d
+         |  if (a && b) c
+         |  else d
          |  /* comment */
          |}
          |def g = 1
@@ -4040,7 +4102,8 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = {
-         |  if (a && b) c else d
+         |  if (a && b) c
+         |  else d
          |
          |  // comment
          |}
@@ -4314,7 +4377,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (if (a) x match {
          |      case _ => true
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -4386,7 +4450,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if ({
          |      if (a) b
          |      c
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -4515,7 +4580,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if ({
          |      if (a) b
          |      c
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -4670,7 +4736,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |EOF [65..65)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
-    val layout = "object A { def f = if (if (a) g(new B)) 1 else 2 }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a) g(new B)) 1
+         |    else 2
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -4725,7 +4795,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
-      """|object A { def f = if (x) if (c) while (a) b else f else g }
+      """|object A {
+         |  def f = if (x) if (c) while (a) b
+         |      else f
+         |    else g
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -4776,7 +4850,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |EOF [57..57)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
-    val layout = "object A { def f = if (if (a) g(new B)) 1 else 2 }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a) g(new B)) 1
+         |    else 2
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -4880,7 +4958,12 @@ class NestedConditionSuite extends BaseDottySuite {
          |EOF [78..78)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
-    val layout = "object A { def f = if (if (a) g(if (b) c else d)) 1 else 2 }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a) g(if (b) c
+         |      else d)) 1
+         |    else 2
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -4936,7 +5019,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |EOF [73..73)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
-    val layout = "object A { def f = if (if (a) /* c */ g(new B)) 1 else 2 }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a) /* c */ g(new B)) 1
+         |    else 2
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -4997,7 +5084,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |EOF [67..67)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
-    val layout = "object A { def f = if (if (a) (new B).ok) 1 else 2 }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a) (new B).ok) 1
+         |    else 2
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -5055,8 +5146,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (if (a) x match {
-         |    case _ => true
-         |  }) 1 else 2
+         |      case _ => true
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -5110,7 +5202,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |EOF [67..67)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
-    val layout = "object A { def f = if (if (a) g(new B)) 1 else 2 }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a) g(new B)) 1
+         |    else 2
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -5162,7 +5258,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |EOF [67..67)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
-    val layout = "object A { def f = if (if (a) g(throw e)) 1 else 2 }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a) g(throw e)) 1
+         |    else 2
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -5236,7 +5336,10 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (if (a && b || c) d else e) f else g) h else k
+         |    if (if (if (a && b || c) d
+         |        else e) f
+         |      else g) h
+         |    else k
          |    m
          |  }
          |}
@@ -5418,7 +5521,8 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    while (if (a && f(c)) d else e) g
+         |    while (if (a && f(c)) d
+         |      else e) g
          |    k
          |  }
          |}
@@ -5581,9 +5685,11 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if ({
-         |      if (a && b || c) d else e
+         |      if (a && b || c) d
+         |      else e
          |      g
-         |    }) h else k
+         |    }) h
+         |    else k
          |    m
          |  }
          |}
@@ -5745,7 +5851,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a && b || c) d else e) g else h
+         |    if (if (a && b || c) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -5826,7 +5934,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a && b || c) d else e) g else h
+         |    if (if (a && b || c) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -5908,8 +6018,10 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if (a && b
-         |      // x
-         |      || c) d else e) g else h
+         |        // x
+         |        || c) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -5993,8 +6105,10 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a && b || c) d else e // x
-         |    ) g else h
+         |    if (if (a && b || c) d
+         |      else e // x
+         |    ) g
+         |    else h
          |    k
          |  }
          |}
@@ -6228,8 +6342,10 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if ({
          |      c
-         |      if (a && b || c) d else e
-         |    }) g else h
+         |      if (a && b || c) d
+         |      else e
+         |    }) g
+         |    else h
          |    k
          |  }
          |}
@@ -6439,9 +6555,10 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|object A {
-         |  def f = while (while (a) g(try x catch {
-         |    case _ => y
-         |  })) h
+         |  def f = while (while (a) g(try x
+         |    catch {
+         |      case _ => y
+         |    })) h
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -6553,7 +6670,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |EOF [72..72)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
-    val layout = "object A { def f = while (while (a) g(for (x <- xs) yield x)) h }"
+    val layout =
+      """|object A {
+         |  def f = while (while (a) g(for (x <- xs)
+         |    yield x)) h
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -6630,8 +6751,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x && foo {
-         |    z && w
-         |  }) c else d
+         |      z && w
+         |    }) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -6777,8 +6899,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    z
-         |  } && w) c else d
+         |      z
+         |    } && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -6858,8 +6981,10 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if (a) foo {
-         |      z
-         |    } && w else d) c else e
+         |        z
+         |      } && w
+         |      else d) c
+         |    else e
          |    g
          |  }
          |}
@@ -6940,8 +7065,10 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if (a) foo {
-         |      z
-         |    } && w else d) c else e
+         |        z
+         |      } && w
+         |      else d) c
+         |    else e
          |    g
          |  }
          |}
@@ -7024,7 +7151,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (for (x <- xs) foo {
          |      z
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |    h
          |  }
          |}
@@ -7105,7 +7233,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (xs.exists {
          |      x => x > 0
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |    h
          |  }
          |}
@@ -7195,7 +7324,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |      }
          |      // c
          |
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |    h
          |  }
          |}
@@ -7277,7 +7407,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a) x else y) c else d
+         |    if (if (a) x
+         |      else y) c
+         |    else d
          |    h
          |  }
          |}
@@ -7339,7 +7471,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a) x else y) c else d
+         |    if (if (a) x
+         |      else y) c
+         |    else d
          |    h
          |  }
          |}
@@ -7410,7 +7544,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |      z
          |    } match {
          |      case _ => true
-         |    }) c else d
+         |    }) c
+         |    else d
          |    h
          |  }
          |}
@@ -7537,7 +7672,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (foo {
          |      z
-         |    }) c else d
+         |    }) c
+         |    else d
          |    h
          |  }
          |}
@@ -7599,9 +7735,11 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|object A {
-         |  def f = if (try a finally foo {
-         |    z
-         |  } && w) c else d
+         |  def f = if (try a
+         |      finally foo {
+         |        z
+         |      } && w) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -7674,10 +7812,11 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (a && foo {
-         |    bar {
-         |      z
-         |    }
-         |  } && w) c else d
+         |      bar {
+         |        z
+         |      }
+         |    } && w) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -7750,10 +7889,11 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (a && foo {
-         |    bar {
-         |      z
-         |    }
-         |  } && w) c else d
+         |      bar {
+         |        z
+         |      }
+         |    } && w) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -7837,12 +7977,13 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (a && foo {
-         |    bar {
-         |      baz {
-         |        z
+         |      bar {
+         |        baz {
+         |          z
+         |        }
          |      }
-         |    }
-         |  } && w) c else d
+         |    } && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -7918,8 +8059,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (try try foo {
-         |    z
-         |  } && w) c else d
+         |      z
+         |    } && w) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -7989,8 +8131,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (a && foo {
-         |    z
-         |  } || w) c else d
+         |      z
+         |    } || w) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -8137,7 +8280,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    case 1 =>
          |      if (a && foo {
          |        z
-         |      } && w) c else d
+         |      } && w) c
+         |      else d
          |    case _ =>
          |      e
          |  }
@@ -8228,7 +8372,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    case 1 =>
          |      if (a && foo {
          |        z
-         |      } && w) c else d
+         |      } && w) c
+         |      else d
          |  }
          |}
          |""".stripMargin
@@ -8305,10 +8450,11 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (a && foo {
-         |    z
+         |      z
          |
-         |    // c
-         |  } && w) c else d
+         |      // c
+         |    } && w) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -8384,13 +8530,14 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x match {
-         |    case 1 =>
-         |      foo {
-         |        z
-         |      }
-         |    case _ =>
-         |      false
-         |  }) c else d
+         |      case 1 =>
+         |        foo {
+         |          z
+         |        }
+         |      case _ =>
+         |        false
+         |    }) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -8461,10 +8608,12 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (try foo {
-         |    z
-         |  } catch {
-         |    case _ => false
-         |  }) c else d
+         |        z
+         |      }
+         |      catch {
+         |        case _ => false
+         |      }) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -8533,7 +8682,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (a && foo {
          |      z
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -8742,7 +8892,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (x(y) && foo {
          |      z
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |    g
          |  }
          |}
@@ -8827,8 +8978,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && xs.exists {
-         |    x => z
-         |  } && w) c else d
+         |      x => z
+         |    } && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -8917,10 +9069,11 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    bar {
-         |      z
-         |    }
-         |  } && w) c else d
+         |      bar {
+         |        z
+         |      }
+         |    } && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -9005,10 +9158,11 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    z
-         |  }
-         |    // c
-         |    && w) c else d
+         |      z
+         |    }
+         |      // c
+         |      && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -9098,8 +9252,10 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if (x(y) && foo {
-         |      z
-         |    } && w) c else d) e else h
+         |        z
+         |      } && w) c
+         |      else d) e
+         |    else h
          |    g
          |  }
          |}
@@ -9186,7 +9342,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (x(y) && foo {
          |      z
-         |    }(w)) c else d
+         |    }(w)) c
+         |    else d
          |    g
          |  }
          |}
@@ -9266,7 +9423,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (xs.exists {
          |      x => x
-         |    } == w) c else d
+         |    } == w) c
+         |    else d
          |    g
          |  }
          |}
@@ -9352,7 +9510,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    val v = a + b
          |    if (x && foo {
          |      z
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -9410,8 +9569,9 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = if (a && foo {
-         |  z
-         |} && w) c else d
+         |    z
+         |  } && w) c
+         |  else d
          |""".stripMargin
     val tree = Source(List(Defn.Def(
       Nil,
@@ -9465,8 +9625,9 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|def f = if (x(y) && foo {
-         |  z
-         |} && w) c else d
+         |    z
+         |  } && w) c
+         |  else d
          |""".stripMargin
     val tree = Source(List(Defn.Def(
       Nil,
@@ -9530,8 +9691,9 @@ class NestedConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
       """|val r = if (x(y) && foo {
-         |  z
-         |} && w) c else d
+         |    z
+         |  } && w) c
+         |  else d
          |def g = 1
          |""".stripMargin
     val tree = Source(List(
@@ -9601,7 +9763,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (try foo {
          |      z
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |    g
          |  }
          |}
@@ -9672,8 +9835,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (try foo {
-         |    z
-         |  } && w) c else d
+         |      z
+         |    } && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -9715,7 +9879,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    e
          |    if (try foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -9759,7 +9924,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    e
          |    if (try foo {
          |      z
-         |    } && w) 1 else 2
+         |    } && w) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -9804,7 +9970,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    e
          |    if (x && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -9849,8 +10016,10 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    e
          |    if (if (c) foo {
-         |      z
-         |    } && w else d) 1 else 2
+         |        z
+         |      } && w
+         |      else d) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -9964,10 +10133,11 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    z
-         |      // c
-         |      && w
-         |  }) c else d
+         |      z
+         |        // c
+         |        && w
+         |    }) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -10006,7 +10176,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (x(y) && foo {
          |      z && w
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -10051,7 +10222,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (x(y) && foo {
          |      z && w
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -10098,7 +10270,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    e
          |    if (x(y) && foo {
          |      z && w
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -11035,8 +11208,10 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    e
          |    if (if (c) foo {
-         |      z && w
-         |    } else d) 1 else 2
+         |        z && w
+         |      }
+         |      else d) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -11132,7 +11307,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    val v = a + b
          |    if (try foo {
          |      z && w
-         |    }) c else d
+         |    }) c
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -11201,7 +11377,8 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val r = if (a == b) 1 else 2
+         |    val r = if (a == b) 1
+         |      else 2
          |    r
          |  }
          |}
@@ -11294,8 +11471,10 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    e
          |    if (if (c) foo {
-         |      z
-         |    } && w else d) 1 else 2
+         |        z
+         |      } && w
+         |      else d) 1
+         |    else 2
          |    g
          |  }
          |}
@@ -11336,7 +11515,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -11368,7 +11551,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -11400,7 +11587,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -11434,8 +11625,10 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (a {
-         |    x
-         |  }) 1 else 2) yield y
+         |        x
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11471,7 +11664,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -11504,7 +11701,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (a) x else y) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a) x
+         |      else y)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -11536,7 +11737,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y = if (a(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y = if (a(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -11577,7 +11782,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |    ) yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (a(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -11625,7 +11834,11 @@ class NestedConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (a == b) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a == b) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -11677,8 +11890,9 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    run(if (try foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -11721,8 +11935,9 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    run(if (try foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -11765,8 +11980,9 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    run(if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -11823,7 +12039,8 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    foo.bar(if (a(x)) 1 else 2)
+         |    foo.bar(if (a(x)) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -11862,7 +12079,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    case 1 =>
          |      if (try foo {
          |        z && w
-         |      }) 1 else 2
+         |      }) 1
+         |      else 2
          |    case _ =>
          |      3
          |  }
@@ -11912,7 +12130,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    a
          |    if (x + y && foo {
          |      z
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -11955,8 +12174,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    z && w
-         |  } || v) c else d
+         |      z && w
+         |    } || v) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -12039,9 +12259,10 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    z // c
+         |      z // c
          |
-         |  } && w) c else d
+         |    } && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -12125,8 +12346,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    z
-         |  } && w) c else d
+         |      z
+         |    } && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -12207,11 +12429,12 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x(y) && foo {
-         |    z
-         |  }
-         |    // c
+         |      z
+         |    }
+         |      // c
          |
-         |    && w) c else d
+         |      && w) c
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -12287,7 +12510,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    if (try foo {
          |      z
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |    g
          |  }
          |}
@@ -12365,8 +12589,10 @@ class NestedConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if (a) try foo {
-         |      z
-         |    } && w else d) c else e
+         |        z
+         |      } && w
+         |      else d) c
+         |    else e
          |    g
          |  }
          |}
@@ -12441,7 +12667,9 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a) try b(c) else d) e else k
+         |    if (if (a) try b(c)
+         |      else d) e
+         |    else k
          |    g
          |  }
          |}
@@ -12521,12 +12749,14 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (try a catch {
-         |      case _: E =>
-         |        foo {
-         |          z
-         |        } && w
-         |    }) c else d
+         |    if (try a
+         |      catch {
+         |        case _: E =>
+         |          foo {
+         |            z
+         |          } && w
+         |      }) c
+         |    else d
          |    g
          |  }
          |}
@@ -12609,7 +12839,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |    if (a && foo {
          |      z
          |      +w
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -12692,7 +12923,8 @@ class NestedConditionSuite extends BaseDottySuite {
          |        true
          |      case _ =>
          |        false && w
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -12769,7 +13001,8 @@ class NestedConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (new B { def z = 1 } == w) c else d
+         |    if (new B { def z = 1 } == w) c
+         |    else d
          |    g
          |  }
          |}
@@ -12819,8 +13052,10 @@ class NestedConditionSuite extends BaseDottySuite {
          |  def f = {
          |    e
          |    if (if (c) foo {
-         |      z && w
-         |    } else d) 1 else 2
+         |        z && w
+         |      }
+         |      else d) 1
+         |    else 2
          |    g
          |  }
          |}

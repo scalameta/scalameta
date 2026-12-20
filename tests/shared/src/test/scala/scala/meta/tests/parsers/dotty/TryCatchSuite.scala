@@ -12,7 +12,8 @@ class TryCatchSuite extends BaseDottySuite {
     val output =
       """|try {
          |  fx
-         |} finally {
+         |}
+         |finally {
          |  ok
          |}
          |""".stripMargin
@@ -26,7 +27,9 @@ class TryCatchSuite extends BaseDottySuite {
       """|try fx
          |finally ok
          |""".stripMargin
-    val output = "try fx finally ok"
+    val output =
+      """|try fx
+         |finally ok""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.Try(tname("fx"), Nil, Some(tname("ok"))),
     )
@@ -39,7 +42,9 @@ class TryCatchSuite extends BaseDottySuite {
          |finally
          |  ok
          |""".stripMargin
-    val output = "try fx finally ok"
+    val output =
+      """|try fx
+         |finally ok""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.Try(tname("fx"), Nil, Some(tname("ok"))),
     )
@@ -58,7 +63,8 @@ class TryCatchSuite extends BaseDottySuite {
       """|try {
          |  fx
          |  fy
-         |} finally {
+         |}
+         |finally {
          |  ok1
          |  ok2
          |}
@@ -74,7 +80,8 @@ class TryCatchSuite extends BaseDottySuite {
          |catch { case x => 1 }
          |""".stripMargin
     val output =
-      """|try fx catch {
+      """|try fx
+         |catch {
          |  case x => 1
          |}""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
@@ -91,7 +98,8 @@ class TryCatchSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val output =
-      """|try fx catch {
+      """|try fx
+         |catch {
          |  case x => 1
          |  case y => 2
          |}
@@ -114,7 +122,8 @@ class TryCatchSuite extends BaseDottySuite {
       """|try {
          |  fx
          |  fy
-         |} catch {
+         |}
+         |catch {
          |  case x => ct
          |}
          |""".stripMargin
@@ -129,7 +138,8 @@ class TryCatchSuite extends BaseDottySuite {
          |catch case x => ct
          |""".stripMargin
     val output =
-      """|try fx catch {
+      """|try fx
+         |catch {
          |  case x => ct
          |}
          |""".stripMargin
@@ -147,7 +157,8 @@ class TryCatchSuite extends BaseDottySuite {
          |    fb
          |""".stripMargin
     val output =
-      """|try fx catch {
+      """|try fx
+         |catch {
          |  case x =>
          |    fa
          |    fb
@@ -171,7 +182,8 @@ class TryCatchSuite extends BaseDottySuite {
          |    zb
          |""".stripMargin
     val output =
-      """|try fx catch {
+      """|try fx
+         |catch {
          |  case x =>
          |    xa
          |    xb
@@ -200,7 +212,9 @@ class TryCatchSuite extends BaseDottySuite {
          |catch
          |  bar
          |""".stripMargin
-    val output = "try foo catch bar"
+    val output =
+      """|try foo
+         |catch bar""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.TryWithHandler(tname("foo"), tname("bar"), None),
     )
@@ -215,7 +229,10 @@ class TryCatchSuite extends BaseDottySuite {
          |finally
          |  baz
          |""".stripMargin
-    val output = "try foo catch bar finally baz"
+    val output =
+      """|try foo
+         |catch bar
+         |finally baz""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.TryWithHandler(tname("foo"), tname("bar"), Some(tname("baz"))),
     )
@@ -231,11 +248,13 @@ class TryCatchSuite extends BaseDottySuite {
          |  fx
          |""".stripMargin
     val output =
-      """|try fx catch {
+      """|try fx
+         |catch {
          |  case x =>
          |    ax
          |    bx
-         |} finally fx
+         |}
+         |finally fx
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.Try(
       tname("fx"),
@@ -257,13 +276,16 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val output =
       """|{
-         |  try fx catch {
+         |  try fx
+         |  catch {
          |    case x =>
-         |      try fy catch {
+         |      try fy
+         |      catch {
          |        case y =>
          |          throw ex
          |      }
-         |  } finally fxclose
+         |  }
+         |  finally fxclose
          |}
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(blk(Term.Try(
@@ -299,7 +321,8 @@ class TryCatchSuite extends BaseDottySuite {
          |      case foo =>
          |    }
          |    end match
-         |  } catch {
+         |  }
+         |  catch {
          |    case f =>
          |  }
          |}
@@ -326,7 +349,10 @@ class TryCatchSuite extends BaseDottySuite {
       """|try try Right(f()) finally iter.close()
          |finally arena.close()
          |""".stripMargin
-    val layout = "try try Right(f()) finally iter.close() finally arena.close()"
+    val layout =
+      """|try try Right(f())
+         |  finally iter.close()
+         |finally arena.close()""".stripMargin
     val tree = Term.Try(
       Term.Try(tapply(tname("Right"), tapply(tname("f"))), Nil, Some(tapply(tselect("iter", "close")))),
       Nil,
@@ -342,7 +368,10 @@ class TryCatchSuite extends BaseDottySuite {
          |  finally iter.close()
          |finally arena.close()
          |""".stripMargin
-    val layout = "try try Right(f()) finally iter.close() finally arena.close()"
+    val layout =
+      """|try try Right(f())
+         |  finally iter.close()
+         |finally arena.close()""".stripMargin
     val tree = Term.Try(
       Term.Try(tapply(tname("Right"), tapply(tname("f"))), Nil, Some(tapply(tselect("iter", "close")))),
       Nil,
@@ -360,10 +389,13 @@ class TryCatchSuite extends BaseDottySuite {
          |finally arena.close()
          |""".stripMargin
     val layout =
-      """|try try Right(f()) catch {
-         |  case NonFatal(ex) =>
-         |    Left(???)
-         |} finally iter.close() finally arena.close()
+      """|try try Right(f())
+         |  catch {
+         |    case NonFatal(ex) =>
+         |      Left(???)
+         |  }
+         |  finally iter.close()
+         |finally arena.close()
          |""".stripMargin
     val tree = Term.Try(
       Term.Try(
@@ -391,10 +423,13 @@ class TryCatchSuite extends BaseDottySuite {
          |finally arena.close()
          |""".stripMargin
     val layout =
-      """|try try Right(f()) catch {
-         |  case NonFatal(ex) =>
-         |    Left(???)
-         |} finally iter.close() finally arena.close()
+      """|try try Right(f())
+         |  catch {
+         |    case NonFatal(ex) =>
+         |      Left(???)
+         |  }
+         |  finally iter.close()
+         |finally arena.close()
          |""".stripMargin
     val tree = Term.Try(
       Term.Try(
@@ -422,10 +457,13 @@ class TryCatchSuite extends BaseDottySuite {
          |finally arena.close()
          |""".stripMargin
     val layout =
-      """|try try Right(f()) catch {
-         |  case NonFatal(ex) =>
-         |    Left(???)
-         |} finally iter.close() finally arena.close()
+      """|try try Right(f())
+         |  catch {
+         |    case NonFatal(ex) =>
+         |      Left(???)
+         |  }
+         |  finally iter.close()
+         |finally arena.close()
          |""".stripMargin
     val tree = Term.Try(
       Term.Try(
@@ -453,11 +491,13 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|try (
-         |  try Right(f()) catch {
+         |  try Right(f())
+         |  catch {
          |    case NonFatal(ex) =>
          |      Left(???)
          |  }
-         |) finally arena.close()
+         |)
+         |finally arena.close()
          |""".stripMargin
     val tree = Term.Try(
       Term.Try(
@@ -485,8 +525,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|try try {
-         |  1 + 2
-         |} + 3 finally iter.close() finally arena.close()
+         |    1 + 2
+         |  } + 3
+         |  finally iter.close()
+         |finally arena.close()
          |""".stripMargin
     val tree = Term.Try(
       Term.Try(
@@ -510,8 +552,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|try try {
-         |  1 + 2
-         |}.foo finally iter.close() finally arena.close()
+         |    1 + 2
+         |  }.foo
+         |  finally iter.close()
+         |finally arena.close()
          |""".stripMargin
     val tree = Term.Try(
       Term.Try(
@@ -550,7 +594,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|try (
          |  try 1 + 2
-         |) finally foo
+         |)
+         |finally foo
          |""".stripMargin
     val tree = Term.Try(Term.Try(tinfix(int(1), "+", int(2)), Nil, None), Nil, Some(tname("foo")))
     runTestAssert[Stat](code, layout)(tree)
@@ -568,9 +613,11 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|try (
          |  try 1 + 2
-         |) catch {
+         |)
+         |catch {
          |  case NonFatal(ex) => 3
-         |} finally foo
+         |}
+         |finally foo
          |""".stripMargin
     val tree = Term.Try(
       Term.Try(tinfix(int(1), "+", int(2)), Nil, None),
@@ -589,7 +636,8 @@ class TryCatchSuite extends BaseDottySuite {
     val output =
       """|try func match {
          |  case A => Accept
-         |} catch {
+         |}
+         |catch {
          |  case ex => Error
          |}
          |""".stripMargin
@@ -607,10 +655,11 @@ class TryCatchSuite extends BaseDottySuite {
          |   catch case x => ok())
          |""".stripMargin
     val expected =
-      """|fx(p1, try func() catch {
-         |  case x =>
-         |    ok()
-         |})""".stripMargin
+      """|fx(p1, try func()
+         |  catch {
+         |    case x =>
+         |      ok()
+         |  })""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(expected))(tapply(
       tname("fx"),
       tname("p1"),
@@ -636,7 +685,8 @@ class TryCatchSuite extends BaseDottySuite {
            |      println(x)
            |    case Nil =>
            |      println("Nil")
-           |  } catch {
+           |  }
+           |  catch {
            |    case ex: java.io.IOException =>
            |      println(ex)
            |    case ex: Throwable =>
@@ -698,7 +748,8 @@ class TryCatchSuite extends BaseDottySuite {
       assertLayout = Some {
         """|arg match {
            |  case arg: Showable =>
-           |    try arg.show catch {
+           |    try arg.show
+           |    catch {
            |      case ex: CyclicReference =>
            |        "... (caught cyclic reference) ..."
            |      case NonFatal(ex) if !ctx.mode.is(Mode.PrintShowExceptions) && !ctx.settings.YshowPrintErrors.value =>
@@ -795,13 +846,19 @@ class TryCatchSuite extends BaseDottySuite {
          |case xyz =>
          |""".stripMargin
     val output =
-      """|try foo catch {
+      """|try foo
+         |catch {
          |  case _ =>
-         |    try bar finally qux
-         |    try bar catch baz finally qux
-         |    try bar catch {
+         |    try bar
+         |    finally qux
+         |    try bar
+         |    catch baz
+         |    finally qux
+         |    try bar
+         |    catch {
          |      case _ => baz
-         |    } finally qux
+         |    }
+         |    finally qux
          |  case xyz =>
          |}
          |""".stripMargin
@@ -834,14 +891,21 @@ class TryCatchSuite extends BaseDottySuite {
          |finally xyz
          |""".stripMargin
     val output =
-      """|try foo catch {
+      """|try foo
+         |catch {
          |  case _ =>
-         |    try bar finally qux
-         |    try bar catch baz finally qux
-         |    try bar catch {
+         |    try bar
+         |    finally qux
+         |    try bar
+         |    catch baz
+         |    finally qux
+         |    try bar
+         |    catch {
          |      case _ => baz
-         |    } finally qux
-         |} finally xyz
+         |    }
+         |    finally qux
+         |}
+         |finally xyz
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.Try(
       tname("foo"),
@@ -867,7 +931,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object a {
-         |  try foo catch {
+         |  try foo
+         |  catch {
          |    case ex =>
          |      new Bar()
          |  }
@@ -893,7 +958,11 @@ class TryCatchSuite extends BaseDottySuite {
          |          baz
          |      finally qux
          |""".stripMargin
-    val layout = "object a { def foo = try bar && baz finally qux }"
+    val layout =
+      """|object a {
+         |  def foo = try bar && baz
+         |    finally qux
+         |}""".stripMargin
     val tree = Defn.Object(
       Nil,
       tname("a"),
@@ -920,7 +989,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object a {
          |  def foo = {
-         |    try bar && baz finally qux
+         |    try bar && baz
+         |    finally qux
          |  }
          |}
          |""".stripMargin
@@ -947,9 +1017,10 @@ class TryCatchSuite extends BaseDottySuite {
          |)
          |""".stripMargin
     val layout =
-      """|val foo = test(try 1 catch {
-         |  case _ => 2
-         |}, "bar")
+      """|val foo = test(try 1
+         |  catch {
+         |    case _ => 2
+         |  }, "bar")
          |""".stripMargin
     val tree = Defn.Val(
       Nil,
@@ -1013,9 +1084,10 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(for (x <- xs) yield try foo {
-         |      z
-         |    } && w)
+         |    g(for (x <- xs)
+         |      yield try foo {
+         |        z
+         |      } && w)
          |    h
          |  }
          |}
@@ -1195,7 +1267,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a finally foo {
+         |    try a
+         |    finally foo {
          |      z
          |    }
          |    b
@@ -1257,8 +1330,10 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) try foo {
-         |    z
-         |  } finally b else d
+         |        z
+         |      }
+         |      finally b
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -1319,10 +1394,11 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = g(try foo {
-         |    z
-         |  } catch {
-         |    case _ => 1
-         |  })
+         |      z
+         |    }
+         |    catch {
+         |      case _ => 1
+         |    })
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -1515,8 +1591,9 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    g(if (a) try foo {
-         |      z
-         |    } && w else d)
+         |        z
+         |      } && w
+         |      else d)
          |    h
          |  }
          |}
@@ -1587,7 +1664,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(if (a) try b(c) else d)
+         |    g(if (a) try b(c)
+         |      else d)
          |    h
          |  }
          |}
@@ -1663,12 +1741,13 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(try a catch {
-         |      case _: E =>
-         |        foo {
-         |          z
-         |        } && w
-         |    })
+         |    g(try a
+         |      catch {
+         |        case _: E =>
+         |          foo {
+         |            z
+         |          } && w
+         |      })
          |    h
          |  }
          |}
@@ -1729,9 +1808,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
-      """|def f = try x catch {
-         |  case _ => 1
-         |}
+      """|def f = try x
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn
       .Def(Nil, "f", Nil, None, Term.Try(tname("x"), List(Case(Pat.Wildcard(), None, lit(1))), None))
@@ -1744,7 +1824,9 @@ class TryCatchSuite extends BaseDottySuite {
          |  try
          |    x finally g
          |""".stripMargin
-    val layout = "def f = try x finally g"
+    val layout =
+      """|def f = try x
+         |  finally g""".stripMargin
     val tree = Defn.Def(Nil, "f", Nil, None, Term.Try(tname("x"), Nil, Some(tname("g"))))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -1757,9 +1839,10 @@ class TryCatchSuite extends BaseDottySuite {
          |  catch case _ => 1
          |""".stripMargin
     val layout =
-      """|def f = try x catch {
-         |  case _ => 1
-         |}
+      """|def f = try x
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn
       .Def(Nil, "f", Nil, None, Term.Try(tname("x"), List(Case(Pat.Wildcard(), None, lit(1))), None))
@@ -1773,9 +1856,11 @@ class TryCatchSuite extends BaseDottySuite {
          |    b finally g
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case _ => b
-         |} finally g
+      """|def f = try a
+         |  catch {
+         |    case _ => b
+         |  }
+         |  finally g
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1795,9 +1880,10 @@ class TryCatchSuite extends BaseDottySuite {
          |    x catch case _ => 1
          |""".stripMargin
     val layout =
-      """|def f = try x catch {
-         |  case _ => 1
-         |}
+      """|def f = try x
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn
       .Def(Nil, "f", Nil, None, Term.Try(tname("x"), List(Case(Pat.Wildcard(), None, lit(1))), None))
@@ -1814,10 +1900,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try {
-         |  a
-         |  // note
-         |  /* more */
-         |} finally b
+         |    a
+         |    // note
+         |    /* more */
+         |  }
+         |  finally b
          |""".stripMargin
     val b = tname("b")
     val tree = Defn.Def(
@@ -1839,9 +1926,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try {
-         |  a
-         |  /* note */
-         |} finally b
+         |    a
+         |    /* note */
+         |  }
+         |  finally b
          |""".stripMargin
     val b = tname("b")
     val tree = Defn
@@ -1859,11 +1947,12 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try {
-         |  a
-         |  /* note */
-         |} catch {
-         |  case _ => b
-         |}
+         |    a
+         |    /* note */
+         |  }
+         |  catch {
+         |    case _ => b
+         |  }
          |""".stripMargin
     val cases = Term.CasesBlock(List(Case(Pat.Wildcard(), None, tname("b"))))
     val tree = Defn
@@ -1880,11 +1969,12 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try {
-         |  a
-         |  /* note */
-         |} catch {
-         |  case _ => 1
-         |}
+         |    a
+         |    /* note */
+         |  }
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val cases = List(Case(Pat.Wildcard(), None, lit(1)))
     val tree = Defn
@@ -1900,11 +1990,13 @@ class TryCatchSuite extends BaseDottySuite {
          |    /* note */ finally c
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case _ =>
-         |    b
-         |  /* note */
-         |} finally c
+      """|def f = try a
+         |  catch {
+         |    case _ =>
+         |      b
+         |    /* note */
+         |  }
+         |  finally c
          |""".stripMargin
     def res(treeCase: Case) = Defn
       .Def(Nil, "f", Nil, None, Term.Try(tname("a"), List(treeCase), Some(tname("c"))))
@@ -1919,9 +2011,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     runTestAssert[Stat](
       reprinted,
-      """|def f = try a catch {
-         |  case _ => b /* note */
-         |} finally c
+      """|def f = try a
+         |  catch {
+         |    case _ => b /* note */
+         |  }
+         |  finally c
          |""".stripMargin,
     )(res(Case(Pat.Wildcard(), None, tnameComments("b")()("/* note */"))))
   }
@@ -1935,9 +2029,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try {
-         |  a
-         |  /* note */
-         |} finally b
+         |    a
+         |    /* note */
+         |  }
+         |  finally b
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1958,11 +2053,12 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try {
-         |  x
-         |  /* note */
-         |} catch {
-         |  case _ => 1
-         |}
+         |    x
+         |    /* note */
+         |  }
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val cases = List(Case(Pat.Wildcard(), None, lit(1)))
     val tree = Defn
@@ -1977,9 +2073,10 @@ class TryCatchSuite extends BaseDottySuite {
          |    x /* note */ catch case _ => 1
          |""".stripMargin
     val layout =
-      """|def f = try x /* note */ catch {
-         |  case _ => 1
-         |}
+      """|def f = try x /* note */
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1999,9 +2096,10 @@ class TryCatchSuite extends BaseDottySuite {
          |  catch case _ => 1
          |""".stripMargin
     val layout =
-      """|def f = try foo(x) catch {
-         |  case _ => 1
-         |}
+      """|def f = try foo(x)
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -2023,7 +2121,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|{
-         |  try foo(x) finally bar
+         |  try foo(x)
+         |  finally bar
          |}
          |""".stripMargin
     val tree = blk(Term.Try(tapply(tname("foo"), tname("x")), Nil, Some(tname("bar"))))
@@ -2053,9 +2152,10 @@ class TryCatchSuite extends BaseDottySuite {
          |    if (bar) baz catch case _ => 1
          |""".stripMargin
     val layout =
-      """|def f = try if (bar) baz catch {
-         |  case _ => 1
-         |}
+      """|def f = try if (bar) baz
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val cond = Term.If(tname("bar"), tname("baz"), lit(), Nil)
     runTestAssert[Stat](code, layout)(
@@ -2071,7 +2171,9 @@ class TryCatchSuite extends BaseDottySuite {
          |  try
          |    if (bar) baz finally g
          |""".stripMargin
-    val layout = "def f = try if (bar) baz finally g"
+    val layout =
+      """|def f = try if (bar) baz
+         |  finally g""".stripMargin
     val cond = Term.If(tname("bar"), tname("baz"), lit(), Nil)
     runTestAssert[Stat](code, layout)(
       Defn.Def(Nil, "f", Nil, None, Term.Try(cond, Nil, Some(tname("g")))),
@@ -2087,10 +2189,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  .h
          |""".stripMargin
     val layout =
-      """|def g = try a catch {
-         |  case e =>
-         |    try b.h
-         |}
+      """|def g = try a
+         |  catch {
+         |    case e =>
+         |      try b.h
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, Term.Try(tselect("b", "h"), Nil, None))
     val tree = Defn.Def(Nil, "g", Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2104,10 +2207,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  .h
          |""".stripMargin
     val layout =
-      """|def g = try a catch {
-         |  case e =>
-         |    if (p) b.h
-         |}
+      """|def g = try a
+         |  catch {
+         |    case e =>
+         |      if (p) b.h
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, Term.If(tname("p"), tselect("b", "h"), lit(), Nil))
     val tree = Defn.Def(Nil, "g", Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2121,10 +2225,12 @@ class TryCatchSuite extends BaseDottySuite {
          |  .h
          |""".stripMargin
     val layout =
-      """|def g = try a catch {
-         |  case e =>
-         |    if (p) b else c.h
-         |}
+      """|def g = try a
+         |  catch {
+         |    case e =>
+         |      if (p) b
+         |      else c.h
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, tif(tname("p"), tname("b"), tselect("c", "h")))
     val tree = Defn.Def(Nil, tname("g"), Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2138,10 +2244,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  .h
          |""".stripMargin
     val layout =
-      """|def g = try a catch {
-         |  case e =>
-         |    if (p) b.h
-         |}
+      """|def g = try a
+         |  catch {
+         |    case e =>
+         |      if (p) b.h
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, Term.If(tname("p"), tselect("b", "h"), lit(), Nil))
     val tree = Defn.Def(Nil, "g", Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2155,10 +2262,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  .h
          |""".stripMargin
     val layout =
-      """|def g = try a catch {
-         |  case e =>
-         |    while (p) b.h
-         |}
+      """|def g = try a
+         |  catch {
+         |    case e =>
+         |      while (p) b.h
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, Term.While(tname("p"), tselect("b", "h")))
     val tree = Defn.Def(Nil, tname("g"), Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2171,9 +2279,11 @@ class TryCatchSuite extends BaseDottySuite {
          |else d
          |""".stripMargin
     val layout =
-      """|if (c) try a catch {
-         |  case _ => b
-         |} else d
+      """|if (c) try a
+         |  catch {
+         |    case _ => b
+         |  }
+         |else d
          |""".stripMargin
     val body = Term.Try(tname("a"), List(Case(Pat.Wildcard(), None, tname("b"))), None)
     runTestAssert[Stat](code, layout)(Term.If(tname("c"), body, tname("d"), Nil))
@@ -2185,9 +2295,10 @@ class TryCatchSuite extends BaseDottySuite {
          |  try a catch { case _ => b }, c)
          |""".stripMargin
     val layout =
-      """|foo(x => try a catch {
-         |  case _ => b
-         |}, c)
+      """|foo(x => try a
+         |  catch {
+         |    case _ => b
+         |  }, c)
          |""".stripMargin
     val body = Term.Try(tname("a"), List(Case(Pat.Wildcard(), None, tname("b"))), None)
     runTestAssert[Stat](code, layout)(tapply(tname("foo"), tfunc(tparam("x"))(body), tname("c")))
@@ -2202,9 +2313,10 @@ class TryCatchSuite extends BaseDottySuite {
          |)
          |""".stripMargin
     val layout =
-      """|foo(x => try a catch {
-         |  case _ => b
-         |}, c)
+      """|foo(x => try a
+         |  catch {
+         |    case _ => b
+         |  }, c)
          |""".stripMargin
     val body = Term.Try(tname("a"), List(Case(Pat.Wildcard(), None, tname("b"))), None)
     runTestAssert[Stat](code, layout)(tapply(tname("foo"), tfunc(tparam("x"))(body), tname("c")))
@@ -2228,7 +2340,8 @@ class TryCatchSuite extends BaseDottySuite {
          |d
          |""".stripMargin
     val layout =
-      """|try a catch {
+      """|try a
+         |catch {
          |  case _ => b
          |}
          |c
@@ -2243,7 +2356,9 @@ class TryCatchSuite extends BaseDottySuite {
       """|foo(x =>
          |  try a catch h, c)
          |""".stripMargin
-    val layout = "foo(x => try a catch h, c)"
+    val layout =
+      """|foo(x => try a
+         |  catch h, c)""".stripMargin
     val body = Term.TryWithHandler(tname("a"), tname("h"), None)
     runTestAssert[Stat](code, layout)(tapply(tname("foo"), tfunc(tparam("x"))(body), tname("c")))
   }
@@ -2254,9 +2369,10 @@ class TryCatchSuite extends BaseDottySuite {
          |do f(x)
          |""".stripMargin
     val layout =
-      """|for (x <- try a catch {
-         |  case _ => Nil
-         |}) f(x)
+      """|for (x <- try a
+         |  catch {
+         |    case _ => Nil
+         |  }) f(x)
          |""".stripMargin
     val rhs = Term.Try(tname("a"), List(Case(Pat.Wildcard(), None, tname("Nil"))), None)
     val tree = Term.For(List(Enumerator.Generator(patvar("x"), rhs)), tapply("f", "x"))
@@ -2270,9 +2386,11 @@ class TryCatchSuite extends BaseDottySuite {
          |else d
          |""".stripMargin
     val layout =
-      """|if (c) try a catch {
-         |  case _ => b
-         |} else d
+      """|if (c) try a
+         |  catch {
+         |    case _ => b
+         |  }
+         |else d
          |""".stripMargin
     val body = Term.Try(tname("a"), List(Case(Pat.Wildcard(), None, tname("b"))), None)
     runTestAssert[Stat](code, layout)(Term.If(tname("c"), body, tname("d"), Nil))
@@ -2288,7 +2406,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        {
          |          case X => 1
@@ -2322,7 +2441,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b
          |    }
          |  case 2 =>
@@ -2353,7 +2473,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b
          |    }
          |  case 2 =>
@@ -2385,7 +2506,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        e match {
          |          case X =>
@@ -2423,9 +2545,11 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
-         |        try b catch {
+         |        try b
+         |        catch {
          |          case X =>
          |            g()
          |        }
@@ -2460,9 +2584,11 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
-         |        try b catch {
+         |        try b
+         |        catch {
          |          case X =>
          |            g()
          |        }
@@ -2496,7 +2622,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        if (p) e match {
          |          case X => 1
@@ -2532,7 +2659,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -2557,10 +2685,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  + 1
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    b + 1
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      b + 1
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, tinfix(tname("b"), "+", lit(1)))
     val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2576,7 +2705,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  // c
@@ -2603,7 +2733,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      b + c
          |  }
@@ -2625,7 +2756,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      a + b
          |  }
@@ -2651,10 +2783,11 @@ class TryCatchSuite extends BaseDottySuite {
          |    c
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    b max c
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      b max c
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, tinfix(tname("b"), "max", tname("c")))
     val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2670,7 +2803,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      -b
          |  }
@@ -2696,10 +2830,11 @@ class TryCatchSuite extends BaseDottySuite {
          |    (x)
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    b(x)
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      b(x)
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, tapply(tname("b"), tname("x")))
     val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2715,7 +2850,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      xs map g
          |  }
@@ -2741,12 +2877,13 @@ class TryCatchSuite extends BaseDottySuite {
          |    { x }
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    b {
-         |      x
-         |    }
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      b {
+         |        x
+         |      }
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, tapply(tname("b"), blk(tname("x"))))
     val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -2760,9 +2897,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e => b
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -2789,7 +2927,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -2808,12 +2947,13 @@ class TryCatchSuite extends BaseDottySuite {
          |    case x => x
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    {
-         |      case x => x
-         |    }
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      {
+         |        case x => x
+         |      }
+         |  }
          |""".stripMargin
     val body = Term.PartialFunction(List(Case(patvar("x"), None, tname("x"))))
     val tree = Defn.Def(
@@ -2837,10 +2977,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      b.foo
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        b.foo
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -2856,9 +2997,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  finally c
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e => b
-         |} finally c
+      """|def f = try a
+         |  catch {
+         |    case e => b
+         |  }
+         |  finally c
          |""".stripMargin
     val handler = Case(patvar("e"), None, tname("b"))
     val tree = Defn
@@ -2876,7 +3019,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -2900,10 +3044,11 @@ class TryCatchSuite extends BaseDottySuite {
          |                    case g => 2
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e: E => 1
-         |  case g => 2
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e: E => 1
+         |    case g => 2
+         |  }
          |""".stripMargin
     val cases =
       List(Case(Pat.Typed(patvar("e"), pname("E")), None, int(1)), Case(patvar("g"), None, int(2)))
@@ -2921,7 +3066,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b
          |    }
          |    c
@@ -2949,10 +3095,11 @@ class TryCatchSuite extends BaseDottySuite {
       """|def f = try a catch case e => 1 case g => 2
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e => 1
-         |  case g => 2
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e => 1
+         |    case g => 2
+         |  }
          |""".stripMargin
     val cases = List(Case(patvar("e"), None, int(1)), Case(patvar("g"), None, int(2)))
     val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.Try(tname("a"), cases, None))
@@ -2968,9 +3115,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  if (p) try a catch {
-         |    case e => b
-         |  }
+         |  if (p) try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |  d
          |}
@@ -2986,11 +3134,12 @@ class TryCatchSuite extends BaseDottySuite {
       """|def f = g(try a catch case e => b; c)
          |""".stripMargin
     val layout =
-      """|def f = g(try a catch {
-         |  case e =>
-         |    b
-         |    c
-         |})
+      """|def f = g(try a
+         |  catch {
+         |    case e =>
+         |      b
+         |      c
+         |  })
          |""".stripMargin
     val handler = Case(patvar("e"), None, blk(tname("b"), tname("c")))
     val tree = Defn
@@ -3007,9 +3156,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  if (p) a else try b catch {
-         |    case e => c
-         |  }
+         |  if (p) a
+         |  else try b
+         |    catch {
+         |      case e => c
+         |    }
          |  d
          |  g
          |}
@@ -3029,9 +3180,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  yield y
          |""".stripMargin
     val layout =
-      """|def f = for (x <- try xs catch {
-         |  case e => ys
-         |}; y <- zs) yield y
+      """|def f = for (x <- try xs
+         |    catch {
+         |      case e => ys
+         |    }; y <- zs)
+         |  yield y
          |""".stripMargin
     val handler = Case(patvar("e"), None, tname("ys"))
     val enums = List(
@@ -3051,9 +3204,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  while (p) try a catch {
-         |    case e => b
-         |  }
+         |  while (p) try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |  d
          |}
@@ -3072,12 +3226,13 @@ class TryCatchSuite extends BaseDottySuite {
          |    case x => x
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    {
-         |      case x => x
-         |    }
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      {
+         |        case x => x
+         |      }
+         |  }
          |""".stripMargin
     val body = Term.PartialFunction(List(Case(patvar("x"), None, tname("x"))))
     val tree = Defn.Def(
@@ -3101,7 +3256,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = {
          |  foo {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b
          |    }
          |    c
@@ -3124,10 +3280,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  .foo
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    b.foo
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      b.foo
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, tselect("b", "foo"))
     val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -3143,9 +3300,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  y = try a catch {
-         |    case e => b
-         |  }
+         |  y = try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |  d
          |}
@@ -3165,10 +3323,11 @@ class TryCatchSuite extends BaseDottySuite {
          |  + 1
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    b + 1
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      b + 1
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, tinfix(tname("b"), "+", lit(1)))
     val tree = Defn.Def(Nil, tname("f"), Nil, None, Term.Try(tname("a"), List(handler), None))
@@ -3184,9 +3343,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
-         |      try b catch {
+         |      try b
+         |      catch {
          |        case g => c
          |      }
          |  }
@@ -3215,7 +3376,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -3236,9 +3398,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e => b
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |  def g = 1
          |}
@@ -3259,9 +3422,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e => b
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -3280,7 +3444,8 @@ class TryCatchSuite extends BaseDottySuite {
          |d
          |""".stripMargin
     val layout =
-      """|try a catch {
+      """|try a
+         |catch {
          |  case e => b
          |}
          |c
@@ -3297,9 +3462,11 @@ class TryCatchSuite extends BaseDottySuite {
       """|def f = if c then try a catch case e => b else d
          |""".stripMargin
     val layout =
-      """|def f = if (c) try a catch {
-         |  case e => b
-         |} else d
+      """|def f = if (c) try a
+         |    catch {
+         |      case e => b
+         |    }
+         |  else d
          |""".stripMargin
     val handler = Case(patvar("e"), None, tname("b"))
     val body = tif(tname("c"), Term.Try(tname("a"), List(handler), None), tname("d"))
@@ -3317,7 +3484,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -3346,9 +3514,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  if (c) try a catch {
-         |    case e => b
-         |  } else d
+         |  if (c) try a
+         |    catch {
+         |      case e => b
+         |    }
+         |  else d
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tname("b"))
@@ -3364,9 +3534,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e => b
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -3388,7 +3559,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case _: Exception => b
          |    }
          |  case 2 =>
@@ -3416,12 +3588,13 @@ class TryCatchSuite extends BaseDottySuite {
       """|def f = try a catch case e => case x => x
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    {
-         |      case x => x
-         |    }
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      {
+         |        case x => x
+         |      }
+         |  }
          |""".stripMargin
     val cases =
       List(Case(patvar("e"), None, Term.PartialFunction(List(Case(patvar("x"), None, tname("x"))))))
@@ -3442,9 +3615,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
-         |  } finally c
+         |  }
+         |  finally c
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tname("b"))
@@ -3464,7 +3639,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -3492,12 +3668,14 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      try b catch {
-         |        case g => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        try b
+         |        catch {
+         |          case g => c
+         |        }
+         |    }
          |  d
          |}
          |""".stripMargin
@@ -3517,9 +3695,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e => b
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -3549,12 +3728,13 @@ class TryCatchSuite extends BaseDottySuite {
       """|def f = try a catch case e => case x => x
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    {
-         |      case x => x
-         |    }
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      {
+         |        case x => x
+         |      }
+         |  }
          |""".stripMargin
     val cases =
       List(Case(patvar("e"), None, Term.PartialFunction(List(Case(patvar("x"), None, tname("x"))))))
@@ -3586,7 +3766,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -3615,7 +3796,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      b + c
          |  }
@@ -3638,7 +3820,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      {
          |        case x => x
@@ -3658,12 +3841,13 @@ class TryCatchSuite extends BaseDottySuite {
       """|def f = try a catch case e => case x => x
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    {
-         |      case x => x
-         |    }
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      {
+         |        case x => x
+         |      }
+         |  }
          |""".stripMargin
     val handler =
       Case(patvar("e"), None, Term.PartialFunction(List(Case(patvar("x"), None, tname("x")))))
@@ -3681,7 +3865,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  x
@@ -3704,10 +3889,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      b.foo
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        b.foo
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -3728,7 +3914,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      b {
          |        x
@@ -3752,9 +3939,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e => b
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |  def g = 1
          |}
@@ -3775,7 +3963,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def g = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      try b
          |  }
@@ -3804,9 +3993,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def g = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
-         |      if (p) b else c
+         |      if (p) b
+         |      else c
          |  }
          |  h()
          |}
@@ -3832,9 +4023,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def g = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
-         |      try b finally c
+         |      try b
+         |      finally c
          |  }
          |  h()
          |}
@@ -3861,9 +4054,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def g = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
-         |      try b finally c
+         |      try b
+         |      finally c
          |  }
          |  h()
          |}
@@ -3890,9 +4085,10 @@ class TryCatchSuite extends BaseDottySuite {
          |)
          |""".stripMargin
     val layout =
-      """|val foo = test(try 1 catch {
-         |  case _ => 2
-         |}, "bar")
+      """|val foo = test(try 1
+         |  catch {
+         |    case _ => 2
+         |  }, "bar")
          |""".stripMargin
     val body = Term.Try(lit(1), List(Case(Pat.Wildcard(), None, lit(2))), None)
     val tree = Defn.Val(Nil, List(patvar("foo")), None, tapply(tname("test"), body, lit("bar")))
@@ -3910,7 +4106,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def g = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      try b
          |  }
@@ -3940,9 +4137,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  while (p) try a catch {
-         |    case e => b
-         |  }
+         |  while (p) try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |  d
          |}
@@ -3965,9 +4163,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def g = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
-         |      try b finally c
+         |      try b
+         |      finally c
          |  }
          |  h()
          |}
@@ -3993,9 +4193,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def g = f(try a catch {
-         |    case e => b
-         |  }, y)
+         |  def g = f(try a
+         |    catch {
+         |      case e => b
+         |    }, y)
          |  def h = 1
          |}
          |""".stripMargin
@@ -4012,9 +4213,10 @@ class TryCatchSuite extends BaseDottySuite {
          |    y)
          |""".stripMargin
     val layout =
-      """|def g = f(try a catch {
-         |  case e => b
-         |}, y)
+      """|def g = f(try a
+         |  catch {
+         |    case e => b
+         |  }, y)
          |""".stripMargin
     val arg = Term.Try(tname("a"), List(Case(patvar("e"), None, tname("b"))), None)
     val tree = Defn.Def(Nil, tname("g"), Nil, None, tapply(tname("f"), arg, tname("y")))
@@ -4032,7 +4234,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        return x
          |    }
@@ -4059,7 +4262,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        if (p) return x
          |    }
@@ -4083,12 +4287,13 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      b match {
-         |        case 1 => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        b match {
+         |          case 1 => c
+         |        }
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tmatch(tname("b"), Case(lit(1), None, tname("c"))))
@@ -4110,12 +4315,13 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      b match {
-         |        case 1 => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        b match {
+         |          case 1 => c
+         |        }
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tmatch(tname("b"), Case(lit(1), None, tname("c"))))
@@ -4136,10 +4342,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def g = try a catch {
-         |    case e =>
-         |      b + c
-         |  }
+         |  def g = try a
+         |    catch {
+         |      case e =>
+         |        b + c
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tinfix(tname("b"), "+", tname("c")))
@@ -4155,9 +4362,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- try a catch {
-         |    case e => b
-         |  }; y <- c) yield (x, y)
+         |  def f = for (x <- try a
+         |      catch {
+         |        case e => b
+         |      }; y <- c)
+         |    yield (x, y)
          |}
          |""".stripMargin
     val x = Enumerator
@@ -4185,11 +4394,12 @@ class TryCatchSuite extends BaseDottySuite {
   test("same-line catch case at the top level of a source, a semicolon and a term") {
     val code = "def f = try a catch case e => b; c"
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    b
-         |    c
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      b
+         |      c
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, blk(tname("b"), tname("c")))
     val tree =
@@ -4208,10 +4418,12 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
-         |      try c catch {
+         |      try c
+         |      catch {
          |        case g => d
          |      }
          |    case 2 =>
@@ -4238,13 +4450,15 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
          |      xs.map {
-         |        y => try c catch {
-         |          case g => d
-         |        }
+         |        y => try c
+         |          catch {
+         |            case g => d
+         |          }
          |      }
          |    case 2 =>
          |      h
@@ -4276,10 +4490,12 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
-         |      try c catch {
+         |      try c
+         |      catch {
          |        case g => d
          |      }
          |    case 2 =>
@@ -4321,7 +4537,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b
          |    }
          |    c
@@ -4342,7 +4559,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def g = {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -4362,9 +4580,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|enum Color {
-         |  def safe = try compute() catch {
-         |    case e: Exception => 0
-         |  }
+         |  def safe = try compute()
+         |    catch {
+         |      case e: Exception => 0
+         |    }
          |  case Red, Green
          |}
          |""".stripMargin
@@ -4394,9 +4613,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|enum Color {
-         |  def safe = try compute() catch {
-         |    case e: Exception => 0
-         |  }
+         |  def safe = try compute()
+         |    catch {
+         |      case e: Exception => 0
+         |    }
          |  case Red
          |  case Green
          |}
@@ -4427,10 +4647,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def h = f(try a catch {
-         |    case e =>
-         |      g(x)
-         |  })
+         |  def h = f(try a
+         |    catch {
+         |      case e =>
+         |        g(x)
+         |    })
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tapply(tname("g"), tname("x")))
@@ -4450,12 +4671,13 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      b match {
-         |        case 1 => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        b match {
+         |          case 1 => c
+         |        }
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tmatch(tname("b"), Case(lit(1), None, tname("c"))))
@@ -4479,7 +4701,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        return x
          |    }
@@ -4504,12 +4727,13 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      b match {
-         |        case 1 => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        b match {
+         |          case 1 => c
+         |        }
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tmatch(tname("b"), Case(lit(1), None, tname("c"))))
@@ -4533,7 +4757,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        if (p) return x
          |    }
@@ -4557,10 +4782,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def g = try a catch {
-         |    case e =>
-         |      b + c
-         |  }
+         |  def g = try a
+         |    catch {
+         |      case e =>
+         |        b + c
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tinfix(tname("b"), "+", tname("c")))
@@ -4580,12 +4806,13 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      b match {
-         |        case 1 => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        b match {
+         |          case 1 => c
+         |        }
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tmatch(tname("b"), Case(lit(1), None, tname("c"))))
@@ -4609,7 +4836,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        return x
          |    }
@@ -4634,12 +4862,13 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      b match {
-         |        case 1 => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        b match {
+         |          case 1 => c
+         |        }
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tmatch(tname("b"), Case(lit(1), None, tname("c"))))
@@ -4663,7 +4892,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        if (p) return x
          |    }
@@ -4687,10 +4917,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def g = try a catch {
-         |    case e =>
-         |      b + c
-         |  }
+         |  def g = try a
+         |    catch {
+         |      case e =>
+         |        b + c
+         |    }
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tinfix(tname("b"), "+", tname("c")))
@@ -4707,9 +4938,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- try a catch {
-         |    case e => b
-         |  }; y <- c) yield (x, y)
+         |  def f = for (x <- try a
+         |      catch {
+         |        case e => b
+         |      }; y <- c)
+         |    yield (x, y)
          |}
          |""".stripMargin
     val x = Enumerator
@@ -4732,9 +4965,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def g = f(try a catch {
-         |    case e => b
-         |  }, y)
+         |  def g = f(try a
+         |    catch {
+         |      case e => b
+         |    }, y)
          |  def h = 1
          |}
          |""".stripMargin
@@ -4752,9 +4986,10 @@ class TryCatchSuite extends BaseDottySuite {
          |    y)
          |""".stripMargin
     val layout =
-      """|def g = f(try a catch {
-         |  case e => b
-         |}, y)
+      """|def g = f(try a
+         |  catch {
+         |    case e => b
+         |  }, y)
          |""".stripMargin
     val arg = Term.Try(tname("a"), List(Case(patvar("e"), None, tname("b"))), None)
     val tree = Defn.Def(Nil, tname("g"), Nil, None, tapply(tname("f"), arg, tname("y")))
@@ -4769,9 +5004,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- try a catch {
-         |    case e => b
-         |  }; y <- c) yield (x, y)
+         |  def f = for (x <- try a
+         |      catch {
+         |        case e => b
+         |      }; y <- c)
+         |    yield (x, y)
          |}
          |""".stripMargin
     val x = Enumerator
@@ -4796,9 +5033,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def g = f(try a catch {
-         |    case e => b
-         |  }, y)
+         |  def g = f(try a
+         |    catch {
+         |      case e => b
+         |    }, y)
          |  def h = 1
          |}
          |""".stripMargin
@@ -4816,9 +5054,10 @@ class TryCatchSuite extends BaseDottySuite {
          |    y)
          |""".stripMargin
     val layout =
-      """|def g = f(try a catch {
-         |  case e => b
-         |}, y)
+      """|def g = f(try a
+         |  catch {
+         |    case e => b
+         |  }, y)
          |""".stripMargin
     val arg = Term.Try(tname("a"), List(Case(patvar("e"), None, tname("b"))), None)
     val tree = Defn.Def(Nil, tname("g"), Nil, None, tapply(tname("f"), arg, tname("y")))
@@ -4837,10 +5076,12 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
-         |      try c catch {
+         |      try c
+         |      catch {
          |        case g => d
          |      }
          |    case 2 =>
@@ -4899,10 +5140,12 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
-         |      try c catch {
+         |      try c
+         |      catch {
          |        case g => d
          |      }
          |    case 2 =>
@@ -4931,10 +5174,12 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
-         |      try c catch {
+         |      try c
+         |      catch {
          |        case g => d
          |      }
          |    case 2 =>
@@ -4962,13 +5207,15 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
          |      xs.map {
-         |        y => try c catch {
-         |          case g => d
-         |        }
+         |        y => try c
+         |          catch {
+         |            case g => d
+         |          }
          |      }
          |    case 2 =>
          |      h
@@ -5013,10 +5260,12 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
-         |      try c catch {
+         |      try c
+         |      catch {
          |        case g => d
          |      }
          |    case 2 =>
@@ -5042,9 +5291,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|enum Color {
-         |  def safe = try compute() catch {
-         |    case e: Exception => 0
-         |  }
+         |  def safe = try compute()
+         |    catch {
+         |      case e: Exception => 0
+         |    }
          |  case Red, Green
          |}
          |""".stripMargin
@@ -5071,9 +5321,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (p) a else try b catch {
-         |    case e => c
-         |  }
+         |  def f = if (p) a
+         |    else try b
+         |      catch {
+         |        case e => c
+         |      }
          |  d
          |}
          |""".stripMargin
@@ -5093,9 +5345,11 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- try a catch {
-         |    case e => b
-         |  }; y <- c) yield (x, y)
+         |  def f = for (x <- try a
+         |      catch {
+         |        case e => b
+         |      }; y <- c)
+         |    yield (x, y)
          |}
          |""".stripMargin
     val handler = Case(patvar("e"), None, tname("b"))
@@ -5131,9 +5385,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (p) try a catch {
-         |    case e => b
-         |  }
+         |  def f = if (p) try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |  def g = 1
          |}
@@ -5160,12 +5415,14 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      if (p) try b catch {
-         |        case g => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        if (p) try b
+         |          catch {
+         |            case g => c
+         |          }
+         |    }
          |  d
          |}
          |""".stripMargin
@@ -5190,7 +5447,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def g = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        b + c
          |    }
@@ -5214,7 +5472,8 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
          |    case 2 =>
@@ -5241,9 +5500,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try try a catch {
-         |    case e => b
-         |  }
+         |  def f = try try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -5281,9 +5541,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def g = f(try a catch {
-         |    case e => b
-         |  }, y)
+         |  def g = f(try a
+         |    catch {
+         |      case e => b
+         |    }, y)
          |  def h = 1
          |}
          |""".stripMargin
@@ -5310,9 +5571,10 @@ class TryCatchSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case 1 =>
-         |      if (p) try a catch {
-         |        case e => b
-         |      }
+         |      if (p) try a
+         |        catch {
+         |          case e => b
+         |        }
          |    case 2 =>
          |      c
          |  }
@@ -5333,9 +5595,10 @@ class TryCatchSuite extends BaseDottySuite {
          |    y)
          |""".stripMargin
     val layout =
-      """|def g = f(try a catch {
-         |  case e => b
-         |}, y)
+      """|def g = f(try a
+         |  catch {
+         |    case e => b
+         |  }, y)
          |""".stripMargin
     val handler = Case(patvar("e"), None, tname("b"))
     val body = tapply(tname("f"), Term.Try(tname("a"), List(handler), None), tname("y"))
@@ -5362,9 +5625,10 @@ class TryCatchSuite extends BaseDottySuite {
   test("same-line catch case at the top level of a source, a semicolon and a definition") {
     val code = "def f = try a catch case e => b; def g = 1"
     val layout =
-      """|def f = try a catch {
-         |  case e => b
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e => b
+         |  }
          |def g = 1
          |""".stripMargin
     val handler = Case(patvar("e"), None, tname("b"))
@@ -5386,9 +5650,10 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (p) try a catch {
-         |      case e => b
-         |    }
+         |    if (p) try a
+         |      catch {
+         |        case e => b
+         |      }
          |    c
          |    d
          |  }
@@ -5407,11 +5672,12 @@ class TryCatchSuite extends BaseDottySuite {
          |  c
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    b
-         |    c
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      b
+         |      c
+         |  }
          |""".stripMargin
     val handler = Case(patvar("e"), None, blk(tname("b"), tname("c")))
     val tree =
@@ -5428,9 +5694,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (p) try a catch {
-         |    case e => b
-         |  }
+         |  def f = if (p) try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |  def g = 1
          |}
@@ -5454,7 +5721,8 @@ class TryCatchSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map { x =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b
          |    }
          |    c
@@ -5489,9 +5757,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try try a catch {
-         |    case e => b
-         |  }
+         |  def f = try try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -5510,9 +5779,10 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = while (p) try a catch {
-         |    case e => b
-         |  }
+         |  def f = while (p) try a
+         |    catch {
+         |      case e => b
+         |    }
          |  c
          |}
          |""".stripMargin
@@ -5550,7 +5820,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|{
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      for (x <- xs) b
          |  }
@@ -5575,7 +5846,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|{
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      for (x <- xs) b
          |  }

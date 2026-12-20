@@ -1526,7 +1526,8 @@ class TermSuite extends ParseSuite {
          |""".stripMargin
     checkTerm(
       code,
-      """|try ??? catch {
+      """|try ???
+         |catch {
          |  val a = 10
          |  handler(a)
          |}
@@ -1649,7 +1650,9 @@ class TermSuite extends ParseSuite {
          |  x <- a to b
          |} yield x
          |""".stripMargin
-    val layout = "for ( case (a, b) <- pairs; x <- a to b) yield x"
+    val layout =
+      """|for ( case (a, b) <- pairs; x <- a to b)
+         |yield x""".stripMargin
     runTestAssert[Term](code, Some(layout))(Term.ForYield(
       List(
         Enumerator.CaseGenerator(Pat.Tuple(List(patvar("a"), patvar("b"))), tname("pairs")),
@@ -1672,7 +1675,8 @@ class TermSuite extends ParseSuite {
          |  }
          |""".stripMargin
     val layout =
-      """|for (x2 <- x1) yield x2.x3 {
+      """|for (x2 <- x1)
+         |yield x2.x3 {
          |  case x4 if x5.x6.x7(x8) => x9
          |}
          |""".stripMargin
@@ -1758,7 +1762,9 @@ class TermSuite extends ParseSuite {
          |  if a === b
          |) yield a
          |""".stripMargin
-    val layout = "for (a <- fooa; b <- foob; if a === b) yield a"
+    val layout =
+      """|for (a <- fooa; b <- foob; if a === b)
+         |yield a""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Generator(patvar("a"), tname("fooa")),
@@ -1789,7 +1795,9 @@ class TermSuite extends ParseSuite {
          |     b <- foob;
          |     if a === b) yield a
          |""".stripMargin
-    val layout = "for (a <- fooa; b <- foob; if a === b) yield a"
+    val layout =
+      """|for (a <- fooa; b <- foob; if a === b)
+         |yield a""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Generator(patvar("a"), tname("fooa")),
@@ -1806,7 +1814,9 @@ class TermSuite extends ParseSuite {
       """|for (a <- fooa if
          |       a > 0) yield a
          |""".stripMargin
-    val layout = "for (a <- fooa; if a > 0) yield a"
+    val layout =
+      """|for (a <- fooa; if a > 0)
+         |yield a""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Generator(patvar("a"), tname("fooa")),
@@ -1822,7 +1832,9 @@ class TermSuite extends ParseSuite {
       """|for (a <- fooa if a >
          |       0) yield a
          |""".stripMargin
-    val layout = "for (a <- fooa; if a > 0) yield a"
+    val layout =
+      """|for (a <- fooa; if a > 0)
+         |yield a""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Generator(patvar("a"), tname("fooa")),
@@ -1885,10 +1897,12 @@ class TermSuite extends ParseSuite {
          |""".stripMargin
     val layout =
       """|for (_ <- if (a) {
-         |  b
-         |} else {
-         |  c
-         |}; _ <- d) yield e
+         |    b
+         |  }
+         |  else {
+         |    c
+         |  }; _ <- d)
+         |yield e
          |""".stripMargin
     val tree = Term.ForYield(
       Term.EnumeratorsBlock(List(
@@ -2122,7 +2136,8 @@ class TermSuite extends ParseSuite {
          |d
          |""".stripMargin
     val layout =
-      """|try a catch {
+      """|try a
+         |catch {
          |  case _ => b
          |}
          |c

@@ -6,7 +6,9 @@ class ControlConditionSuite extends BaseDottySuite {
 
   test("parenthesized condition: an alphanumeric operator after the parentheses, `then` on the same line") {
     val code = "def f = if (a) and b then c else d"
-    val layout = "def f = if (a and b) c else d"
+    val layout =
+      """|def f = if (a and b) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -21,8 +23,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = if (a) {b} then c else d"
     val layout =
       """|def f = if (a {
-         |  b
-         |}) c else d
+         |    b
+         |  }) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -36,7 +39,9 @@ class ControlConditionSuite extends BaseDottySuite {
 
   test("parenthesized condition: type arguments after the parentheses, `then` on the same line") {
     val code = "def f = if (a)[Int] then c else d"
-    val layout = "def f = if (a[Int]) c else d"
+    val layout =
+      """|def f = if (a[Int]) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -49,7 +54,9 @@ class ControlConditionSuite extends BaseDottySuite {
 
   test("parenthesized condition: an argument in parentheses after the parentheses, `then` on the same line") {
     val code = "def f = if (a) (b) then c else d"
-    val layout = "def f = if (a(b)) c else d"
+    val layout =
+      """|def f = if (a(b)) c
+         |  else d""".stripMargin
     val tree = Defn
       .Def(Nil, tname("f"), Nil, None, tif(tapply(tname("a"), tname("b")), tname("c"), tname("d")))
     runTestAssert[Stat](code, layout)(tree)
@@ -57,7 +64,9 @@ class ControlConditionSuite extends BaseDottySuite {
 
   test("parenthesized condition: an underscore after the parentheses, `then` on the same line") {
     val code = "def f = if (a) _ then c else d"
-    val layout = "def f = if (a _) c else d"
+    val layout =
+      """|def f = if (a _) c
+         |  else d""".stripMargin
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(Term.Eta(tname("a")), tname("c"), tname("d")))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -66,8 +75,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = if (a) match { case _ => true } then c else d"
     val layout =
       """|def f = if (a match {
-         |  case _ => true
-         |}) c else d
+         |    case _ => true
+         |  }) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -81,7 +91,9 @@ class ControlConditionSuite extends BaseDottySuite {
 
   test("parenthesized condition: an assignment after the parentheses, `then` on the same line") {
     val code = "def f = if (a) = b then c else d"
-    val layout = "def f = if (a = b) c else d"
+    val layout =
+      """|def f = if (a = b) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -95,7 +107,9 @@ class ControlConditionSuite extends BaseDottySuite {
 
   test("parenthesized condition: an ascription after the parentheses, `then` on the same line") {
     val code = "def f = if (a): Boolean then c else d"
-    val layout = "def f = if (a: Boolean) c else d"
+    val layout =
+      """|def f = if (a: Boolean) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -129,7 +143,9 @@ class ControlConditionSuite extends BaseDottySuite {
   test("parenthesized condition: an identifier after the parentheses, `else` on the same line") {
     val code = "def f = if (a) b else d"
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), tname("b"), tname("d")))
-    val layout = "def f = if (a) b else d"
+    val layout =
+      """|def f = if (a) b
+         |  else d""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
@@ -142,7 +158,9 @@ class ControlConditionSuite extends BaseDottySuite {
       None,
       tif(tname("a"), tpolyfunc(pparam("T"))(tfunc(tparam("x", pname("T")))(tname("x"))), tname("d")),
     )
-    val layout = "def f = if (a) [T] => (x: T) => x else d"
+    val layout =
+      """|def f = if (a) [T] => (x: T) => x
+         |  else d""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
@@ -150,7 +168,9 @@ class ControlConditionSuite extends BaseDottySuite {
     "parenthesized condition: a term in parentheses after the parentheses, `else` on the same line",
   ) {
     val code = "def f = if (a) (b) else d"
-    val layout = "def f = if (a) b else d"
+    val layout =
+      """|def f = if (a) b
+         |  else d""".stripMargin
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), tname("b"), tname("d")))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -167,14 +187,18 @@ class ControlConditionSuite extends BaseDottySuite {
         Term.AnonymousFunction(tinfix(Term.Placeholder(), "-", lit(1))),
       ),
     )
-    val layout = "val f: Int => Int = if (a) _ + 1 else _ - 1"
+    val layout =
+      """|val f: Int => Int = if (a) _ + 1
+         |  else _ - 1""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: a literal after the parentheses") {
     val code = "def f = if (a) 1 else d"
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), lit(1), tname("d")))
-    val layout = "def f = if (a) 1 else d"
+    val layout =
+      """|def f = if (a) 1
+         |  else d""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
@@ -182,13 +206,18 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = if (a) new B else d"
     val tree = Defn
       .Def(Nil, tname("f"), Nil, None, tif(tname("a"), Term.New(init(pname("B"))), tname("d")))
-    val layout = "def f = if (a) new B else d"
+    val layout =
+      """|def f = if (a) new B
+         |  else d""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: an argument with `if then` after the parentheses") {
     val code = "def f = if (a) b(if c then d else e) else d"
-    val layout = "def f = if (a) b(if (c) d else e) else d"
+    val layout =
+      """|def f = if (a) b(if (c) d
+         |    else e)
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -201,7 +230,9 @@ class ControlConditionSuite extends BaseDottySuite {
 
   test("parenthesized condition: `if then` after the parentheses") {
     val code = "def f = if (a) if c then d else e"
-    val layout = "def f = if (a) if (c) d else e"
+    val layout =
+      """|def f = if (a) if (c) d
+         |  else e""".stripMargin
     val tree = Defn
       .Def(Nil, tname("f"), Nil, None, tif(tname("a"), tif(tname("c"), tname("d"), tname("e"))))
     runTestAssert[Stat](code, layout)(tree)
@@ -229,7 +260,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|def f = if (a) && b
          |    && c then d else e
          |""".stripMargin
-    val layout = "def f = if (a && b && c) d else e"
+    val layout =
+      """|def f = if (a && b && c) d
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -245,7 +278,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|def f = if (a) && b
          |  then c else e
          |""".stripMargin
-    val layout = "def f = if (a && b) c else e"
+    val layout =
+      """|def f = if (a && b) c
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -261,7 +296,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|def f = if (a)
          |    && b then c else e
          |""".stripMargin
-    val layout = "def f = if (a && b) c else e"
+    val layout =
+      """|def f = if (a && b) c
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -334,7 +371,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |  then c
          |  else d
          |""".stripMargin
-    val layout = "def f = if (if (a) b) c else d"
+    val layout =
+      """|def f = if (if (a) b) c
+         |  else d""".stripMargin
     val tree = Defn
       .Def(Nil, tname("f"), Nil, None, tif(tif(tname("a"), tname("b")), tname("c"), tname("d")))
     runTestAssert[Stat](code, layout)(tree)
@@ -356,7 +395,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|def f = if (a) && b
          |    .c then d else e
          |""".stripMargin
-    val layout = "def f = if (a && b.c) d else e"
+    val layout =
+      """|def f = if (a && b.c) d
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -415,7 +456,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    c then d
          |  else e
          |""".stripMargin
-    val layout = "def f = if (a && b || c) d else e"
+    val layout =
+      """|def f = if (a && b || c) d
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -436,8 +479,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (a && xs.exists {
-         |  x => x > 0
-         |}) c else d
+         |    x => x > 0
+         |  }) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -478,7 +522,10 @@ class ControlConditionSuite extends BaseDottySuite {
     "parenthesized condition: an operator and an interpolation with `if then` after the parentheses",
   ) {
     val code = "def f = if (a) && s\"${if b then c else d}\".isEmpty then e else g"
-    val layout = "def f = if (a && s\"${if (b) c else d}\".isEmpty) e else g"
+    val layout =
+      """|def f = if (a && s"${if (b) c
+         |    else d}".isEmpty) e
+         |  else g""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -585,7 +632,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |  if (a) b
          |  else c
          |""".stripMargin
-    val layout = "def f = if (a) b else c"
+    val layout =
+      """|def f = if (a) b
+         |  else c""".stripMargin
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), tname("b"), tname("c")))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -621,13 +670,17 @@ class ControlConditionSuite extends BaseDottySuite {
       None,
       tapply(tname("g"), tif(tname("a"), tname("b"), tname("c")), tname("d")),
     )
-    val layout = "def f = g(if (a) b else c, d)"
+    val layout =
+      """|def f = g(if (a) b
+         |  else c, d)""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: an operator after the parentheses in an argument") {
     val code = "def f = g(if (a) && b then c else d, e)"
-    val layout = "def f = g(if (a && b) c else d, e)"
+    val layout =
+      """|def f = g(if (a && b) c
+         |  else d, e)""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -651,7 +704,9 @@ class ControlConditionSuite extends BaseDottySuite {
       None,
       tapply(tselect("xs", "map"), tfunc(tparam("x"))(tif(tname("a"), tname("b"), tname("c")))),
     )
-    val layout = "def f = xs.map(x => if (a) b else c)"
+    val layout =
+      """|def f = xs.map(x => if (a) b
+         |  else c)""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
@@ -659,7 +714,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = xs.map { x => if (a) && b then c else d }"
     val layout =
       """|def f = xs.map {
-         |  x => if (a && b) c else d
+         |  x => if (a && b) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Defn.Def(
@@ -935,14 +991,18 @@ class ControlConditionSuite extends BaseDottySuite {
     implicit val dialect: Dialect = dialects.Scala3.withAllowQuietSyntax(false)
     val code = "def f = if (a) b else d"
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), tname("b"), tname("d")))
-    val layout = "def f = if (a) b else d"
+    val layout =
+      """|def f = if (a) b
+         |  else d""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: without quiet syntax, an operator after the parentheses, `then` on the same line") {
     implicit val dialect: Dialect = dialects.Scala3.withAllowQuietSyntax(false)
     val code = "def f = if (a) && b then c else d"
-    val layout = "def f = if (a) (&& b then) c else d"
+    val layout =
+      """|def f = if (a) (&& b then) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -970,8 +1030,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = if (a) { b } else d"
     val layout =
       """|def f = if (a) {
-         |  b
-         |} else d
+         |    b
+         |  }
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), blk(tname("b")), tname("d")))
     runTestAssert[Stat](code, layout)(tree)
@@ -992,7 +1053,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    then c
          |  else d
          |""".stripMargin
-    val layout = "def f = if (a && xs.exists(x => x > 0)) c else d"
+    val layout =
+      """|def f = if (a && xs.exists(x => x > 0)) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -1021,8 +1084,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (a && xs.exists {
-         |  x => x > 0
-         |}) c else d
+         |    x => x > 0
+         |  }) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1078,7 +1142,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |  else d
          |""".stripMargin
     val layout =
-      """|def f = if (a && xs.exists(x => x > 0)) c else d
+      """|def f = if (a && xs.exists(x => x > 0)) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1134,8 +1199,9 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = if (a || xs.exists {
-         |  x => x > 0
-         |}) c else d
+         |    x => x > 0
+         |  }) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1368,7 +1434,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|val x = (if (a) && b
          |max c then d else e)
          |""".stripMargin
-    val layout = "val x = if (a && b max c) d else e"
+    val layout =
+      """|val x = if (a && b max c) d
+         |  else e""".stripMargin
     val tree = Defn.Val(
       Nil,
       List(patvar("x")),
@@ -1403,8 +1471,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (a || x.map {
-         |  y => y
-         |}.isEmpty) c else d
+         |    y => y
+         |  }.isEmpty) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1513,8 +1582,9 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = if (x = xs.exists {
-         |  y => y > 0
-         |}) c else d
+         |    y => y > 0
+         |  }) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1540,7 +1610,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |  then c
          |  else d
          |""".stripMargin
-    val layout = "def f = if (x: Boolean) c else d"
+    val layout =
+      """|def f = if (x: Boolean) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -1582,7 +1654,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |  || c then d
          |  else e
          |""".stripMargin
-    val layout = "def f = if (a && b || c) d else e"
+    val layout =
+      """|def f = if (a && b || c) d
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -1643,7 +1717,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
-      """|def f = if (a && b || c) d else e
+      """|def f = if (a && b || c) d
+         |  else e
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1683,7 +1758,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |EOF [41..41)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
-    val layout = "def f = if (a && b) c else d"
+    val layout =
+      """|def f = if (a && b) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -1724,7 +1801,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
-      """|def f = if ((a && b) c) d else e
+      """|def f = if ((a && b) c) d
+         |  else e
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1825,8 +1903,10 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (a && {
-         |  if (b) c else d
-         |}) e else g
+         |    if (b) c
+         |    else d
+         |  }) e
+         |  else g
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1889,7 +1969,9 @@ class ControlConditionSuite extends BaseDottySuite {
 
   test("parenthesized condition: a comment and an operator after the parentheses, `then` on the same line") {
     val code = "def f = if (a) /* c */ && b then d else e"
-    val layout = "def f = if (a /* c */ && b) d else e"
+    val layout =
+      """|def f = if (a /* c */ && b) d
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -1923,7 +2005,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = if (a) /* c */ b else d"
     val tree = Defn
       .Def(Nil, tname("f"), Nil, None, tif(tname("a"), tnameComments("b")("/* c */")(), tname("d")))
-    val layout = "def f = if (a) /* c */ b else d"
+    val layout =
+      """|def f = if (a) /* c */ b
+         |  else d""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
@@ -1938,7 +2022,9 @@ class ControlConditionSuite extends BaseDottySuite {
       None,
       tif(tname("a"), Term.ApplyUnary(tname("-"), tname("b")), tname("d")),
     )
-    val layout = "def f = if (a) -b else d"
+    val layout =
+      """|def f = if (a) -b
+         |  else d""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
@@ -1946,8 +2032,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = if (a) { b } else d"
     val layout =
       """|def f = if (a) {
-         |  b
-         |} else d
+         |    b
+         |  }
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), blk(tname("b")), tname("d")))
     runTestAssert[Stat](code, layout)(tree)
@@ -2053,7 +2140,9 @@ class ControlConditionSuite extends BaseDottySuite {
   test("parenthesized condition: without significant indentation, an operator after the parentheses, `then` on the same line") {
     implicit val dialect: Dialect = dialects.Scala3.withAllowSignificantIndentation(false)
     val code = "def f = if (a) && b then c else d"
-    val layout = "def f = if (a && b) c else d"
+    val layout =
+      """|def f = if (a && b) c
+         |  else d""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -2070,7 +2159,9 @@ class ControlConditionSuite extends BaseDottySuite {
     implicit val dialect: Dialect = dialects.Scala3.withAllowSignificantIndentation(false)
     val code = "def f = if (a) b else d"
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), tname("b"), tname("d")))
-    val layout = "def f = if (a) b else d"
+    val layout =
+      """|def f = if (a) b
+         |  else d""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
@@ -2082,7 +2173,9 @@ class ControlConditionSuite extends BaseDottySuite {
          ||| c then d
          |  else e
          |""".stripMargin
-    val layout = "def f = if (a && b || c) d else e"
+    val layout =
+      """|def f = if (a && b || c) d
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -2101,7 +2194,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    || c then d
          |  else e
          |""".stripMargin
-    val layout = "def f = if (a && b || c) d else e"
+    val layout =
+      """|def f = if (a && b || c) d
+         |  else e""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -2144,8 +2239,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = if (a) { b } else d"
     val layout =
       """|def f = if (a) {
-         |  b
-         |} else d
+         |    b
+         |  }
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), blk(tname("b")), tname("d")))
     runTestAssert[Stat](code, layout)(tree)
@@ -2156,7 +2252,11 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A:
          |  def f = if foo(if (a) b) then c else d
          |""".stripMargin
-    val layout = "object A { def f = if (foo(if (a) b)) c else d }"
+    val layout =
+      """|object A {
+         |  def f = if (foo(if (a) b)) c
+         |    else d
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -2192,7 +2292,12 @@ class ControlConditionSuite extends BaseDottySuite {
          |    then d
          |    else e
          |""".stripMargin
-    val layout = "object A { def f = if (if (a) b else c) d else e }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a) b
+         |      else c) d
+         |    else e
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -2216,7 +2321,12 @@ class ControlConditionSuite extends BaseDottySuite {
          |    then e
          |    else g
          |""".stripMargin
-    val layout = "object A { def f = if (if (a && b) c else d) e else g }"
+    val layout =
+      """|object A {
+         |  def f = if (if (a && b) c
+         |      else d) e
+         |    else g
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -2244,8 +2354,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (if (a) {
-         |    b
-         |  } c) d else e
+         |      b
+         |    } c) d
+         |    else e
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -2275,9 +2386,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if ({
-         |    while (a) b
-         |    c
-         |  }) d else e
+         |      while (a) b
+         |      c
+         |    }) d
+         |    else e
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -2333,7 +2445,11 @@ class ControlConditionSuite extends BaseDottySuite {
          |      if (a) b else c
          |    do d
          |""".stripMargin
-    val layout = "object A { def f = while (if (a) b else c) d }"
+    val layout =
+      """|object A {
+         |  def f = while (if (a) b
+         |    else c) d
+         |}""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
       tname("A"),
@@ -2642,7 +2758,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (new B(p).ok) c else d
+         |  if (new B(p).ok) c
+         |  else d
          |  g
          |  h
          |}
@@ -2776,7 +2893,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (a.isEmpty || new B(p).ok) c else d
+         |  if (a.isEmpty || new B(p).ok) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -2823,9 +2941,11 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (try a catch {
-         |    case _ => b
-         |  }) c else d
+         |  if (try a
+         |    catch {
+         |      case _ => b
+         |    }) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -2870,7 +2990,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  for (x <- for (y <- ys) yield y) f(x)
+         |  for (x <- for (y <- ys)
+         |    yield y) f(x)
          |  g
          |}
          |""".stripMargin
@@ -2927,9 +3048,11 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (try a catch {
-         |    case _ => b
-         |  }) c else d
+         |  if (try a
+         |    catch {
+         |      case _ => b
+         |    }) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -2982,9 +3105,10 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (try a catch {
-         |    case _ => b
-         |  }) c
+         |  if (try a
+         |    catch {
+         |      case _ => b
+         |    }) c
          |  g
          |}
          |""".stripMargin
@@ -3033,9 +3157,10 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  while (try a catch {
-         |    case _ => b
-         |  }) c
+         |  while (try a
+         |    catch {
+         |      case _ => b
+         |    }) c
          |  g
          |}
          |""".stripMargin
@@ -3298,7 +3423,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  for (x <- new B(a).xs; if x > 0; y <- ys) yield c
+         |  for (x <- new B(a).xs; if x > 0; y <- ys)
+         |  yield c
          |  g
          |}
          |""".stripMargin
@@ -3367,9 +3493,11 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  for (x <- try a catch {
-         |    case _ => b
-         |  }; if x > 0; y <- ys) yield c
+         |  for (x <- try a
+         |    catch {
+         |      case _ => b
+         |    }; if x > 0; y <- ys)
+         |  yield c
          |  g
          |}
          |""".stripMargin
@@ -3575,9 +3703,11 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  for (x <- try if (a) xs else ys catch {
-         |    case _ => zs
-         |  }; if x > 0; y <- ys) c
+         |  for (x <- try if (a) xs
+         |      else ys
+         |    catch {
+         |      case _ => zs
+         |    }; if x > 0; y <- ys) c
          |  g
          |}
          |""".stripMargin
@@ -3651,7 +3781,9 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  for (x <- if (a) if (b) xs else ys else zs; y <- ys) c
+         |  for (x <- if (a) if (b) xs
+         |      else ys
+         |    else zs; y <- ys) c
          |  g
          |}
          |""".stripMargin
@@ -3687,7 +3819,11 @@ class ControlConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (f(a)(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (f(a)(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -3723,7 +3859,11 @@ class ControlConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (a && b) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (a && b) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -3756,7 +3896,11 @@ class ControlConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (f(a)(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (f(a)(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -3795,8 +3939,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c(y) && foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3845,8 +3991,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (x && foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3890,8 +4038,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y = if (c && foo {
-         |    z && w
-         |  }) a else b) yield y
+         |        z && w
+         |      }) a
+         |      else b)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3936,8 +4086,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c && foo {
-         |    z && w
-         |  }) a else b) yield y
+         |        z && w
+         |      }) a
+         |      else b)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3978,7 +4130,11 @@ class ControlConditionSuite extends BaseDottySuite {
          |    yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (f(a)(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (f(a)(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -4017,8 +4173,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c && foo {
-         |    z && w
-         |  }) a else b) yield y
+         |        z && w
+         |      }) a
+         |      else b)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4062,8 +4220,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c && foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4107,8 +4267,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c(y) && foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4156,8 +4318,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (try foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4204,8 +4368,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (x && foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4249,8 +4415,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y = if (c && foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source {
@@ -4313,8 +4481,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = bar(a, if (c && foo {
-         |    z && w
-         |  }) 1 else 2)
+         |      z && w
+         |    }) 1
+         |    else 2)
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4351,8 +4520,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = bar(a, if (c && foo {
-         |    z && w
-         |  }) 1 else 2)
+         |      z && w
+         |    }) 1
+         |    else 2)
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -4392,8 +4562,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    val v = a + (if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    v
          |  }
          |}
@@ -4443,8 +4614,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    val v = a + (if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    v
          |  }
          |}
@@ -4494,8 +4666,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4539,8 +4712,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4584,8 +4758,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4629,8 +4804,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(if (try foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4675,8 +4851,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(a, if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4722,8 +4899,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(a, if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4769,8 +4947,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(a, if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4816,8 +4995,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(a, if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4863,8 +5043,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    val v = a + bar(a, if (c && foo {
-         |      z && w
-         |    }) 1 else 2)
+         |        z && w
+         |      }) 1
+         |      else 2)
          |    v
          |  }
          |}
@@ -4924,8 +5105,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    foo.bar(if (c && foo {
-         |      z
-         |    } && w) 1 else 2)
+         |        z
+         |      } && w) 1
+         |      else 2)
          |    h
          |  }
          |}
@@ -4973,8 +5155,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c && foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -5019,8 +5203,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c && foo {
-         |    z
-         |  } && w) 1 else 2) yield y
+         |        z
+         |      } && w) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -5064,7 +5250,11 @@ class ControlConditionSuite extends BaseDottySuite {
          |    } yield y
          |""".stripMargin
     val layout =
-      """|object A { def f = for (x <- xs; y <- if (f(a)(x)) 1 else 2) yield y }
+      """|object A {
+         |  def f = for (x <- xs; y <- if (f(a)(x)) 1
+         |      else 2)
+         |    yield y
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -5103,8 +5293,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (try foo {
-         |    z && w
-         |  }) 1 else 2) yield y
+         |        z && w
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -5308,7 +5500,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (a) c else d
+         |  if (a) c
+         |  else d
          |  g
          |  h
          |}
@@ -5361,7 +5554,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (new B(a).ok) c else d
+         |  if (new B(a).ok) c
+         |  else d
          |  g
          |  h
          |}
@@ -5475,7 +5669,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (new B(a).ok) c else d
+         |  if (new B(a).ok) c
+         |  else d
          |  g
          |  h
          |}
@@ -5534,9 +5729,11 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (try a catch {
-         |    case _ => b
-         |  }) c else d
+         |  if (try a
+         |    catch {
+         |      case _ => b
+         |    }) c
+         |  else d
          |  g
          |  h
          |}
@@ -5700,7 +5897,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |  if (x match {
          |    case 1 => true
          |    case _ => false
-         |  }) c else d
+         |  }) c
+         |  else d
          |  g
          |  h
          |}
@@ -5759,7 +5957,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (new B(p).ok) c else d
+         |  if (new B(p).ok) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -5802,7 +6001,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (new B(p).ok) c else d
+         |  if (new B(p).ok) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -5855,7 +6055,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |  if (x match {
          |    case 1 => true
          |    case _ => false
-         |  }) c else d
+         |  }) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -5903,7 +6104,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (new B(p).ok) c else d
+         |  if (new B(p).ok) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -5944,7 +6146,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |EOF [49..49)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
-    val layout = "def f = if (a: B @ann(c)) c else d"
+    val layout =
+      """|def f = if (a: B @ann(c)) c
+         |  else d""".stripMargin
     val annot = Mod.Annot(init(pname("ann"), List(tname("c"))))
     val cond = Term.Ascribe(tname("a"), Type.Annotate(pname("B"), List(annot)))
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(cond, tname("c"), tname("d")))
@@ -5983,7 +6187,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |EOF [44..44)
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
-    val layout = "def f = g(if (a: B @ann(c)) c else d)"
+    val layout =
+      """|def f = g(if (a: B @ann(c)) c
+         |  else d)""".stripMargin
     val annot = Mod.Annot(init(pname("ann"), List(tname("c"))))
     val cond = Term.Ascribe(tname("a"), Type.Annotate(pname("B"), List(annot)))
     val tree = Defn
@@ -5999,7 +6205,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |  then c else d
          |""".stripMargin
     val layout =
-      """|def f = if (a.g(c)) c else d
+      """|def f = if (a.g(c)) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -6019,7 +6226,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |  then c else d
          |""".stripMargin
     val layout =
-      """|def f = if (a.g(c)) c else d
+      """|def f = if (a.g(c)) c
+         |  else d
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -6074,8 +6282,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|def f = {
          |  if (a && {
-         |    if (b) c else d
-         |  }.g(e)) x else y
+         |    if (b) c
+         |    else d
+         |  }.g(e)) x
+         |  else y
          |  g
          |}
          |""".stripMargin
@@ -6143,7 +6353,9 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (a.g(if (b) 1 else 2)(e)) x else y
+         |  if (a.g(if (b) 1
+         |    else 2)(e)) x
+         |  else y
          |  g
          |}
          |""".stripMargin
@@ -6174,7 +6386,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  if (a {}) c else d
+         |  if (a {}) c
+         |  else d
          |}
          |""".stripMargin
     val tree = Defn
@@ -6254,7 +6467,9 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (if (a) b else c) d else e
+         |  if (if (a) b
+         |    else c) d
+         |  else e
          |  g
          |}
          |""".stripMargin
@@ -6357,7 +6572,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (a) new B(p).ok else d
+         |  if (a) new B(p).ok
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -6406,9 +6622,10 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  while (try a catch {
-         |    case _ => b
-         |  }) c
+         |  while (try a
+         |    catch {
+         |      case _ => b
+         |    }) c
          |  g
          |}
          |""".stripMargin
@@ -6510,7 +6727,8 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (new B { def ok = true }.ok) c else d
+         |  if (new B { def ok = true }.ok) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -6638,7 +6856,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|def f = {
          |  if (a.isEmpty || x match {
          |    case 1 => true
-         |  }) c else d
+         |  }) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -6737,7 +6956,9 @@ class ControlConditionSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = {
-         |  if (try a finally b) c else d
+         |  if (try a
+         |    finally b) c
+         |  else d
          |  g
          |}
          |""".stripMargin
@@ -6866,7 +7087,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    if ({
          |      if (a) b
          |      c
-         |    }) d else e
+         |    }) d
+         |    else e
          |    g
          |    h
          |  }
@@ -7135,7 +7357,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    for (x <- xs; _ = while (a) b; y <- ys) c
-         |    if (a) d else e
+         |    if (a) d
+         |    else e
          |    g
          |  }
          |}
@@ -7305,7 +7528,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a && b || c) d else e) g else h
+         |    if (if (a && b || c) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -7383,7 +7608,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    while (if (a && b || c) d else e) g
+         |    while (if (a && b || c) d
+         |      else e) g
          |    k
          |  }
          |}
@@ -7456,7 +7682,10 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin.nl2lf
     assertTokenizedAsStructureLines(code, struct, classOf[Source])
     val layout =
-      """|object A { def f = for (x <- xs; _ = while (a && b || c) d) yield e }
+      """|object A {
+         |  def f = for (x <- xs; _ = while (a && b || c) d)
+         |    yield e
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -7605,7 +7834,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (a && f(c)) d else e
+         |    if (a && f(c)) d
+         |    else e
          |    g
          |    h
          |  }
@@ -7679,7 +7909,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (if (a && f(c)) d else e) g else h
+         |    if (if (a && f(c)) d
+         |      else e) g
+         |    else h
          |    k
          |  }
          |}
@@ -7826,8 +8058,10 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if (a) f {
-         |      if (b) c else d
-         |    }) y else z
+         |      if (b) c
+         |      else d
+         |    }) y
+         |    else z
          |    g
          |    h
          |  }
@@ -7909,7 +8143,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    while (while (a) f {
-         |      if (b) c else d
+         |      if (b) c
+         |      else d
          |    }) y
          |    g
          |    h
@@ -7976,7 +8211,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (x) if (a) b else c
+         |    if (x) if (a) b
+         |      else c
          |    g
          |  }
          |}
@@ -8036,7 +8272,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (x) while (a) b else c
+         |    if (x) while (a) b
+         |    else c
          |    g
          |    h
          |  }
@@ -8103,7 +8340,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    if ({
          |      if (a) b
          |      c
-         |    }) d else e
+         |    }) d
+         |    else e
          |    g
          |    h
          |  }
@@ -8254,7 +8492,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    if ({
          |      while (a) b
          |      c
-         |    }) d else e
+         |    }) d
+         |    else e
          |    g
          |    h
          |  }
@@ -8324,7 +8563,8 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    while ({
-         |      if (a) b else e
+         |      if (a) b
+         |      else e
          |      c
          |    }) d
          |    g
@@ -8402,7 +8642,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |      x
          |      if (a) b
          |      c
-         |    }) d else e
+         |    }) d
+         |    else e
          |    g
          |    h
          |  }
@@ -8476,7 +8717,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    for (x <- xs; _ = if (a) b else e; y <- ys) yield c
+         |    for (x <- xs; _ = if (a) b
+         |      else e; y <- ys)
+         |    yield c
          |    g
          |    h
          |  }
@@ -8556,7 +8799,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    if ({
          |      if (a) b
          |      c
-         |    }) d else e
+         |    }) d
+         |    else e
          |    g
          |    h
          |  }
@@ -8699,9 +8943,10 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    g(if (a) foo {
-         |      z // c
+         |        z // c
          |
-         |    } && w else d)
+         |      } && w
+         |      else d)
          |    h
          |  }
          |}
@@ -8777,9 +9022,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(for (x <- xs) yield foo {
-         |      z
-         |    } && w)
+         |    g(for (x <- xs)
+         |      yield foo {
+         |        z
+         |      } && w)
          |    h
          |  }
          |}
@@ -9152,9 +9398,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(if (a) b else foo {
-         |      z
-         |    } && w)
+         |    g(if (a) b
+         |      else foo {
+         |        z
+         |      } && w)
          |    h
          |  }
          |}
@@ -9225,7 +9472,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(if (a) x else y)
+         |    g(if (a) x
+         |      else y)
          |    h
          |  }
          |}
@@ -9284,7 +9532,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(if (a) x else y)
+         |    g(if (a) x
+         |      else y)
          |    h
          |  }
          |}
@@ -9343,7 +9592,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(if (a) x else y)
+         |    g(if (a) x
+         |      else y)
          |    h
          |  }
          |}
@@ -9402,7 +9652,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    g(if (a) b + c else y)
+         |    g(if (a) b + c
+         |      else y)
          |    h
          |  }
          |}
@@ -9684,8 +9935,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = g(x => if (a && foo {
-         |    z
-         |  } && w) 1 else 2)
+         |      z
+         |    } && w) 1
+         |    else 2)
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -9751,8 +10003,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (try foo {
-         |    z
-         |  } && w) c else d
+         |      z
+         |    } && w) c
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -10053,8 +10306,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- foo {
-         |    z
-         |  }; y <- ys) yield x
+         |      z
+         |    }; y <- ys)
+         |    yield x
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -10487,7 +10741,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    val v = a + b
          |    if (c) a && foo {
          |      z
-         |    } && w else d
+         |    } && w
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -10530,7 +10785,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    val v = a + b
          |    try a && foo {
          |      z
-         |    } && w finally d
+         |    } && w
+         |    finally d
          |  }
          |}
          |""".stripMargin
@@ -10574,7 +10830,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    if ({
          |      val q = 1
          |      q
-         |    } && w) c else d
+         |    } && w) c
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -10619,7 +10876,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    if (c) {
          |      val q = 1
          |      q
-         |    } && w else d
+         |    } && w
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -10659,8 +10917,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  val e = 1 + q
          |  def h = if (c) a && foo {
-         |    z
-         |  } && w else d
+         |      z
+         |    } && w
+         |    else d
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -10699,13 +10958,15 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val r = try a catch {
-         |      case _ =>
-         |        b + c
-         |    }
+         |    val r = try a
+         |      catch {
+         |        case _ =>
+         |          b + c
+         |      }
          |    if (c) a && foo {
          |      z
-         |    } && w else d
+         |    } && w
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -10753,13 +11014,15 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val r = try a catch {
-         |      case _ =>
-         |        b + c
-         |    }
+         |    val r = try a
+         |      catch {
+         |        case _ =>
+         |          b + c
+         |      }
          |    try a && foo {
          |      z
-         |    } && w finally d
+         |    } && w
+         |    finally d
          |  }
          |}
          |""".stripMargin
@@ -10813,7 +11076,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |      val v = a + b
          |      if (c) a && foo {
          |        z
-         |      } && w else d
+         |      } && w
+         |      else d
          |  }
          |}
          |""".stripMargin
@@ -10869,7 +11133,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |      val v = a + b
          |      try a && foo {
          |        z
-         |      } && w finally d
+         |      } && w
+         |      finally d
          |  }
          |}
          |""".stripMargin
@@ -10922,7 +11187,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    case 1 =>
          |      if (x && foo {
          |        z
-         |      } && w) c else d
+         |      } && w) c
+         |      else d
          |  }
          |}
          |""".stripMargin
@@ -10970,14 +11236,16 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case _: E =>
-         |      b
-         |    case _ =>
-         |      if (x && foo {
-         |        z
-         |      } && w) c else d
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case _: E =>
+         |        b
+         |      case _ =>
+         |        if (x && foo {
+         |          z
+         |        } && w) c
+         |        else d
+         |    }
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11027,8 +11295,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (a <- as; y <- if (x && foo {
-         |    z
-         |  } && w) ys else zs) yield y
+         |        z
+         |      } && w) ys
+         |      else zs)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11076,8 +11346,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A { self =>
          |  def g = 1
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11117,8 +11388,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A { self =>
          |  def g = 1
          |  def f = 1 + (if (c && foo {
-         |    z && w
-         |  }) 1 else 2)
+         |      z && w
+         |    }) 1
+         |    else 2)
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11163,8 +11435,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |  def g = 1
          |  class B {
          |    def f = if (c && foo {
-         |      z && w
-         |    }) 1 else 2
+         |        z && w
+         |      }) 1
+         |      else 2
          |  }
          |}
          |""".stripMargin
@@ -11209,8 +11482,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A { self =>
          |  def g = 1
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11249,8 +11523,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A { self =>
          |  def g = 1
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11290,8 +11565,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|given A with { self =>
          |  def g = 1
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Given(
@@ -11336,7 +11612,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    (x => g(x))
          |    if (c && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin
@@ -11384,7 +11661,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |    if (c && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin
@@ -11427,8 +11705,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object O {
          |  def h = xs.foreach {
          |    x => if (c && foo {
-         |      z && w
-         |    }) 1 else 2
+         |        z && w
+         |      }) 1
+         |      else 2
          |  }
          |}
          |""".stripMargin
@@ -11468,7 +11747,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |  def h = boundary {
          |    if (c && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin
@@ -11509,8 +11789,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    g
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11553,7 +11834,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |    if (c && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin
@@ -11597,7 +11879,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |    if (c && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin
@@ -11643,7 +11926,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    locally {
          |      if (c && foo {
          |        z && w
-         |      }) 1 else 2
+         |      }) 1
+         |      else 2
          |    }
          |  }
          |}
@@ -11691,7 +11975,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |    if (c && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin
@@ -11735,7 +12020,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |  def h = boundary {
          |    if (c && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin
@@ -11780,8 +12066,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Class(
@@ -11823,7 +12110,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    x: Int
          |    if (c && foo {
          |      z && w
-         |    }) 1 else 2
+         |    }) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin
@@ -11882,8 +12170,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object O { self: B =>
          |  def g = 1
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11928,8 +12217,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11968,8 +12258,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object O { self: B =>
          |  def g = 1
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12013,8 +12304,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12055,8 +12347,9 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object O { self: B =>
          |  def g = 1
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12101,8 +12394,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12146,8 +12440,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12191,8 +12486,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12238,8 +12534,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12285,8 +12582,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12330,8 +12628,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12375,8 +12674,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12420,8 +12720,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12465,8 +12766,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12510,8 +12812,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12557,8 +12860,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12609,8 +12913,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    }
          |  }
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -12645,12 +12950,14 @@ class ControlConditionSuite extends BaseDottySuite {
          |    then 1 else 2
          |""".stripMargin
     val layout =
-      """|def h: Int = throw try g catch {
-         |  case _ =>
-         |    if (c && foo {
-         |      z
-         |    } && w) 1 else 2
-         |}
+      """|def h: Int = throw try g
+         |  catch {
+         |    case _ =>
+         |      if (c && foo {
+         |        z
+         |      } && w) 1
+         |      else 2
+         |  }
          |""".stripMargin
     val tree = Source(List(Defn.Def(
       Nil,
@@ -12690,12 +12997,14 @@ class ControlConditionSuite extends BaseDottySuite {
          |    then 1 else 2
          |""".stripMargin
     val layout =
-      """|def h: Int = throw try g(a, b) catch {
-         |  case _ =>
-         |    if (c && foo {
-         |      z
-         |    } && w) 1 else 2
-         |}
+      """|def h: Int = throw try g(a, b)
+         |  catch {
+         |    case _ =>
+         |      if (c && foo {
+         |        z
+         |      } && w) 1
+         |      else 2
+         |  }
          |""".stripMargin
     val tree = Source(List(Defn.Def(
       Nil,
@@ -12759,7 +13068,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |    case _ =>
          |      if (c && foo {
          |        z
-         |      } && w) 1 else 2
+         |      } && w) 1
+         |      else 2
          |  }
          |}
          |""".stripMargin
@@ -12827,8 +13137,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |*/ B) =>
          |  def g = 1
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Class(
@@ -12871,8 +13182,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|trait T { self =>
          |  def f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Trait(
@@ -12911,8 +13223,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|def h = xs.foreach { x =>
          |  val f = if (c && foo {
-         |    z && w
-         |  }) 1 else 2
+         |      z && w
+         |    }) 1
+         |    else 2
          |  f
          |}
          |""".stripMargin
@@ -12954,8 +13267,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|def h: Int = {
          |  val v = a || (if (c && foo {
-         |    z && w
-         |  }) 1 else 2)
+         |      z && w
+         |    }) 1
+         |    else 2)
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Def(
@@ -12993,12 +13307,14 @@ class ControlConditionSuite extends BaseDottySuite {
          |    then 1 else 2
          |""".stripMargin
     val layout =
-      """|def h: Int = throw try g(a, b) catch {
-         |  case _ =>
-         |    if (c && foo {
-         |      z
-         |    } && w) 1 else 2
-         |}
+      """|def h: Int = throw try g(a, b)
+         |  catch {
+         |    case _ =>
+         |      if (c && foo {
+         |        z
+         |      } && w) 1
+         |      else 2
+         |  }
          |""".stripMargin
     val tree = Source(List(Defn.Def(
       Nil,
@@ -13093,8 +13409,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (xs.exists {
-         |    x => x > 0 && ys.isEmpty
-         |  }) a else b
+         |      x => x > 0 && ys.isEmpty
+         |    }) a
+         |    else b
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -13132,8 +13449,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (xs.exists {
-         |    x => x > 0 && ys.isEmpty
-         |  }) a else b
+         |      x => x > 0 && ys.isEmpty
+         |    }) a
+         |    else b
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -13171,8 +13489,9 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (xs.exists {
-         |    _ > 0 && ys.isEmpty
-         |  }) a else b
+         |      _ > 0 && ys.isEmpty
+         |    }) a
+         |    else b
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -13212,8 +13531,10 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (c && foo {
-         |    z && w
-         |  }) a else b) yield y
+         |        z && w
+         |      }) a
+         |      else b)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -13258,12 +13579,15 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def h: Int = throw if (a) {
-         |  x
-         |} else if (b) {
-         |  y
-         |} else if (c && foo {
-         |  z && w
-         |}) 1 else 2
+         |    x
+         |  }
+         |  else if (b) {
+         |    y
+         |  }
+         |  else if (c && foo {
+         |    z && w
+         |  }) 1
+         |  else 2
          |""".stripMargin
     val tree = Source(List(Defn.Def(
       Nil,
@@ -13302,10 +13626,11 @@ class ControlConditionSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    val r = if ({
-         |      a
-         |    } && foo {
-         |      z && w
-         |    }) 1 else 2
+         |        a
+         |      } && foo {
+         |        z && w
+         |      }) 1
+         |      else 2
          |    r
          |  }
          |}
@@ -14576,7 +14901,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |  if c then
          |    x else 1
          |""".stripMargin
-    val layout = "def f = if (c) x else 1"
+    val layout =
+      """|def f = if (c) x
+         |  else 1""".stripMargin
     val tree = Defn.Def(Nil, "f", Nil, None, Term.If(tname("c"), tname("x"), lit(1), Nil))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -14588,7 +14915,9 @@ class ControlConditionSuite extends BaseDottySuite {
          |    x
          |    else y
          |""".stripMargin
-    val layout = "def f = if (c) x else y"
+    val layout =
+      """|def f = if (c) x
+         |  else y""".stripMargin
     val tree = Defn.Def(Nil, "f", Nil, None, Term.If(tname("c"), tname("x"), tname("y"), Nil))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -14601,7 +14930,10 @@ class ControlConditionSuite extends BaseDottySuite {
          |      qux else quux
          |  else xyzzy
          |""".stripMargin
-    val layout = "def f = if (foo) if (bar) baz && qux else quux else xyzzy"
+    val layout =
+      """|def f = if (foo) if (bar) baz && qux
+         |    else quux
+         |  else xyzzy""".stripMargin
     val tree = Defn.Def(
       Nil,
       "f",
@@ -14627,8 +14959,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) x
-         |// note
-         |else y
+         |  // note
+         |  else y
          |""".stripMargin
     val tree = Defn
       .Def(Nil, "f", Nil, None, Term.If(tname("c"), tname("x"), tnameComments("y")("// note")(), Nil))
@@ -14644,9 +14976,10 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if ({
-         |  a
-         |  /* note */
-         |}) b else c
+         |    a
+         |    /* note */
+         |  }) b
+         |  else c
          |""".stripMargin
     val b = tname("b")
     val tree = Defn
@@ -14663,9 +14996,10 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if ({
-         |  a
-         |  /* note */
-         |}) b else c
+         |    a
+         |    /* note */
+         |  }) b
+         |  else c
          |""".stripMargin
     val b = tname("b")
     val tree = Defn
@@ -14739,7 +15073,7 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) x
-         |/* note */ else y
+         |  /* note */ else y
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -14786,7 +15120,8 @@ class ControlConditionSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = {
-         |  if (a) if (b) foo(x) else y
+         |  if (a) if (b) foo(x)
+         |    else y
          |  next
          |}
          |""".stripMargin
@@ -14868,12 +15203,14 @@ class ControlConditionSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val r = try a catch {
-         |      case _ =>
-         |        if (x && foo {
-         |          z && w
-         |        }) c else d
-         |    }
+         |    val r = try a
+         |      catch {
+         |        case _ =>
+         |          if (x && foo {
+         |            z && w
+         |          }) c
+         |          else d
+         |      }
          |    r
          |  }
          |}

@@ -297,7 +297,9 @@ class InlineSuite extends BaseDottySuite {
   )
 
   test("transparent-inline") {
-    val layout = "transparent inline def choose(b: Boolean): A = if (b) new A else new B"
+    val layout =
+      """|transparent inline def choose(b: Boolean): A = if (b) new A
+         |  else new B""".stripMargin
     runTestAssert[Stat](
       """|transparent inline def choose(b: Boolean): A =
          |   if b then new A else new B

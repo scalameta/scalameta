@@ -25,10 +25,12 @@ class GroupedWhitespaceParseSuite extends ParseSuite {
          |""".stripMargin
     val layout =
       """|for (_ <- if (a) {
-         |  b
-         |} else {
-         |  c
-         |}; _ <- d) yield e
+         |    b
+         |  }
+         |  else {
+         |    c
+         |  }; _ <- d)
+         |yield e
          |""".stripMargin
     val tree = Term.ForYield(
       Term.EnumeratorsBlock(List(
@@ -90,10 +92,12 @@ class GroupedWhitespaceParseSuite extends ParseSuite {
 
     val layout =
       """|for (_ <- if (a) {
-         |  b
-         |} else {
-         |  c
-         |}; _ <- d) yield e
+         |    b
+         |  }
+         |  else {
+         |    c
+         |  }; _ <- d)
+         |yield e
          |""".stripMargin
     val tree = Term.ForYield(
       Term.EnumeratorsBlock(List(

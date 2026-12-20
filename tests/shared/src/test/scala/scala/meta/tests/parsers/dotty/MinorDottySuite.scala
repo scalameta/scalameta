@@ -449,10 +449,11 @@ class MinorDottySuite extends BaseDottySuite {
   test("catch-end-def") {
     val layout =
       """|object X {
-         |  def fx = try action() catch {
-         |    case ex =>
-         |      err()
-         |  }
+         |  def fx = try action()
+         |    catch {
+         |      case ex =>
+         |        err()
+         |    }
          |  private abstract class X()
          |}
          |""".stripMargin
@@ -841,7 +842,8 @@ class MinorDottySuite extends BaseDottySuite {
       """|def hello() = {
          |  do {
          |    i += 1
-         |  } while (i < 10)
+         |  }
+         |  while (i < 10)
          |}""".stripMargin
     val body = blk(Term.Do(blk(tinfix("i", "+=", lit(1))), tinfix("i", "<", lit(10))))
     val tree = Defn.Def(Nil, "hello", Nil, List(Nil), None, body)

@@ -351,8 +351,9 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = for (x <- xs.map {
-         |  y => y
-         |}) yield x
+         |    y => y
+         |  })
+         |  yield x
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -478,9 +479,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |  .foo
          |""".stripMargin
     val layout =
-      """|def f = if (c) new A else xs.map {
-         |  x => x
-         |}.foo
+      """|def f = if (c) new A
+         |  else xs.map {
+         |    x => x
+         |  }.foo
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -1850,7 +1852,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |    u)
          |""".stripMargin
     val layout =
-      """|object O { def f = bar(for (x <- xs; y <- ys) yield x, zs.map: (u => v => u)) }
+      """|object O {
+         |  def f = bar(for (x <- xs; y <- ys)
+         |    yield x, zs.map: (u => v => u))
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -2114,7 +2119,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |    x) 1 else 2
          |""".stripMargin
     val layout =
-      """|object O { def f = if (xs.exists: (x => y => x)) 1 else 2 }
+      """|object O {
+         |  def f = if (xs.exists: (x => y => x)) 1
+         |    else 2
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -2144,7 +2152,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |      x) 1 else 2
          |""".stripMargin
     val layout =
-      """|object O { def f = if (xs.exists: (x => y => x)) 1 else 2 }
+      """|object O {
+         |  def f = if (xs.exists: (x => y => x)) 1
+         |    else 2
+         |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
       Nil,
@@ -2441,12 +2452,13 @@ class RelaxedLambdaSuite extends BaseDottySuite {
       """|def f = try a catch case e => case x => x
          |""".stripMargin
     val layout =
-      """|def f = try a catch {
-         |  case e =>
-         |    {
-         |      case x => x
-         |    }
-         |}
+      """|def f = try a
+         |  catch {
+         |    case e =>
+         |      {
+         |        case x => x
+         |      }
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -2569,10 +2581,11 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def u = try xs.map {
-         |  x => x
-         |} catch {
-         |  case _ => Nil
-         |}
+         |    x => x
+         |  }
+         |  catch {
+         |    case _ => Nil
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -2688,9 +2701,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = xs.map {
-         |  x => try a catch {
-         |    case e => b
-         |  }
+         |  x => try a
+         |    catch {
+         |      case e => b
+         |    }
          |}.foo
          |""".stripMargin
     val tree = Defn.Def(
@@ -2750,12 +2764,14 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      try b catch {
-         |        case g => c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        try b
+         |        catch {
+         |          case g => c
+         |        }
+         |    }
          |  d
          |}
          |""".stripMargin
@@ -2847,7 +2863,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        a max b
          |    }
@@ -2909,9 +2926,11 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (c) try a catch {
-         |    case e => b
-         |  } else d
+         |  def f = if (c) try a
+         |      catch {
+         |        case e => b
+         |      }
+         |    else d
          |}
          |""".stripMargin
     val tree = Defn.Object(
@@ -2942,8 +2961,9 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) xs.map {
-         |    x => if (x) a
-         |  } else b
+         |      x => if (x) a
+         |    }
+         |    else b
          |}
          |""".stripMargin
     val tree = Defn.Object(
@@ -2973,9 +2993,11 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (c) try a catch {
-         |    case e => b
-         |  } else d
+         |  def f = if (c) try a
+         |      catch {
+         |        case e => b
+         |      }
+         |    else d
          |}
          |""".stripMargin
     val tree = Defn.Object(
@@ -3049,9 +3071,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |  def f = x match {
          |    case 1 =>
          |      xs.map {
-         |        y => try a catch {
-         |          case e => b
-         |        }
+         |        y => try a
+         |          catch {
+         |            case e => b
+         |          }
          |      }
          |    case 2 =>
          |      3
@@ -3124,7 +3147,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => for (y <- ys; z <- zs) yield z
+         |    x => for (y <- ys; z <- zs)
+         |      yield z
          |  }
          |  def g = 1
          |}
@@ -3224,7 +3248,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => if (a && b) c else d
+         |    x => if (a && b) c
+         |      else d
          |  }
          |  def g = 1
          |}
@@ -3258,7 +3283,9 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => for (y <- if (x) ys else zs) yield y
+         |    x => for (y <- if (x) ys
+         |        else zs)
+         |      yield y
          |  }
          |  def g = 1
          |}
@@ -3506,8 +3533,9 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (xs.exists {
-         |    x => x > 0
-         |  }) a else b
+         |      x => x > 0
+         |    }) a
+         |    else b
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3538,7 +3566,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def f = xs.map {
-         |    x => if (a && b: @unchecked) c else d
+         |    x => if (a && b: @unchecked) c
+         |      else d
          |  }
          |  def h = 1
          |}
@@ -3572,7 +3601,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def f = xs.map {
-         |    x => if (a && `inline`(b)) c else d
+         |    x => if (a && `inline`(b)) c
+         |      else d
          |  }
          |  def h = 1
          |}
@@ -3639,7 +3669,9 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def f = xs.map {
-         |    x => if (a: T @ann(if (b) 1 else 2)) c else d
+         |    x => if (a: T @ann(if (b) 1
+         |        else 2)) c
+         |      else d
          |  }
          |  def h = 1
          |}
@@ -3675,8 +3707,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
       """|object O {
          |  def f = xs.map {
          |    x => if (f {
-         |      if (b) true else false
-         |    }) c else d
+         |        if (b) true
+         |        else false
+         |      }) c
+         |      else d
          |  }
          |  def h = 1
          |}
@@ -3708,8 +3742,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
       """|object O {
          |  def f = xs.map {
          |    x => if (a.g {
-         |      if (b) c else d
-         |    }.h) f else g
+         |        if (b) c
+         |        else d
+         |      }.h) f
+         |      else g
          |  }
          |  def h = 1
          |}
@@ -3741,9 +3777,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => try a catch {
-         |      case e => b
-         |    }
+         |    x => try a
+         |      catch {
+         |        case e => b
+         |      }
          |  }
          |  c
          |  def g = 1
@@ -3881,8 +3918,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  val v = for (x <- xs.map {
-         |    y => if (y) 1 else 2
-         |  }) yield x
+         |      y => if (y) 1
+         |        else 2
+         |    })
+         |    yield x
          |  def g = 1
          |}
          |""".stripMargin
@@ -4174,7 +4213,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def f = xs.map {
-         |    x => if (a && b && c) e else g
+         |    x => if (a && b && c) e
+         |      else g
          |  }
          |  def h = 1
          |}
@@ -4295,9 +4335,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    xs.map {
-         |      x => try a catch {
-         |        case e => b
-         |      }
+         |      x => try a
+         |        catch {
+         |          case e => b
+         |        }
          |    }
          |    c
          |    d
@@ -4319,12 +4360,13 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      xs.map {
-         |        x => x
-         |      }.foo
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        xs.map {
+         |          x => x
+         |        }.foo
+         |    }
          |}
          |""".stripMargin
     val call = tapply(tselect("xs", "map"), blk(tfunc(tparam("x"))(tname("x"))))
@@ -4342,12 +4384,13 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      xs.map {
-         |        x => x
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        xs.map {
+         |          x => x
+         |        }
+         |    }
          |  c
          |  def g = 1
          |}
@@ -4368,12 +4411,13 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      xs.map {
-         |        case y => y
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        xs.map {
+         |          case y => y
+         |        }
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -4395,9 +4439,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => try a catch {
-         |      case e => b
-         |    }
+         |    x => try a
+         |      catch {
+         |        case e => b
+         |      }
          |  }(y)
          |}
          |""".stripMargin
@@ -4417,9 +4462,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => try g(x) catch {
-         |      case _ => 0
-         |    }
+         |    x => try g(x)
+         |      catch {
+         |        case _ => 0
+         |      }
          |  }.size
          |}
          |""".stripMargin
@@ -4441,9 +4487,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => try a catch {
-         |      case e => b
-         |    }
+         |    x => try a
+         |      catch {
+         |        case e => b
+         |      }
          |  } + 1
          |}
          |""".stripMargin
@@ -4464,10 +4511,11 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => try a catch {
-         |      case e =>
-         |        b + c
-         |    }
+         |    x => try a
+         |      catch {
+         |        case e =>
+         |          b + c
+         |      }
          |  }
          |}
          |""".stripMargin
@@ -4490,7 +4538,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = xs.map { x =>
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -4514,10 +4563,11 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => try a catch {
-         |      case e => b
-         |      case g => c
-         |    }
+         |    x => try a
+         |      catch {
+         |        case e => b
+         |        case g => c
+         |      }
          |  }
          |}
          |""".stripMargin
@@ -4542,9 +4592,10 @@ class RelaxedLambdaSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    xs.map {
-         |      x => try a catch {
-         |        case e => b
-         |      }
+         |      x => try a
+         |        catch {
+         |          case e => b
+         |        }
          |    }
          |    c
          |    d
@@ -4569,7 +4620,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    xs.map { x =>
-         |      try a catch {
+         |      try a
+         |      catch {
          |        case e => b
          |      }
          |      c
@@ -4595,7 +4647,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map { x =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b
          |    }
          |    c
@@ -4617,7 +4670,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = xs.map { x =>
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c
@@ -4640,7 +4694,8 @@ class RelaxedLambdaSuite extends BaseDottySuite {
     val layout =
       """|package p
          |def f = xs.map { x =>
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
          |  }
          |  c

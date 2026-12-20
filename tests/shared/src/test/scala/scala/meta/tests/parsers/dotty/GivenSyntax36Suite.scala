@@ -1016,7 +1016,8 @@ class GivenSyntax36Suite extends BaseDottySuite {
       """|def m = {
          |  given Random(1)
          |  for (_ <- 1 to 10) foo("Hello") {
-         |    for (i <- 0 to 10) yield i
+         |    for (i <- 0 to 10)
+         |    yield i
          |  }
          |}
          |""".stripMargin
