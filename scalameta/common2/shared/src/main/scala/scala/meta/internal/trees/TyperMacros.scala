@@ -135,58 +135,75 @@ class CommonTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHe
   // Applies `f` to each child in field order, visiting Option/List fields
   // in place -- allocation-free (no intermediate List, unlike `children`).
   def foreachChild[T](f: c.Tree)(implicit T: c.WeakTypeTag[T]): c.Tree = {
-    val stmts = T.tpe.typeSymbol.asLeaf.fields.flatMap(field =>
-      field.tpe match {
-        case TreeTpe() => Some(q"$f.apply(this.${field.sym})")
-        case OptionTreeTpe(_) => Some(q"this.${field.sym}.foreach($f)")
-        case ListTreeTpe(_) => Some(q"this.${field.sym}.foreach($f)")
-        case _ => None
-      },
-    )
+    val stmts = T.tpe.typeSymbol.asLeaf.sourceFields.flatMap {
+      case x: SourceField if x.interlaced ne null =>
+        Some(
+          q"$InterlacedListsModule.foreach(this.${x.field.sym}, this.${x.interlaced.sym}, $f, $f)",
+        )
+      case x: SourceField => x.field.tpe match {
+          case TreeTpe() => Some(q"$f.apply(this.${x.field.sym})")
+          case OptionTreeTpe(_) => Some(q"this.${x.field.sym}.foreach($f)")
+          case ListTreeTpe(_) => Some(q"this.${x.field.sym}.foreach($f)")
+          case _ => None
+        }
+    }
     q"{ ..$stmts; () }"
   }
 
   def findLastChild[T](pred: c.Tree)(implicit T: c.WeakTypeTag[T]): c.Tree = T.tpe.typeSymbol.asLeaf
-    .fields.foldLeft(q"null": Tree) { (earlier, field) =>
-      val x = c.freshName(TermName("x"))
-      field.tpe match {
-        case TreeTpe() => q"{ val $x = this.${field.sym}; if ($pred($x)) $x else $earlier }"
-        case OptionTreeTpe(_) =>
-          q"this.${field.sym} match { case _root_.scala.Some($x) if $pred($x) => $x; case _ => $earlier }"
-        case ListTreeTpe(tpe) =>
-          val xs = c.freshName(TermName("xs"))
-          q"""{
-            var $x: $tpe = null
-            var $xs = this.${field.sym}
-            while ($xs.nonEmpty) {
-              if ($pred($xs.head)) $x = $xs.head
-              $xs = $xs.tail
-            }
-            if ($x eq null) $earlier else $x
-          }"""
-        case _ => earlier
-      }
+    .sourceFields.foldLeft(q"null": Tree) {
+      case (earlier, sf: SourceField) if sf.interlaced ne null =>
+        val x = c.freshName(TermName("x"))
+        q"""{
+          val $x = $InterlacedListsModule.findLast(this.${sf.field.sym}, this.${sf.interlaced.sym}, $pred)
+          if ($x eq null) $earlier else $x
+        }"""
+      case (earlier, sf: SourceField) =>
+        val x = c.freshName(TermName("x"))
+        sf.field.tpe match {
+          case TreeTpe() => q"{ val $x = this.${sf.field.sym}; if ($pred($x)) $x else $earlier }"
+          case OptionTreeTpe(_) =>
+            q"this.${sf.field.sym} match { case _root_.scala.Some($x) if $pred($x) => $x; case _ => $earlier }"
+          case ListTreeTpe(tpe) =>
+            val xs = c.freshName(TermName("xs"))
+            q"""{
+              var $x: $tpe = null
+              var $xs = this.${sf.field.sym}
+              while ($xs.nonEmpty) {
+                if ($pred($xs.head)) $x = $xs.head
+                $xs = $xs.tail
+              }
+              if ($x eq null) $earlier else $x
+            }"""
+          case _ => earlier
+        }
     }
 
   // the first child in field order that `pred` accepts, or null; allocation-free
   def findChild[T](pred: c.Tree)(implicit T: c.WeakTypeTag[T]): c.Tree = T.tpe.typeSymbol.asLeaf
-    .fields.foldRight(q"null": Tree) { (field, later) =>
-      field.tpe match {
-        case TreeTpe() =>
-          val x = c.freshName(TermName("x"))
-          q"{ val $x = this.${field.sym}; if ($pred($x)) $x else $later }"
-        case OptionTreeTpe(_) =>
-          val x = c.freshName(TermName("x"))
-          q"this.${field.sym} match { case _root_.scala.Some($x) if $pred($x) => $x; case _ => $later }"
-        case ListTreeTpe(_) =>
-          val xs = c.freshName(TermName("xs"))
-          q"""{
-            var $xs = this.${field.sym}
-            while ($xs.nonEmpty && !$pred($xs.head)) $xs = $xs.tail
-            if ($xs.isEmpty) $later else $xs.head
-          }"""
-        case _ => later
-      }
+    .sourceFields.foldRight(q"null": Tree) {
+      case (sf: SourceField, later) if sf.interlaced ne null =>
+        val x = c.freshName(TermName("x"))
+        q"""{
+          val $x = $InterlacedListsModule.find(this.${sf.field.sym}, this.${sf.interlaced.sym}, $pred)
+          if ($x eq null) $later else $x
+        }"""
+      case (sf: SourceField, later) => sf.field.tpe match {
+          case TreeTpe() =>
+            val x = c.freshName(TermName("x"))
+            q"{ val $x = this.${sf.field.sym}; if ($pred($x)) $x else $later }"
+          case OptionTreeTpe(_) =>
+            val x = c.freshName(TermName("x"))
+            q"this.${sf.field.sym} match { case _root_.scala.Some($x) if $pred($x) => $x; case _ => $later }"
+          case ListTreeTpe(_) =>
+            val xs = c.freshName(TermName("xs"))
+            q"""{
+              var $xs = this.${sf.field.sym}
+              while ($xs.nonEmpty && !$pred($xs.head)) $xs = $xs.tail
+              if ($xs.isEmpty) $later else $xs.head
+            }"""
+          case _ => later
+        }
     }
 
 }
