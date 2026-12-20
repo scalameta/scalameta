@@ -146,27 +146,27 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
   testBlockNoNL("{foo}", "{\n  foo\n}")
   testBlockAddNL("if (cond) foo")
   testBlockNoNL("if (cond) {foo}", "if (cond) {\n  foo\n}")
-  testBlockAddNL("if (cond) foo else bar", "if (cond) foo else bar")
-  testBlockNoNL("if (cond) foo else {bar}", "if (cond) foo else {\n  bar\n}")
+  testBlockAddNL("if (cond) foo else bar", "if (cond) foo\nelse bar")
+  testBlockNoNL("if (cond) foo else {bar}", "if (cond) foo\nelse {\n  bar\n}")
   testBlockNoNL("foo match { case _ => () }", "foo match {\n  case _ => ()\n}")
-  testBlockAddNL("try foo finally bar", "try foo finally bar")
-  testBlockNoNL("try foo finally {bar}", "try foo finally {\n  bar\n}")
-  testBlockNoNL("try foo catch { case _ => () }", "try foo catch {\n  case _ => ()\n}")
+  testBlockAddNL("try foo finally bar", "try foo\nfinally bar")
+  testBlockNoNL("try foo finally {bar}", "try foo\nfinally {\n  bar\n}")
+  testBlockNoNL("try foo catch { case _ => () }", "try foo\ncatch {\n  case _ => ()\n}")
   testBlockAddNL("try foo")
   testBlockNoNL("try {foo}", "try {\n  foo\n}")
-  testBlockAddNL("try foo catch bar finally baz", "try foo catch bar finally baz")
-  testBlockNoNL("try foo catch bar finally {baz}", "try foo catch bar finally {\n  baz\n}")
-  testBlockAddNL("try foo catch bar", "try foo catch bar")
-  testBlockNoNL("try foo catch {bar}", "try foo catch {\n  bar\n}")
+  testBlockAddNL("try foo catch bar finally baz", "try foo\ncatch bar\nfinally baz")
+  testBlockNoNL("try foo catch bar finally {baz}", "try foo\ncatch bar\nfinally {\n  baz\n}")
+  testBlockAddNL("try foo catch bar", "try foo\ncatch bar")
+  testBlockNoNL("try foo catch {bar}", "try foo\ncatch {\n  bar\n}")
   testBlockAddNL("val func = foo => bar")
   testBlockNoNL("val func = { case foo => bar }", "val func = {\n  case foo => bar\n}")
   testBlockAddNL("while (foo) bar")
   testBlockNoNL("while (foo) {bar}", "while (foo) {\n  bar\n}")
-  testBlockNoNL("do foo while (bar)", "do foo while (bar)")
+  testBlockNoNL("do foo while (bar)", "do foo\nwhile (bar)")
   testBlockAddNL("for (foo <- bar) baz")
   testBlockNoNL("for (foo <- bar) {baz}", "for (foo <- bar) {\n  baz\n}")
-  testBlockAddNL("for (foo <- bar) yield baz", "for (foo <- bar) yield baz")
-  testBlockNoNL("for (foo <- bar) yield {baz}", "for (foo <- bar) yield {\n  baz\n}")
+  testBlockAddNL("for (foo <- bar) yield baz", "for (foo <- bar)\nyield baz")
+  testBlockNoNL("for (foo <- bar) yield {baz}", "for (foo <- bar)\nyield {\n  baz\n}")
   testBlockAddNL("new Foo")
   testBlockNoNL("new Foo { val bar = 1 }")
   testBlockNoNL("foo _")
@@ -357,28 +357,45 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   test("postfix: a do body that is a postfix") {
     val code = "object A { do (xs toList) while (c) }"
-    val printed = "object A { do (xs toList) while (c) }"
+    val printed =
+      """|object A {
+         |  do (xs toList)
+         |  while (c)
+         |}""".stripMargin.lf2nl
     val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
   test("postfix: a do body that assigns a postfix") {
     val code = "object A { do x = (xs toList) while (c) }"
-    val printed = "object A { do (x = xs toList) while (c) }"
+    val printed =
+      """|object A {
+         |  do (x = xs toList)
+         |  while (c)
+         |}""".stripMargin.lf2nl
     val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
   test("postfix: a do body whose else branch is a postfix") {
     val code = "object A { do if (a) b else (xs toList) while (c) }"
-    val printed = "object A { do (if (a) b else xs toList) while (c) }"
+    val printed =
+      """|object A {
+         |  do (if (a) b
+         |    else xs toList)
+         |  while (c)
+         |}""".stripMargin.lf2nl
     val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
 
   test("postfix: a do body with a postfix operand in parens") {
     val code = "object A { do a + (xs toList) while (c) }"
-    val printed = "object A { do a + (xs toList) while (c) }"
+    val printed =
+      """|object A {
+         |  do a + (xs toList)
+         |  while (c)
+         |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code), (printed, printed))
   }
 
@@ -397,7 +414,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |    x <- xs toList // c
          |
          |    y <- ys
-         |  } yield x
+         |  }
+         |  yield x
          |}""".stripMargin.lf2nl
     val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
@@ -420,7 +438,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |    if x nonEmpty // c
          |
          |    y <- ys
-         |  } yield x
+         |  }
+         |  yield x
          |}""".stripMargin.lf2nl
     val reprinted = printed
     assertEquals(reprintTwice(code), (printed, reprinted))
@@ -440,7 +459,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  for {
          |    x <- xs // c
          |    y <- ys toList
-         |  } yield x
+         |  }
+         |  yield x
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code), (printed, printed))
   }
@@ -459,7 +479,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  for {
          |    x <- xs toList // c
          |      case (a, b) <- ys
-         |  } yield a
+         |  }
+         |  yield a
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (printed, printed))
   }
@@ -481,7 +502,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      // c
          |
          |    y <- ys
-         |  } yield x
+         |  }
+         |  yield x
          |}""".stripMargin.lf2nl
     val reprinted =
       """|object A {
@@ -490,7 +512,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      // c
          |
          |    y <- ys
-         |  } yield x
+         |  }
+         |  yield x
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
@@ -514,7 +537,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      // c
          |
          |    y <- ys
-         |  } yield x
+         |  }
+         |  yield x
          |}""".stripMargin.lf2nl
     val reprinted =
       """|object A {
@@ -524,7 +548,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      // c
          |
          |    y <- ys
-         |  } yield x
+         |  }
+         |  yield x
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code), (printed, reprinted))
   }
@@ -1186,7 +1211,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  case class Foo(a: Int)
          |
-         |  (if (a) b else c).d
+         |  (if (a) b
+         |    else c).d
          |}""".stripMargin.lf2nl
     val second = first
     assertEquals(reprintTwice(code), (first, second))
@@ -1314,7 +1340,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  case class Foo(a: Int)
          |
-         |  (if (a) b else c) + d
+         |  (if (a) b
+         |    else c) + d
          |}""".stripMargin.lf2nl
     val second = first
     assertEquals(reprintTwice(code), (first, second))
@@ -2499,7 +2526,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val first =
       """|object A {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e: E => b
          |  }
          |    // c1
@@ -2556,7 +2584,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  if (a
          |    // c1
-         |  ) b else c
+         |  ) b
+         |  else c
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
   }
@@ -2590,29 +2619,39 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  if (a) b else if (c) d else e
+         |  if (a) b
+         |  else if (c) d
+         |  else e
          |  if (a) {
          |    b
          |    c
-         |  } else if (d) {
+         |  }
+         |  else if (d) {
          |    e
          |    f
-         |  } else {
+         |  }
+         |  else {
          |    g
          |    h
          |  }
          |  if (a) {
          |    b
          |    c
-         |  } else if (d) {
+         |  }
+         |  else if (d) {
          |    e
          |    f
-         |  } else g
+         |  }
+         |  else g
          |  if (a) {
          |    b
          |    c
-         |  } else if (d) e else f
-         |  if (a) b else if (c) d else {
+         |  }
+         |  else if (d) e
+         |  else f
+         |  if (a) b
+         |  else if (c) d
+         |  else {
          |    e
          |    f
          |  }
@@ -2632,10 +2671,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
           |""".stripMargin
     val layout =
       s"""|object O {
-          |  val x = if (a) b else ${quotes}c
+          |  val x = if (a) b
+          |    else ${quotes}c
           |d$quotes
           |  if (a) ${quotes}c
-          |d$quotes else b
+          |d$quotes
+          |  else b
           |}
           |""".stripMargin
     assertNoDiff(code.parse[Source].get.reprint, layout)
@@ -2654,15 +2695,18 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       """|object A {
          |  if (a) b match {
          |    case c => d
-         |  } else e
+         |  }
+         |  else e
          |  if (a) new B {
          |    c
          |    d
-         |  } else e
+         |  }
+         |  else e
          |  if (a) new B {
          |    c
          |    d
-         |  }.e else f
+         |  }.e
+         |  else f
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code), (layout, layout))
   }
@@ -2679,18 +2723,26 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val layout =
       """|object A {
          |  if (a) {
-         |    if (b) c else d
+         |    if (b) c
+         |    else d
          |    e
-         |  } else f
+         |  }
+         |  else f
          |  if (a) {
-         |    if (b) c else {
+         |    if (b) c
+         |    else {
          |      d
          |      e
          |    }
          |    f
-         |  } else g
-         |  if (a) if (b) c else d else e
-         |  if (a) if (b) c else d else {
+         |  }
+         |  else g
+         |  if (a) if (b) c
+         |    else d
+         |  else e
+         |  if (a) if (b) c
+         |    else d
+         |  else {
          |    e
          |    f
          |  }
@@ -2702,8 +2754,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     templStat("if (a) if (b) c else { d; e } else if (f) g else { h; k }") match {
       case t: Term.If =>
         def print(tree: Tree) = TreeSyntax.reprint(tree).toString
-        assertEquals(print(t.thenp), "if (b) c else {\n  d\n  e\n}".lf2nl)
-        assertEquals(print(t.elsep), "if (f) g else {\n  h\n  k\n}".lf2nl)
+        assertEquals(print(t.thenp), "if (b) c\nelse {\n  d\n  e\n}".lf2nl)
+        assertEquals(print(t.elsep), "if (f) g\nelse {\n  h\n  k\n}".lf2nl)
       case t => fail(s"expected an if: $t")
     },
   )
@@ -2722,18 +2774,21 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |if (a) { b; c } else d
          |""".stripMargin
     val layout =
-      """|if (a) b else c
+      """|if (a) b
+         |else c
          |
          |@
          |
-         |if (a) b else c
+         |if (a) b
+         |else c
          |
          |@
          |
          |if (a) {
          |  b
          |  c
-         |} else d""".stripMargin.lf2nl
+         |}
+         |else d""".stripMargin.lf2nl
     val printed = TreeSyntax.reprint(ammonite(code)).toString
     assertEquals(printed, layout)
     assertEquals(TreeSyntax.reprint(ammonite(printed)).toString, layout)
@@ -2785,7 +2840,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  if (a) {
          |    b
          |    c
-         |  } else {
+         |  }
+         |  else {
          |    d
          |    e
          |  }
@@ -2794,25 +2850,28 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      if (a) {
          |        b
          |        c
-         |      } else {
+         |      }
+         |      else {
          |        d
          |        e
          |      }
          |  }
          |  val v = if (a) {
-         |    b
-         |    c
-         |  } else {
-         |    d
-         |    e
-         |  }
+         |      b
+         |      c
+         |    }
+         |    else {
+         |      d
+         |      e
+         |    }
          |  f(x => if (a) {
-         |    b
-         |    c
-         |  } else {
-         |    d
-         |    e
-         |  })
+         |      b
+         |      c
+         |    }
+         |    else {
+         |      d
+         |      e
+         |    })
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
     assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
@@ -2873,9 +2932,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  try {
          |    a
          |    b
-         |  } catch {
+         |  }
+         |  catch {
          |    case e => c
-         |  } finally {
+         |  }
+         |  finally {
          |    d
          |    e
          |  }
@@ -2884,31 +2945,37 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |      try {
          |        a
          |        b
-         |      } catch {
+         |      }
+         |      catch {
          |        case e => c
-         |      } finally {
+         |      }
+         |      finally {
          |        d
          |        e
          |      }
          |  }
          |  val v = try {
-         |    a
-         |    b
-         |  } catch {
-         |    case e => c
-         |  } finally {
-         |    d
-         |    e
-         |  }
+         |      a
+         |      b
+         |    }
+         |    catch {
+         |      case e => c
+         |    }
+         |    finally {
+         |      d
+         |      e
+         |    }
          |  f(x => try {
-         |    a
-         |    b
-         |  } catch {
-         |    case e => c
-         |  } finally {
-         |    d
-         |    e
-         |  })
+         |      a
+         |      b
+         |    }
+         |    catch {
+         |      case e => c
+         |    }
+         |    finally {
+         |      d
+         |      e
+         |    })
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
     assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
@@ -2946,25 +3013,29 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  for (a <- b) yield {
+         |  for (a <- b)
+         |  yield {
          |    c
          |    d
          |  }
          |  x match {
          |    case y =>
-         |      for (a <- b) yield {
+         |      for (a <- b)
+         |      yield {
          |        c
          |        d
          |      }
          |  }
-         |  val v = for (a <- b) yield {
-         |    c
-         |    d
-         |  }
-         |  f(x => for (a <- b) yield {
-         |    c
-         |    d
-         |  })
+         |  val v = for (a <- b)
+         |    yield {
+         |      c
+         |      d
+         |    }
+         |  f(x => for (a <- b)
+         |    yield {
+         |      c
+         |      d
+         |    })
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
     assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
@@ -2985,22 +3056,26 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |  do {
          |    a
          |    b
-         |  } while (c)
+         |  }
+         |  while (c)
          |  x match {
          |    case y =>
          |      do {
          |        a
          |        b
-         |      } while (c)
+         |      }
+         |      while (c)
          |  }
          |  val v = do {
-         |    a
-         |    b
-         |  } while (c)
+         |      a
+         |      b
+         |    }
+         |    while (c)
          |  f(x => do {
-         |    a
-         |    b
-         |  } while (c))
+         |      a
+         |      b
+         |    }
+         |    while (c))
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (layout, layout))
     assertEquals(reprintTwice(code, dialects.Scala213), (layout, layout))
@@ -3042,22 +3117,32 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  try a catch h
-         |  try a finally c
-         |  try a catch h finally c
-         |  try a catch {
+         |  try a
+         |  catch h
+         |  try a
+         |  finally c
+         |  try a
+         |  catch h
+         |  finally c
+         |  try a
+         |  catch {
          |    case e => b
          |  }
-         |  try a finally {
+         |  try a
+         |  finally {
          |    c
          |    d
          |  }
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e => b
-         |  } finally c
-         |  val v = try a catch {
-         |    case e => b
-         |  } finally c
+         |  }
+         |  finally c
+         |  val v = try a
+         |    catch {
+         |      case e => b
+         |    }
+         |    finally c
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
     assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
@@ -3102,21 +3187,30 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  if (x) try a catch {
-         |    case e => b
-         |  } else c
-         |  if (x) a else try b finally {
-         |    c
-         |    d
-         |  }
-         |  try if (x) a else {
-         |    b
-         |    c
-         |  } finally d
-         |  try a catch h finally if (x) b else {
-         |    c
-         |    d
-         |  }
+         |  if (x) try a
+         |    catch {
+         |      case e => b
+         |    }
+         |  else c
+         |  if (x) a
+         |  else try b
+         |    finally {
+         |      c
+         |      d
+         |    }
+         |  try if (x) a
+         |    else {
+         |      b
+         |      c
+         |    }
+         |  finally d
+         |  try a
+         |  catch h
+         |  finally if (x) b
+         |    else {
+         |      c
+         |      d
+         |    }
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
     assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
@@ -3154,19 +3248,27 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  for (a <- b) yield c
-         |  val v = for (a <- b) yield c
-         |  if (x) for (a <- b) yield {
-         |    c
-         |    d
-         |  } else e
-         |  for (a <- b) yield if (x) c else {
-         |    d
-         |    e
-         |  }
-         |  for (a <- b) yield try c catch {
-         |    case e => d
-         |  }
+         |  for (a <- b)
+         |  yield c
+         |  val v = for (a <- b)
+         |    yield c
+         |  if (x) for (a <- b)
+         |    yield {
+         |      c
+         |      d
+         |    }
+         |  else e
+         |  for (a <- b)
+         |  yield if (x) c
+         |    else {
+         |      d
+         |      e
+         |    }
+         |  for (a <- b)
+         |  yield try c
+         |    catch {
+         |      case e => d
+         |    }
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
     assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
@@ -3186,24 +3288,34 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  do a while (b)
-         |  val v = do a while (b)
+         |  do a
+         |  while (b)
+         |  val v = do a
+         |    while (b)
          |  do if (x) {
-         |    a
-         |    b
-         |  } else c while (d)
-         |  do if (x) a else {
-         |    b
-         |    c
-         |  } while (d)
-         |  val w = do if (x) a else {
-         |    b
-         |    c
-         |  } while (d)
+         |      a
+         |      b
+         |    }
+         |    else c
+         |  while (d)
+         |  do if (x) a
+         |    else {
+         |      b
+         |      c
+         |    }
+         |  while (d)
+         |  val w = do if (x) a
+         |      else {
+         |        b
+         |        c
+         |      }
+         |    while (d)
          |  if (x) do {
-         |    a
-         |    b
-         |  } while (c) else d
+         |      a
+         |      b
+         |    }
+         |    while (c)
+         |  else d
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala213), (layout, layout))
   }
@@ -3260,34 +3372,41 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  f(if (a) b else {
-         |    c
-         |    d
-         |  })
-         |  x ++ (if (a) b else {
-         |    c
-         |    d
-         |  })
-         |  (if (a) b else {
-         |    c
-         |    d
-         |  }).e
-         |  def g(x: A = if (a) b else {
-         |    c
-         |    d
-         |  }) = e
-         |  s"${if (a) b else {
-         |    c
-         |    d
-         |  }}"
-         |  for (x <- y; z = if (a) b else {
-         |    c
-         |    d
-         |  }) e
-         |  given A = if (a) b else {
-         |    c
-         |    d
-         |  }
+         |  f(if (a) b
+         |    else {
+         |      c
+         |      d
+         |    })
+         |  x ++ (if (a) b
+         |    else {
+         |      c
+         |      d
+         |    })
+         |  (if (a) b
+         |    else {
+         |      c
+         |      d
+         |    }).e
+         |  def g(x: A = if (a) b
+         |    else {
+         |      c
+         |      d
+         |    }) = e
+         |  s"${if (a) b
+         |    else {
+         |      c
+         |      d
+         |    }}"
+         |  for (x <- y; z = if (a) b
+         |    else {
+         |      c
+         |      d
+         |    }) e
+         |  given A = if (a) b
+         |    else {
+         |      c
+         |      d
+         |    }
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (layout, layout))
   }
@@ -3302,10 +3421,16 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val layout =
       """|object A {
          |  if (a) if (b) {
-         |    c
-         |    d
-         |  } else if (e) f else g else h
-         |  if (a) if (b) if (c) d else e else f else {
+         |      c
+         |      d
+         |    }
+         |    else if (e) f
+         |    else g
+         |  else h
+         |  if (a) if (b) if (c) d
+         |      else e
+         |    else f
+         |  else {
          |    g
          |    h
          |  }
@@ -3363,14 +3488,18 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
        |}
        |""".stripMargin,
     """|object A {
-       |  val v = if (a) do b while (c) else {
-       |    d
-       |    e
-       |  }
+       |  val v = if (a) do b
+       |      while (c)
+       |    else {
+       |      d
+       |      e
+       |    }
        |  val w = do do {
-       |    a
-       |    b
-       |  } while (c) while (d)
+       |        a
+       |        b
+       |      }
+       |      while (c)
+       |    while (d)
        |}""".stripMargin,
   )
 
@@ -3384,14 +3513,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object O {
-         |  try (
-         |    /* c */
+         |  try /* c */
          |    b = c
-         |  ) finally z
+         |  finally z
          |}""".stripMargin
     val d = dialects.Scala37
     assertEquals(reprintTwice(code, d), (layout.lf2nl, layout.lf2nl))
-    assertNotEquals(source(layout)(d).structure, source(code)(d).structure)
+    assertEquals(source(layout)(d).structure, source(code)(d).structure)
   }
 
   testReprintTree(
@@ -3406,10 +3534,9 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
        |}
        |""".stripMargin,
     """|object O {
-       |  try (
-       |    // c1
+       |  try // c1
        |    a // c2
-       |  ) catch {
+       |  catch {
        |    case _ => b
        |  }
        |}""".stripMargin,
@@ -3433,7 +3560,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
        |    // c1
        |    a
        |      // c2
-       |  ) catch {
+       |  )
+       |  catch {
        |    case _ => b
        |  }
        |}""".stripMargin,
@@ -3455,7 +3583,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
        |    // c1
        |    a
        |      // c2
-       |  ) catch {
+       |  )
+       |  catch {
        |    case _ => b
        |  }
        |}""".stripMargin,
@@ -3477,7 +3606,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
        |    // c1
        |    a
        |      // c2
-       |  ) finally z
+       |  )
+       |  finally z
        |}""".stripMargin,
   )
 
@@ -3499,7 +3629,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
        |    // c1
        |    a // c2
        |      // c3
-       |  ) catch {
+       |  )
+       |  catch {
        |    case _ => b
        |  }
        |}""".stripMargin,
@@ -3517,31 +3648,21 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val layout =
       """|object O {
-         |  try
+         |  try (
          |    // c1
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case _ => b
          |    }
          |      // c2
+         |  )
          |  catch {
          |    case _ => c
          |  }
          |}""".stripMargin
-    val scala3Reprint =
-      """|object O {
-         |  try {
-         |    // c1
-         |    try a catch {
-         |      case _ => b
-         |    }
-         |    // c2
-         |  } catch {
-         |    case _ => c
-         |  }
-         |}""".stripMargin
     def tree(text: String, d: Dialect) = source(text)(d).structure
-    assertEquals(reprintTwice(code, dialects.Scala3), (layout.lf2nl, scala3Reprint.lf2nl))
-    assertNotEquals(tree(layout, dialects.Scala3), tree(code, dialects.Scala3))
+    assertEquals(reprintTwice(code, dialects.Scala3), (layout.lf2nl, layout.lf2nl))
+    assertEquals(tree(layout, dialects.Scala3), tree(code, dialects.Scala3))
     assertEquals(reprintTwice(code, dialects.Scala213), (layout.lf2nl, layout.lf2nl))
     assertEquals(tree(layout, dialects.Scala213), tree(code, dialects.Scala213))
   }
@@ -4047,7 +4168,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val first =
       """|object A {
-         |  if (x) a else // c1
+         |  if (x) a
+         |  else // c1
          |    b :: // c2
          |      Nil
          |    // c
@@ -4055,7 +4177,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |}""".stripMargin.lf2nl
     val second =
       """|object A {
-         |  if (x) a else // c1
+         |  if (x) a
+         |  else // c1
          |    b :: // c2
          |      Nil
          |    // c
@@ -4418,7 +4541,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |    b
          |    // c
          |
-         |  } else d
+         |  }
+         |  else d
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
   }
@@ -4461,7 +4585,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val first =
       """|object A {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e: E => b
          |  }
          |    // c
@@ -4786,7 +4911,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val first =
       """|object A {
          |  // c1
-         |  try a finally c
+         |  try a
+         |  finally c
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code, dialects.Scala3), (first, first))
   }
@@ -4914,7 +5040,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val first =
       """|object A {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case 1 => b
          |  }
          |}""".stripMargin.lf2nl
@@ -5271,10 +5398,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
          |""".stripMargin
     val first =
       """|object A {
-         |  try (
+         |  try
          |    // c1
          |    a
-         |  ) catch {
+         |  catch {
          |    case _ => b
          |  }
          |}""".stripMargin.lf2nl
@@ -5817,7 +5944,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|if (c /* foo
-         |bar */ ) a else b""".stripMargin,
+         |bar */ ) a
+         |else b""".stripMargin,
     )
     assertEquals(parsed.map(_.structure), Right(tree.structure))
   }
@@ -6794,7 +6922,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{
-         |  if (x) y else // c
+         |  if (x) y
+         |  else // c
          |    new A
          |
          |  {
@@ -7128,7 +7257,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(
       printed,
       """|{
-         |  b + (if (x) y else new A)
+         |  b + (if (x) y
+         |    else new A)
          |
          |  {
          |    c

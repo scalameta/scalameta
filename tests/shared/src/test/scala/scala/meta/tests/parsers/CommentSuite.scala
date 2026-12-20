@@ -62,7 +62,8 @@ class CommentSuite extends ParseSuite {
          |finally d
          |""".stripMargin
     val layout =
-      """|try a catch {
+      """|try a
+         |catch {
          |  case _ => b
          |} // c
          |finally d
@@ -372,7 +373,8 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e: E => b
          |    /* c1 */ case _ => c
          |  }
@@ -456,7 +458,10 @@ class CommentSuite extends ParseSuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object A { if (a) b /* c1 */ else c }
+      """|object A {
+         |  if (a) b /* c1 */
+         |  else c
+         |}
          |""".stripMargin,
     )("end Term.Name: /* c1 */")
   }
@@ -486,7 +491,10 @@ class CommentSuite extends ParseSuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object A { do b /* c1 */ while (c) }
+      """|object A {
+         |  do b /* c1 */
+         |  while (c)
+         |}
          |""".stripMargin,
     )("end Term.Name: /* c1 */")
   }
@@ -1685,7 +1693,8 @@ class CommentSuite extends ParseSuite {
          |      {
          |        z
          |      })
-         |  } yield x
+         |  }
+         |  yield x
          |}
          |""".stripMargin,
     )(
@@ -2510,13 +2519,14 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = if (c) d else (
-         |    // e
-         |    a
-         |      /* x
+         |  def f = if (c) d
+         |    else (
+         |      // e
+         |      a
+         |        /* x
          |
          |       y */
-         |      + b)
+         |        + b)
          |}
          |""".stripMargin,
     )(
@@ -2544,13 +2554,14 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = if (c) d else (
-         |    // e
-         |    a
-         |      /* x
+         |  def f = if (c) d
+         |    else (
+         |      // e
+         |      a
+         |        /* x
          |
          |       y */
-         |      + b)
+         |        + b)
          |}
          |""".stripMargin,
     )(
@@ -2575,11 +2586,12 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = if (c) d else (
-         |    // e
-         |    a
-         |      // f
-         |      + b)
+         |  def f = if (c) d
+         |    else (
+         |      // e
+         |      a
+         |        // f
+         |        + b)
          |}
          |""".stripMargin,
     )(
@@ -2602,11 +2614,12 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = do x while ((
-         |    // c
-         |    a
-         |      // d
-         |      + b))
+         |  def f = do x
+         |    while ((
+         |      // c
+         |      a
+         |        // d
+         |        + b))
          |}
          |""".stripMargin,
     )(
@@ -4182,7 +4195,8 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  do x while (
+         |  do x
+         |  while (
          |  // c
          |  a)
          |}
@@ -4226,7 +4240,8 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  for
          |    // c
-         |    (x <- xs) yield x
+         |    (x <- xs)
+         |  yield x
          |}
          |""".stripMargin,
       reprinted = Seq("beg Term.EnumeratorsBlock: // c"),
@@ -5470,7 +5485,7 @@ class CommentSuite extends ParseSuite {
       """|object O {
          |  def f = if (a) b
          |// c
-         |  else d
+         |    else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -5553,7 +5568,8 @@ class CommentSuite extends ParseSuite {
          |    a <- x
          |// b <- y
          |    c <- z
-         |  } yield a
+         |  }
+         |  yield a
          |}
          |""".stripMargin,
     )("beg Enumerator.Generator, Pat.Var, Term.Name: // b <- y")
@@ -5688,7 +5704,8 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object O {
-         |  try a catch /* c */ {
+         |  try a
+         |  catch /* c */ {
          |    case _ => b
          |  }
          |}
@@ -5708,7 +5725,8 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object O {
-         |  try a catch
+         |  try a
+         |  catch
          |    /* c */ {
          |      case _ => b
          |    }
@@ -6130,7 +6148,8 @@ class CommentSuite extends ParseSuite {
       """|for {
          |  a <- b // c
          |  d <- e
-         |} yield a
+         |}
+         |yield a
          |""".stripMargin
     val enums = List(
       Enumerator.Generator.newBuilder(patvar("a"), tname("b")).endComment(Seq("// c")).result(),
@@ -6417,8 +6436,8 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  def f = do x
-         |  // c
-         |  while (a)
+         |    // c
+         |    while (a)
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -6438,8 +6457,8 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  def f = do x
-         |    // c
-         |  while (a)
+         |      // c
+         |    while (a)
          |}
          |""".stripMargin,
     )("end Term.Name: // c")
@@ -6458,9 +6477,10 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object O {
-         |  def f = do x while (
-         |  // c
-         |  a)
+         |  def f = do x
+         |    while (
+         |    // c
+         |    a)
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -6478,7 +6498,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  /* c */ else d
+         |    /* c */ else d
          |}
          |""".stripMargin,
     )("beg Term.Name: /* c */")
@@ -6494,7 +6514,10 @@ class CommentSuite extends ParseSuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { def f = do x while ( /* c */ a) }
+      """|object O {
+         |  def f = do x
+         |    while ( /* c */ a)
+         |}
          |""".stripMargin,
     )("beg Term.Name: /* c */")
   }
@@ -6546,12 +6569,11 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  def f = if (foo) bar
-         |  // c2
-         |  else // c3
-         |    baz
+         |    // c2
+         |    else // c3
+         |      baz
          |}
          |""".stripMargin,
-      reprinted = Seq("beg Term.Name: // c2\n  else // c3"),
     )("beg Term.Name: // c2\n    else // c3")
   }
 
@@ -7189,7 +7211,8 @@ class CommentSuite extends ParseSuite {
          |    x
          |      // c1
          |      <- xs
-         |  } yield x
+         |  }
+         |  yield x
          |}
          |""".stripMargin,
     )("end Pat.Var, Term.Name: // c1")
@@ -7796,7 +7819,8 @@ class CommentSuite extends ParseSuite {
          |    y
          |      // c1
          |      = x
-         |  } yield y
+         |  }
+         |  yield y
          |}
          |""".stripMargin,
     )("end Pat.Var, Term.Name: // c1")
@@ -8216,7 +8240,8 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object O {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case _: E => // c1
          |    case _ => b
          |  }
@@ -8357,7 +8382,8 @@ class CommentSuite extends ParseSuite {
          |    x <- xs
          |    // c1
          |    y <- ys
-         |  } yield x
+         |  }
+         |  yield x
          |}
          |""".stripMargin,
     )("beg Enumerator.Generator, Pat.Var, Term.Name: // c1")
@@ -9888,7 +9914,8 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object O {
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case _ =>
          |      b
          |    // c1
@@ -10359,8 +10386,8 @@ class CommentSuite extends ParseSuite {
       code,
       """|object O {
          |  val x = if (a) "b"
-         |  // c1
-         |  else "c"
+         |    // c1
+         |    else "c"
          |}
          |""".stripMargin,
     )("beg Lit.String: // c1")

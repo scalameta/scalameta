@@ -60,7 +60,8 @@ class CommentSuite extends BaseDottySuite {
          |finally d
          |""".stripMargin
     val layout =
-      """|try a catch {
+      """|try a
+         |catch {
          |  case _ => b
          |} // c
          |finally d
@@ -85,7 +86,8 @@ class CommentSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b // c
          |    }
          |  case 2 =>
@@ -104,7 +106,8 @@ class CommentSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e => b /* c */
          |    }
          |  case 2 =>
@@ -1239,12 +1242,13 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = for {
-         |  x <- (a
-         |    /* x
+         |    x <- (a
+         |      /* x
          |
          |     y */
-         |    + b)
-         |} yield x
+         |      + b)
+         |  }
+         |  yield x
          |""".stripMargin,
     )(
       """|beg Term.Name: /* x
@@ -2237,10 +2241,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if ((a
-         |  /* x
+         |    /* x
          |
          |     y */
-         |  + b)) c else d
+         |    + b)) c
+         |  else d
          |""".stripMargin,
     )(
       """|beg Term.Name: /* x
@@ -2291,13 +2296,14 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = for {
-         |  x <- y
-         |  if (a
-         |    /* x
+         |    x <- y
+         |    if (a
+         |      /* x
          |
          |       y */
-         |    + b)
-         |} yield x
+         |      + b)
+         |  }
+         |  yield x
          |""".stripMargin,
     )(
       """|beg Term.Name: /* x
@@ -2374,13 +2380,14 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f = if (c) d else (
-         |  // e
-         |  a
-         |    /* x
+      """|def f = if (c) d
+         |  else (
+         |    // e
+         |    a
+         |      /* x
          |
          |     y */
-         |    + b)
+         |      + b)
          |""".stripMargin,
     )(
       """|beg Term.ApplyInfix, Term.Name: // e""".stripMargin,
@@ -2401,11 +2408,12 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f = if (c) d else ( /* e */ a
-         |  /* x
+      """|def f = if (c) d
+         |  else ( /* e */ a
+         |    /* x
          |
          |     y */
-         |  + b)
+         |    + b)
          |""".stripMargin,
     )(
       """|beg Term.ApplyInfix, Term.Name: /* e */""".stripMargin,
@@ -2431,12 +2439,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (c) d
-         |// e
-         |else (a
-         |  /* x
+         |  // e
+         |  else (a
+         |    /* x
          |
          |     y */
-         |  + b)
+         |    + b)
          |""".stripMargin,
     )(
       """|beg Term.ApplyInfix: // e""".stripMargin,
@@ -2461,7 +2469,8 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = foo(
-         |  if (c) d else (
+         |  if (c) d
+         |  else (
          |    // e
          |    a
          |      /* x
@@ -2491,13 +2500,14 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f = for (x <- y) yield (
-         |  // e
-         |  a
-         |    /* x
+      """|def f = for (x <- y)
+         |  yield (
+         |    // e
+         |    a
+         |      /* x
          |
          |     y */
-         |    + b)
+         |      + b)
          |""".stripMargin,
     )(
       """|beg Term.ApplyInfix, Term.Name: // e""".stripMargin,
@@ -2520,13 +2530,14 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f = try g finally (
-         |  // e
-         |  a
-         |    /* x
+      """|def f = try g
+         |  finally (
+         |    // e
+         |    a
+         |      /* x
          |
          |     y */
-         |    + b)
+         |      + b)
          |""".stripMargin,
     )(
       """|beg Term.ApplyInfix, Term.Name: // e""".stripMargin,
@@ -2549,13 +2560,14 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f = try g catch (
-         |  // e
-         |  a
-         |    /* x
+      """|def f = try g
+         |  catch (
+         |    // e
+         |    a
+         |      /* x
          |
          |     y */
-         |    + b)
+         |      + b)
          |""".stripMargin,
     )(
       """|beg Term.ApplyInfix, Term.Name: // e""".stripMargin,
@@ -2664,13 +2676,14 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f = if (c) d else
-         |  // e
-         |  (a
-         |    /* x
+      """|def f = if (c) d
+         |  else
+         |    // e
+         |    (a
+         |      /* x
          |
          |     y */
-         |    + b) - c
+         |      + b) - c
          |""".stripMargin,
       reprinted = Seq(
         """|beg Term.ApplyInfix, Term.ApplyInfix: // e""".stripMargin,
@@ -2968,15 +2981,16 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = for {
-         |  x <- y
-         |  if (
-         |    // c
-         |    a
-         |      /* x
+         |    x <- y
+         |    if (
+         |      // c
+         |      a
+         |        /* x
          |
          |     y */
-         |      + b)
-         |} yield x
+         |        + b)
+         |  }
+         |  yield x
          |""".stripMargin,
     )(
       """|beg Term.ApplyInfix, Term.Name: // c""".stripMargin,
@@ -4337,7 +4351,8 @@ class CommentSuite extends BaseDottySuite {
       """|for {
          |  a <- b // c
          |  d <- e
-         |} yield a
+         |}
+         |yield a
          |""".stripMargin
     val enums = List(
       Enumerator.Generator.newBuilder(patvar("a"), tname("b")).endComment(Seq("// c")).result(),
@@ -4550,10 +4565,10 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try x
-         |// c
-         |catch {
-         |  case _ => y
-         |}
+         |  // c
+         |  catch {
+         |    case _ => y
+         |  }
          |""".stripMargin
     val cases = Term.CasesBlock.newBuilder(List(Case(Pat.Wildcard(), None, tname("y"))))
       .begComment(Seq("// c")).result()
@@ -4572,11 +4587,12 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try {
-         |  x
-         |  // c
-         |} catch {
-         |  case _ => y
-         |}
+         |    x
+         |    // c
+         |  }
+         |  catch {
+         |    case _ => y
+         |  }
          |""".stripMargin
     val body = Term
       .Try(blk(tnameComments("x")()("// c")), List(Case(Pat.Wildcard(), None, tname("y"))), None)
@@ -4594,7 +4610,7 @@ class CommentSuite extends BaseDottySuite {
     val layout =
       """|def f = if (a) b
          |// c
-         |else d
+         |  else d
          |""".stripMargin
     val body = Term.If(tname("a"), tname("b"), tnameComments("d")("// c")())
     runTestAssert[Stat](code, layout)(Defn.Def(Nil, tname("f"), Nil, None, body))
@@ -4705,7 +4721,7 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  def f = if (a) b
          |// c
-         |  else d
+         |    else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -4765,11 +4781,11 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (a) b
-         |// c
-         |else {
-         |  d
-         |  e
-         |}
+         |  // c
+         |  else {
+         |    d
+         |    e
+         |  }
          |""".stripMargin
     val elsep = Term.Block.newBuilder(List(tname("d"), tname("e"))).begComment(Seq("// c")).result()
     val body = Term.If(tname("a"), tname("b"), elsep)
@@ -4788,10 +4804,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a) b
-         |// c
-         |else {
-         |  d
-         |}
+         |  // c
+         |  else {
+         |    d
+         |  }
          |""".stripMargin,
     )("beg Term.Block: // c")
   }
@@ -4808,12 +4824,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a) b
-         |// c1
-         |/* c2 */ else {
-         |  d
-         |}
+         |  // c1
+         |  /* c2 */ else {
+         |    d
+         |  }
          |""".stripMargin,
-      reprinted = Seq("beg Term.Block: // c1\n/* c2 */"),
     )("beg Term.Block: // c1\n  /* c2 */")
   }
 
@@ -4829,9 +4844,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a) {
-         |  b
-         |  // c
-         |} else d
+         |    b
+         |    // c
+         |  }
+         |  else d
          |""".stripMargin,
     )("end Term.Name: // c")
   }
@@ -4849,11 +4865,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a) b
-         |// c
+         |  // c
          |
-         |else {
-         |  d
-         |}
+         |  else {
+         |    d
+         |  }
          |""".stripMargin,
     )("beg Term.Block: // c")
   }
@@ -4870,10 +4886,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = try b
-         |// c
-         |finally {
-         |  d
-         |}
+         |  // c
+         |  finally {
+         |    d
+         |  }
          |""".stripMargin,
     )("beg Term.Block: // c")
   }
@@ -4890,10 +4906,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = for (x <- xs)
-         |// c
-         |yield {
-         |  f(x)
-         |}
+         |  // c
+         |  yield {
+         |    f(x)
+         |  }
          |""".stripMargin,
     )("beg Term.Block: // c")
   }
@@ -4909,10 +4925,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = for (x <- xs)
-         |// c
-         |yield {
-         |  f(x)
-         |}
+         |  // c
+         |  yield {
+         |    f(x)
+         |  }
          |""".stripMargin,
     )("beg Term.Block: // c")
   }
@@ -4930,11 +4946,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a) b
-         |// c
-         |else {
-         |  d
-         |  e
-         |}
+         |  // c
+         |  else {
+         |    d
+         |    e
+         |  }
          |""".stripMargin,
     )("beg Term.Block: // c")
   }
@@ -4953,12 +4969,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a) b
-         |// c1
-         |else {
-         |  // c2
-         |  d
-         |  e
-         |}
+         |  // c1
+         |  else {
+         |    // c2
+         |    d
+         |    e
+         |  }
          |""".stripMargin,
     )("beg Term.Block: // c1", "beg Term.Name: // c2")
   }
@@ -4974,10 +4990,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = try b
-         |// c
-         |catch {
-         |  case _ => c
-         |}
+         |  // c
+         |  catch {
+         |    case _ => c
+         |  }
          |""".stripMargin,
     )("beg Term.CasesBlock: // c")
   }
@@ -4994,11 +5010,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = try b
-         |// c1
-         |catch {
-         |  // c2
-         |  case _ => c
-         |}
+         |  // c1
+         |  catch {
+         |    // c2
+         |    case _ => c
+         |  }
          |""".stripMargin,
     )("beg Term.CasesBlock: // c1", "beg Case: // c2")
   }
@@ -5054,9 +5070,9 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a)
-         |  // c
-         |  b
-         |else d
+         |    // c
+         |    b
+         |  else d
          |""".stripMargin,
     )("beg Term.Name: // c")
   }
@@ -5073,11 +5089,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a)
-         |  // c
-         |  {
-         |    b
-         |  }
-         |else d
+         |    // c
+         |    {
+         |      b
+         |    }
+         |  else d
          |""".stripMargin,
     )("beg Term.Block: // c")
   }
@@ -5184,12 +5200,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a)
-         |  // c1
-         |  {
-         |    // c2
-         |    b
-         |  }
-         |else d
+         |    // c1
+         |    {
+         |      // c2
+         |      b
+         |    }
+         |  else d
          |""".stripMargin,
     )("beg Term.Block: // c1", "beg Term.Name: // c2")
   }
@@ -5245,7 +5261,7 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a) b
-         |/* c */ else d
+         |  /* c */ else d
          |""".stripMargin,
     )("beg Term.Name: /* c */")
   }
@@ -5260,8 +5276,8 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (a)
-         |  /* c */ b
-         |else d
+         |    /* c */ b
+         |  else d
          |""".stripMargin,
     )("beg Term.Name: /* c */")
   }
@@ -5276,9 +5292,9 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = try b
-         |/* c */ catch {
-         |  case _ => c
-         |}
+         |  /* c */ catch {
+         |    case _ => c
+         |  }
          |""".stripMargin,
     )("beg Term.CasesBlock: /* c */")
   }
@@ -5292,7 +5308,7 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = try b
-         |/* c */ finally d
+         |  /* c */ finally d
          |""".stripMargin,
     )("beg Term.Name: /* c */")
   }
@@ -5306,7 +5322,7 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = for (x <- xs)
-         |/* c */ yield f(x)
+         |  /* c */ yield f(x)
          |""".stripMargin,
     )("beg Term.Apply, Term.Name: /* c */")
   }
@@ -5340,11 +5356,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = if (foo) bar
-         |// c2
-         |else {
-         |  // c3
-         |  baz
-         |}
+         |  // c2
+         |  else {
+         |    // c3
+         |    baz
+         |  }
          |""".stripMargin,
     )("beg Term.Block: // c2", "beg Term.Name: // c3")
   }
@@ -5859,10 +5875,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object A {
-         |  def f = try a catch {
-         |    // c
-         |    case _: E => ()
-         |  }
+         |  def f = try a
+         |    catch {
+         |      // c
+         |      case _: E => ()
+         |    }
          |}
          |""".stripMargin,
     )("beg Case: // c")
@@ -5922,10 +5939,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object A {
-         |  def f: Unit = try (
-         |    // c
-         |    g
-         |  ) finally h
+         |  def f: Unit = try
+         |      // c
+         |      g
+         |    finally h
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -6066,7 +6083,8 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object A {
-         |  if (a) f() else if (b) // c
+         |  if (a) f()
+         |  else if (b) // c
          |    g()
          |}
          |""".stripMargin,
@@ -6259,14 +6277,15 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => try g(z) catch {
-         |      case e =>
-         |        if (p) e match {
-         |          case X =>
-         |            true
-         |            // c
-         |        }
-         |    }
+         |    z => try g(z)
+         |      catch {
+         |        case e =>
+         |          if (p) e match {
+         |            case X =>
+         |              true
+         |              // c
+         |          }
+         |      }
          |  } => 1
          |}
          |""".stripMargin,
@@ -6311,7 +6330,8 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = {
-         |  try g catch {
+         |  try g
+         |  catch {
          |    case e =>
          |      if (p) e match {
          |        case X => true
@@ -6336,11 +6356,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = try if (p) x match {
-         |  case X => true
-         |} catch {
-         |  // c
-         |  case e => h
-         |}
+         |    case X => true
+         |  }
+         |  catch {
+         |    // c
+         |    case e => h
+         |  }
          |""".stripMargin,
     )("beg Case: // c")
   }
@@ -6357,10 +6378,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|def f = try if (p) x match {
-         |  case X => true
-         |}
-         |// c
-         |finally h
+         |    case X => true
+         |  }
+         |  // c
+         |  finally h
          |""".stripMargin,
     )("beg Term.Name: // c")
   }
@@ -6653,7 +6674,8 @@ class CommentSuite extends BaseDottySuite {
       """|object A {
          |  if (x) /* c1 */ {
          |    a
-         |  } else b
+         |  }
+         |  else b
          |}
          |""".stripMargin,
     )("beg Term.Block: /* c1 */")
@@ -6667,7 +6689,10 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object A { if (x /* c1 */ ) a else b }
+      """|object A {
+         |  if (x /* c1 */ ) a
+         |  else b
+         |}
          |""".stripMargin,
     )("end Term.Name: /* c1 */")
   }
@@ -7034,10 +7059,9 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  try (
-         |    // c1
+         |  try // c1
          |    a
-         |  ) catch {
+         |  catch {
          |    case _ => b
          |  }
          |}
@@ -7058,8 +7082,9 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  if (a) if (b) // c1
-         |    c
-         |  else d else e
+         |      c
+         |    else d
+         |  else e
          |}
          |""".stripMargin,
     )("beg Term.Name: // c1")
@@ -7330,11 +7355,12 @@ class CommentSuite extends BaseDottySuite {
     assertNoDiff(
       printed.toString,
       """|object A {
-         |  def f = if (a) b else {
-         |    c.so {
-         |      d
+         |  def f = if (a) b
+         |    else {
+         |      c.so {
+         |        d
+         |      }
          |    }
-         |  }
          |}
          |""".stripMargin,
     )
@@ -7342,9 +7368,10 @@ class CommentSuite extends BaseDottySuite {
       scala.meta.internal.prettyprinters.TreeSyntax.reprint(source(uncommented), comments = false)
         .toString,
       """|object A {
-         |  def f = if (a) b else c.so {
-         |    d
-         |  }
+         |  def f = if (a) b
+         |    else c.so {
+         |      d
+         |    }
          |}
          |""".stripMargin,
     )
@@ -7984,11 +8011,11 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  // c
+         |    // c
          |
-         |  else {
-         |    c
-         |  }
+         |    else {
+         |      c
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: // c")
@@ -8010,11 +8037,11 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  // c
+         |    // c
          |
-         |  else {
-         |    c
-         |  }
+         |    else {
+         |      c
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: // c")
@@ -8038,12 +8065,12 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a)
-         |    // c
+         |      // c
          |
-         |    {
-         |      b
-         |    }
-         |  else c
+         |      {
+         |        b
+         |      }
+         |    else c
          |}
          |""".stripMargin,
     )("beg Term.Block: // c")
@@ -8066,11 +8093,11 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = try b
-         |  // c
+         |    // c
          |
-         |  catch {
-         |    case _ => c
-         |  }
+         |    catch {
+         |      case _ => c
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.CasesBlock: // c")
@@ -8093,11 +8120,11 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = for (x <- xs)
-         |  // c
+         |    // c
          |
-         |  yield {
-         |    x
-         |  }
+         |    yield {
+         |      x
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: // c")
@@ -8174,11 +8201,11 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  // c
+         |    // c
          |
-         |  else {
-         |    c
-         |  }
+         |    else {
+         |      c
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: // c")
@@ -8311,11 +8338,11 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = try b
-         |  // c
+         |    // c
          |
-         |  finally {
-         |    c
-         |  }
+         |    finally {
+         |      c
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: // c")
@@ -8456,7 +8483,8 @@ class CommentSuite extends BaseDottySuite {
          |
          |    // c
          |
-         |    if (x > 0) 1 else 2
+         |    if (x > 0) 1
+         |    else 2
          |  }
          |}
          |""".stripMargin,
@@ -8472,7 +8500,10 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { inline def f(x: Int) = inline /* c */ if (x > 0) 1 else 2 }
+      """|object O {
+         |  inline def f(x: Int) = inline /* c */ if (x > 0) 1
+         |    else 2
+         |}
          |""".stripMargin,
     )("end Mod.Inline: /* c */")
   }
@@ -8863,7 +8894,10 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { if (a /* c */ (b)) 1 else 2 }
+      """|object O {
+         |  if (a /* c */ (b)) 1
+         |  else 2
+         |}
          |""".stripMargin,
     )("end Term.Name: /* c */")
   }
@@ -8876,7 +8910,10 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { if (a) /* c */ b else c }
+      """|object O {
+         |  if (a) /* c */ b
+         |  else c
+         |}
          |""".stripMargin,
     )("beg Term.Name: /* c */")
   }
@@ -8935,7 +8972,10 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { for ((a, b) /* c */ <- xs) yield a }
+      """|object O {
+         |  for ((a, b) /* c */ <- xs)
+         |  yield a
+         |}
          |""".stripMargin,
     )("end Pat.Tuple: /* c */")
   }
@@ -8948,7 +8988,10 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { for ((a, /* c */ b) <- xs) yield a }
+      """|object O {
+         |  for ((a, /* c */ b) <- xs)
+         |  yield a
+         |}
          |""".stripMargin,
     )("beg Pat.Var, Term.Name: /* c */")
   }
@@ -9710,7 +9753,8 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  try b finally c
+         |  try b
+         |  finally c
          |  end try // c
          |
          |  val x = 1
@@ -9899,7 +9943,8 @@ class CommentSuite extends BaseDottySuite {
          |    x <- // c
          |      xs
          |    if x > 1
-         |  } yield x
+         |  }
+         |  yield x
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -10390,9 +10435,9 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  /* c */ else {
-         |    x
-         |  }
+         |    /* c */ else {
+         |      x
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: /* c */")
@@ -10410,9 +10455,9 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  /* c */ /* d */ else {
-         |    x
-         |  }
+         |    /* c */ /* d */ else {
+         |      x
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: /* c */ /* d */")
@@ -10490,9 +10535,9 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = for (x <- xs)
-         |  /* c */ yield {
-         |    x
-         |  }
+         |    /* c */ yield {
+         |      x
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: /* c */")
@@ -10510,9 +10555,9 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = try a
-         |  /* c */ finally {
-         |    x
-         |  }
+         |    /* c */ finally {
+         |      x
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: /* c */")
@@ -10530,9 +10575,9 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  /* c */ else {
-         |    x
-         |  }
+         |    /* c */ else {
+         |      x
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: /* c */")
@@ -10576,10 +10621,10 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  def f = if (a) b
-         |  /* c */ else {
-         |    x
-         |    y
-         |  }
+         |    /* c */ else {
+         |      x
+         |      y
+         |    }
          |}
          |""".stripMargin,
     )("beg Term.Block: /* c */")
@@ -11026,8 +11071,10 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  if (a) inline if (b) c else // c
-         |    d else e
+         |  if (a) inline if (b) c
+         |    else // c
+         |      d
+         |  else e
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -11045,7 +11092,8 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  if (a) (if (b) // c
-         |    c) else d
+         |    c)
+         |  else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -11062,17 +11110,10 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  if (a) b match {
          |    /* c */ case c => d
-         |  } else e
+         |  }
+         |  else e
          |}
          |""".stripMargin,
-      twice =
-        """|object O {
-           |  if (a) b match {
-           |    /* c */ case c => d
-           |  }
-           |  else e
-           |}
-           |""".stripMargin,
     )("beg Case: /* c */")
   }
 
@@ -11087,7 +11128,8 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  if (a) inline b match {
          |    /* c */ case c => d
-         |  } else e
+         |  }
+         |  else e
          |}
          |""".stripMargin,
     )("beg Case: /* c */")
@@ -11129,7 +11171,8 @@ class CommentSuite extends BaseDottySuite {
          |    using
          |      // c
          |      b
-         |  ) else d
+         |  )
+         |  else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -11171,7 +11214,8 @@ class CommentSuite extends BaseDottySuite {
          |    using
          |      // c
          |      b
-         |  ) else d
+         |  )
+         |  else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -11210,7 +11254,8 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  if (a) s"${
          |  // c
-         |  b}" else d
+         |  b}"
+         |  else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -11249,17 +11294,10 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  if (a) {
          |    /* c */ case b => c
-         |  } else d
+         |  }
+         |  else d
          |}
          |""".stripMargin,
-      twice =
-        """|object O {
-           |  if (a) {
-           |    /* c */ case b => c
-           |  }
-           |  else d
-           |}
-           |""".stripMargin,
     )("beg Case: /* c */")
   }
 
@@ -11275,7 +11313,8 @@ class CommentSuite extends BaseDottySuite {
          |  if (a) new B {
          |    /* c */ b
          |    c
-         |  } else d
+         |  }
+         |  else d
          |}
          |""".stripMargin,
     )("beg Term.Name: /* c */")
@@ -11312,9 +11351,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  if (a) inline if (b) c else d match {
-         |    /* c */ case f => g
-         |  } else e
+         |  if (a) inline if (b) c
+         |    else d match {
+         |      /* c */ case f => g
+         |    }
+         |  else e
          |}
          |""".stripMargin,
     )("beg Case: /* c */")
@@ -11329,9 +11370,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  if (a) inline if (b) c else {
-         |    /* c */ case f => g
-         |  } else e
+         |  if (a) inline if (b) c
+         |    else {
+         |      /* c */ case f => g
+         |    }
+         |  else e
          |}
          |""".stripMargin,
     )("beg Case: /* c */")
@@ -11348,9 +11391,11 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  if (a) inline if (b) c else d op
-         |    // c
-         |    e else f
+         |  if (a) inline if (b) c
+         |    else d op
+         |      // c
+         |      e
+         |  else f
          |}
          |""".stripMargin,
       reprinted = Seq("beg Term.ArgClause, Term.Name: // c"),
@@ -11372,7 +11417,8 @@ class CommentSuite extends BaseDottySuite {
          |  if (a) new B {
          |    type T = // c
          |      C
-         |  } else d
+         |  }
+         |  else d
          |}
          |""".stripMargin,
     )("beg Type.Name: // c")
@@ -11393,7 +11439,8 @@ class CommentSuite extends BaseDottySuite {
          |  if (a) b: A {
          |    type T = // c
          |      C
-         |  } else d
+         |  }
+         |  else d
          |}
          |""".stripMargin,
     )("beg Type.Name: // c")
@@ -11412,7 +11459,8 @@ class CommentSuite extends BaseDottySuite {
          |    type T = C match {
          |      /* c */ case D => E
          |    }
-         |  } else d
+         |  }
+         |  else d
          |}
          |""".stripMargin,
     )("beg TypeCase: /* c */")
@@ -11429,17 +11477,10 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  if (a) b: (C match {
          |    /* c */ case D => E
-         |  }) else d
+         |  })
+         |  else d
          |}
          |""".stripMargin,
-      twice =
-        """|object O {
-           |  if (a) b: (C match {
-           |    /* c */ case D => E
-           |  })
-           |  else d
-           |}
-           |""".stripMargin,
     )("beg TypeCase: /* c */")
   }
 
@@ -11457,7 +11498,8 @@ class CommentSuite extends BaseDottySuite {
          |  if (a) (
          |    // c
          |    b, c
-         |  ) else d
+         |  )
+         |  else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -11517,7 +11559,8 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  if (a) '{ // c
-         |    b } else d
+         |    b }
+         |  else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -11536,7 +11579,8 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  if (a) (b +
          |    // c
-         |    c).d else e
+         |    c).d
+         |  else e
          |}
          |""".stripMargin,
     )("beg Term.ArgClause, Term.Name: // c")
@@ -11553,7 +11597,8 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  if ( // c
-         |    a) b else d
+         |    a) b
+         |  else d
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
@@ -11570,7 +11615,8 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  if (a) b /* c
-         |    d */ else e
+         |    d */
+         |  else e
          |}
          |""".stripMargin,
     )("end Term.Name: /* c\n    d */")
@@ -11587,7 +11633,8 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  f( // c
-         |    a, if (b) c else d
+         |    a, if (b) c
+         |      else d
          |  )
          |}
          |""".stripMargin,
@@ -11617,7 +11664,8 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  val v: B // c
-         |    = if (a) b else z
+         |    = if (a) b
+         |    else z
          |}
          |""".stripMargin,
     )("end Type.Name: // c")
@@ -11643,16 +11691,16 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  val v1 = if (a) b // 1
-         |  else c
+         |    else c
          |  val v2 = try a // 2
-         |  catch {
-         |    case b => c
-         |  } // 3
-         |  finally d
+         |    catch {
+         |      case b => c
+         |    } // 3
+         |    finally d
          |  val v3 = for (a <- b) // 4
-         |  yield c
+         |    yield c
          |  val v4 = do a // 5
-         |  while (b)
+         |    while (b)
          |  val v5 = a // 6
          |  match {
          |    case b => c
@@ -11685,30 +11733,38 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  try a /* 1 */ catch {
+         |  try a /* 1 */
+         |  catch {
          |    case b => c
          |  }
-         |  f(try a /* 2 */ catch {
-         |    case b => c
-         |  })
-         |  f(try a /* 3 */ finally {
-         |    b
-         |    c
-         |  })
-         |  f(try a catch {
-         |    case b => c
-         |  } /* 4 */ finally d)
-         |  f(for (a <- b) /* 5 */ yield {
-         |    c
-         |    d
-         |  })
+         |  f(try a /* 2 */
+         |    catch {
+         |      case b => c
+         |    })
+         |  f(try a /* 3 */
+         |    finally {
+         |      b
+         |      c
+         |    })
+         |  f(try a
+         |    catch {
+         |      case b => c
+         |    } /* 4 */
+         |    finally d)
+         |  f(for (a <- b) /* 5 */
+         |    yield {
+         |      c
+         |      d
+         |    })
          |  f(do {
-         |    a
-         |    b
-         |  } /* 6 */ while (c))
+         |      a
+         |      b
+         |    } /* 6 */
+         |    while (c))
          |  for {
          |    a <- b // 7
-         |  } yield c
+         |  }
+         |  yield c
          |}
          |""".stripMargin,
     )(
@@ -11742,33 +11798,40 @@ class CommentSuite extends BaseDottySuite {
          |  /* 1 */ if (a) {
          |    b
          |    c
-         |  } else d
+         |  }
+         |  else d
          |  /* 2 */ try {
          |    a
          |    b
-         |  } finally c
-         |  /* 3 */ for (a <- b) yield {
+         |  }
+         |  finally c
+         |  /* 3 */ for (a <- b)
+         |  yield {
          |    c
          |    d
          |  }
          |  /* 4 */ do {
          |    a
          |    b
-         |  } while (c)
+         |  }
+         |  while (c)
          |  val v1 = /* 5 */ if (a) {
-         |    b
-         |    c
-         |  } else d
+         |      b
+         |      c
+         |    }
+         |    else d
          |  val v2 =
          |    /* 6 */ if (a) {
          |      b
          |      c
-         |    } else d
+         |    }
+         |    else d
          |  val v3 = // 7
          |    if (a) {
          |      b
          |      c
-         |    } else d
+         |    }
+         |    else d
          |}
          |""".stripMargin,
     )(
@@ -11809,23 +11872,29 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  if (a) b else c // 1
-         |  val v1 = if (a) b else c // 2
+         |  if (a) b
+         |  else c // 1
+         |  val v1 = if (a) b
+         |    else c // 2
          |  /* 3
          |     */
          |  f(
-         |    if (a) b else c // 4
+         |    if (a) b
+         |    else c // 4
          |  )
          |  if (a) x = if (b) {
-         |    c
-         |    d
-         |  } else e // 5
+         |      c
+         |      d
+         |    }
+         |    else e // 5
          |  // 6
          |  else f
-         |  val v2 = if (a) b else x = if (c) {
-         |    d
-         |    e
-         |  } else f // 7
+         |  val v2 = if (a) b
+         |    else x = if (c) {
+         |        d
+         |        e
+         |      }
+         |      else f // 7
          |  // 8
          |}
          |""".stripMargin,
@@ -11859,7 +11928,7 @@ class CommentSuite extends BaseDottySuite {
       """|object O {
          |  f(
          |    a, if (b) c // 1
-         |    else d
+         |      else d
          |  )
          |}
          |""".stripMargin,
@@ -11876,8 +11945,9 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object O {
          |  f(if (a) g {
-         |    case b => c
-         |  } /* 1 */ else z)
+         |      case b => c
+         |    } /* 1 */
+         |    else z)
          |}
          |""".stripMargin,
     )("end Term.Apply, Term.ArgClause, Term.PartialFunction: /* 1 */")

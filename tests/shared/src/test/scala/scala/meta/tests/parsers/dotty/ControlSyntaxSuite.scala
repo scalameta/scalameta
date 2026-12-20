@@ -10,7 +10,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("old-if-single1") {
     val code = "if (cond) -a else a"
-    val layout = "if (cond) -a else a"
+    val layout =
+      """|if (cond) -a
+         |else a""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(
       Term.If(tname("cond"), Term.ApplyUnary(tname("-"), tname("a")), tname("a")),
     )
@@ -21,7 +23,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|if (cond) fx
          |else gx
          |""".stripMargin
-    val layout = "if (cond) fx else gx"
+    val layout =
+      """|if (cond) fx
+         |else gx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(
       Term.If(tname("cond"), tname("fx"), tname("gx")),
     )
@@ -34,7 +38,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |else
          |  gx
          |""".stripMargin
-    val output = """|if (cond) fx else gx""".stripMargin
+    val output =
+      """|if (cond) fx
+         |else gx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.If(tname("cond"), tname("fx"), tname("gx")),
     )
@@ -54,7 +60,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|if (cond) {
          |  fa1
          |  fa2
-         |} else {
+         |}
+         |else {
          |  fb1
          |  fb2
          |}""".stripMargin
@@ -68,7 +75,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|if cond then fx
          |else gx
          |""".stripMargin
-    val output = "if (cond) fx else gx"
+    val output =
+      """|if (cond) fx
+         |else gx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.If(tname("cond"), tname("fx"), tname("gx")),
     )
@@ -88,7 +97,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |else 
          |  gx
          |""".stripMargin
-    val output = "if (cond) fx else gx"
+    val output =
+      """|if (cond) fx
+         |else gx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.If(tname("cond"), tname("fx"), tname("gx")),
     )
@@ -178,7 +189,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|if (cond) {
          |  fx1
          |  fx2
-         |} else {
+         |}
+         |else {
          |  gx1
          |  gx2
          |}
@@ -196,7 +208,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  else
          |    B)
          |""".stripMargin
-    val output = "fx(if (cond) A else B)"
+    val output =
+      """|fx(if (cond) A
+         |  else B)""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       tapply(tname("fx"), Term.If(tname("cond"), tname("A"), tname("B"))),
     )
@@ -214,12 +228,13 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |""".stripMargin
     val output =
       """|fx(if (cond) {
-         |  A1
-         |  A2
-         |} else {
-         |  B1
-         |  B2
-         |})
+         |    A1
+         |    A2
+         |  }
+         |  else {
+         |    B1
+         |    B2
+         |  })
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(tapply(
       tname("fx"),
@@ -269,12 +284,13 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |""".stripMargin
     val output =
       """|fx(if (cond) {
-         |  A1
-         |  A2
-         |} else {
-         |  B1
-         |  B2
-         |}, secondArg)
+         |    A1
+         |    A2
+         |  }
+         |  else {
+         |    B1
+         |    B2
+         |  }, secondArg)
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(tapply(
       tname("fx"),
@@ -325,7 +341,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("old-for-yield-single1") {
     val code = "for (i <- 1 to 3) yield i"
-    val layout = "for (i <- 1 to 3) yield i"
+    val layout =
+      """|for (i <- 1 to 3)
+         |yield i""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(
       Term.ForYield(List(Enumerator.Generator(patvar("i"), tinfix(int(1), "to", int(3)))), tname("i")),
     )
@@ -333,7 +351,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("old-for-yield-single2") {
     val code = "for { i <- gen } yield i"
-    val output = "for (i <- gen) yield i"
+    val output =
+      """|for (i <- gen)
+         |yield i""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.ForYield(List(Enumerator.Generator(patvar("i"), tname("gen"))), tname("i")),
     )
@@ -342,7 +362,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
   test("old-for-yield-multi1") {
     val code = "for (i <- gen) yield {a; b}"
     val output =
-      """|for (i <- gen) yield {
+      """|for (i <- gen)
+         |yield {
          |  a
          |  b
          |}""".stripMargin
@@ -359,7 +380,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |} yield { aa; bb }
          |""".stripMargin
     val output =
-      """|for (i <- gen; if i < 4) yield {
+      """|for (i <- gen; if i < 4)
+         |yield {
          |  aa
          |  bb
          |}""".stripMargin
@@ -550,7 +572,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  b <- y
          |yield fx
          |""".stripMargin
-    val output = "for (a <- x; b <- y) yield fx"
+    val output =
+      """|for (a <- x; b <- y)
+         |yield fx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(
         Enumerator.Generator(patvar("a"), tname("x")),
@@ -565,7 +589,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|for a <- gen if cnd
          |yield fx
          |""".stripMargin
-    val output = "for (a <- gen; if cnd) yield fx"
+    val output =
+      """|for (a <- gen; if cnd)
+         |yield fx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(Enumerator.Generator(patvar("a"), tname("gen")), Enumerator.Guard(tname("cnd"))),
       tname("fx"),
@@ -578,7 +604,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |yield
          |  fx
          |""".stripMargin
-    val output = "for (a <- gen; if cnd) yield fx"
+    val output =
+      """|for (a <- gen; if cnd)
+         |yield fx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(Enumerator.Generator(patvar("a"), tname("gen")), Enumerator.Guard(tname("cnd"))),
       tname("fx"),
@@ -587,7 +615,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("new-for-yield-generator-postfix") {
     val code = "for a <- xs toList yield fx"
-    val layout = "for (a <- xs toList) yield fx"
+    val layout =
+      """|for (a <- xs toList)
+         |yield fx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(Term.ForYield(
       List(Enumerator.Generator(patvar("a"), tpostfix(tname("xs"), "toList"))),
       tname("fx"),
@@ -604,7 +634,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  fy
          |""".stripMargin
     val output =
-      """|for (a <- x; b <- y) yield {
+      """|for (a <- x; b <- y)
+         |yield {
          |  fx
          |  fy
          |}
@@ -677,7 +708,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |    if (cnd1) && cnd2
          |yield work
          |""".stripMargin
-    val output = "for (i <- gen; x = 3; if cnd1 && cnd2) yield work"
+    val output =
+      """|for (i <- gen; x = 3; if cnd1 && cnd2)
+         |yield work""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(
         Enumerator.Generator(patvar("i"), tname("gen")),
@@ -690,7 +723,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("for-case-placeholder") {
     val code = "for case x <- _ yield x"
-    val output = "for ( case x <- _) yield x"
+    val output =
+      """|for ( case x <- _)
+         |yield x""".stripMargin
     val tree = Term.AnonymousFunction(
       Term.ForYield(List(Enumerator.CaseGenerator(patvar("x"), Term.Placeholder())), tname("x")),
     )
@@ -761,7 +796,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  c <- otherGen
          |yield c
          |""".stripMargin
-    val output = "for ((a, b) <- gen; if a < 5; c <- otherGen) yield c"
+    val output =
+      """|for ((a, b) <- gen; if a < 5; c <- otherGen)
+         |yield c""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(
         Enumerator.Generator(Pat.Tuple(List(patvar("a"), patvar("b"))), tname("gen")),
@@ -778,7 +815,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  arg
          |""".stripMargin
     val output =
-      """|for ((arg, param) <- args.zip(vparams)) yield arg
+      """|for ((arg, param) <- args.zip(vparams))
+         |yield arg
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(Enumerator.Generator(
@@ -816,7 +854,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  b <- Some(2)
          |} yield a + b
          |""".stripMargin
-    val layout = "for (a = 1; b <- Some(2)) yield a + b"
+    val layout =
+      """|for (a = 1; b <- Some(2))
+         |yield a + b""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Val(patvar("a"), lit(1)),
@@ -835,7 +875,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  c = 3
          |} yield a + b + c
          |""".stripMargin
-    val layout = "for (a = 1; b <- Some(2); c = 3) yield a + b + c"
+    val layout =
+      """|for (a = 1; b <- Some(2); c = 3)
+         |yield a + b + c""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Val(patvar("a"), lit(1)),
@@ -855,7 +897,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  c <- Some(4)
          |} yield a + b + c
          |""".stripMargin
-    val layout = "for (a = 1; b = 3; c <- Some(4)) yield a + b + c"
+    val layout =
+      """|for (a = 1; b = 3; c <- Some(4))
+         |yield a + b + c""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Val(patvar("a"), lit(1)),
@@ -876,7 +920,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  d <- Some(4)
          |} yield a + b + c + d
          |""".stripMargin
-    val layout = "for (a = 1; b <- Some(2); c = 3; d <- Some(4)) yield a + b + c + d"
+    val layout =
+      """|for (a = 1; b <- Some(2); c = 3; d <- Some(4))
+         |yield a + b + c + d""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Val(patvar("a"), lit(1)),
@@ -899,7 +945,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  d <- Some(4)
          |} yield a + b + c + d
          |""".stripMargin
-    val layout = "for (a = 1; b <- Some(2); if b > 0; c = 3; d <- Some(4)) yield a + b + c + d"
+    val layout =
+      """|for (a = 1; b <- Some(2); if b > 0; c = 3; d <- Some(4))
+         |yield a + b + c + d""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Val(patvar("a"), lit(1)),
@@ -923,7 +971,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  d <- Some(4)
          |} yield a + b + c + d
          |""".stripMargin
-    val layout = "for (a = 1; b <- Some(2); c = 3; if b > 0; d <- Some(4)) yield a + b + c + d"
+    val layout =
+      """|for (a = 1; b <- Some(2); c = 3; if b > 0; d <- Some(4))
+         |yield a + b + c + d""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Val(patvar("a"), lit(1)),
@@ -945,7 +995,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  b <- Some(2)
          |} yield a + b
          |""".stripMargin
-    val layout = "for (a = 1; if b > 0; b <- Some(2)) yield a + b"
+    val layout =
+      """|for (a = 1; if b > 0; b <- Some(2))
+         |yield a + b""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Val(patvar("a"), lit(1)),
@@ -981,7 +1033,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  c <- Some(2)
          |} yield a + b + c
          |""".stripMargin
-    val layout = "for (a = 1; b = 3; if b > 0; c <- Some(2)) yield a + b + c"
+    val layout =
+      """|for (a = 1; b = 3; if b > 0; c <- Some(2))
+         |yield a + b + c""".stripMargin
     val tree = Term.ForYield(
       List(
         Enumerator.Val(patvar("a"), lit(1)),
@@ -1000,7 +1054,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  a = 1
          |} yield a
          |""".stripMargin
-    val layout = "for (a = 1) yield a"
+    val layout =
+      """|for (a = 1)
+         |yield a""".stripMargin
     val tree = Term.ForYield(List(Enumerator.Val(patvar("a"), lit(1))), tname("a"))
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -1201,7 +1257,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |else if (sym == defn.ByteClass) classOf[Byte]
          |""".stripMargin
     val layout =
-      "if (sym == defn.BooleanClass) classOf[Boolean] else if (sym == defn.ByteClass) classOf[Byte]"
+      """|if (sym == defn.BooleanClass) classOf[Boolean]
+         |else if (sym == defn.ByteClass) classOf[Byte]""".stripMargin
     val expected = Term.If(
       tinfix(tname("sym"), "==", tselect("defn", "BooleanClass")),
       tapplytype(tname("classOf"), pname("Boolean")),
@@ -1224,7 +1281,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
     val layout =
       """|if (sym == defn.BooleanClass) {
          |  classOf[Boolean]
-         |} else if (sym == defn.ByteClass) classOf[Byte]
+         |}
+         |else if (sym == defn.ByteClass) classOf[Byte]
          |""".stripMargin
     val expected = Term.If(
       tinfix(tname("sym"), "==", tselect("defn", "BooleanClass")),
@@ -2271,7 +2329,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |          notfound
          |""".stripMargin,
       Some(
-        """|def foo = if ((bar eq baz) && qux != xyz) found else notfound
+        """|def foo = if ((bar eq baz) && qux != xyz) found
+           |  else notfound
            |""".stripMargin,
       ),
     )(Defn.Def(
@@ -2303,7 +2362,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |          notfound
          |""".stripMargin,
       Some(
-        """|def foo = if ((bar eq baz).qux) found else notfound
+        """|def foo = if ((bar eq baz).qux) found
+           |  else notfound
            |""".stripMargin,
       ),
     )(Defn.Def(
@@ -2337,7 +2397,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|if (xs.match {
          |  case Nil => false
          |  case _ => true
-         |}) "nonempty" else "empty"
+         |}) "nonempty"
+         |else "empty"
          |""".stripMargin,
     )(expected)
   }
@@ -2426,7 +2487,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
   }
 
   test("if-infix") {
-    val layout = "if (1 max 10 gt 0) 1 else 2"
+    val layout =
+      """|if (1 max 10 gt 0) 1
+         |else 2""".stripMargin
     runTestAssert[Stat](
       """|if (1) max 10 gt 0
          |
@@ -2452,7 +2515,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |        false, "fail")
          |""".stripMargin,
       assertLayout = Some(
-        """|def f(x: Int) = assert(if (x > 0) true else if (x < 0) true else false, "fail")
+        """|def f(x: Int) = assert(if (x > 0) true
+           |  else if (x < 0) true
+           |  else false, "fail")
            |""".stripMargin,
       ),
     )(Defn.Def(
@@ -2725,7 +2790,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
     val output =
       """|private def genScalaClass(td: TypeDef): js.ClassDef = {
          |  val hashedDefs = ir.Hashers.hashMemberDefs(allMemberDefs)
-         |  val kind = if (isStaticModule(sym)) ClassKind.ModuleClass else if (isHijacked) ClassKind.HijackedClass else ClassKind.Class
+         |  val kind = if (isStaticModule(sym)) ClassKind.ModuleClass
+         |    else if (isHijacked) ClassKind.HijackedClass
+         |    else ClassKind.Class
          |}
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output)) {
@@ -2826,7 +2893,10 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |else defaultWidth
          |""".stripMargin,
       assertLayout = Some(
-        """|if (columnsVar != null) columnsVar.toInt else if (Properties.isWin) if (ansiconVar != null) ansiconVar.toInt else defaultWidth else defaultWidth
+        """|if (columnsVar != null) columnsVar.toInt
+           |else if (Properties.isWin) if (ansiconVar != null) ansiconVar.toInt
+           |  else defaultWidth
+           |else defaultWidth
            |""".stripMargin,
       ),
     )(Term.If(
@@ -2905,7 +2975,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |    idx
          |""".stripMargin,
       assertLayout = Some(
-        """|while (idx < str.length) if ((str charAt idx) != '$' || isEscaped) idx += 1 else idx
+        """|while (idx < str.length) if ((str charAt idx) != '$' || isEscaped) idx += 1
+           |  else idx
            |""".stripMargin,
       ),
     )(Term.While(
@@ -2930,11 +3001,12 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |""".stripMargin,
       assertLayout = Some(
         """|for (c <- str) if (c == '\n') {
-           |  line += 1
-           |  char = 0
-           |} else {
-           |  char += 1
-           |}
+           |    line += 1
+           |    char = 0
+           |  }
+           |  else {
+           |    char += 1
+           |  }
            |""".stripMargin,
       ),
     )(Term.For(
@@ -3068,7 +3140,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |""".stripMargin
     val output =
       """|{
-         |  val abstractTypeNames = for (parent <- parents; mbr <- parent.abstractTypeMembers; if qualifies(mbr.symbol)) yield mbr.name.asTypeName
+         |  val abstractTypeNames = for (parent <- parents; mbr <- parent.abstractTypeMembers; if qualifies(mbr.symbol))
+         |    yield mbr.name.asTypeName
          |  for (name <- abstractTypeNames) foo
          |}
          |""".stripMargin
@@ -3105,7 +3178,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |    checkOverrideDeprecated()
          |""".stripMargin
     val output =
-      """|if (!other) if (member) () else overrideError() else checkOverrideDeprecated()
+      """|if (!other) if (member) ()
+         |  else overrideError()
+         |else checkOverrideDeprecated()
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.If(
       Term.ApplyUnary(tname("!"), tname("other")),
@@ -3166,7 +3241,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  x <- a to b
          |} yield x
          |""".stripMargin
-    val layout = "for ( case (a, b) <- pairs; x <- a to b) yield x"
+    val layout =
+      """|for ( case (a, b) <- pairs; x <- a to b)
+         |yield x""".stripMargin
     runTestAssert[Stat](code, Some(layout))(Term.ForYield(
       List(
         Enumerator.CaseGenerator(Pat.Tuple(List(patvar("a"), patvar("b"))), tname("pairs")),
@@ -3189,7 +3266,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  }
          |""".stripMargin
     val layout =
-      """|for (x2 <- x1) yield x2.x3 {
+      """|for (x2 <- x1)
+         |yield x2.x3 {
          |  case x4 if x5.x6.x7(x8) => x9
          |}
          |""".stripMargin
@@ -3405,7 +3483,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def demo() = {
-         |  if (true) greet() else sayGoodbye()
+         |  if (true) greet()
+         |  else sayGoodbye()
          |  openDoor()
          |}""".stripMargin
     val tree = Defn.Def(
@@ -3436,7 +3515,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def demo() = {
-         |  if (a + b == c + d) greet() else sayGoodbye()
+         |  if (a + b == c + d) greet()
+         |  else sayGoodbye()
          |  openDoor()
          |}""".stripMargin
     val tree = Defn.Def(
@@ -3597,8 +3677,10 @@ class ControlSyntaxSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- if (f(a) {
-         |    x
-         |  }) 1 else 2) yield y
+         |        x
+         |      }) 1
+         |      else 2)
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -3635,7 +3717,10 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |        yield mbr.name.asTypeName
          |""".stripMargin
     val layout =
-      "object a { val abstractTypeNames = for (parent <- parents; mbr <- parent.abstractTypeMembers; if qualifies(mbr.symbol)) yield mbr.name.asTypeName }"
+      """|object a {
+         |  val abstractTypeNames = for (parent <- parents; mbr <- parent.abstractTypeMembers; if qualifies(mbr.symbol))
+         |    yield mbr.name.asTypeName
+         |}""".stripMargin
     val tree = Defn.Object(
       Nil,
       tname("a"),
@@ -3664,7 +3749,11 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  yield
          |    foo
          |""".stripMargin
-    val layout = "object a { for (foo <- bar) yield foo }"
+    val layout =
+      """|object a {
+         |  for (foo <- bar)
+         |  yield foo
+         |}""".stripMargin
     val tree = Defn.Object(
       Nil,
       tname("a"),
@@ -3722,10 +3811,12 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
     val layout =
       """|for (_ <- if (a) {
-         |  b
-         |} else {
-         |  c
-         |}; _ <- d) yield e
+         |    b
+         |  }
+         |  else {
+         |    c
+         |  }; _ <- d)
+         |yield e
          |""".stripMargin
     val tree = Term.ForYield(
       Term.EnumeratorsBlock(List(
@@ -3784,7 +3875,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
     val layout =
       """|for (_ <- Option(42).map {
          |  _ => ???
-         |}; _ <- Option(43)) yield ()
+         |}; _ <- Option(43))
+         |yield ()
          |""".stripMargin
     val tree = Term.ForYield(
       Term.EnumeratorsBlock(List(
@@ -3813,8 +3905,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
     val output =
       """|package object scope {
          |  val result = for (x <- twice {
-         |    "4".toInt
-         |  }) yield x
+         |      "4".toInt
+         |    })
+         |    yield x
          |}
          |""".stripMargin
     val tree = Source(List(Pkg.Object(
@@ -3844,7 +3937,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |    sql""
          |""".stripMargin
     val layout =
-      """|for (given Foo <- frob) yield identity {
+      """|for (given Foo <- frob)
+         |yield identity {
          |  sql""
          |}
          |""".stripMargin
@@ -3864,7 +3958,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |    sql""
          |""".stripMargin
     val layout =
-      """|for (given Foo <- frob) yield identity {
+      """|for (given Foo <- frob)
+         |yield identity {
          |  sql""
          |}
          |""".stripMargin
@@ -3885,7 +3980,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |    sql""
          |""".stripMargin
     val layout =
-      """|for (given Foo <- frob) yield identity {
+      """|for (given Foo <- frob)
+         |yield identity {
          |  sql""
          |}
          |""".stripMargin
@@ -3906,7 +4002,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |    sql""
          |""".stripMargin
     val layout =
-      """|for (given Foo <- frob) yield identity {
+      """|for (given Foo <- frob)
+         |yield identity {
          |  sql""
          |}
          |""".stripMargin
@@ -3927,7 +4024,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
       Some(pfunc("Int")("Int")),
       Term.If("b", tfunc(tparam("a", "Int"))("a"), "identity", Nil),
     )
-    val layout = "def f(b: Boolean): Int => Int = if (b) (a: Int) => a else identity"
+    val layout =
+      """|def f(b: Boolean): Int => Int = if (b) (a: Int) => a
+         |  else identity""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 

@@ -385,20 +385,21 @@ class SyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
   }
 
   test("some tricky parenthesization") {
-    assertEquals(templStat("if (1) 2 else 3 + 4").reprint, "if (1) 2 else 3 + 4")
-    assertEquals(templStat("(if (1) 2 else 3) + 4").reprint, "(if (1) 2 else 3) + 4")
-    assertEquals(templStat("if (1) (if (2) 3) else 4").reprint, "if (1) (if (2) 3) else 4")
+    assertEquals(templStat("if (1) 2 else 3 + 4").reprint, s"if (1) 2${EOL}else 3 + 4")
+    assertEquals(templStat("(if (1) 2 else 3) + 4").reprint, s"(if (1) 2$EOL  else 3) + 4")
+    assertEquals(templStat("if (1) (if (2) 3) else 4").reprint, s"if (1) (if (2) 3)${EOL}else 4")
     assertEquals(
       templStat("if (1) if (2) 3 else () else 4").reprint,
-      """|if (1) (if (2) 3) else 4""".stripMargin,
+      """|if (1) (if (2) 3)
+         |else 4""".stripMargin.lf2nl,
     )
     assertEquals(
       templStat("if (1) 2 else 3 match { case _ => }").reprint,
-      s"if (1) 2 else 3 match {$EOL  case _ =>$EOL}",
+      s"if (1) 2${EOL}else 3 match {$EOL  case _ =>$EOL}",
     )
     assertEquals(
       templStat("(if (1) 2 else 3) match { case _ => }").reprint,
-      s"(if (1) 2 else 3) match {$EOL  case _ =>$EOL}",
+      s"(if (1) 2$EOL  else 3) match {$EOL  case _ =>$EOL}",
     )
     assertEquals(templStat("unit.toCheck += (() => body)").reprint, "unit.toCheck += (() => body)")
     assertEquals(
@@ -411,7 +412,7 @@ class SyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
     )
     assertEquals(
       templStat("foo || (if (cond) bar else baz)").reprint,
-      "foo || (if (cond) bar else baz)",
+      s"foo || (if (cond) bar$EOL  else baz)",
     )
     assertEquals(
       templStat("foo && (bar match { case _ => })").reprint,
@@ -419,7 +420,7 @@ class SyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
     )
     assertEquals(
       templStat("\"foo \" + (if (cond) bar else baz)").reprint,
-      "\"foo \" + (if (cond) bar else baz)",
+      s""""foo " + (if (cond) bar$EOL  else baz)""",
     )
     assertEquals(
       templStat("foo match { case bar @ (_: T1 | _: T2) => }").reprint,

@@ -2884,7 +2884,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  if (true) {
          |    1
          |    2
-         |  } else 3
+         |  }
+         |  else 3
          |}
          |""".stripMargin
     val tree = Defn.Def(
@@ -3147,8 +3148,11 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def f = if (xs.exists {
-         |    x => if (a: @ann(if (b) 1 else 2)) c else d
-         |  }) e else g
+         |      x => if (a: @ann(if (b) 1
+         |          else 2)) c
+         |        else d
+         |    }) e
+         |    else g
          |  def h = 1
          |}
          |""".stripMargin
@@ -3201,10 +3205,13 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  def f = if (xs.exists {
-         |    x => if (f {
-         |      if (b) true else false
-         |    }) c else d
-         |  }) e else g
+         |      x => if (f {
+         |          if (b) true
+         |          else false
+         |        }) c
+         |        else d
+         |    }) e
+         |    else g
          |  def h = 1
          |}
          |""".stripMargin
@@ -3341,7 +3348,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    if (xs.exists { x =>
          |      if (a) b
          |      c
-         |    }) d else e
+         |    }) d
+         |    else e
          |    g
          |    h
          |  }
@@ -3447,11 +3455,13 @@ class FewerBracesSuite extends BaseDottySuite {
          |    if (xs.forall {
          |      x => x match {
          |        case 1 =>
-         |          if (a && b || c) true else false
+         |          if (a && b || c) true
+         |          else false
          |        case _ =>
          |          false
          |      }
-         |    }) d else e
+         |    }) d
+         |    else e
          |    k
          |  }
          |}
@@ -3897,8 +3907,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = for (z <- zs; if a op b {
-         |  x => x
-         |}) yield z
+         |    x => x
+         |  })
+         |  yield z
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -4543,8 +4554,9 @@ class FewerBracesSuite extends BaseDottySuite {
       """|object A {
          |  def f = xs.map {
          |    x => if (x(y) && foo {
-         |      z && w
-         |    }) c else d
+         |        z && w
+         |      }) c
+         |      else d
          |  }
          |  def k = 1
          |}
@@ -4704,7 +4716,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    val v = a + b
          |    if (c) xs.map {
          |      x => x
-         |    } ++ ys else d
+         |    } ++ ys
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -4752,7 +4765,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    e + q
          |    if (c) a && foo {
          |      z
-         |    } && w else d
+         |    } && w
+         |    else d
          |  }
          |  def h = 1
          |}
@@ -4936,7 +4950,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    val v = a + b
          |    if (c) a && foo {
          |      z && w
-         |    } else d
+         |    }
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -4977,10 +4992,11 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val r = try a catch {
-         |      case _ =>
-         |        b + c
-         |    }
+         |    val r = try a
+         |      catch {
+         |        case _ =>
+         |          b + c
+         |      }
          |    a && foo {
          |      z
          |    } && w
@@ -5026,8 +5042,9 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) a && foo {
-         |    z && w
-         |  } else d
+         |      z && w
+         |    }
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5065,8 +5082,9 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = try a && foo {
-         |    z && w
-         |  } finally d
+         |      z && w
+         |    }
+         |    finally d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5108,7 +5126,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    case 1 =>
          |      if (c) a && foo {
          |        z && w
-         |      } else d
+         |      }
+         |      else d
          |    case 2 =>
          |      0
          |  }
@@ -5154,8 +5173,9 @@ class FewerBracesSuite extends BaseDottySuite {
       """|object A {
          |  def f = xs.map {
          |    x => try a && foo {
-         |      z && w
-         |    } finally d
+         |        z && w
+         |      }
+         |      finally d
          |  }
          |  def g = 1
          |}
@@ -5194,8 +5214,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def r = if (c) a && foo {
-         |  z && w
-         |} else d
+         |    z && w
+         |  }
+         |  else d
          |def g = 1
          |""".stripMargin
     val tree = Source(List(
@@ -5235,7 +5256,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    }
          |    if (c) a && foo {
          |      z && w
-         |    } else d
+         |    }
+         |    else d
          |  }
          |  def g = 1
          |}
@@ -5287,7 +5309,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    val v = a + b
          |    if (c) a && foo {
          |      z && w
-         |    } else d
+         |    }
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -5328,7 +5351,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  val v = a + b
          |  if (c) a && foo {
          |    z && w
-         |  } else d
+         |  }
+         |  else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5366,7 +5390,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    val v = a + b
          |    if (c) a && foo {
          |      z
-         |    } && w else d
+         |    } && w
+         |    else d
          |  }
          |  def g = 1
          |}
@@ -5412,8 +5437,9 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) a && foo {
-         |    z
-         |  } && w else d
+         |      z
+         |    } && w
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5646,11 +5672,13 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) {
-         |    val v = a + b
-         |    if (c) b else a && foo {
-         |      z
-         |    } && w
-         |  } else 0
+         |      val v = a + b
+         |      if (c) b
+         |      else a && foo {
+         |        z
+         |      } && w
+         |    }
+         |    else 0
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -5697,11 +5725,12 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if ({
-         |    val v = a + b
-         |    a && foo {
-         |      z
-         |    } && w
-         |  }) 1 else 2
+         |      val v = a + b
+         |      a && foo {
+         |        z
+         |      } && w
+         |    }) 1
+         |    else 2
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -5867,8 +5896,10 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) if (c) a && foo {
-         |    z
-         |  } && w else d else 0
+         |        z
+         |      } && w
+         |      else d
+         |    else 0
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -5992,7 +6023,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    case 1 =>
          |      if (c) a && foo {
          |        z && w
-         |      } else d
+         |      }
+         |      else d
          |  }
          |}
          |""".stripMargin
@@ -6212,13 +6244,15 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val r = try a catch {
-         |      case _ =>
-         |        b + c
-         |    }
+         |    val r = try a
+         |      catch {
+         |        case _ =>
+         |          b + c
+         |      }
          |    if (c) a && foo {
          |      z && w
-         |    } else d
+         |    }
+         |    else d
          |  }
          |}
          |""".stripMargin
@@ -6324,7 +6358,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  try b catch {
+         |  try b
+         |  catch {
          |    case _ =>
          |      b.c
          |  }
@@ -6519,7 +6554,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (a && b) c else d
+         |    if (a && b) c
+         |    else d
          |    a && foo {
          |      z && w
          |    }
@@ -6603,9 +6639,10 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) {
-         |    val q = 1
-         |    q && w
-         |  } else d
+         |      val q = 1
+         |      q && w
+         |    }
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -6644,9 +6681,10 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = try {
-         |    val q = 1
-         |    q && w
-         |  } finally d
+         |      val q = 1
+         |      q && w
+         |    }
+         |    finally d
          |  def g = 1
          |}
          |""".stripMargin
@@ -6683,7 +6721,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (c) q && w else d
+         |  def f = if (c) q && w
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -6750,10 +6789,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case _ =>
-         |      b && w
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case _ =>
+         |        b && w
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -6929,7 +6969,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (a && b) c else d
+         |    if (a && b) c
+         |    else d
          |    a && foo {
          |      z && w
          |    }
@@ -6972,7 +7013,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    for (x <- xs) yield x
+         |    for (x <- xs)
+         |    yield x
          |    a && foo {
          |      z && w
          |    }
@@ -7054,7 +7096,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val ys = for (x <- xs) yield x
+         |    val ys = for (x <- xs)
+         |      yield x
          |    a && foo {
          |      z
          |    } && w
@@ -7101,7 +7144,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val ys = for (x <- xs) yield x
+         |    val ys = for (x <- xs)
+         |      yield x
          |    a && foo {
          |      z
          |    } && w
@@ -7148,7 +7192,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val r = if (a) b else c
+         |    val r = if (a) b
+         |      else c
          |    a && foo {
          |      z
          |    } && w
@@ -7191,10 +7236,12 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val ys = for (x <- xs) yield x
+         |    val ys = for (x <- xs)
+         |      yield x
          |    if (c) a && foo {
          |      z
-         |    } && w else d
+         |    } && w
+         |    else d
          |  }
          |  def g = 1
          |}
@@ -7244,10 +7291,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case _ =>
-         |      b && w
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case _ =>
+         |        b && w
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -7700,7 +7748,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val r = if (a) b else c
+         |    val r = if (a) b
+         |      else c
          |    a && foo {
          |      z && w
          |    }
@@ -7742,7 +7791,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    val ys = for (x <- xs) yield x
+         |    val ys = for (x <- xs)
+         |      yield x
          |    a && foo {
          |      z && w
          |    }
@@ -7786,10 +7836,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case _ =>
-         |      b && w
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case _ =>
+         |        b && w
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -7834,10 +7885,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case _ =>
-         |      b && w
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case _ =>
+         |        b && w
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -7887,7 +7939,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    val v = a + c
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case _ =>
          |        {
          |          val q = b
@@ -8038,8 +8091,9 @@ class FewerBracesSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |} else 1
+         |    x => x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8065,8 +8119,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |} else 1
+         |    x => x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8091,8 +8146,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.foo {
-         |  x
-         |} else 1
+         |    x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8113,10 +8169,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => ys.map {
-         |    y => y
+         |    x => ys.map {
+         |      y => y
+         |    }
          |  }
-         |} else 1
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8145,8 +8202,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |} else 1
+         |    x => x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8171,8 +8229,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |} else if (d) 2 else 3
+         |    x => x
+         |  }
+         |  else if (d) 2
+         |  else 3
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8197,8 +8257,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |} else 1
+         |    x => x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8223,10 +8284,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.map {
-         |  x => x
-         |} catch {
-         |  case _ => 1
-         |}
+         |    x => x
+         |  }
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8250,8 +8312,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.map {
-         |  x => x
-         |} finally g
+         |    x => x
+         |  }
+         |  finally g
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8272,8 +8335,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (xs.exists {
-         |  x => x
-         |}) 1 else 2
+         |    x => x
+         |  }) 1
+         |  else 2
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -8319,8 +8383,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = for (y <- xs.map {
-         |  x => x
-         |}) yield y
+         |    x => x
+         |  })
+         |  yield y
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -10312,7 +10377,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => if (x > 0) a else b
+         |    x => if (x > 0) a
+         |      else b
          |  }
          |  def g = 1
          |}
@@ -11038,9 +11104,10 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (y <- xs.map { x =>
-         |    a
-         |    b
-         |  }) yield y
+         |      a
+         |      b
+         |    })
+         |    yield y
          |  def g = 1
          |}
          |""".stripMargin
@@ -11081,8 +11148,9 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (y <- xs.map {
-         |    x => x + 1
-         |  }) yield y
+         |      x => x + 1
+         |    })
+         |    yield y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11119,8 +11187,9 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs.filter {
-         |    _ > 0
-         |  }) yield x
+         |      _ > 0
+         |    })
+         |    yield x
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11158,8 +11227,9 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y <- xs.filter {
-         |    _ > 0
-         |  }) yield x + y
+         |      _ > 0
+         |    })
+         |    yield x + y
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11200,8 +11270,9 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs.filter {
-         |    _ > 0
-         |  }) yield x
+         |      _ > 0
+         |    })
+         |    yield x
          |}
          |""".stripMargin
     val tree = Source(List(Defn.Object(
@@ -11243,7 +11314,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    case x =>
          |      for (y <- xs.map {
          |        z => z + 1
-         |      }) yield y
+         |      })
+         |      yield y
          |  }
          |  def g = 1
          |}
@@ -11295,7 +11367,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |  def f = {
          |    for (y <- xs.map {
          |      z => z + 1
-         |    }) yield y
+         |    })
+         |    yield y
          |  }
          |  def g = 1
          |}
@@ -15365,13 +15438,14 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      y => {
-         |        a
-         |        // c
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        y => {
+         |          a
+         |          // c
+         |        }
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -15996,7 +16070,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => if (d) e else f
+         |  x => if (d) e
+         |    else f
          |}
          |""".stripMargin
     val tree = Defn.Def(
@@ -16025,9 +16100,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.map {
-         |  x => try a catch {
-         |    case _ => b
-         |  }
+         |  x => try a
+         |    catch {
+         |      case _ => b
+         |    }
          |}
          |""".stripMargin
     val inner = Term.Try(tname("a"), List(Case(Pat.Wildcard(), None, tname("b"))), None)
@@ -16050,8 +16126,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.foo {
-         |  x
-         |} else 1
+         |    x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16072,10 +16149,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.map {
-         |  x => x
-         |} catch {
-         |  case _ => 1
-         |}
+         |    x => x
+         |  }
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16100,10 +16178,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.foo {
-         |  x
-         |} catch {
-         |  case _ => 1
-         |}
+         |    x
+         |  }
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16128,12 +16207,13 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.map {
-         |  x => ys.map {
-         |    y => y
+         |    x => ys.map {
+         |      y => y
+         |    }
          |  }
-         |} catch {
-         |  case _ => 1
-         |}
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16187,8 +16267,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.collect {
-         |  case x => x
-         |} else 1
+         |    case x => x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16214,8 +16295,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (a) if (c) xs.map {
-         |  x => x
-         |} else 1 else 2
+         |      x => x
+         |    }
+         |    else 1
+         |  else 2
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16248,7 +16331,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = ys.foreach { y =>
          |  if (c) xs.map {
          |    x => x
-         |  } else 1
+         |  }
+         |  else 1
          |  g(y)
          |}
          |""".stripMargin
@@ -16280,9 +16364,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |    x else 2
          |""".stripMargin
     val layout =
-      """|def f = if (c) 1 else if (d) xs.map {
-         |  x => x
-         |} else 2
+      """|def f = if (c) 1
+         |  else if (d) xs.map {
+         |    x => x
+         |  }
+         |  else 2
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16333,8 +16419,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (a) if (c) xs.map {
-         |  x => x
-         |} else 1
+         |    x => x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16366,10 +16453,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) try xs.map {
-         |  x => x
-         |} catch {
-         |  case _ => 1
-         |} else 2
+         |      x => x
+         |    }
+         |    catch {
+         |      case _ => 1
+         |    }
+         |  else 2
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16398,8 +16487,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x /* c */
-         |} else 1
+         |    x => x /* c */
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16428,8 +16518,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |}.sum else 1
+         |    x => x
+         |  }.sum
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16454,10 +16545,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.map {
-         |  x => x
-         |} catch {
-         |  case _ => 1
-         |}
+         |    x => x
+         |  }
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16480,8 +16572,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|val y = if (c) xs.map {
-         |  x => x
-         |} else 1
+         |    x => x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Val(
       Nil,
@@ -16505,8 +16598,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = g(if (c) xs.map {
-         |  x => x
-         |} else 1)
+         |    x => x
+         |  }
+         |  else 1)
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16535,8 +16629,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => if (d) e else g
-         |} else h
+         |    x => if (d) e
+         |      else g
+         |  }
+         |  else h
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16565,10 +16661,13 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => try a catch {
-         |    case _ => b
-         |  } finally g
-         |} else h
+         |    x => try a
+         |      catch {
+         |        case _ => b
+         |      }
+         |      finally g
+         |  }
+         |  else h
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16598,8 +16697,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.foreach {
-         |  x => println(x)
-         |} else println(0)
+         |    x => println(x)
+         |  }
+         |  else println(0)
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16656,7 +16756,8 @@ class FewerBracesSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = if (c) xs.map {
-         |  x => if (bar) baz && qux else quux
+         |  x => if (bar) baz && qux
+         |    else quux
          |}
          |""".stripMargin
     val tree = Defn.Def(
@@ -16690,8 +16791,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (foo) if (bar) baz && xs.map {
-         |  x => x
-         |} else quux else xyzzy
+         |      x => x
+         |    }
+         |    else quux
+         |  else xyzzy
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16736,10 +16839,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.map {
-         |  x => x
-         |} catch {
-         |  case _ => 1
-         |}
+         |    x => x
+         |  }
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16788,8 +16892,9 @@ class FewerBracesSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |} else 1
+         |    x => x
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16840,10 +16945,10 @@ class FewerBracesSuite extends BaseDottySuite {
     assertTokenizedAsStructureLines(code, struct, classOf[Stat])
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |}
-         |// note
-         |else 1
+         |    x => x
+         |  }
+         |  // note
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16869,9 +16974,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x
-         |}
-         |/* note */ else 1
+         |    x => x
+         |  }
+         |  /* note */ else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16897,8 +17002,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x // note
-         |} else 1
+         |    x => x // note
+         |  }
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16931,10 +17037,11 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = try xs.map {
-         |  x => x
-         |} catch {
-         |  case _ => 1
-         |}
+         |    x => x
+         |  }
+         |  catch {
+         |    case _ => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -16961,13 +17068,14 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => ys.map {
-         |    y => {
-         |      y
-         |      // c
+         |    x => ys.map {
+         |      y => {
+         |        y
+         |        // c
+         |      }
          |    }
          |  }
-         |} else 1
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -17008,12 +17116,13 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => x match {
-         |    case 1 =>
-         |      y
-         |      // c
+         |    x => x match {
+         |      case 1 =>
+         |        y
+         |        // c
+         |    }
          |  }
-         |} else 1
+         |  else 1
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -17050,7 +17159,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (c) xs.map {
-         |  x => if (bar) !baz && qux else quux
+         |  x => if (bar) !baz && qux
+         |    else quux
          |}
          |""".stripMargin
     val body = Term.If(
@@ -17079,9 +17189,10 @@ class FewerBracesSuite extends BaseDottySuite {
   test("colon before a lambda in parens after a try with catch") {
     val code = "foo(try a catch { case _ => b }, xs.map: x => x + 1)"
     val layout =
-      """|foo(try a catch {
-         |  case _ => b
-         |}, xs.map: (x => x + 1))
+      """|foo(try a
+         |  catch {
+         |    case _ => b
+         |  }, xs.map: (x => x + 1))
          |""".stripMargin
     val arg = Term.Try(tname("a"), List(Case(Pat.Wildcard(), None, tname("b"))), None)
     val mapArg = Term.Ascribe(tselect("xs", "map"), pfunc("x")(pinfix("x", "+", lit(1))))
@@ -17098,7 +17209,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        xs.map {
          |          case X => 1
@@ -17135,7 +17247,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        xs.foreach {
          |          case X =>
@@ -17179,7 +17292,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try a catch {
+         |    try a
+         |    catch {
          |      case e =>
          |        xs.foreach {
          |          case X =>
@@ -17225,7 +17339,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = x match {
          |  case y if xs.exists {
          |    case b =>
-         |      try g(b) catch {
+         |      try g(b)
+         |      catch {
          |        case e =>
          |          e match {
          |            case X => true
@@ -17279,9 +17394,11 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = x match {
          |  case y if xs.exists {
          |    case b =>
-         |      try g(b) catch {
+         |      try g(b)
+         |      catch {
          |        case e =>
-         |          try h(e) catch {
+         |          try h(e)
+         |          catch {
          |            case X => true
          |          }
          |      }
@@ -17678,8 +17795,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = for (x <- xs; if ys.exists {
-         |  z => z
-         |}) yield x
+         |    z => z
+         |  })
+         |  yield x
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -17793,8 +17911,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def f = if (xs.exists {
-         |  z => z
-         |}) 1 else 2
+         |    z => z
+         |  }) 1
+         |  else 2
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -17822,9 +17941,10 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => try z > 0 catch {
-         |      case _: Exception => false
-         |    }
+         |    z => try z > 0
+         |      catch {
+         |        case _: Exception => false
+         |      }
          |  } => 1
          |}
          |""".stripMargin
@@ -18287,11 +18407,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |  => 1
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if ys.exists {
-         |    z => z
-         |  } => 1
-         |}
+      """|def f = try g
+         |  catch {
+         |    case y if ys.exists {
+         |      z => z
+         |    } => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -18461,11 +18582,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |=> 1
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if ys.exists {
-         |    z => z
-         |  } => 1
-         |}
+      """|def f = try g
+         |  catch {
+         |    case y if ys.exists {
+         |      z => z
+         |    } => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -18778,7 +18900,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => if (z > 0) z < 9 else false
+         |    z => if (z > 0) z < 9
+         |      else false
          |  } => 1
          |}
          |""".stripMargin
@@ -19253,11 +19376,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if ys.exists {
-         |    z => z
-         |  } => 1
-         |}
+      """|def f = try g
+         |  catch {
+         |    case y if ys.exists {
+         |      z => z
+         |    } => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -19286,11 +19410,13 @@ class FewerBracesSuite extends BaseDottySuite {
          |finally h
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if ys.exists {
-         |    z => z
-         |  } => 1
-         |} finally h
+      """|def f = try g
+         |  catch {
+         |    case y if ys.exists {
+         |      z => z
+         |    } => 1
+         |  }
+         |  finally h
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -19371,7 +19497,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    try if (p) a catch {
+         |    try if (p) a
+         |    catch {
          |      case e => b
          |    }
          |  case 2 =>
@@ -19403,7 +19530,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case 1 =>
-         |    if (p) try a else b
+         |    if (p) try a
+         |    else b
          |  case 2 =>
          |    c
          |}
@@ -19426,10 +19554,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |  finally c
          |""".stripMargin
     val layout =
-      """|def g = try a catch {
-         |  case e =>
-         |    try if (p) b finally c
-         |}
+      """|def g = try a
+         |  catch {
+         |    case e =>
+         |      try if (p) b
+         |      finally c
+         |  }
          |""".stripMargin
     val handler = Term.Try(Term.If(tname("p"), tname("b"), Lit.Unit(), Nil), Nil, Some(tname("c")))
     val tree = Defn.Def(
@@ -19449,10 +19579,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |  else c
          |""".stripMargin
     val layout =
-      """|def g = try a catch {
-         |  case e =>
-         |    if (p) try b else c
-         |}
+      """|def g = try a
+         |  catch {
+         |    case e =>
+         |      if (p) try b
+         |      else c
+         |  }
          |""".stripMargin
     val handler = Term.If(tname("p"), Term.Try(tname("b"), Nil, None), tname("c"), Nil)
     val tree = Defn.Def(
@@ -19656,11 +19788,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |  => 1
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if xs.exists {
-         |    z => z
-         |  } => 1
-         |}
+      """|def f = try g
+         |  catch {
+         |    case y if xs.exists {
+         |      z => z
+         |    } => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -20336,11 +20469,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if xs.exists {
-         |    z => z
-         |  } => 1
-         |}
+      """|def f = try g
+         |  catch {
+         |    case y if xs.exists {
+         |      z => z
+         |    } => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -20915,11 +21049,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |    z => 1
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if ys.exists {
-         |    z => z
-         |  } => 1
-         |}
+      """|def f = try g
+         |  catch {
+         |    case y if ys.exists {
+         |      z => z
+         |    } => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -21138,7 +21273,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = x match {
          |  case y if xs.exists {
          |    case b =>
-         |      try g(b) catch {
+         |      try g(b)
+         |      catch {
          |        case _: Exception => false
          |      }
          |  } => 1
@@ -21183,7 +21319,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = x match {
          |  case y if xs.exists {
          |    case b =>
-         |      try g(b) catch {
+         |      try g(b)
+         |      catch {
          |        case _: Exception => false
          |      }
          |  } => 1
@@ -21477,11 +21614,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |  z => 1
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if ys.exists {
-         |    z => z
-         |  } => 1
-         |}
+      """|def f = try g
+         |  catch {
+         |    case y if ys.exists {
+         |      z => z
+         |    } => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -21728,9 +21866,10 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => try z > 0 catch {
-         |      case _: Exception => false
-         |    }
+         |    z => try z > 0
+         |      catch {
+         |        case _: Exception => false
+         |      }
          |  } => 1
          |}
          |""".stripMargin
@@ -21770,9 +21909,10 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => try z > 0 catch {
-         |      case _: Exception => false
-         |    }
+         |    z => try z > 0
+         |      catch {
+         |        case _: Exception => false
+         |      }
          |  } => 1
          |}
          |""".stripMargin
@@ -21810,9 +21950,10 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => try z > 0 catch {
-         |      case _: Exception => false
-         |    }
+         |    z => try z > 0
+         |      catch {
+         |        case _: Exception => false
+         |      }
          |  } => 1
          |}
          |""".stripMargin
@@ -21851,7 +21992,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if p {
-         |    try q catch {
+         |    try q
+         |    catch {
          |      case _: Exception => false
          |    }
          |  } => 1
@@ -22119,11 +22261,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if ys.exists {
-         |    z => z
-         |  } => 1
-         |}
+      """|def f = try g
+         |  catch {
+         |    case y if ys.exists {
+         |      z => z
+         |    } => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -22600,7 +22743,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = x match {
          |  case y if xs.exists {
          |    case b =>
-         |      try g(b) catch {
+         |      try g(b)
+         |      catch {
          |        case _: Exception => false
          |      }
          |  } => 1
@@ -22678,7 +22822,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => if (z > 0) z < 9 else false
+         |    z => if (z > 0) z < 9
+         |      else false
          |  } => 1
          |}
          |""".stripMargin
@@ -22713,7 +22858,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if p {
-         |    if (a) b else c
+         |    if (a) b
+         |    else c
          |  } => 1
          |}
          |""".stripMargin
@@ -22745,7 +22891,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => if (z > 0) z < 9 else false
+         |    z => if (z > 0) z < 9
+         |      else false
          |  } => 1
          |}
          |""".stripMargin
@@ -22809,11 +22956,13 @@ class FewerBracesSuite extends BaseDottySuite {
          |finally h
          |""".stripMargin
     val layout =
-      """|def f = try g catch {
-         |  case y if ys.exists {
-         |    z => z
-         |  } => 1
-         |} finally h
+      """|def f = try g
+         |  catch {
+         |    case y if ys.exists {
+         |      z => z
+         |    } => 1
+         |  }
+         |  finally h
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -23690,9 +23839,10 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = x match {
          |  case y if xs.exists {
          |    case b if b.ws.exists {
-         |      w => try w > 0 catch {
-         |        case _: Exception => false
-         |      }
+         |      w => try w > 0
+         |        catch {
+         |          case _: Exception => false
+         |        }
          |    } => true
          |  } => 1
          |}
@@ -23742,7 +23892,8 @@ class FewerBracesSuite extends BaseDottySuite {
          |    case b if b.ws.exists {
          |      w => w > 0
          |    } =>
-         |      try g(b) catch {
+         |      try g(b)
+         |      catch {
          |        case _: Exception => false
          |      }
          |  } => 1
@@ -24090,12 +24241,13 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => try g(z) catch {
-         |      case e =>
-         |        if (p) e match {
-         |          case X => true
-         |        }
-         |    }
+         |    z => try g(z)
+         |      catch {
+         |        case e =>
+         |          if (p) e match {
+         |            case X => true
+         |          }
+         |      }
          |  } => 1
          |}
          |""".stripMargin
@@ -24138,12 +24290,14 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => try g(z) catch {
-         |      case e =>
-         |        try h(z) catch {
-         |          case X => true
-         |        }
-         |    }
+         |    z => try g(z)
+         |      catch {
+         |        case e =>
+         |          try h(z)
+         |          catch {
+         |            case X => true
+         |          }
+         |      }
          |  } => 1
          |}
          |""".stripMargin
@@ -24189,10 +24343,11 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => try g(z) catch {
-         |      case e =>
-         |        try h(z)
-         |    }
+         |    z => try g(z)
+         |      catch {
+         |        case e =>
+         |          try h(z)
+         |      }
          |  } => 1
          |}
          |""".stripMargin
@@ -24232,7 +24387,8 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = x match {
          |  case y if xs.exists {
          |    case b =>
-         |      try g(b) catch {
+         |      try g(b)
+         |      catch {
          |        case e =>
          |          if (p) e match {
          |            case X => true
@@ -24285,9 +24441,11 @@ class FewerBracesSuite extends BaseDottySuite {
       """|def f = x match {
          |  case y if xs.exists {
          |    case b =>
-         |      try g(b) catch {
+         |      try g(b)
+         |      catch {
          |        case e =>
-         |          try h(b) catch {
+         |          try h(b)
+         |          catch {
          |            case X => true
          |          }
          |      }
@@ -25015,7 +25173,8 @@ class FewerBracesSuite extends BaseDottySuite {
     val layout =
       """|def f = x match {
          |  case y if xs.exists {
-         |    z => if (z > 0) z < 9 else false
+         |    z => if (z > 0) z < 9
+         |      else false
          |  } => 1
          |}
          |""".stripMargin
@@ -25186,11 +25345,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|def f = try g() catch {
-         |  case e if ignored.exists {
-         |    c => c == e
-         |  } =>
-         |}
+      """|def f = try g()
+         |  catch {
+         |    case e if ignored.exists {
+         |      c => c == e
+         |    } =>
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -27210,11 +27370,12 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|def f = try g() catch {
-         |  case e if ignored.exists {
-         |    c => c == e
-         |  } =>
-         |}
+      """|def f = try g()
+         |  catch {
+         |    case e if ignored.exists {
+         |      c => c == e
+         |    } =>
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,
@@ -27771,7 +27932,9 @@ class FewerBracesSuite extends BaseDottySuite {
          |    z
          |  then 1 else 2
          |""".stripMargin
-    val layout = "def f = if (xs.exists: (z => z)) 1 else 2"
+    val layout =
+      """|def f = if (xs.exists: (z => z)) 1
+         |  else 2""".stripMargin
     val tree = Defn.Def(
       Nil,
       tname("f"),
@@ -28493,9 +28656,10 @@ class FewerBracesSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|def f = try g() catch {
-         |  case e: Exception => 1
-         |}
+      """|def f = try g()
+         |  catch {
+         |    case e: Exception => 1
+         |  }
          |""".stripMargin
     val tree = Defn.Def(
       Nil,

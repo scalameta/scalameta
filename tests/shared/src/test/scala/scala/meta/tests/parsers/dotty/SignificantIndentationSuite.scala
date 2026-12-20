@@ -154,7 +154,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
       code,
       assertLayout = Some(
         """|def fn: Unit = {
-           |  if (cond) truep else falsep
+           |  if (cond) truep
+           |  else falsep
            |  otherStatement()
            |}
            |""".stripMargin,
@@ -470,7 +471,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
 
   test("outdent-with-prev-check") {
     val layout =
-      "def wrapPlaceholders(t: Tree) = try if (placeholderParams.isEmpty) t else new WildcardFunction(placeholderParams.reverse, t) finally placeholderParams = saved"
+      """|def wrapPlaceholders(t: Tree) = try if (placeholderParams.isEmpty) t
+         |    else new WildcardFunction(placeholderParams.reverse, t)
+         |  finally placeholderParams = saved""".stripMargin
     runTestAssert[Stat](
       """|def wrapPlaceholders(t: Tree) = try
          |    if (placeholderParams.isEmpty) t
@@ -802,10 +805,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
       """|try {
          |  fx
          |  gx
-         |} catch {
+         |}
+         |catch {
          |  case aa =>
          |  case bb =>
-         |} finally {
+         |}
+         |finally {
          |  cc
          |  dd
          |}
@@ -834,7 +839,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |}) {
          |  fx
          |  gx
-         |} else gx
+         |}
+         |else gx
          |""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(
       Term.If(blk(tname("cond"), tname("cond2")), blk(tname("fx"), tname("gx")), tname("gx"), Nil),
@@ -860,7 +866,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  b <- y
          |  yield fx
          |""".stripMargin
-    val output = "for (a <- x; b <- y) yield fx"
+    val output =
+      """|for (a <- x; b <- y)
+         |yield fx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(
         Enumerator.Generator(patvar("a"), tname("x")),
@@ -879,7 +887,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    a < b
          |  yield fx
          |""".stripMargin
-    val output = "for (a <- x; b <- y; if a < b) yield fx"
+    val output =
+      """|for (a <- x; b <- y; if a < b)
+         |yield fx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(
         Enumerator.Generator(patvar("a"), tname("x")),
@@ -899,7 +909,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    a < b
          |} yield fx
          |""".stripMargin
-    val output = "for (a <- x; b <- y; if a < b) yield fx"
+    val output =
+      """|for (a <- x; b <- y; if a < b)
+         |yield fx""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Term.ForYield(
       List(
         Enumerator.Generator(patvar("a"), tname("x")),
@@ -917,7 +929,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |       b <- List(2)
          |   yield a + b).toSet.size
          |""".stripMargin
-    val output = "def foo = (for (a <- List(1); b <- List(2)) yield a + b).toSet.size"
+    val output =
+      """|def foo = (for (a <- List(1); b <- List(2))
+         |  yield a + b).toSet.size""".stripMargin
     runTestAssert[Stat](code, assertLayout = Some(output))(Defn.Def(
       Nil,
       tname("foo"),
@@ -1146,10 +1160,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
       assertLayout = Some(
         """|val success = suffixes.find {
            |  suffix => try {
-           |    true
-           |  } catch {
-           |    case e: StorageException => false
-           |  }
+           |      true
+           |    }
+           |    catch {
+           |      case e: StorageException => false
+           |    }
            |}
            |""".stripMargin,
       ),
@@ -1186,7 +1201,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
            |  case _ =>
            |    if (cond) expr match {
            |      case _ => f
-           |    } else NoType
+           |    }
+           |    else NoType
            |  case _ =>
            |    NoType
            |}
@@ -1250,7 +1266,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
         """|for (a <- {
            |  val b = 123
            |  Some(b)
-           |}) yield a
+           |})
+           |yield a
            |""".stripMargin,
       ),
     )(Term.ForYield(
@@ -1384,7 +1401,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
 
   test("indented-for") {
     val layout =
-      "for (project <- projects; (source, id) <- project.sources.zipWithIndex) yield source"
+      """|for (project <- projects; (source, id) <- project.sources.zipWithIndex)
+         |yield source""".stripMargin
     runTestAssert[Stat](
       """|for { project <- projects
          |      (source, id) <- project.sources.zipWithIndex } yield source 
@@ -1574,7 +1592,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
   )
 
   test("then-same-line") {
-    val layout = "def f = if (x.exists(x => x == 10)) println(\"Yes\") else println(\"No\")"
+    val layout =
+      """|def f = if (x.exists(x => x == 10)) println("Yes")
+         |  else println("No")""".stripMargin
     runTestAssert[Stat](
       """|def f =
          |   if
@@ -1601,7 +1621,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
   }
 
   test("then-same-line-nested") {
-    val layout = "def f = if (if (a > 0) true else false) println(\"Yes\") else println(\"No\")"
+    val layout =
+      """|def f = if (if (a > 0) true
+         |    else false) println("Yes")
+         |  else println("No")""".stripMargin
     runTestAssert[Stat](
       """|def f =
          |   if
@@ -2271,7 +2294,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
       """|if (foo) {
          |  case msg1: Int =>
          |    msg1 + 1
-         |} else {
+         |}
+         |else {
          |  case msg2: Int =>
          |    msg2 + 2
          |}
@@ -2645,7 +2669,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  }) match {
          |    case "empty" => 0
          |    case "nonempty" => 1
-         |  } catch {
+         |  }
+         |  catch {
          |    case e =>
          |      e.getMessage()
          |  }
@@ -2695,7 +2720,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  } match {
          |    case "empty" => 0
          |    case "nonempty" => 1
-         |  } catch {
+         |  }
+         |  catch {
          |    case e =>
          |      e.getMessage()
          |  }
@@ -2737,7 +2763,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  try {
          |    case Nil => "empty"
          |    case _ => "nonempty"
-         |  } catch {
+         |  }
+         |  catch {
          |    case e =>
          |      e.getMessage()
          |  }
@@ -3040,7 +3067,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    a + b
          |""".stripMargin
     val layout =
-      """|object A { for (a <- foo; b <- bar) yield a + b }
+      """|object A {
+         |  for (a <- foo; b <- bar)
+         |  yield a + b
+         |}
          |""".stripMargin
     val tree = Defn.Object(
       Nil,
@@ -3067,7 +3097,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    a + b
          |""".stripMargin
     val layout =
-      """|object A { for (a <- foo; b <- bar) yield a + b }
+      """|object A {
+         |  for (a <- foo; b <- bar)
+         |  yield a + b
+         |}
          |""".stripMargin
     val tree = Defn.Object(
       Nil,
@@ -3094,7 +3127,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    a + b
          |""".stripMargin
     val layout =
-      """|object A { for (a <- foo; b <- bar) yield a + b }
+      """|object A {
+         |  for (a <- foo; b <- bar)
+         |  yield a + b
+         |}
          |""".stripMargin
     val tree = Defn.Object(
       Nil,
@@ -3158,7 +3194,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|def foo = {
-         |  val baz = if (qux) quux else fred // not very, but a somewhat long comment
+         |  val baz = if (qux) quux
+         |    else fred // not very, but a somewhat long comment
          |  (baz, null)
          |}
          |""".stripMargin
@@ -3313,7 +3350,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  else
          |    xyzzy
          |""".stripMargin
-    val layout = "if (foo) if (bar) baz && qux else quux else xyzzy"
+    val layout =
+      """|if (foo) if (bar) baz && qux
+         |  else quux
+         |else xyzzy""".stripMargin
     val tree = Term.If("foo", Term.If("bar", tinfix("baz", "&&", "qux"), "quux", Nil), "xyzzy", Nil)
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -3327,7 +3367,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  else
          |    xyzzy
          |""".stripMargin
-    val layout = "if (foo) if (bar) baz && qux else quux else xyzzy"
+    val layout =
+      """|if (foo) if (bar) baz && qux
+         |  else quux
+         |else xyzzy""".stripMargin
     val tree = Term.If("foo", Term.If("bar", tinfix("baz", "&&", "qux"), "quux", Nil), "xyzzy", Nil)
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -4017,7 +4060,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |        z
          |      }
          |      b
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -4095,7 +4139,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |        z
          |      }
          |      b
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -4174,7 +4219,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |      }
          |      // c
          |      b
-         |    }) c else d
+         |    }) c
+         |    else d
          |    g
          |  }
          |}
@@ -4256,11 +4302,13 @@ class SignificantIndentationSuite extends BaseDottySuite {
       """|object A {
          |  def f = {
          |    if (if (a) throw {
-         |      foo {
-         |        z
+         |        foo {
+         |          z
+         |        }
+         |        b
          |      }
-         |      b
-         |    } else d) c else e
+         |      else d) c
+         |    else e
          |    g
          |  }
          |}
@@ -5680,9 +5728,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) throw {
-         |    a
-         |    b
-         |  } else d
+         |      a
+         |      b
+         |    }
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5746,11 +5795,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) throw {
-         |    foo {
-         |      z
+         |      foo {
+         |        z
+         |      }
+         |      b
          |    }
-         |    b
-         |  } else d
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5788,9 +5838,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) throw {
-         |    val v = 1
-         |    v
-         |  } else d
+         |      val v = 1
+         |      v
+         |    }
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5829,8 +5880,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (c) throw foo {
-         |    z
-         |  } && w else d
+         |      z
+         |    } && w
+         |    else d
          |  def g = 1
          |}
          |""".stripMargin
@@ -5866,10 +5918,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (c) d else throw {
-         |    a
-         |    b
-         |  }
+         |  def f = if (c) d
+         |    else throw {
+         |      a
+         |      b
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -5902,12 +5955,13 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (c) d else throw {
-         |    foo {
-         |      z
+         |  def f = if (c) d
+         |    else throw {
+         |      foo {
+         |        z
+         |      }
+         |      b
          |    }
-         |    b
-         |  }
          |  def g = 1
          |}
          |""".stripMargin
@@ -5943,10 +5997,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (c) d else throw {
-         |    val v = 1
-         |    v
-         |  }
+         |  def f = if (c) d
+         |    else throw {
+         |      val v = 1
+         |      v
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -5983,9 +6038,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (c) d else throw foo {
-         |    z
-         |  } && w
+         |  def f = if (c) d
+         |    else throw foo {
+         |      z
+         |    } && w
          |  def g = 1
          |}
          |""".stripMargin
@@ -6062,7 +6118,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f(x: String) = if (x == null) throw new IllegalArgumentException("x") else x
+         |  def f(x: String) = if (x == null) throw new IllegalArgumentException("x")
+         |    else x
          |  def g = 1
          |}
          |""".stripMargin
@@ -6372,13 +6429,14 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      throw {
-         |        a
-         |        b
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        throw {
+         |          a
+         |          b
+         |        }
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -6415,15 +6473,16 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      throw {
-         |        foo {
-         |          z
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        throw {
+         |          foo {
+         |            z
+         |          }
+         |          b
          |        }
-         |        b
-         |      }
-         |  }
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -6463,13 +6522,14 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      throw {
-         |        val v = 1
-         |        v
-         |      }
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        throw {
+         |          val v = 1
+         |          v
+         |        }
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -6510,12 +6570,13 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case e =>
-         |      throw foo {
-         |        z
-         |      } && w
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case e =>
+         |        throw foo {
+         |          z
+         |        } && w
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8367,14 +8428,15 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if {
-         |      foo {
-         |        z
-         |      }
-         |      b
-         |    } => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if {
+         |        foo {
+         |          z
+         |        }
+         |        b
+         |      } => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8417,12 +8479,13 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if {
-         |      val v = 1
-         |      v
-         |    } => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if {
+         |        val v = 1
+         |        v
+         |      } => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8466,11 +8529,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if foo {
-         |      z
-         |    } && w => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if foo {
+         |        z
+         |      } && w => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8513,11 +8577,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if foo {
-         |      z
-         |    } && w => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if foo {
+         |        z
+         |      } && w => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8559,9 +8624,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if a && b => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if a && b => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8598,14 +8664,15 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if {
-         |      foo {
-         |        z
-         |      }
-         |      b
-         |    } => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if {
+         |        foo {
+         |          z
+         |        }
+         |        b
+         |      } => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8646,12 +8713,13 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if {
-         |      val v = 1
-         |      v
-         |    } => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if {
+         |        val v = 1
+         |        v
+         |      } => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8693,11 +8761,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if foo {
-         |      z
-         |    } && w => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if foo {
+         |        z
+         |      } && w => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -8738,11 +8807,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = try a catch {
-         |    case y if foo {
-         |      z
-         |    } && w => c
-         |  }
+         |  def f = try a
+         |    catch {
+         |      case y if foo {
+         |        z
+         |      } && w => c
+         |    }
          |  def g = 1
          |}
          |""".stripMargin
@@ -9841,9 +9911,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if {
-         |    a
-         |    b
-         |  }) yield c
+         |      a
+         |      b
+         |    })
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -9968,9 +10039,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if {
-         |    val v = 1
-         |    v
-         |  }) yield c
+         |      val v = 1
+         |      v
+         |    })
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10013,8 +10085,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if foo {
-         |    z
-         |  } && w) yield c
+         |      z
+         |    } && w)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10057,8 +10130,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if foo {
-         |    z
-         |  } && w) yield c
+         |      z
+         |    } && w)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10099,7 +10173,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if a && b) yield c
+         |  def f = for (x <- xs; if a && b)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10140,9 +10215,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if {
-         |    a
-         |    b
-         |  }) yield c
+         |      a
+         |      b
+         |    })
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10183,9 +10259,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if {
-         |    val v = 1
-         |    v
-         |  }) yield c
+         |      val v = 1
+         |      v
+         |    })
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10227,8 +10304,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if foo {
-         |    z
-         |  } && w) yield c
+         |      z
+         |    } && w)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10270,11 +10348,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if {
-         |    foo {
-         |      z
-         |    }
-         |    b
-         |  }) yield c
+         |      foo {
+         |        z
+         |      }
+         |      b
+         |    })
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10316,8 +10395,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if foo {
-         |    z
-         |  } && w) yield c
+         |      z
+         |    } && w)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10357,7 +10437,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if a && b) yield c
+         |  def f = for (x <- xs; if a && b)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10399,9 +10480,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = g(for (x <- xs; if {
-         |    a
-         |    b
-         |  }) yield c)
+         |      a
+         |      b
+         |    })
+         |    yield c)
          |  def g = 1
          |}
          |""".stripMargin
@@ -10446,9 +10528,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = g(for (x <- xs; if {
-         |    val v = 1
-         |    v
-         |  }) yield c)
+         |      val v = 1
+         |      v
+         |    })
+         |    yield c)
          |  def g = 1
          |}
          |""".stripMargin
@@ -10494,8 +10577,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = g(for (x <- xs; if foo {
-         |    z
-         |  } && w) yield c)
+         |      z
+         |    } && w)
+         |    yield c)
          |  def g = 1
          |}
          |""".stripMargin
@@ -10540,7 +10624,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = g(for (x <- xs; if a && b) yield c)
+         |  def f = g(for (x <- xs; if a && b)
+         |    yield c)
          |  def g = 1
          |}
          |""".stripMargin
@@ -10834,7 +10919,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if a) yield c
+         |  def f = for (x <- xs; if a)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10870,7 +10956,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if a; y <- ys) yield c
+         |  def f = for (x <- xs; if a; y <- ys)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10910,7 +10997,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if a; if b) yield c
+         |  def f = for (x <- xs; if a; if b)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10950,7 +11038,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if a; z = 1) yield c
+         |  def f = for (x <- xs; if a; z = 1)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -10989,7 +11078,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if a) yield c
+         |  def f = for (x <- xs; if a)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -11060,9 +11150,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; if {
-         |    a
-         |    z = 1
-         |  }) yield c
+         |      a
+         |      z = 1
+         |    })
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -11339,7 +11430,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs) yield c
+         |  def f = for (x <- xs)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -11372,7 +11464,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; y <- ys) yield c
+         |  def f = for (x <- xs; y <- ys)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -11411,7 +11504,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if b) yield c
+         |  def f = for (x <- xs; if b)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -11447,7 +11541,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; z = 1) yield c
+         |  def f = for (x <- xs; z = 1)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -11482,7 +11577,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs) yield c
+         |  def f = for (x <- xs)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -11550,9 +11646,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- {
-         |    xs
-         |    z = 1
-         |  }) yield c
+         |      xs
+         |      z = 1
+         |    })
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -11670,7 +11767,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (a) 1 else 2
+         |  def f = if (a) 1
+         |    else 2
          |  def g = 1
          |}
          |""".stripMargin
@@ -11697,7 +11795,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = if (a && b) 1 else 2
+         |  def f = if (a && b) 1
+         |    else 2
          |  def g = 1
          |}
          |""".stripMargin
@@ -11807,9 +11906,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = if (x match {
-         |    case 1 => true
-         |    case _ => false
-         |  }) a else b
+         |      case 1 => true
+         |      case _ => false
+         |    }) a
+         |    else b
          |  def g = 1
          |}
          |""".stripMargin
@@ -12280,7 +12380,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for ((a, b) <- pairs; c <- cs) yield a + c
+         |  def f = for ((a, b) <- pairs; c <- cs)
+         |    yield a + c
          |  def g = 1
          |}
          |""".stripMargin
@@ -12407,9 +12508,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
       """|object A {
          |  def f = xs.foreach {
          |    x => if (x > 0 && x < 10) {
-         |      a
-         |      b
-         |    } else c
+         |        a
+         |        b
+         |      }
+         |      else c
          |  }
          |  def g = 1
          |}
@@ -12459,7 +12561,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    if (a && b) {
          |      c
          |      d
-         |    } else e
+         |    }
+         |    else e
          |  }
          |  def g = 1
          |}
@@ -12503,9 +12606,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
       """|object A {
          |  def f = xs.foreach {
          |    x => if (x > 0 && x < 10) {
-         |      a
-         |      b
-         |    } else c
+         |        a
+         |        b
+         |      }
+         |      else c
          |  }
          |  def g = 1
          |}
@@ -12688,10 +12792,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.map {
-         |    x => for (y <- foo(x, z)) yield {
-         |      val s = y + 1
-         |      s * x
-         |    }
+         |    x => for (y <- foo(x, z))
+         |      yield {
+         |        val s = y + 1
+         |        s * x
+         |      }
          |  }
          |  def g = 1
          |}
@@ -12737,11 +12842,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
       """|object A {
          |  def f = xs.foreach {
          |    x => if (ys.exists {
-         |      y => check(x, y)
-         |    }) {
-         |      a
-         |      b
-         |    } else c
+         |        y => check(x, y)
+         |      }) {
+         |        a
+         |        b
+         |      }
+         |      else c
          |  }
          |  def g = 1
          |}
@@ -13758,7 +13864,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach { x =>
-         |    try run(x) catch {
+         |    try run(x)
+         |    catch {
          |      case e: Exception =>
          |        log(e, x)
          |    }
@@ -13816,7 +13923,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach { x =>
-         |    try run(x) catch {
+         |    try run(x)
+         |    catch {
          |      case e: Exception =>
          |        log(e)
          |    }
@@ -13877,7 +13985,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach { x =>
-         |    try run(x) catch {
+         |    try run(x)
+         |    catch {
          |      case e: Exception =>
          |        log(e)
          |    }
@@ -13944,7 +14053,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach { x =>
-         |    try run(x) catch {
+         |    try run(x)
+         |    catch {
          |      case e: Exception =>
          |        log(e)
          |    }
@@ -14009,7 +14119,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach { x =>
-         |    try run(x) catch {
+         |    try run(x)
+         |    catch {
          |      case e: Exception =>
          |        log(e)
          |    }
@@ -14069,7 +14180,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach { x =>
-         |    try run(x) catch {
+         |    try run(x)
+         |    catch {
          |      case e: Exception =>
          |        log(e)
          |    }
@@ -14128,7 +14240,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach { x =>
-         |    try run(x) catch {
+         |    try run(x)
+         |    catch {
          |      case e: Exception =>
          |        log(e)
          |    }
@@ -14185,7 +14298,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = xs.foreach {
-         |    try run(x) catch {
+         |    try run(x)
+         |    catch {
          |      case e: Exception =>
          |        log(e)
          |    }
@@ -14245,7 +14359,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
       """|object A {
          |  def f = x match {
          |    case a =>
-         |      try run(a) catch {
+         |      try run(a)
+         |      catch {
          |        case e: Exception =>
          |          log(e)
          |      }
@@ -14513,7 +14628,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (a b) c else d
+         |    if (a b) c
+         |    else d
          |  }
          |  def g = 1
          |}
@@ -14542,7 +14658,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    if (a) c else d
+         |    if (a) c
+         |    else d
          |  }
          |  def g = 1
          |}
@@ -14571,7 +14688,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = {
-         |    for (x <- xs; y <- ys) yield x
+         |    for (x <- xs; y <- ys)
+         |    yield x
          |  }
          |  def g = 1
          |}
@@ -15003,7 +15121,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    a
          |    if (x && foo {
          |      z
-         |    } && w) b else c
+         |    } && w) b
+         |    else c
          |  }
          |  def g = 1
          |}
@@ -15088,9 +15207,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object A {
          |  def f = for (x <- xs; y = x match {
-         |    case 1 => a
-         |    case _ => b
-         |  }; z <- zs) yield z
+         |      case 1 => a
+         |      case _ => b
+         |    }; z <- zs)
+         |    yield z
          |  def g = 1
          |}
          |""".stripMargin
@@ -15825,7 +15945,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|object A {
-         |  def f = for (x <- xs; if a && w) yield c
+         |  def f = for (x <- xs; if a && w)
+         |    yield c
          |  def g = 1
          |}
          |""".stripMargin
@@ -17014,7 +17135,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val layout =
-      """|try a catch {
+      """|try a
+         |catch {
          |  case e =>
          |    foo(z)
          |}
@@ -17112,7 +17234,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|x match {
          |  case 1 =>
-         |    if (p) (a, b) else (c, d)
+         |    if (p) (a, b)
+         |    else (c, d)
          |}
          |""".stripMargin
     val tree = tmatch(
@@ -17141,7 +17264,8 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|x match {
          |  case 1 =>
-         |    try foo(z) finally bar
+         |    try foo(z)
+         |    finally bar
          |}
          |""".stripMargin
     val tree = tmatch(

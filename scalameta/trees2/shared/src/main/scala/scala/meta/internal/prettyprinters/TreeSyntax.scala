@@ -247,12 +247,12 @@ object TreeSyntax {
     }
 
     def guessHasExpr(t: Term.Return): Boolean = t.expr match {
-      case Lit.Unit() => false
+      case _: Lit.Unit => false
       case _ => true
     }
 
     def guessHasElsep(t: Term.If): Boolean = t.elsep match {
-      case Lit.Unit() => false
+      case _: Lit.Unit => false
       case _ => true
     }
 
@@ -434,10 +434,9 @@ object TreeSyntax {
           case _ => false
         }
         val showThen = p(Expr, t.thenp, force = needParens)
-        val showElse =
-          if (!guessHasElsep(t)) s()
-          else n(beforeKeyword(t.elsep, "else", p(Expr, t.elsep)), comments && breakBeforeElse(t))
-        m(Expr1, s(printMods(t), kw("if"), " (", t.cond, ") ", showThen, showElse))
+        val hasElsep = guessHasElsep(t)
+        val showElse = if (!hasElsep) s() else beforeKeyword(t.elsep, "else", p(Expr, t.elsep))
+        breakBeforeKeywords(t, printMods(t), kw("if"), " (", t.cond, ") ", showThen)(showElse)
       case t: Term.SelectMatch if dialect.allowMatchAsOperator =>
         val mods = t.mods
         val pref = if (mods.isEmpty) Path else Expr1
@@ -450,16 +449,18 @@ object TreeSyntax {
         val showExpr = p(Expr, t.expr)
         val showCatch = t.catchClause.fold(s())(beforeKeyword(_, "catch"))
         val showFinally = t.finallyp.fold(s())(beforeKeyword(_, "finally"))
+        val notBareTry = !showCatch.isEmpty || !showFinally.isEmpty
         val needParensAroundExpr = t.expr match {
+          // a body on lines of its own, then a detached comment: scala 3 would read a block
+          case e // need parens for comments
+              if comments && notBareTry && e.begComment.hasBreakBeforeOrAfter &&
+                hasDetachedEndComment(e) => true
           case e: Term.TryClause if e.finallyp.isEmpty =>
-            if (e.catchClause.isEmpty) !showCatch.isEmpty || !showFinally.isEmpty
-            else showCatch.isEmpty && !showFinally.isEmpty
-          // a body on lines of its own: the keyword after it must not continue its last line
-          case e => comments && (!showCatch.isEmpty || !showFinally.isEmpty) &&
-            e.begComment.hasBreakBeforeOrAfter
+            if (e.catchClause.isEmpty) notBareTry else showCatch.isEmpty && !showFinally.isEmpty
+          case _ => false
         }
         val showTry = if (needParensAroundExpr) s("(", i(showExpr), n(")")) else showExpr
-        m(Expr1, s(kw("try"), " ", showTry, showCatch, showFinally))
+        breakBeforeKeywords(t, kw("try"), " ", showTry)(showCatch, showFinally)
       case t: Term.AnonymousFunction => s(t.body)
       case t: Term.FunctionTerm =>
         val arrow = t match {
@@ -478,13 +479,14 @@ object TreeSyntax {
       case t: Term.While => m(Expr1, s(kw("while"), " (", t.expr, ") ", p(Expr, t.body)))
       case t: Term.Do =>
         val cond = beforeKeyword(t.expr, "while", t.expr, wrapPre = "(", wrapPost = ")")
-        m(Expr1, s(kw("do"), " ", p(Expr, t.body, force = endsWithPostfix(t.body)), cond))
+        val body = p(Expr, t.body, force = endsWithPostfix(t.body))
+        breakBeforeKeywords(t, kw("do"), " ", body)(cond)
       case t: Term.For =>
         // a comment after the enumerators would end them: a commented body starts a line
         val body = if (comments && t.body.begComment.isDefined) i(t.body) else s(" ", t.body)
         m(Expr1, s(kw("for"), " ", t.enumsBlock, body))
       case t: Term.ForYield =>
-        m(Expr1, s(kw("for"), " ", t.enumsBlock, beforeKeyword(t.body, "yield")))
+        breakBeforeKeywords(t, kw("for"), " ", t.enumsBlock)(beforeKeyword(t.body, "yield"))
       // enumerators with comments print one per line, in braces
       case t: Term.EnumeratorsBlock =>
         val enums = t.enums
@@ -1156,23 +1158,30 @@ object TreeSyntax {
       case child => leftmost(child)
     }
 
-    /* A thenp on lines of its own: `else` starts a line, or it would continue the thenp. An
-     * `else` that starts a line in the chain after it needs each `else` before it to start one. */
-    @tailrec
-    private def breakBeforeElse(t: Term.If): Boolean = endsInBodyOnOwnLine(t.thenp) ||
-      (t.elsep match {
-        case e: Term.If => guessHasElsep(e) && breakBeforeElse(e)
-        case _ => false
-      })
-
-    // the tree ends in a body printed on its own line after a comment; a block closes it
-    @tailrec
-    private def endsInBodyOnOwnLine(t: Tree): Boolean = t.begComment.hasBreakBeforeOrAfter ||
-      !t.is[Term.Block] &&
-      (t.lastChild match {
-        case null => false
-        case last => endsInBodyOnOwnLine(last)
-      })
+    /**
+     * Breaks the line before each keyword after the first part of the tree, and indents the tree.
+     * An `else if` takes the indentation of its chain.
+     *
+     * @param next
+     *   the keyword after `head` and its part, or `Show.None`
+     * @param last
+     *   the keyword after `next` and its part, or `Show.None`
+     */
+    private def breakBeforeKeywords(
+        t: Tree,
+        head: Show.Result*,
+    )(next: Show.Result, last: Show.Result = Show.None): Show.Result = {
+      val res =
+        if (next.isEmpty && last.isEmpty) s(head*)
+        else {
+          val res = s((head :+ Show.outerNewline(next) :+ Show.outerNewline(last))*)
+          t.parent match {
+            case Some(p: Term.If) if (p.elsep eq t) && t.is[Term.If] => res
+            case _ => Show.HangingIndent(res)
+          }
+        }
+      m(Expr1, res)
+    }
 
     // a case body of one term prints as the term, as its block prints without braces
     private def caseBodyStat(body: Term): Term = body match {
@@ -1462,8 +1471,22 @@ object TreeSyntax {
     def hasBreakBeforeOrAfterBegComments(tree: Tree): Boolean = ownBegComments(tree)
       .nnHas(_.hasBreakBeforeOrAfter)
     def hasDetachedEndComment(tree: Tree): Boolean = ownEndComments(tree).nnHas(_.hasDetached)
-    def hasBreakBeforeOrAfterEndComments(tree: Tree): Boolean = ownEndComments(tree)
-      .nnHas(_.hasBreakBeforeOrAfter)
+
+    // a line break after a `/* c */` before a keyword can be the printer's, so it does not count
+    def hasBreakBeforeOrAfterEndComments(tree: Tree): Boolean = {
+      val c = ownEndComments(tree)
+      (null ne c) && {
+        c.isDetached || c.values.last.isSingleline ||
+        (tree.parentOrNull match {
+          case p: Term.If => (p.thenp ne tree) || !guessHasElsep(p)
+          case p: Term.Do => p.body ne tree
+          case p: Term.TryClause => p.lastChild eq tree
+          case p: Term.ForYield => p.enumsBlock ne tree
+          case _ => true
+        }) && c.hasBreakAfter
+      }
+    }
+
     def hasBlankInsideBegComments(tree: Tree): Boolean = ownBegComments(tree).nnHas(hasBlankInside)
     def hasBlankBegComments(tree: Tree): Boolean = ownBegComments(tree).nnHas(hasBlank)
     def hasBlankInsideEndComments(tree: Tree): Boolean = ownEndComments(tree).nnHas(hasBlankInside)
