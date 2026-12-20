@@ -65,27 +65,27 @@ class ChildrenSuite extends ParseSuite {
     }.map(t => t.children.map(_.text).mkString(t.productPrefix + " [", "] [", "]"))
     assertNoDiff(
       obtained.mkString("\n"),
-      """|Term.If [x] [a] [b] [inline]
-         |Term.Match [x] [{ case a => b }] [inline]
-         |Term.ArgClause [x] [a] [using]
-         |Term.ParamClause [x: A] [b: B] [using]
-         |Term.ParamClause [x: A] [b: B] [implicit]
+      """|Term.If [inline] [x] [a] [b]
+         |Term.Match [inline] [x] [{ case a => b }]
+         |Term.ArgClause [using] [x] [a]
+         |Term.ParamClause [using] [x: A] [b: B]
+         |Term.ParamClause [implicit] [x: A] [b: B]
          |Term.ArgClause [{ implicit x => a }]
-         |Term.ParamClause [implicit x] [implicit]
-         |Template [X] [{ d }] [B] [C]
-         |Template [X] [] [B]
-         |Defn.Type [A] [] [B] [<: X]
-         |Defn.Type [A] [] [X] []
-         |Type.Bounds [B] [X]
-         |Type.BoundsAlias [a] [X]
-         |Defn.Type [A] [] [(erased a: X) => B] []
-         |Type.TypedParam [a] [X] [erased]
-         |Term.Interpolate [s] [a] [b] [] [{x}] [{c}]
+         |Term.ParamClause [implicit] [implicit x]
+         |Template [X] [B] [C] [{ d }]
+         |Template [X] [B] []
+         |Defn.Type [A] [] [<: X] [B]
+         |Defn.Type [A] [] [] [X]
+         |Type.Bounds [X] [B]
+         |Type.BoundsAlias [X] [a]
+         |Defn.Type [A] [] [] [(erased a: X) => B]
+         |Type.TypedParam [erased] [a] [X]
+         |Term.Interpolate [s] [a] [{x}] [b] [{c}] []
          |Term.Match [a] [{ case s"b${x}c${d}" => e }]
-         |Pat.Interpolate [s] [b] [c] [] [x] [d]
-         |Term.Xml [<b>] [</b>] [{x}]
+         |Pat.Interpolate [s] [b] [x] [c] [d] []
+         |Term.Xml [<b>] [{x}] [</b>]
          |Term.Match [a] [{ case <b>{x}</b> => c }]
-         |Pat.Xml [<b>] [</b>] [x]
+         |Pat.Xml [<b>] [x] [</b>]
          |""".stripMargin,
     )
   }
@@ -122,23 +122,23 @@ class ChildrenSuite extends ParseSuite {
   test("children: of an if from a copy, and from a builder") {
     val tree = stat("inline if a then b else c")(dialects.Scala3Future).asInstanceOf[Term.If]
     val copied = tree.copy(thenp = Term.Name("d"))
-    assertEquals(copied.children.mkString(" "), "a d c inline")
+    assertEquals(copied.children.mkString(" "), "inline a d c")
     val built = tree.toBuilder.thenp(Term.Name("d")).result()
-    assertEquals(built.children.mkString(" "), "a d c inline")
+    assertEquals(built.children.mkString(" "), "inline a d c")
   }
 
   test("children: of a select match and a sub-match, with a modifier") {
     def cases = List(Case(Pat.Wildcard(), None, Term.Name("b")))
     def children(tree: Tree) = tree.children.map(_.productPrefix).mkString(" ")
     val selectMatch = Term.SelectMatch(Term.Name("a"), cases, List(Mod.Inline()))
-    assertEquals(children(selectMatch), "Term.Name Term.CasesBlock Mod.Inline")
+    assertEquals(children(selectMatch), "Mod.Inline Term.Name Term.CasesBlock")
     val subMatch = Term.SubMatch(Term.Name("a"), cases, List(Mod.Inline()))
-    assertEquals(children(subMatch), "Term.Name Term.CasesBlock Mod.Inline")
+    assertEquals(children(subMatch), "Mod.Inline Term.Name Term.CasesBlock")
   }
 
   test("children: of a quasiquote, with a tree from another input") {
     val body = "B => C".parse[Type].get
-    assertEquals(q"type A = $body".children.map(_.toString), List("A", "", "B => C", ""))
+    assertEquals(q"type A = $body".children.map(_.toString), List("A", "", "", "B => C"))
   }
 
   test("children: of an interpolation with parts and args that do not match") {
@@ -148,7 +148,7 @@ class ChildrenSuite extends ParseSuite {
       Term.Interpolate(Term.Name("s"), partTrees, argTrees).children.mkString(" ")
     }
     assertEquals(children(parts = 1, args = 2), """s "0" a0 a1""")
-    assertEquals(children(parts = 3, args = 1), """s "0" "1" "2" a0""")
+    assertEquals(children(parts = 3, args = 1), """s "0" a0 "1" "2"""")
   }
 
   test("childrenCount and each lookup of a child: with fields not in the order of the source") {

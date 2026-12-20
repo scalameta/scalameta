@@ -252,6 +252,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  case Array[t] => t
        |}""".stripMargin,
     """|Type.ParamClause type T @@= A match {
+       |Type.Bounds type T @@= A match {
        |Type.Match A match {
        |  case Char => String
        |  case Array[t] => t
@@ -264,7 +265,6 @@ class Scala3PositionSuite extends BasePositionSuite {
        |TypeCase case Array[t] => t
        |Type.Apply Array[t]
        |Type.ArgClause [t]
-       |Type.Bounds type T @@= A match {
        |""".stripMargin,
   )
 
@@ -345,6 +345,7 @@ class Scala3PositionSuite extends BasePositionSuite {
   checkPositions[Stat](
     "type F0 = [T] => List[T] ?=> Option[T]",
     """|Type.ParamClause type F0 @@= [T] => List[T] ?=> Option[T]
+       |Type.Bounds type F0 @@= [T] => List[T] ?=> Option[T]
        |Type.PolyFunction [T] => List[T] ?=> Option[T]
        |Type.ParamClause [T]
        |Type.ParamClause type F0 = [T@@] => List[T] ?=> Option[T]
@@ -355,13 +356,13 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.ArgClause [T]
        |Type.Apply Option[T]
        |Type.ArgClause [T]
-       |Type.Bounds type F0 @@= [T] => List[T] ?=> Option[T]
        |""".stripMargin,
   )
 
   checkPositionsWithDialect[Stat](dialects.Scala3Future)(
     "type F = [T] -> T -> Option[T]",
     """|Type.ParamClause type F @@= [T] -> T -> Option[T] [7::7)
+       |Type.Bounds type F @@= [T] -> T -> Option[T] [7::7)
        |Type.PolyFunction [T] -> T -> Option[T] [9:[T] -> T -> Option[T]:30)
        |Type.ParamClause [T] [9:[T]:12)
        |Type.ParamClause type F = [T@@] -> T -> Option[T] [11::11)
@@ -370,7 +371,6 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.FuncParamClause T [16:T:17)
        |Type.Apply Option[T] [21:Option[T]:30)
        |Type.ArgClause [T] [27:[T]:30)
-       |Type.Bounds type F @@= [T] -> T -> Option[T] [7::7)
        |""".stripMargin,
     showPosition = true,
   )
@@ -378,6 +378,7 @@ class Scala3PositionSuite extends BasePositionSuite {
   checkPositionsWithDialect[Stat](dialects.Scala3Future)(
     "type F = [T] -> (T -> U)^{c}",
     """|Type.ParamClause type F @@= [T] -> (T -> U)^{c} [7::7)
+       |Type.Bounds type F @@= [T] -> (T -> U)^{c} [7::7)
        |Type.PolyFunction [T] -> (T -> U)^{c} [9:[T] -> (T -> U)^{c}:28)
        |Type.ParamClause [T] [9:[T]:12)
        |Type.ParamClause type F = [T@@] -> (T -> U)^{c} [11::11)
@@ -386,7 +387,6 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.PureFunction T -> U [17:T -> U:23)
        |Type.FuncParamClause T [17:T:18)
        |Type.CapturesSet {c} [25:{c}:28)
-       |Type.Bounds type F @@= [T] -> (T -> U)^{c} [7::7)
        |""".stripMargin,
     showPosition = true,
   )
@@ -419,11 +419,11 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Type.Bounds class Alpha[T@@] derives Gamma[T], Beta[T]
        |Ctor.Primary class Alpha[T] @@derives Gamma[T], Beta[T]
        |Template derives Gamma[T], Beta[T]
-       |Template.Body class Alpha[T] derives Gamma[T], Beta[T]@@
        |Type.Apply Gamma[T]
        |Type.ArgClause [T]
        |Type.Apply Beta[T]
        |Type.ArgClause [T]
+       |Template.Body class Alpha[T] derives Gamma[T], Beta[T]@@
        |""".stripMargin,
   )
 
@@ -1278,13 +1278,13 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  type T>: Null
        |""".stripMargin,
     """|Type.ParamClause type A @@= AnyRef with
+       |Type.Bounds type A @@= AnyRef with
        |Type.Refine AnyRef with
        |  type T>: Null
        |Stat.Block type T>: Null
        |Decl.Type type T>: Null
        |Type.ParamClause   type T@@>: Null
        |Type.Bounds >: Null
-       |Type.Bounds type A @@= AnyRef with
        |""".stripMargin,
   )
 
@@ -1293,6 +1293,7 @@ class Scala3PositionSuite extends BasePositionSuite {
        |  type T>: Null
        |""".stripMargin,
     """|Type.ParamClause type A @@= AnyRef:
+       |Type.Bounds type A @@= AnyRef:
        |Type.Refine AnyRef:
        |  type T>: Null
        |Stat.Block :
@@ -1300,7 +1301,6 @@ class Scala3PositionSuite extends BasePositionSuite {
        |Decl.Type type T>: Null
        |Type.ParamClause   type T@@>: Null
        |Type.Bounds >: Null
-       |Type.Bounds type A @@= AnyRef:
        |""".stripMargin,
   )
 

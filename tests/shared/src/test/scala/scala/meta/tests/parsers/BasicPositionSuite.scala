@@ -461,59 +461,59 @@ class BasicPositionSuite extends BasePositionSuite {
   checkPositions[Stat](
     """type foo = (a -> b)""",
     """|Type.ParamClause type foo @@= (a -> b)
-       |Type.ApplyInfix a -> b
        |Type.Bounds type foo @@= (a -> b)
+       |Type.ApplyInfix a -> b
        |""".stripMargin,
   )
 
   checkPositions[Stat](
     """type foo = (a -> b) -> c""",
     """|Type.ParamClause type foo @@= (a -> b) -> c
+       |Type.Bounds type foo @@= (a -> b) -> c
        |Type.ApplyInfix (a -> b) -> c
        |Type.ApplyInfix a -> b
-       |Type.Bounds type foo @@= (a -> b) -> c
        |""".stripMargin,
   )
 
   checkPositions[Stat](
     """type foo = (a :+ b)""",
     """|Type.ParamClause type foo @@= (a :+ b)
-       |Type.ApplyInfix a :+ b
        |Type.Bounds type foo @@= (a :+ b)
+       |Type.ApplyInfix a :+ b
        |""".stripMargin,
   )
 
   checkPositions[Stat](
     """type foo = (a :+ b) :+ c""",
     """|Type.ParamClause type foo @@= (a :+ b) :+ c
+       |Type.Bounds type foo @@= (a :+ b) :+ c
        |Type.ApplyInfix (a :+ b) :+ c
        |Type.ApplyInfix a :+ b
-       |Type.Bounds type foo @@= (a :+ b) :+ c
        |""".stripMargin,
   )
 
   checkPositions[Stat](
     """type foo = (a +: b)""",
     """|Type.ParamClause type foo @@= (a +: b)
-       |Type.ApplyInfix a +: b
        |Type.Bounds type foo @@= (a +: b)
+       |Type.ApplyInfix a +: b
        |""".stripMargin,
   )
 
   checkPositions[Stat](
     """type foo = (a +: b) +: c""",
     """|Type.ParamClause type foo @@= (a +: b) +: c
+       |Type.Bounds type foo @@= (a +: b) +: c
        |Type.ApplyInfix (a +: b) +: c
        |Type.ApplyInfix a +: b
-       |Type.Bounds type foo @@= (a +: b) +: c
        |""".stripMargin,
   )
 
   checkPositions[Stat](
     """type foo = (a, b)""",
     """|Type.ParamClause type foo @@= (a, b)
-       |Type.Tuple (a, b)
        |Type.Bounds type foo @@= (a, b)
+       |Type.Tuple (a, b)
        |""".stripMargin,
   )
 

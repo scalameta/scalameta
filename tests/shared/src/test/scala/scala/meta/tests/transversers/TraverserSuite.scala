@@ -106,12 +106,10 @@ class TraverserSuite extends TreeSuiteBase {
     assertNoDiff(
       log.result().mkString("\n"),
       """|[s"a${b}c${d}"] [<e>{g}</e>]
-         |[a] [c] []
-         |[{b}] [{d}]
+         |[a] [{b}] [c] [{d}] []
          |[b]
          |[d]
-         |[<e>] [</e>]
-         |[{g}]
+         |[<e>] [{g}] [</e>]
          |[g]
          |""".stripMargin,
     )
@@ -132,7 +130,7 @@ class TraverserSuite extends TreeSuiteBase {
       log.result().mkString(" ")
     }
     assertEquals(traversed(parts = 1, args = 2), """s "0" a0 a1""")
-    assertEquals(traversed(parts = 3, args = 1), """s "0" "1" "2" a0""")
+    assertEquals(traversed(parts = 3, args = 1), """s "0" a0 "1" "2"""")
   }
 
 }
