@@ -11975,4 +11975,388 @@ class CommentSuite extends BaseDottySuite {
     )("beg Case: // c1", "end Term.Name: // c2")
   }
 
+  test("argument clause: DSLC after the last argument") {
+    val code =
+      """|object O {
+         |  f(
+         |    a, b
+         |    // c
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(code)("end Term.Name: // c")
+  }
+
+  test("argument clause with using: DSLC after the last argument") {
+    val code =
+      """|object O {
+         |  f(
+         |    using a, b
+         |    // c
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  f(
+         |    using a, b
+         |      // c
+         |  )
+         |}
+         |""".stripMargin,
+    )("end Term.Name: // c")
+  }
+
+  test("class with derives: DSLC after the body, at the end of the file") {
+    val code =
+      """|class A derives B { a }
+         |  // c
+         |""".stripMargin
+    checkComments(
+      code,
+      """|class A derives B { a }
+         |// c
+         |""".stripMargin,
+      reprinted = Seq("end Defn.Class: // c"),
+    )("end Defn.Class, Template, Template.Body: // c")
+  }
+
+  test("class with a parent: DSLC after the body, at the end of the file") {
+    val code =
+      """|class A extends B { a }
+         |  // c
+         |""".stripMargin
+    checkComments(
+      code,
+      """|class A extends B { a }
+         |// c
+         |""".stripMargin,
+      reprinted = Seq("end Defn.Class: // c"),
+    )("end Defn.Class, Template, Template.Body: // c")
+  }
+
+  test("parameter clause with using: DSLC after the last parameter") {
+    val code =
+      """|object O {
+         |  def f(
+         |      using a: A, b: B
+         |      // c
+         |  ): C = d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f(
+         |    using a: A, b: B
+         |      // c
+         |  ): C = d
+         |}
+         |""".stripMargin,
+    )("end Term.Param, Type.Name: // c")
+  }
+
+  test("type alias with a bound: DSLC before the equals sign") {
+    val code =
+      """|object O {
+         |  type A <: B
+         |    // c
+         |    = C
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  type A <: B
+         |  // c
+         |    = C
+         |}
+         |""".stripMargin,
+    )("end Type.Bounds, Type.Name: // c")
+  }
+
+  test("class with derives: DSLC before the body") {
+    val code =
+      """|object O {
+         |  class A derives B, C
+         |    // c
+         |  {
+         |    a
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  class A derives B, C
+         |  // c
+         |    { a }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("beg Template.Body: // c"),
+      twice =
+        """|object O {
+           |  class A derives B, C
+           |  // c
+           |  {
+           |    a
+           |  }
+           |}
+           |""".stripMargin,
+    )("end Type.Name: // c")
+  }
+
+  test("pattern interpolation: DSLC after an argument") {
+    val code =
+      """|object O {
+         |  a match {
+         |    case s"b${c
+         |      // c
+         |    }d" | e => f
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  a match {
+         |    case s"b${c
+         |    // c
+         |    }d" | e => f
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Nil,
+      twice =
+        """|object O {
+           |  a match {
+           |    case s"b${c}d" | e => f
+           |  }
+           |}
+           |""".stripMargin,
+    )("end Pat.Var, Term.Name: // c")
+  }
+
+  test("case without a body: DSLC after the pattern") {
+    val code =
+      """|object O {
+         |  a match {
+         |    case b
+         |      // c
+         |      =>
+         |    case c =>
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(code)("end Pat.Var, Term.Name: // c")
+  }
+
+  test("self type with a refinement: AMLC after its last statement") {
+    val code =
+      """|class A { self: B { def c: D /* c */ } => x }
+         |""".stripMargin
+    checkComments(
+      code,
+      """|class A { self: B {
+         |  def c: D /* c */
+         |} => x }
+         |""".stripMargin,
+      twice =
+        """|class A { self: B {
+           |  def c: D /* c */
+           |} =>
+           |  x
+           |}
+           |""".stripMargin,
+    )("end Decl.Def, Type.Name: /* c */")
+  }
+
+  test("pattern with a refinement: AMLC after its last statement, DSLC before the second bar") {
+    val code =
+      """|object O {
+         |  a match {
+         |    case b: C { def d: E /* c1 */ } | d
+         |      // c2
+         |      | e => f
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  a match {
+         |    case b: C {
+         |      def d: E /* c1 */
+         |    } | d
+         |      // c2
+         |      | e => f
+         |  }
+         |}
+         |""".stripMargin,
+      twice =
+        """|object O {
+           |  a match {
+           |    case b: C {
+           |      def d: E /* c1 */
+           |    } | d
+           |    // c2
+           |    | e => f
+           |  }
+           |}
+           |""".stripMargin,
+    )("end Decl.Def, Type.Name: /* c1 */", "end Pat.Var: // c2")
+  }
+
+  test("extractor pattern: DSLC after its last argument, and before the second bar") {
+    val code =
+      """|object O {
+         |  a match {
+         |    case B(
+         |      c
+         |      // c1
+         |    ) | d
+         |      // c2
+         |      | e => f
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  a match {
+         |    case B(
+         |      c
+         |      // c1
+         |    ) | d
+         |    // c2
+         |    | e => f
+         |  }
+         |}
+         |""".stripMargin,
+    )("end Pat.Var, Term.Name: // c1", "end Pat.Var: // c2")
+  }
+
+  test("type parameter with a view bound: DSLC before the context bound") {
+    val code =
+      """|object O {
+         |  def f[A <% B
+         |    // c
+         |    : C]: D
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  def f[
+         |    A <% B
+         |    // c
+         |      : C
+         |  ]: D
+         |}
+         |""".stripMargin,
+    )("end Type.Name: // c")
+  }
+
+  test("pattern interpolation: DSLC after its last argument, then two alternatives") {
+    val code =
+      """|object O {
+         |  a match {
+         |    case s"${b
+         |      // c
+         |    }" | d | e => f
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  a match {
+         |    case s"${b
+         |    // c
+         |    }" | d | e => f
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Pat.Interpolate: // c"),
+      twice =
+        """|object O {
+           |  a match {
+           |    case s"${b}"
+           |      // c
+           |      | d | e => f
+           |  }
+           |}
+           |""".stripMargin,
+    )("end Pat.Var, Term.Name: // c")
+  }
+
+  test("pattern interpolation: DSLC after its last argument, and before the second bar") {
+    val code =
+      """|object O {
+         |  a match {
+         |    case s"${b
+         |      // c1
+         |    }" | d
+         |      // c2
+         |      | e => f
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  a match {
+         |    case s"${b
+         |    // c1
+         |    }" | d
+         |    // c2
+         |    | e => f
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Pat.Interpolate: // c1", "end Pat.Var: // c2"),
+      twice =
+        """|object O {
+           |  a match {
+           |    case s"${b}"
+           |      // c1
+           |      | d
+           |      // c2
+           |      | e => f
+           |  }
+           |}
+           |""".stripMargin,
+    )("end Pat.Var, Term.Name: // c1", "end Pat.Var: // c2")
+  }
+
+  test("lambda with an implicit parameter: DSLC before it, after a statement") {
+    val code =
+      """|object O {
+         |  def f = {
+         |    a
+         |    // c
+         |    implicit x => b
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(code)(
+      "beg Term.Function, Term.ParamClause, Term.Param, Mod.Implicit, Mod.Implicit: // c",
+    )
+  }
+
+  test("class without a body, built: SLC after the last type it derives") {
+    val derives = List(pname("B"), Type.Name.newBuilder("C").endComment(Seq("// c")).result())
+    val templ = Template(None, Nil, Template.Body(None, Nil), derives)
+    val tree = Defn.Class(Nil, pname("A"), Type.ParamClause(Nil), EmptyCtor(), templ)
+    assertNoDiff(tree.reprint, "class A derives B, C // c")
+  }
+
+  test("class without a body, built: SLC after its parent") {
+    val parent = Type.Name.newBuilder("B").endComment(Seq("// c")).result()
+    val tree = Defn
+      .Class(Nil, pname("A"), Type.ParamClause(Nil), EmptyCtor(), tpl(List(init(parent)), Nil))
+    assertNoDiff(tree.reprint, "class A extends B // c")
+  }
+
 }
