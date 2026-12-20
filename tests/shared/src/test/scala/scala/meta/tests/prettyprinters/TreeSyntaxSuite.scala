@@ -873,6 +873,64 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(Show.sequence("a", " ", Show.outerNewline("b")).toString, "a\nb".lf2nl),
   )
 
+  test(
+    "show: hanging indent at the start of the output, of a line, after a comment, and within a line",
+  ) {
+    val res = Show.HangingIndent(Show.sequence("a", Show.newline("b")))
+    assertEquals(res.toString, "a\nb".lf2nl)
+    assertEquals(Show.sequence("x", Show.newline(res)).toString, "x\na\nb".lf2nl)
+    assertEquals(
+      Show.sequence("x", Show.newline(Show.Comment("/* c */")), " ", res).toString,
+      "x\n/* c */ a\nb".lf2nl,
+    )
+    assertEquals(Show.sequence("x ", res, Show.newline("y")).toString, "x a\n  b\ny".lf2nl)
+  }
+
+  test("show: hanging indent, one inside another, with comments at the end") {
+    def comment(text: String) = Show.newline(Show.Comment(text))
+    val inner = Show
+      .HangingIndent(Show.sequence("b", Show.newline("c"), comment("// 1"), comment("/*\n2 */")))
+    val res = Show.HangingIndent(Show.sequence("a ", inner, comment("// 3")))
+    assertEquals(Show.sequence("x ", res).toString, "x a b\n    c\n// 1\n/*\n2 */\n// 3".lf2nl)
+    assertEquals(
+      Show.sequence("x ", res, Show.newline("y")).toString,
+      "x a b\n    c\n// 1\n/*\n2 */\n// 3\ny".lf2nl,
+    )
+  }
+
+  test("show: hanging indent, with comments before its last code and after it") {
+    def comment(text: String) = Show.newline(Show.Comment(text))
+    val res = Show
+      .HangingIndent(Show.sequence("a", comment("// 1"), Show.newline("b"), comment("// 2")))
+    assertEquals(
+      Show.sequence("x ", res, Show.newline("y")).toString,
+      "x a\n  // 1\n  b\n// 2\ny".lf2nl,
+    )
+  }
+
+  test("show: hanging indent, with a separator from outside that indents a line inside it") {
+    val res = Show.HangingIndent(Show.sequence(Show.newline("a"), Show.newline("b")))
+    assertEquals(Show.sequence("x ", res, Show.newline("y")).toString, "x\n    a\n    b\ny".lf2nl)
+  }
+
+  test("show: indent only inside a hanging indent, with a separator from outside both") {
+    val inner = Show.indentOnly(Show.sequence(Show.newline("a"), Show.newline("b")), cond = true)
+    val res = Show.HangingIndent(Show.sequence(inner, Show.newline("c")))
+    assertEquals(
+      Show.sequence("x ", res, Show.newline("y")).toString,
+      "x\n      a\n      b\n  c\ny".lf2nl,
+    )
+  }
+
+  test("show: hanging indent after a comment, with a separator from outside that indents a line") {
+    val res = Show.HangingIndent(Show.sequence(Show.newline("a"), Show.newline("b")))
+    assertEquals(
+      Show.sequence("x", Show.newline(Show.Comment("/* c */")), " ", res, Show.newline("y"))
+        .toString,
+      "x\n/* c */\n  a\n  b\ny".lf2nl,
+    )
+  }
+
   test("show: first syntax element past an outer newline")(
     assertEquals(Show.firstSyntaxElem(Show.outerNewline(Show.Str("(a)"))), "(a)"),
   )
