@@ -2624,6 +2624,11 @@ class SuccessSuite extends TreeSuiteBase {
     assertNoDiff(tree.reprint, "0 /* real content $ b */")
   }
 
+  test("comments: an unquote in braces and an escaped dollar in a line comment") {
+    val tree = q"0 // ${Lit.String("x")}$$y"
+    assertNoDiff(tree.reprint, "0 // x$y")
+  }
+
   test("comments: positions after a line comment with an escaped dollar after an unquote") {
     val x = q"x"
     val tree =

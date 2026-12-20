@@ -828,6 +828,209 @@ $unquoted */ def g = 1""",
     )
   }
 
+  test("a macro splice of an unquoted name in a quote") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = q"'{ $$$x }"
+    assertNoDiff(tree.syntax, "'{ $ x }")
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.SelectPostfix(
+         |    Term.Name("$"),
+         |    Term.Name("x")
+         |  )
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name in braces in a quote") {
+    import dialects.Scala3
+    val tree = q"'{ $$${Term.Name("x")} }"
+    assertNoDiff(tree.syntax, "'{ $ x }")
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.SelectPostfix(
+         |    Term.Name("$"),
+         |    Term.Name("x")
+         |  )
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name before an operator in a quote") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = q"'{ $$$x + 1 }"
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.ApplyInfix(
+         |    Term.Name("$"),
+         |    Term.Name("x"),
+         |    Type.ArgClause(Nil),
+         |    Term.ArgClause(List(
+         |      Lit.Int(1)
+         |    ))
+         |  )
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name with an argument in a quote") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = q"'{ $$$x(1) }"
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.ApplyInfix(
+         |    Term.Name("$"),
+         |    Term.Name("x"),
+         |    Type.ArgClause(Nil),
+         |    Term.ArgClause(List(
+         |      Lit.Int(1)
+         |    ))
+         |  )
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name as an argument in a quote") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = q"'{ f($$$x, 1) }"
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.Apply(
+         |    Term.Name("f"),
+         |    Term.ArgClause(List(
+         |      Term.SelectPostfix(
+         |        Term.Name("$"),
+         |        Term.Name("x")
+         |      ),
+         |      Lit.Int(1)
+         |    ))
+         |  )
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name in a quoted pattern") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = p"'{ $$$x }"
+    assertNoDiff(
+      tree.structure,
+      """|Pat.Macro(Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.SelectPostfix(
+         |    Term.Name("$"),
+         |    Term.Name("x")
+         |  )
+         |))))
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name in a quote, as a pattern") {
+    import dialects.Scala3
+    val res = q"'{ $$y }" match {
+      case q"'{ $$$x }" => x.structure
+      case _ => "no match"
+    }
+    assertNoDiff(res, "no match")
+  }
+
+  test("a macro splice of an unquoted name in a quote, as a pattern for a splice of a block") {
+    import dialects.Scala3
+    val res = q"'{ $${ y } }" match {
+      case q"'{ $$$x }" => x.structure
+      case _ => "no match"
+    }
+    assertNoDiff(res, "no match")
+  }
+
+  test("a macro splice of an unquoted name in a quote, as a pattern for a splice of this") {
+    import dialects.Scala3
+    val res = q"'{ $$this }" match {
+      case q"'{ $$$x }" => x.structure
+      case _ => "no match"
+    }
+    assertNoDiff(res, "no match")
+  }
+
+  test("a macro splice of an unquoted name in a quote, parsed again") {
+    import dialects.Scala3
+    val res = List("x", "type", "$a", "a b").filter { name =>
+      val tree = q"'{ $$${Term.Name(name)} }"
+      tree.syntax.parse[Stat].get.structure == tree.structure
+    }
+    assertEquals(res, Nil)
+  }
+
+  test("positions of a macro splice of an unquoted name in a quote") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = q"'{ $$$x }"
+    assertNoDiff(
+      positionsOrErrors(tree),
+      """|0 Term.QuotedMacroExpr ['{ $`{$}x` }]
+         |1 Term.Block [{ $`{$}x` }]
+         |2 Term.SelectPostfix [$`{$}x`]
+         |3 Term.Name [$]
+         |4 Term.Name [x]
+         |""".stripMargin,
+    )
+  }
+
+  test("an infix dollar before an unquoted name in a quote") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = q"'{ a $$ $x }"
+    assertNoDiff(
+      tree.structure,
+      """|Term.QuotedMacroExpr(Term.Block(List(
+         |  Term.ApplyInfix(
+         |    Term.Name("a"),
+         |    Term.Name("$"),
+         |    Type.ArgClause(Nil),
+         |    Term.ArgClause(List(
+         |      Term.Name("x")
+         |    ))
+         |  )
+         |)))
+         |""".stripMargin,
+    )
+  }
+
+  test("a dollar before an unquoted name outside a quote") {
+    import dialects.Scala3
+    val x = q"x"
+    val tree = q"$$$x"
+    assertNoDiff(
+      tree.structure,
+      """|Term.SelectPostfix(
+         |  Term.Name("$"),
+         |  Term.Name("x")
+         |)
+         |""".stripMargin,
+    )
+  }
+
+  test("a macro splice of an unquoted name with backquotes in a quote") {
+    import dialects.Scala3
+    val names = List("type", "$a", "a b")
+    val res = names.map(x => q"'{ $$${Term.Name(x)} }".syntax)
+    assertEquals(res, List("'{ $ `type` }", "'{ $ `$a` }", "'{ $ `a b` }"))
+  }
+
   test("a macro splice with an escaped dollar in a quoted pattern") {
     import dialects.Scala3
     val tree = p"'{ $${ x } }"

@@ -167,4 +167,30 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
     )
   }
 
+  test("a type pattern for a term") {
+    val tree: Tree = q"y"
+    def load() = tree match {
+      case t"$x" => x.structure
+      case _ => "no match"
+    }
+    intercept[ClassCastException](load())
+  }
+
+  test("a pattern for the annotations of a method") {
+    val res = q"@a @b def f = x" match {
+      case q"..@$annots def f = $body" => (body +: annots).map(_.syntax)
+      case _ => Nil
+    }
+    assertEquals(res, List("x", "@a", "@b"))
+  }
+
+  test("a pattern for the argument clauses of an init in a vector") {
+    val tree: Tree = Init(t"A", Name.Anonymous(), Vector(Term.ArgClause(List(q"a"))))
+    def load() = tree match {
+      case init"A(...$argss)" => argss.map(_.syntax)
+      case _ => Nil
+    }
+    intercept[ClassCastException](load())
+  }
+
 }
