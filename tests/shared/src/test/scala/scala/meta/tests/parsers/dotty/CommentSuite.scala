@@ -11015,4 +11015,894 @@ class CommentSuite extends BaseDottySuite {
     checkComments(code)("beg Template.Body: // c")
   }
 
+  test("if: inline if with ASLC before its elsep, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) inline if (b) c else // c
+         |    d
+         |  else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) inline if (b) c else // c
+         |    d else e
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: if without elsep in parens, ASLC before its thenp, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) (if (b) // c
+         |    c)
+         |  else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) (if (b) // c
+         |    c) else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: match with MLC before its first case, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) b match { /* c */ case c => d } else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b match {
+         |    /* c */ case c => d
+         |  } else e
+         |}
+         |""".stripMargin,
+      twice =
+        """|object O {
+           |  if (a) b match {
+           |    /* c */ case c => d
+           |  }
+           |  else e
+           |}
+           |""".stripMargin,
+    )("beg Case: /* c */")
+  }
+
+  test("if: inline match with MLC before its first case, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) inline b match { /* c */ case c => d } else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) inline b match {
+         |    /* c */ case c => d
+         |  } else e
+         |}
+         |""".stripMargin,
+    )("beg Case: /* c */")
+  }
+
+  test("if: call with DSLC before its argument, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) f(
+         |    // c
+         |    b) else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) f(
+         |    // c
+         |    b
+         |  )
+         |  else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: call with using, DSLC after it, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) f(using
+         |    // c
+         |    b) else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) f(
+         |    using
+         |      // c
+         |      b
+         |  ) else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: call with using, DSLC before it, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) f(
+         |    // c
+         |    using b) else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) f(
+         |    // c
+         |    using b
+         |  )
+         |  else d
+         |}
+         |""".stripMargin,
+    )("beg Mod.Using: // c")
+  }
+
+  test("if: new with using, DSLC after it, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) new B(using
+         |    // c
+         |    b) else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) new B(
+         |    using
+         |      // c
+         |      b
+         |  ) else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: infix with DSLC before its operand, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) b +
+         |    // c
+         |    c else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b +
+         |    // c
+         |    c
+         |  else d
+         |}
+         |""".stripMargin,
+    )("beg Term.ArgClause, Term.Name: // c")
+  }
+
+  test("if: interpolation with DSLC before its argument, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) s"${
+         |    // c
+         |    b}" else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) s"${
+         |  // c
+         |  b}" else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: match with DSLC before its first case, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) b match {
+         |    // c
+         |    case c => d
+         |  } else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b match {
+         |    // c
+         |    case c => d
+         |  }
+         |  else e
+         |}
+         |""".stripMargin,
+    )("beg Case: // c")
+  }
+
+  test("if: partial function with MLC before its first case, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) { /* c */ case b => c } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) {
+         |    /* c */ case b => c
+         |  } else d
+         |}
+         |""".stripMargin,
+      twice =
+        """|object O {
+           |  if (a) {
+           |    /* c */ case b => c
+           |  }
+           |  else d
+           |}
+           |""".stripMargin,
+    )("beg Case: /* c */")
+  }
+
+  test("if: new with a body, MLC before its first statement, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) new B { /* c */ b; c } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) new B {
+         |    /* c */ b
+         |    c
+         |  } else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: /* c */")
+  }
+
+  test("if: new with a body, DSLC before its only statement, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) new B {
+         |    // c
+         |    b
+         |  } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) new B {
+         |    // c
+         |    b
+         |  }
+         |  else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: inline if, elsep a match with MLC before its first case, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) inline if (b) c else d match { /* c */ case f => g } else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) inline if (b) c else d match {
+         |    /* c */ case f => g
+         |  } else e
+         |}
+         |""".stripMargin,
+    )("beg Case: /* c */")
+  }
+
+  test("if: inline if, elsep a partial function with MLC before its first case, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) inline if (b) c else { /* c */ case f => g } else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) inline if (b) c else {
+         |    /* c */ case f => g
+         |  } else e
+         |}
+         |""".stripMargin,
+    )("beg Case: /* c */")
+  }
+
+  test("if: inline if, elsep an infix with DSLC after its operator, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) inline if (b) c else d op
+         |      // c
+         |    e else f
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) inline if (b) c else d op
+         |    // c
+         |    e else f
+         |}
+         |""".stripMargin,
+      reprinted = Seq("beg Term.ArgClause, Term.Name: // c"),
+    )("end Term.Name: // c")
+  }
+
+  test("if: new with a type alias, ASLC before its body, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) new B {
+         |    type T = // c
+         |      C
+         |  } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) new B {
+         |    type T = // c
+         |      C
+         |  } else d
+         |}
+         |""".stripMargin,
+    )("beg Type.Name: // c")
+  }
+
+  test("if: refinement with a type alias, ASLC before its body, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) b: A {
+         |    type T = // c
+         |      C
+         |  } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b: A {
+         |    type T = // c
+         |      C
+         |  } else d
+         |}
+         |""".stripMargin,
+    )("beg Type.Name: // c")
+  }
+
+  test("if: new with a match type, MLC before its first case, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) new B { type T = C match { /* c */ case D => E } } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) new B {
+         |    type T = C match {
+         |      /* c */ case D => E
+         |    }
+         |  } else d
+         |}
+         |""".stripMargin,
+    )("beg TypeCase: /* c */")
+  }
+
+  test("if: ascription to a match type, MLC before its first case, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) b: C match { /* c */ case D => E } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b: (C match {
+         |    /* c */ case D => E
+         |  }) else d
+         |}
+         |""".stripMargin,
+      twice =
+        """|object O {
+           |  if (a) b: (C match {
+           |    /* c */ case D => E
+           |  })
+           |  else d
+           |}
+           |""".stripMargin,
+    )("beg TypeCase: /* c */")
+  }
+
+  test("if: tuple with DSLC before its first value, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) (
+         |    // c
+         |    b, c) else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) (
+         |    // c
+         |    b, c
+         |  ) else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: infix with two operands in parens, DSLC before the last one, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) b op (c,
+         |    // c
+         |    d) else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b op (
+         |    c,
+         |    // c
+         |    d
+         |  )
+         |  else e
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: type arguments with DSLC before the first one, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) b[
+         |    // c
+         |    C] else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b[
+         |    // c
+         |    C
+         |  ]
+         |  else d
+         |}
+         |""".stripMargin,
+    )("beg Type.Name: // c")
+  }
+
+  test("if: quoted block with ASLC after its brace, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) '{ // c
+         |    b } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) '{ // c
+         |    b } else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: select on an infix in parens, DSLC before its operand, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) (b +
+         |    // c
+         |    c).d else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) (b +
+         |    // c
+         |    c).d else e
+         |}
+         |""".stripMargin,
+    )("beg Term.ArgClause, Term.Name: // c")
+  }
+
+  test("if: ASLC before its condition") {
+    val code =
+      """|object O {
+         |  if ( // c
+         |    a) b else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if ( // c
+         |    a) b else d
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: MLC of two lines after its thenp") {
+    val code =
+      """|object O {
+         |  if (a) b /* c
+         |    d */ else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b /* c
+         |    d */ else e
+         |}
+         |""".stripMargin,
+    )("end Term.Name: /* c\n    d */")
+  }
+
+  test("if: else in a line that starts after ASLC") {
+    val code =
+      """|object O {
+         |  f( // c
+         |    a, if (b) c else d)
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  f( // c
+         |    a, if (b) c else d
+         |  )
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("if: lambda with DSLC before its body, as thenp") {
+    val code =
+      """|object O {
+         |  if (a) x =>
+         |    // c
+         |    y
+         |  else z
+         |}
+         |""".stripMargin
+    checkComments(code)("beg Term.Name: // c")
+  }
+
+  test("if: after a val type with ASLC, on a line of its own") {
+    val code =
+      """|object O {
+         |  val v: B // c
+         |    = if (a) b else z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  val v: B // c
+         |    = if (a) b else z
+         |}
+         |""".stripMargin,
+    )("end Type.Name: // c")
+  }
+
+  test("keyword after a value: ASLC before else, catch, finally, yield, while, match") {
+    val code =
+      """|object O {
+         |  val v1 = if (a) b // 1
+         |  else c
+         |  val v2 = try a // 2
+         |  catch { case b => c } // 3
+         |  finally d
+         |  val v3 = for (a <- b) // 4
+         |    yield c
+         |  val v4 = do a // 5
+         |  while (b)
+         |  val v5 = a // 6
+         |  match { case b => c }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  val v1 = if (a) b // 1
+         |  else c
+         |  val v2 = try a // 2
+         |  catch {
+         |    case b => c
+         |  } // 3
+         |  finally d
+         |  val v3 = for (a <- b) // 4
+         |  yield c
+         |  val v4 = do a // 5
+         |  while (b)
+         |  val v5 = a // 6
+         |  match {
+         |    case b => c
+         |  }
+         |}
+         |""".stripMargin,
+    )(
+      "end Term.Name: // 1",
+      "end Term.Name: // 2",
+      "end Term.CasesBlock: // 3",
+      "end Term.EnumeratorsBlock: // 4",
+      "end Term.Name: // 5",
+      "end Term.Name: // 6",
+    )
+  }
+
+  test("try, for, do: MLC before catch, finally, yield and while, as a statement and an argument") {
+    val code =
+      """|object O {
+         |  try a /* 1 */ catch { case b => c }
+         |  f(try a /* 2 */ catch { case b => c })
+         |  f(try a /* 3 */ finally { b; c })
+         |  f(try a catch { case b => c } /* 4 */ finally d)
+         |  f(for (a <- b) /* 5 */ yield { c; d })
+         |  f(do { a; b } /* 6 */ while (c))
+         |  for (a <- b // 7
+         |  ) yield c
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  try a /* 1 */ catch {
+         |    case b => c
+         |  }
+         |  f(try a /* 2 */ catch {
+         |    case b => c
+         |  })
+         |  f(try a /* 3 */ finally {
+         |    b
+         |    c
+         |  })
+         |  f(try a catch {
+         |    case b => c
+         |  } /* 4 */ finally d)
+         |  f(for (a <- b) /* 5 */ yield {
+         |    c
+         |    d
+         |  })
+         |  f(do {
+         |    a
+         |    b
+         |  } /* 6 */ while (c))
+         |  for {
+         |    a <- b // 7
+         |  } yield c
+         |}
+         |""".stripMargin,
+    )(
+      "end Term.Name: /* 1 */",
+      "end Term.Name: /* 2 */",
+      "end Term.Name: /* 3 */",
+      "end Term.CasesBlock: /* 4 */",
+      "end Term.EnumeratorsBlock: /* 5 */",
+      "end Term.Block: /* 6 */",
+      "end Enumerator.Generator, Term.Name: // 7",
+    )
+  }
+
+  test("if, try, for, do: MLC before it on its line, as a statement and after `=`") {
+    val code =
+      """|object O {
+         |  /* 1 */ if (a) { b; c } else d
+         |  /* 2 */ try { a; b } finally c
+         |  /* 3 */ for (a <- b) yield { c; d }
+         |  /* 4 */ do { a; b } while (c)
+         |  val v1 = /* 5 */ if (a) { b; c } else d
+         |  val v2 =
+         |    /* 6 */ if (a) { b; c } else d
+         |  val v3 = // 7
+         |    if (a) { b; c } else d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  /* 1 */ if (a) {
+         |    b
+         |    c
+         |  } else d
+         |  /* 2 */ try {
+         |    a
+         |    b
+         |  } finally c
+         |  /* 3 */ for (a <- b) yield {
+         |    c
+         |    d
+         |  }
+         |  /* 4 */ do {
+         |    a
+         |    b
+         |  } while (c)
+         |  val v1 = /* 5 */ if (a) {
+         |    b
+         |    c
+         |  } else d
+         |  val v2 =
+         |    /* 6 */ if (a) {
+         |      b
+         |      c
+         |    } else d
+         |  val v3 = // 7
+         |    if (a) {
+         |      b
+         |      c
+         |    } else d
+         |}
+         |""".stripMargin,
+    )(
+      "beg Term.If: /* 1 */",
+      "beg Term.Try: /* 2 */",
+      "beg Term.ForYield: /* 3 */",
+      "beg Term.Do: /* 4 */",
+      "beg Term.If: /* 5 */",
+      "beg Term.If: /* 6 */",
+      "beg Term.If: // 7",
+    )
+  }
+
+  test("if: comments at the end of its elsep in parens, as a statement, a value, an argument, two levels deep") {
+    val code =
+      """|object O {
+         |  if (a) b else (
+         |    c // 1
+         |  )
+         |  val v1 = if (a) b else (
+         |    c // 2
+         |    /* 3
+         |     */
+         |  )
+         |  f(if (a) b else (
+         |    c // 4
+         |  ))
+         |  if (a) x = if (b) { c; d } else (
+         |    e // 5
+         |    // 6
+         |  ) else f
+         |  val v2 = if (a) b else x = if (c) { d; e } else (
+         |    f // 7
+         |    // 8
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b else c // 1
+         |  val v1 = if (a) b else c // 2
+         |  /* 3
+         |     */
+         |  f(
+         |    if (a) b else c // 4
+         |  )
+         |  if (a) x = if (b) {
+         |    c
+         |    d
+         |  } else e // 5
+         |  // 6
+         |  else f
+         |  val v2 = if (a) b else x = if (c) {
+         |    d
+         |    e
+         |  } else f // 7
+         |  // 8
+         |}
+         |""".stripMargin,
+      reprinted = Seq(
+        "end Term.If, Term.Name: // 1",
+        "end Defn.Val, Term.If, Term.Name: // 2",
+        "beg Term.Apply, Term.Name: /* 3\n     */",
+        "end Term.If, Term.Name: // 4",
+        "end Term.Assign, Term.If, Term.Name: // 5",
+        "beg Term.Name: // 6",
+        "end Defn.Val, Term.If, Term.Assign, Term.If, Term.Name: // 7\n  // 8",
+      ),
+    )(
+      "end Term.Name: // 1",
+      "end Term.Name: // 2\n    /* 3\n     */",
+      "end Term.Name: // 4",
+      "end Term.Name: // 5\n    // 6",
+      "end Term.Name: // 7\n    // 8",
+    )
+  }
+
+  test("if: an argument on a line of its own, ASLC before its else") {
+    val code =
+      """|object O {
+         |  f(a, if (b) c // 1
+         |    else d)
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  f(
+         |    a, if (b) c // 1
+         |    else d
+         |  )
+         |}
+         |""".stripMargin,
+    )("end Term.Name: // 1")
+  }
+
+  test("if: an argument, its thenp a call with a partial function, then MLC") {
+    val code =
+      """|object O {
+         |  f(if (a) g { case b => c } /* 1 */ else z)
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  f(if (a) g {
+         |    case b => c
+         |  } /* 1 */ else z)
+         |}
+         |""".stripMargin,
+    )("end Term.Apply, Term.ArgClause, Term.PartialFunction: /* 1 */")
+  }
+
+  test("if: two comments in its thenp") {
+    val code =
+      """|object O {
+         |  if (a) b match {
+         |    // c1
+         |    case c => d // c2
+         |  } else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b match {
+         |    // c1
+         |    case c => d // c2
+         |  }
+         |  else e
+         |}
+         |""".stripMargin,
+    )("beg Case: // c1", "end Term.Name: // c2")
+  }
+
 }

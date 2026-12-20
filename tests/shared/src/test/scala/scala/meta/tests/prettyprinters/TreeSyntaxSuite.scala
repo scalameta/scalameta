@@ -2578,6 +2578,974 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code, dialects.Scala213), (first, first))
   }
 
+  test("if: chains, with and without blocks") {
+    val code =
+      """|object A {
+         |  if (a) b else if (c) d else e
+         |  if (a) { b; c } else if (d) { e; f } else { g; h }
+         |  if (a) { b; c } else if (d) { e; f } else g
+         |  if (a) { b; c } else if (d) e else f
+         |  if (a) b else if (c) d else { e; f }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  if (a) b else if (c) d else e
+         |  if (a) {
+         |    b
+         |    c
+         |  } else if (d) {
+         |    e
+         |    f
+         |  } else {
+         |    g
+         |    h
+         |  }
+         |  if (a) {
+         |    b
+         |    c
+         |  } else if (d) {
+         |    e
+         |    f
+         |  } else g
+         |  if (a) {
+         |    b
+         |    c
+         |  } else if (d) e else f
+         |  if (a) b else if (c) d else {
+         |    e
+         |    f
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (layout, layout))
+  }
+
+  test("if: a branch with a string of two lines") {
+    val quotes = "\"" * 3
+    val code =
+      s"""|object O {
+          |  val x = if (a) b else ${quotes}c
+          |d$quotes
+          |  if (a) ${quotes}c
+          |d$quotes else b
+          |}
+          |""".stripMargin
+    val layout =
+      s"""|object O {
+          |  val x = if (a) b else ${quotes}c
+          |d$quotes
+          |  if (a) ${quotes}c
+          |d$quotes else b
+          |}
+          |""".stripMargin
+    assertNoDiff(code.parse[Source].get.reprint, layout)
+    assertNoDiff(layout.parse[Source].get.reprint, layout)
+  }
+
+  test("if: a thenp that ends in a match, in a template, in a select on a template") {
+    val code =
+      """|object A {
+         |  if (a) b match { case c => d } else e
+         |  if (a) new B { c; d } else e
+         |  if (a) new B { c; d }.e else f
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  if (a) b match {
+         |    case c => d
+         |  } else e
+         |  if (a) new B {
+         |    c
+         |    d
+         |  } else e
+         |  if (a) new B {
+         |    c
+         |    d
+         |  }.e else f
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (layout, layout))
+  }
+
+  test("if: inside a block of another, and as its thenp") {
+    val code =
+      """|object A {
+         |  if (a) { if (b) c else d; e } else f
+         |  if (a) { if (b) c else { d; e }; f } else g
+         |  if (a) if (b) c else d else e
+         |  if (a) if (b) c else d else { e; f }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  if (a) {
+         |    if (b) c else d
+         |    e
+         |  } else f
+         |  if (a) {
+         |    if (b) c else {
+         |      d
+         |      e
+         |    }
+         |    f
+         |  } else g
+         |  if (a) if (b) c else d else e
+         |  if (a) if (b) c else d else {
+         |    e
+         |    f
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (layout, layout))
+  }
+
+  test("if: its branches, each printed on its own")(
+    templStat("if (a) if (b) c else { d; e } else if (f) g else { h; k }") match {
+      case t: Term.If =>
+        def print(tree: Tree) = TreeSyntax.reprint(tree).toString
+        assertEquals(print(t.thenp), "if (b) c else {\n  d\n  e\n}".lf2nl)
+        assertEquals(print(t.elsep), "if (f) g else {\n  h\n  k\n}".lf2nl)
+      case t => fail(s"expected an if: $t")
+    },
+  )
+
+  test("if: in ammonite scripts") {
+    implicit val dialect: Dialect = dialects.Scala213.withAllowToplevelTerms(true)
+    val code =
+      """|if (a) b else c
+         |
+         |@
+         |
+         |if (a) b else c
+         |
+         |@
+         |
+         |if (a) { b; c } else d
+         |""".stripMargin
+    val layout =
+      """|if (a) b else c
+         |
+         |@
+         |
+         |if (a) b else c
+         |
+         |@
+         |
+         |if (a) {
+         |  b
+         |  c
+         |} else d""".stripMargin.lf2nl
+    val printed = TreeSyntax.reprint(ammonite(code)).toString
+    assertEquals(printed, layout)
+    assertEquals(TreeSyntax.reprint(ammonite(printed)).toString, layout)
+  }
+
+  test("if: as a statement, a case body, a value, a lambda body; scala 2.13, scala 3 with and without braces") {
+    val braceless =
+      """|object A:
+         |  if a then
+         |    b
+         |    c
+         |  else
+         |    d
+         |    e
+         |  x match
+         |    case y =>
+         |      if a then
+         |        b
+         |        c
+         |      else
+         |        d
+         |        e
+         |  val v =
+         |    if a then
+         |      b
+         |      c
+         |    else
+         |      d
+         |      e
+         |  f(x =>
+         |    if a then
+         |      b
+         |      c
+         |    else
+         |      d
+         |      e
+         |  )
+         |""".stripMargin
+    val braces =
+      """|object A {
+         |  if (a) { b; c } else { d; e }
+         |  x match { case y => if (a) { b; c } else { d; e } }
+         |  val v = if (a) { b; c } else { d; e }
+         |  f(x => if (a) { b; c } else { d; e })
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  if (a) {
+         |    b
+         |    c
+         |  } else {
+         |    d
+         |    e
+         |  }
+         |  x match {
+         |    case y =>
+         |      if (a) {
+         |        b
+         |        c
+         |      } else {
+         |        d
+         |        e
+         |      }
+         |  }
+         |  val v = if (a) {
+         |    b
+         |    c
+         |  } else {
+         |    d
+         |    e
+         |  }
+         |  f(x => if (a) {
+         |    b
+         |    c
+         |  } else {
+         |    d
+         |    e
+         |  })
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala213), (layout, layout))
+  }
+
+  test("try: as a statement, a case body, a value, a lambda body; scala 2.13, scala 3 with and without braces") {
+    val braceless =
+      """|object A:
+         |  try
+         |    a
+         |    b
+         |  catch
+         |    case e => c
+         |  finally
+         |    d
+         |    e
+         |  x match
+         |    case y =>
+         |      try
+         |        a
+         |        b
+         |      catch
+         |        case e => c
+         |      finally
+         |        d
+         |        e
+         |  val v =
+         |    try
+         |      a
+         |      b
+         |    catch
+         |      case e => c
+         |    finally
+         |      d
+         |      e
+         |  f(x =>
+         |    try
+         |      a
+         |      b
+         |    catch
+         |      case e => c
+         |    finally
+         |      d
+         |      e
+         |  )
+         |""".stripMargin
+    val braces =
+      """|object A {
+         |  try { a; b } catch { case e => c } finally { d; e }
+         |  x match { case y => try { a; b } catch { case e => c } finally { d; e } }
+         |  val v = try { a; b } catch { case e => c } finally { d; e }
+         |  f(x => try { a; b } catch { case e => c } finally { d; e })
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  try {
+         |    a
+         |    b
+         |  } catch {
+         |    case e => c
+         |  } finally {
+         |    d
+         |    e
+         |  }
+         |  x match {
+         |    case y =>
+         |      try {
+         |        a
+         |        b
+         |      } catch {
+         |        case e => c
+         |      } finally {
+         |        d
+         |        e
+         |      }
+         |  }
+         |  val v = try {
+         |    a
+         |    b
+         |  } catch {
+         |    case e => c
+         |  } finally {
+         |    d
+         |    e
+         |  }
+         |  f(x => try {
+         |    a
+         |    b
+         |  } catch {
+         |    case e => c
+         |  } finally {
+         |    d
+         |    e
+         |  })
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala213), (layout, layout))
+  }
+
+  test("for with yield: as a statement, a case body, a value, a lambda body; scala 2.13, scala 3 with and without braces") {
+    val braceless =
+      """|object A:
+         |  for a <- b yield
+         |    c
+         |    d
+         |  x match
+         |    case y =>
+         |      for a <- b yield
+         |        c
+         |        d
+         |  val v =
+         |    for a <- b yield
+         |      c
+         |      d
+         |  f(x =>
+         |    for a <- b yield
+         |      c
+         |      d
+         |  )
+         |""".stripMargin
+    val braces =
+      """|object A {
+         |  for (a <- b) yield { c; d }
+         |  x match { case y => for (a <- b) yield { c; d } }
+         |  val v = for (a <- b) yield { c; d }
+         |  f(x => for (a <- b) yield { c; d })
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  for (a <- b) yield {
+         |    c
+         |    d
+         |  }
+         |  x match {
+         |    case y =>
+         |      for (a <- b) yield {
+         |        c
+         |        d
+         |      }
+         |  }
+         |  val v = for (a <- b) yield {
+         |    c
+         |    d
+         |  }
+         |  f(x => for (a <- b) yield {
+         |    c
+         |    d
+         |  })
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala213), (layout, layout))
+  }
+
+  test("do: as a statement, a case body, a value, a lambda body; scala 2.13, scala 3") {
+    val code =
+      """|object A {
+         |  do { a; b } while (c)
+         |  x match { case y => do { a; b } while (c) }
+         |  val v = do { a; b } while (c)
+         |  f(x => do { a; b } while (c))
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  do {
+         |    a
+         |    b
+         |  } while (c)
+         |  x match {
+         |    case y =>
+         |      do {
+         |        a
+         |        b
+         |      } while (c)
+         |  }
+         |  val v = do {
+         |    a
+         |    b
+         |  } while (c)
+         |  f(x => do {
+         |    a
+         |    b
+         |  } while (c))
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(code, dialects.Scala213), (layout, layout))
+  }
+
+  test("try: with catch, with finally and with both, on one line and not; scala 2.13, scala 3 with and without braces") {
+    val braceless =
+      """|object A:
+         |  try a catch h
+         |  try a finally c
+         |  try a catch h finally c
+         |  try a
+         |  catch
+         |    case e => b
+         |  try a
+         |  finally
+         |    c
+         |    d
+         |  try a
+         |  catch
+         |    case e => b
+         |  finally c
+         |  val v =
+         |    try a
+         |    catch
+         |      case e => b
+         |    finally c
+         |""".stripMargin
+    val braces =
+      """|object A {
+         |  try a catch h
+         |  try a finally c
+         |  try a catch h finally c
+         |  try a catch { case e => b }
+         |  try a finally { c; d }
+         |  try a catch { case e => b } finally c
+         |  val v = try a catch { case e => b } finally c
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  try a catch h
+         |  try a finally c
+         |  try a catch h finally c
+         |  try a catch {
+         |    case e => b
+         |  }
+         |  try a finally {
+         |    c
+         |    d
+         |  }
+         |  try a catch {
+         |    case e => b
+         |  } finally c
+         |  val v = try a catch {
+         |    case e => b
+         |  } finally c
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala213), (layout, layout))
+  }
+
+  test("try: as a branch of an if, and with an if as its branch; scala 2.13, scala 3 with and without braces") {
+    val braceless =
+      """|object A:
+         |  if x then
+         |    try a
+         |    catch
+         |      case e => b
+         |  else c
+         |  if x then a
+         |  else
+         |    try b
+         |    finally
+         |      c
+         |      d
+         |  try
+         |    if x then a
+         |    else
+         |      b
+         |      c
+         |  finally d
+         |  try a
+         |  catch h
+         |  finally
+         |    if x then b
+         |    else
+         |      c
+         |      d
+         |""".stripMargin
+    val braces =
+      """|object A {
+         |  if (x) try a catch { case e => b } else c
+         |  if (x) a else try b finally { c; d }
+         |  try if (x) a else { b; c } finally d
+         |  try a catch h finally if (x) b else { c; d }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  if (x) try a catch {
+         |    case e => b
+         |  } else c
+         |  if (x) a else try b finally {
+         |    c
+         |    d
+         |  }
+         |  try if (x) a else {
+         |    b
+         |    c
+         |  } finally d
+         |  try a catch h finally if (x) b else {
+         |    c
+         |    d
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala213), (layout, layout))
+  }
+
+  test("for with yield: on one line and not, as a branch of an if, and with an if as its branch; scala 2.13, scala 3 with and without braces") {
+    val braceless =
+      """|object A:
+         |  for a <- b yield c
+         |  val v = for a <- b yield c
+         |  if x then
+         |    for a <- b yield
+         |      c
+         |      d
+         |  else e
+         |  for a <- b yield
+         |    if x then c
+         |    else
+         |      d
+         |      e
+         |  for a <- b yield
+         |    try c
+         |    catch
+         |      case e => d
+         |""".stripMargin
+    val braces =
+      """|object A {
+         |  for (a <- b) yield c
+         |  val v = for (a <- b) yield c
+         |  if (x) for (a <- b) yield { c; d } else e
+         |  for (a <- b) yield if (x) c else { d; e }
+         |  for (a <- b) yield try c catch { case e => d }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  for (a <- b) yield c
+         |  val v = for (a <- b) yield c
+         |  if (x) for (a <- b) yield {
+         |    c
+         |    d
+         |  } else e
+         |  for (a <- b) yield if (x) c else {
+         |    d
+         |    e
+         |  }
+         |  for (a <- b) yield try c catch {
+         |    case e => d
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala213), (layout, layout))
+  }
+
+  test("do: on one line, with an if as its body, as a value, as a branch of an if; scala 2.13") {
+    val code =
+      """|object A {
+         |  do a while (b)
+         |  val v = do a while (b)
+         |  do if (x) { a; b } else c while (d)
+         |  do if (x) a else { b; c } while (d)
+         |  val w = do if (x) a else { b; c } while (d)
+         |  if (x) do { a; b } while (c) else d
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  do a while (b)
+         |  val v = do a while (b)
+         |  do if (x) {
+         |    a
+         |    b
+         |  } else c while (d)
+         |  do if (x) a else {
+         |    b
+         |    c
+         |  } while (d)
+         |  val w = do if (x) a else {
+         |    b
+         |    c
+         |  } while (d)
+         |  if (x) do {
+         |    a
+         |    b
+         |  } while (c) else d
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala213), (layout, layout))
+  }
+
+  test("match: as a value, a lambda body; scala 2.13, scala 3 with and without braces") {
+    val braceless =
+      """|object A:
+         |  val v = a match
+         |    case 1 =>
+         |      b
+         |      c
+         |  f(x =>
+         |    a match
+         |      case 1 =>
+         |        b
+         |        c
+         |  )
+         |""".stripMargin
+    val braces =
+      """|object A {
+         |  val v = a match { case 1 => b; c }
+         |  f(x => a match { case 1 => b; c })
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  val v = a match {
+         |    case 1 =>
+         |      b
+         |      c
+         |  }
+         |  f(x => a match {
+         |    case 1 =>
+         |      b
+         |      c
+         |  })
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(braceless, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala3), (layout, layout))
+    assertEquals(reprintTwice(braces, dialects.Scala213), (layout, layout))
+  }
+
+  test("if: an argument, an operand, a qualifier, a default, an interpolation, an enumerator, an alias given") {
+    val code =
+      """|object A {
+         |  f(if (a) b else { c; d })
+         |  x ++ (if (a) b else { c; d })
+         |  (if (a) b else { c; d }).e
+         |  def g(x: A = if (a) b else { c; d }) = e
+         |  s"${if (a) b else { c; d }}"
+         |  for (x <- y; z = if (a) b else { c; d }) e
+         |  given A = if (a) b else { c; d }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  f(if (a) b else {
+         |    c
+         |    d
+         |  })
+         |  x ++ (if (a) b else {
+         |    c
+         |    d
+         |  })
+         |  (if (a) b else {
+         |    c
+         |    d
+         |  }).e
+         |  def g(x: A = if (a) b else {
+         |    c
+         |    d
+         |  }) = e
+         |  s"${if (a) b else {
+         |    c
+         |    d
+         |  }}"
+         |  for (x <- y; z = if (a) b else {
+         |    c
+         |    d
+         |  }) e
+         |  given A = if (a) b else {
+         |    c
+         |    d
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (layout, layout))
+  }
+
+  test("if: as a thenp with an else-if, and two levels deep") {
+    val code =
+      """|object A {
+         |  if (a) if (b) { c; d } else if (e) f else g else h
+         |  if (a) if (b) if (c) d else e else f else { g; h }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  if (a) if (b) {
+         |    c
+         |    d
+         |  } else if (e) f else g else h
+         |  if (a) if (b) if (c) d else e else f else {
+         |    g
+         |    h
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (layout, layout))
+  }
+
+  test("values: a call with a block, a new, an if without else, a for without yield, a try alone") {
+    val code =
+      """|object A {
+         |  val v1 = f { a; b }
+         |  val v2 = new A { b; c }
+         |  val v3 = if (a) { b; c }
+         |  val v4 = for (a <- b) { c; d }
+         |  val v5 = try { a; b }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object A {
+         |  val v1 = f {
+         |    a
+         |    b
+         |  }
+         |  val v2 = new A {
+         |    b
+         |    c
+         |  }
+         |  val v3 = if (a) {
+         |    b
+         |    c
+         |  }
+         |  val v4 = for (a <- b) {
+         |    c
+         |    d
+         |  }
+         |  val v5 = try {
+         |    a
+         |    b
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (layout, layout))
+  }
+
+  private def testReprintTree(title: String, ds: Dialect*)(code: String, layout: String)(implicit
+      loc: munit.Location,
+  ): Unit = test(title)(ds.foreach { d =>
+    assertEquals(reprintTwice(code, d), (layout.lf2nl, layout.lf2nl))
+    assertEquals(source(layout)(d).structure, source(code)(d).structure)
+  })
+
+  testReprintTree("if, do: a do before the keyword", dialects.Scala213)(
+    """|object A {
+       |  val v = if (a) do b while (c) else { d; e }
+       |  val w = do do { a; b } while (c) while (d)
+       |}
+       |""".stripMargin,
+    """|object A {
+       |  val v = if (a) do b while (c) else {
+       |    d
+       |    e
+       |  }
+       |  val w = do do {
+       |    a
+       |    b
+       |  } while (c) while (d)
+       |}""".stripMargin,
+  )
+
+  test("try: an assignment body after a comment, with named tuples") {
+    val code =
+      """|object O {
+         |  try /* c */
+         |    b = c
+         |  finally z
+         |}
+         |""".stripMargin
+    val layout =
+      """|object O {
+         |  try (
+         |    /* c */
+         |    b = c
+         |  ) finally z
+         |}""".stripMargin
+    val d = dialects.Scala37
+    assertEquals(reprintTwice(code, d), (layout.lf2nl, layout.lf2nl))
+    assertNotEquals(source(layout)(d).structure, source(code)(d).structure)
+  }
+
+  testReprintTree(
+    "try: a comment before the body, another after it",
+    dialects.Scala3,
+    dialects.Scala213,
+  )(
+    """|object O {
+       |  try // c1
+       |    a // c2
+       |  catch { case _ => b }
+       |}
+       |""".stripMargin,
+    """|object O {
+       |  try (
+       |    // c1
+       |    a // c2
+       |  ) catch {
+       |    case _ => b
+       |  }
+       |}""".stripMargin,
+  )
+
+  testReprintTree(
+    "try: a comment before the body, a detached one after it",
+    dialects.Scala3,
+    dialects.Scala213,
+  )(
+    """|object O {
+       |  try (
+       |    // c1
+       |    a
+       |    // c2
+       |  ) catch { case _ => b }
+       |}
+       |""".stripMargin,
+    """|object O {
+       |  try (
+       |    // c1
+       |    a
+       |      // c2
+       |  ) catch {
+       |    case _ => b
+       |  }
+       |}""".stripMargin,
+  )
+
+  testReprintTree(
+    "try: a comment ending the try line, a detached one after the body",
+    dialects.Scala213,
+  )(
+    """|object O {
+       |  try // c1
+       |    a
+       |    // c2
+       |  catch { case _ => b }
+       |}
+       |""".stripMargin,
+    """|object O {
+       |  try (
+       |    // c1
+       |    a
+       |      // c2
+       |  ) catch {
+       |    case _ => b
+       |  }
+       |}""".stripMargin,
+  )
+
+  testReprintTree(
+    "try: a comment ending the try line, a detached one after the body, finally",
+    dialects.Scala213,
+  )(
+    """|object O {
+       |  try // c1
+       |    a
+       |    // c2
+       |  finally z
+       |}
+       |""".stripMargin,
+    """|object O {
+       |  try (
+       |    // c1
+       |    a
+       |      // c2
+       |  ) finally z
+       |}""".stripMargin,
+  )
+
+  testReprintTree(
+    "try: a comment before the body, an attached and a detached one after it",
+    dialects.Scala3,
+    dialects.Scala213,
+  )(
+    """|object O {
+       |  try (
+       |    // c1
+       |    a // c2
+       |    // c3
+       |  ) catch { case _ => b }
+       |}
+       |""".stripMargin,
+    """|object O {
+       |  try (
+       |    // c1
+       |    a // c2
+       |      // c3
+       |  ) catch {
+       |    case _ => b
+       |  }
+       |}""".stripMargin,
+  )
+
+  test("try: a nested try between comments") {
+    val code =
+      """|object O {
+         |  try (
+         |    // c1
+         |    try a catch { case _ => b }
+         |    // c2
+         |  ) catch { case _ => c }
+         |}
+         |""".stripMargin
+    val layout =
+      """|object O {
+         |  try
+         |    // c1
+         |    try a catch {
+         |      case _ => b
+         |    }
+         |      // c2
+         |  catch {
+         |    case _ => c
+         |  }
+         |}""".stripMargin
+    val scala3Reprint =
+      """|object O {
+         |  try {
+         |    // c1
+         |    try a catch {
+         |      case _ => b
+         |    }
+         |    // c2
+         |  } catch {
+         |    case _ => c
+         |  }
+         |}""".stripMargin
+    def tree(text: String, d: Dialect) = source(text)(d).structure
+    assertEquals(reprintTwice(code, dialects.Scala3), (layout.lf2nl, scala3Reprint.lf2nl))
+    assertNotEquals(tree(layout, dialects.Scala3), tree(code, dialects.Scala3))
+    assertEquals(reprintTwice(code, dialects.Scala213), (layout.lf2nl, layout.lf2nl))
+    assertEquals(tree(layout, dialects.Scala213), tree(code, dialects.Scala213))
+  }
+
   test("case: DSLC before the guard") {
     val code =
       """|object A {
