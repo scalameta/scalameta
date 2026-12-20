@@ -516,8 +516,10 @@ class AstNamerMacros(val c: Context) extends Reflection with CommonNamerMacros {
           """
         stats1 +=
           q"""
-            override private[meta] def lastChild: $TreeClass =
-              $CommonTyperMacrosModule.lastChild[$iname, $TreeClass]
+            override private[meta] def findLastChild(
+              pred: $TreeClass => _root_.scala.Boolean
+            ): $TreeClass =
+              $CommonTyperMacrosModule.findLastChild[$iname, $TreeClass](pred)
           """
         stats1 +=
           q"""

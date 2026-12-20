@@ -52,7 +52,10 @@ trait InternalTree extends Product {
   }
 
   /** the last direct child tree, or null */
-  private[meta] def lastChild: Tree
+  private[meta] final def lastChild: Tree = findLastChild(InternalTree.anyTree)
+
+  /** the last direct child tree which matches predicate, or null */
+  private[meta] def findLastChild(pred: Tree => Boolean): Tree
 
   /** the first direct child tree which matches predicate, or null */
   private[meta] def findChild(pred: Tree => Boolean): Tree
@@ -173,6 +176,8 @@ trait InternalTree extends Product {
 }
 
 object InternalTree extends InternalTreeLowPriority {
+
+  private val anyTree: Tree => Boolean = _ => true
 
   private[meta] def getOrNull[A >: Null](value: Option[A]): A =
     if (value.isEmpty) null else value.get

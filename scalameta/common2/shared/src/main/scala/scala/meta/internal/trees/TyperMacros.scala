@@ -21,7 +21,7 @@ object CommonTyperMacros {
   def initParam[T](f: T): T = macro CommonTyperMacrosBundle.initField
   def childrenCount[T]: Int = macro CommonTyperMacrosBundle.childrenCount[T]
   def foreachChild[T, U](f: U => Unit): Unit = macro CommonTyperMacrosBundle.foreachChild[T]
-  def lastChild[T, U]: U = macro CommonTyperMacrosBundle.lastChild[T]
+  def findLastChild[T, U](pred: U => Boolean): U = macro CommonTyperMacrosBundle.findLastChild[T]
   def findChild[T, U](pred: U => Boolean): U = macro CommonTyperMacrosBundle.findChild[T]
 
 }
@@ -146,17 +146,24 @@ class CommonTyperMacrosBundle(val c: Context) extends AdtReflection with MacroHe
     q"{ ..$stmts; () }"
   }
 
-  // the last non-empty field, checked from the end; null without children
-  def lastChild[T](implicit T: c.WeakTypeTag[T]): c.Tree = T.tpe.typeSymbol.asLeaf.fields
-    .foldLeft(q"null": Tree) { (earlier, field) =>
+  def findLastChild[T](pred: c.Tree)(implicit T: c.WeakTypeTag[T]): c.Tree = T.tpe.typeSymbol.asLeaf
+    .fields.foldLeft(q"null": Tree) { (earlier, field) =>
+      val x = c.freshName(TermName("x"))
       field.tpe match {
-        case TreeTpe() => q"this.${field.sym}"
+        case TreeTpe() => q"{ val $x = this.${field.sym}; if ($pred($x)) $x else $earlier }"
         case OptionTreeTpe(_) =>
-          val x = c.freshName(TermName("x"))
-          q"this.${field.sym} match { case _root_.scala.Some($x) => $x; case _ => $earlier }"
-        case ListTreeTpe(_) =>
+          q"this.${field.sym} match { case _root_.scala.Some($x) if $pred($x) => $x; case _ => $earlier }"
+        case ListTreeTpe(tpe) =>
           val xs = c.freshName(TermName("xs"))
-          q"{ val $xs = this.${field.sym}; if ($xs.isEmpty) $earlier else $xs.last }"
+          q"""{
+            var $x: $tpe = null
+            var $xs = this.${field.sym}
+            while ($xs.nonEmpty) {
+              if ($pred($xs.head)) $x = $xs.head
+              $xs = $xs.tail
+            }
+            if ($x eq null) $earlier else $x
+          }"""
         case _ => earlier
       }
     }
