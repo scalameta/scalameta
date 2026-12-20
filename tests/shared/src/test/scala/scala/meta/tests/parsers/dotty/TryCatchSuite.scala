@@ -5535,4 +5535,65 @@ class TryCatchSuite extends BaseDottySuite {
     runTestError[Term](code, error)(term(_), implicitly[munit.Location])
   }
 
+  test("same-line catch case, for in braces, name at line end, next statement") {
+    val code =
+      """|{
+         |  try a catch case e => for { x <- xs } b
+         |  c
+         |}
+         |""".stripMargin
+    val layout =
+      """|{
+         |  try a catch {
+         |    case e =>
+         |      for (x <- xs) b
+         |      c
+         |  }
+         |}
+         |""".stripMargin
+    val loop = Term.For(List(Enumerator.Generator(patvar("x"), tname("xs"))), tname("b"))
+    val handler = Case(patvar("e"), None, blk(loop, tname("c")))
+    runTestAssert[Stat](code, layout)(blk(Term.Try(tname("a"), List(handler), None)))
+  }
+
+  test(
+    "catch case on its own line, for in braces on the next line, name at line end, next statement",
+  ) {
+    val code =
+      """|{
+         |  try a
+         |  catch case e =>
+         |    for { x <- xs } b
+         |  c
+         |}
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `outdent` expected but `identifier` found
+         |  c
+         |  ^""".stripMargin
+    runTestError[Stat](code, error)(stat(_), implicitly[munit.Location])
+  }
+
+  test("case at the match's indent, if, for in braces, name at line end, next statement") {
+    val code =
+      """|{
+         |  x match
+         |  case 1 => if (a) for { y <- ys } b
+         |  c
+         |}
+         |""".stripMargin
+    val layout =
+      """|{
+         |  x match {
+         |    case 1 =>
+         |      if (a) for (y <- ys) b
+         |      c
+         |  }
+         |}
+         |""".stripMargin
+    val loop = Term.For(List(Enumerator.Generator(patvar("y"), tname("ys"))), tname("b"))
+    val body = blk(Term.If(tname("a"), loop, lit(), Nil), tname("c"))
+    runTestAssert[Stat](code, layout)(blk(tmatch(tname("x"), Case(int(1), None, body))))
+  }
+
 }

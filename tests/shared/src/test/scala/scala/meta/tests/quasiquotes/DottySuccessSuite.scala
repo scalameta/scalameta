@@ -1220,4 +1220,41 @@ $unquoted */ def g = 1""",
     )
   }
 
+  test("a colon argument on the next line after an unquote") {
+    import dialects.Scala3
+    val f = q"f"
+    val tree =
+      q"""{
+      $f:
+        y
+    }"""
+    assertNoDiff(
+      tree.structure,
+      """|Term.Block(List(
+         |  Term.Ascribe(
+         |    Term.Name("f"),
+         |    Type.Name("y")
+         |  )
+         |))
+         |""".stripMargin,
+    )
+  }
+
+  test("a colon argument on the next line after an unquote, as a pattern") {
+    import dialects.Scala3
+    val tree =
+      q"""{
+      f:
+        y
+    }"""
+    val res = tree match {
+      case q"""{
+        $f:
+          $y
+      }""" => s"$f, $y"
+      case _ => "no match"
+    }
+    assertEquals(res, "no match")
+  }
+
 }
