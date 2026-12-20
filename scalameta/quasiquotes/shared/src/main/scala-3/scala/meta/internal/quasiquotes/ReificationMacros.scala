@@ -561,7 +561,9 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
                     )
                 hole.symbol = Some(symbol).asInstanceOf[Option[rei.internalQuotes.reflect.Symbol]]
                 hole.reifier = Some(reifier).asInstanceOf[Option[rei.internalQuotes.reflect.Term]]
-                Bind(symbol, Wildcard())
+                // without @unchecked, a list of a narrower type than the field's causes a warning
+                val tpe = AnnotatedType(inferredPt.asInstanceOf[TypeRepr], '{ new unchecked }.asTerm)
+                Bind(symbol, TypedOrTest(Wildcard(), Inferred(tpe)))
             }
             lifted
           } else quasi.tree match {
