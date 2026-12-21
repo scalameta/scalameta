@@ -10,7 +10,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("old-if-single1") {
     val code = "if (cond) -a else a"
-    runTestAssert[Stat](code)(
+    val layout = "if (cond) -a else a"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(
       Term.If(tname("cond"), Term.ApplyUnary(tname("-"), tname("a")), tname("a")),
     )
   }
@@ -20,7 +21,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|if (cond) fx
          |else gx
          |""".stripMargin
-    runTestAssert[Stat](code, assertLayout = Some("if (cond) fx else gx"))(
+    val layout = "if (cond) fx else gx"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(
       Term.If(tname("cond"), tname("fx"), tname("gx")),
     )
   }
@@ -48,7 +50,15 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |  fb2
          |}
          |""".stripMargin
-    runTestAssert[Stat](code)(
+    val layout =
+      """|if (cond) {
+         |  fa1
+         |  fa2
+         |} else {
+         |  fb1
+         |  fb2
+         |}""".stripMargin
+    runTestAssert[Stat](code, assertLayout = Some(layout))(
       Term.If(tname("cond"), blk(tname("fa1"), tname("fa2")), blk(tname("fb1"), tname("fb2"))),
     )
   }
@@ -315,7 +325,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("old-for-yield-single1") {
     val code = "for (i <- 1 to 3) yield i"
-    runTestAssert[Stat](code)(
+    val layout = "for (i <- 1 to 3) yield i"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(
       Term.ForYield(List(Enumerator.Generator(patvar("i"), tinfix(int(1), "to", int(3)))), tname("i")),
     )
   }
@@ -576,7 +587,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
 
   test("new-for-yield-generator-postfix") {
     val code = "for a <- xs toList yield fx"
-    runTestAssert[Stat](code, assertLayout = Some("for (a <- xs toList) yield fx"))(Term.ForYield(
+    val layout = "for (a <- xs toList) yield fx"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(Term.ForYield(
       List(Enumerator.Generator(patvar("a"), tpostfix(tname("xs"), "toList"))),
       tname("fx"),
     ))
@@ -2413,7 +2425,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
     ))
   }
 
-  test("if-infix")(
+  test("if-infix") {
+    val layout = "if (1 max 10 gt 0) 1 else 2"
     runTestAssert[Stat](
       """|if (1) max 10 gt 0
          |
@@ -2422,9 +2435,9 @@ class ControlSyntaxSuite extends BaseDottySuite {
          |else
          |  2
          |""".stripMargin,
-      assertLayout = Some("if (1 max 10 gt 0) 1 else 2"),
-    )(Term.If(tinfix(tinfix(int(1), "max", int(10)), "gt", int(0)), int(1), int(2), Nil)),
-  )
+      assertLayout = Some(layout),
+    )(Term.If(tinfix(tinfix(int(1), "max", int(10)), "gt", int(0)), int(1), int(2), Nil))
+  }
 
   test("comma-indent") {
     runTestAssert[Stat](
@@ -3914,7 +3927,8 @@ class ControlSyntaxSuite extends BaseDottySuite {
       Some(pfunc("Int")("Int")),
       Term.If("b", tfunc(tparam("a", "Int"))("a"), "identity", Nil),
     )
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f(b: Boolean): Int => Int = if (b) (a: Int) => a else identity"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("#4664 if") {

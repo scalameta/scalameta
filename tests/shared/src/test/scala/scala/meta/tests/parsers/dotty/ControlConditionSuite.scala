@@ -129,7 +129,8 @@ class ControlConditionSuite extends BaseDottySuite {
   test("parenthesized condition: an identifier after the parentheses, `else` on the same line") {
     val code = "def f = if (a) b else d"
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), tname("b"), tname("d")))
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = if (a) b else d"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: a polymorphic lambda after the parentheses") {
@@ -141,7 +142,8 @@ class ControlConditionSuite extends BaseDottySuite {
       None,
       tif(tname("a"), tpolyfunc(pparam("T"))(tfunc(tparam("x", pname("T")))(tname("x"))), tname("d")),
     )
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = if (a) [T] => (x: T) => x else d"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test(
@@ -165,20 +167,23 @@ class ControlConditionSuite extends BaseDottySuite {
         Term.AnonymousFunction(tinfix(Term.Placeholder(), "-", lit(1))),
       ),
     )
-    runTestAssert[Stat](code)(tree)
+    val layout = "val f: Int => Int = if (a) _ + 1 else _ - 1"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: a literal after the parentheses") {
     val code = "def f = if (a) 1 else d"
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), lit(1), tname("d")))
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = if (a) 1 else d"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: `new` after the parentheses") {
     val code = "def f = if (a) new B else d"
     val tree = Defn
       .Def(Nil, tname("f"), Nil, None, tif(tname("a"), Term.New(init(pname("B"))), tname("d")))
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = if (a) new B else d"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: an argument with `if then` after the parentheses") {
@@ -616,7 +621,8 @@ class ControlConditionSuite extends BaseDottySuite {
       None,
       tapply(tname("g"), tif(tname("a"), tname("b"), tname("c")), tname("d")),
     )
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = g(if (a) b else c, d)"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: an operator after the parentheses in an argument") {
@@ -645,7 +651,8 @@ class ControlConditionSuite extends BaseDottySuite {
       None,
       tapply(tselect("xs", "map"), tfunc(tparam("x"))(tif(tname("a"), tname("b"), tname("c")))),
     )
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = xs.map(x => if (a) b else c)"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: an operator after the parentheses in a lambda in braces") {
@@ -928,7 +935,8 @@ class ControlConditionSuite extends BaseDottySuite {
     implicit val dialect: Dialect = dialects.Scala3.withAllowQuietSyntax(false)
     val code = "def f = if (a) b else d"
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), tname("b"), tname("d")))
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = if (a) b else d"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: without quiet syntax, an operator after the parentheses, `then` on the same line") {
@@ -1915,7 +1923,8 @@ class ControlConditionSuite extends BaseDottySuite {
     val code = "def f = if (a) /* c */ b else d"
     val tree = Defn
       .Def(Nil, tname("f"), Nil, None, tif(tname("a"), tnameComments("b")("/* c */")(), tname("d")))
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = if (a) /* c */ b else d"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test(
@@ -1929,7 +1938,8 @@ class ControlConditionSuite extends BaseDottySuite {
       None,
       tif(tname("a"), Term.ApplyUnary(tname("-"), tname("b")), tname("d")),
     )
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = if (a) -b else d"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: a block after the parentheses, `else` on the same line") {
@@ -2060,7 +2070,8 @@ class ControlConditionSuite extends BaseDottySuite {
     implicit val dialect: Dialect = dialects.Scala3.withAllowSignificantIndentation(false)
     val code = "def f = if (a) b else d"
     val tree = Defn.Def(Nil, tname("f"), Nil, None, tif(tname("a"), tname("b"), tname("d")))
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f = if (a) b else d"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
   test("parenthesized condition: without significant indentation, an operator after the parentheses, leading infix before the `if`") {

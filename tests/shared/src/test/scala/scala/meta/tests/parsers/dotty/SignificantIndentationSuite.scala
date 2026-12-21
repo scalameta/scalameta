@@ -469,14 +469,15 @@ class SignificantIndentationSuite extends BaseDottySuite {
   }
 
   test("outdent-with-prev-check") {
+    val layout =
+      "def wrapPlaceholders(t: Tree) = try if (placeholderParams.isEmpty) t else new WildcardFunction(placeholderParams.reverse, t) finally placeholderParams = saved"
     runTestAssert[Stat](
       """|def wrapPlaceholders(t: Tree) = try
          |    if (placeholderParams.isEmpty) t
          |    else new WildcardFunction(placeholderParams.reverse, t)
          |  finally placeholderParams = saved
          |""".stripMargin,
-      assertLayout =
-        Some("def wrapPlaceholders(t: Tree) = try if (placeholderParams.isEmpty) t else new WildcardFunction(placeholderParams.reverse, t) finally placeholderParams = saved"),
+      assertLayout = Some(layout),
     )(Defn.Def(
       Nil,
       tname("wrapPlaceholders"),
@@ -1382,12 +1383,13 @@ class SignificantIndentationSuite extends BaseDottySuite {
   )
 
   test("indented-for") {
+    val layout =
+      "for (project <- projects; (source, id) <- project.sources.zipWithIndex) yield source"
     runTestAssert[Stat](
       """|for { project <- projects
          |      (source, id) <- project.sources.zipWithIndex } yield source 
          |""".stripMargin,
-      assertLayout =
-        Some("for (project <- projects; (source, id) <- project.sources.zipWithIndex) yield source"),
+      assertLayout = Some(layout),
     )(Term.ForYield(
       List(
         Enumerator.Generator(patvar("project"), tname("projects")),
@@ -1572,6 +1574,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
   )
 
   test("then-same-line") {
+    val layout = "def f = if (x.exists(x => x == 10)) println(\"Yes\") else println(\"No\")"
     runTestAssert[Stat](
       """|def f =
          |   if
@@ -1581,8 +1584,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |   else
          |      println("No")
          |""".stripMargin,
-      assertLayout =
-        Some("def f = if (x.exists(x => x == 10)) println(\"Yes\") else println(\"No\")"),
+      assertLayout = Some(layout),
     )(Defn.Def(
       Nil,
       tname("f"),
@@ -1599,6 +1601,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
   }
 
   test("then-same-line-nested") {
+    val layout = "def f = if (if (a > 0) true else false) println(\"Yes\") else println(\"No\")"
     runTestAssert[Stat](
       """|def f =
          |   if
@@ -1608,8 +1611,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |   else
          |      println("No")
          |""".stripMargin,
-      assertLayout =
-        Some("def f = if (if (a > 0) true else false) println(\"Yes\") else println(\"No\")"),
+      assertLayout = Some(layout),
     )(Defn.Def(
       Nil,
       tname("f"),

@@ -388,7 +388,10 @@ class SyntacticSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(templStat("if (1) 2 else 3 + 4").reprint, "if (1) 2 else 3 + 4")
     assertEquals(templStat("(if (1) 2 else 3) + 4").reprint, "(if (1) 2 else 3) + 4")
     assertEquals(templStat("if (1) (if (2) 3) else 4").reprint, "if (1) (if (2) 3) else 4")
-    assertEquals(templStat("if (1) if (2) 3 else () else 4").reprint, "if (1) (if (2) 3) else 4")
+    assertEquals(
+      templStat("if (1) if (2) 3 else () else 4").reprint,
+      """|if (1) (if (2) 3) else 4""".stripMargin,
+    )
     assertEquals(
       templStat("if (1) 2 else 3 match { case _ => }").reprint,
       s"if (1) 2 else 3 match {$EOL  case _ =>$EOL}",

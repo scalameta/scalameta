@@ -146,26 +146,26 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
   testBlockNoNL("{foo}", "{\n  foo\n}")
   testBlockAddNL("if (cond) foo")
   testBlockNoNL("if (cond) {foo}", "if (cond) {\n  foo\n}")
-  testBlockAddNL("if (cond) foo else bar")
+  testBlockAddNL("if (cond) foo else bar", "if (cond) foo else bar")
   testBlockNoNL("if (cond) foo else {bar}", "if (cond) foo else {\n  bar\n}")
   testBlockNoNL("foo match { case _ => () }", "foo match {\n  case _ => ()\n}")
-  testBlockAddNL("try foo finally bar")
+  testBlockAddNL("try foo finally bar", "try foo finally bar")
   testBlockNoNL("try foo finally {bar}", "try foo finally {\n  bar\n}")
   testBlockNoNL("try foo catch { case _ => () }", "try foo catch {\n  case _ => ()\n}")
   testBlockAddNL("try foo")
   testBlockNoNL("try {foo}", "try {\n  foo\n}")
-  testBlockAddNL("try foo catch bar finally baz")
+  testBlockAddNL("try foo catch bar finally baz", "try foo catch bar finally baz")
   testBlockNoNL("try foo catch bar finally {baz}", "try foo catch bar finally {\n  baz\n}")
-  testBlockAddNL("try foo catch bar")
+  testBlockAddNL("try foo catch bar", "try foo catch bar")
   testBlockNoNL("try foo catch {bar}", "try foo catch {\n  bar\n}")
   testBlockAddNL("val func = foo => bar")
   testBlockNoNL("val func = { case foo => bar }", "val func = {\n  case foo => bar\n}")
   testBlockAddNL("while (foo) bar")
   testBlockNoNL("while (foo) {bar}", "while (foo) {\n  bar\n}")
-  testBlockNoNL("do foo while (bar)")
+  testBlockNoNL("do foo while (bar)", "do foo while (bar)")
   testBlockAddNL("for (foo <- bar) baz")
   testBlockNoNL("for (foo <- bar) {baz}", "for (foo <- bar) {\n  baz\n}")
-  testBlockAddNL("for (foo <- bar) yield baz")
+  testBlockAddNL("for (foo <- bar) yield baz", "for (foo <- bar) yield baz")
   testBlockNoNL("for (foo <- bar) yield {baz}", "for (foo <- bar) yield {\n  baz\n}")
   testBlockAddNL("new Foo")
   testBlockNoNL("new Foo { val bar = 1 }")
@@ -378,7 +378,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   test("postfix: a do body with a postfix operand in parens") {
     val code = "object A { do a + (xs toList) while (c) }"
-    assertEquals(reprintTwice(code), (code, code))
+    val printed = "object A { do a + (xs toList) while (c) }"
+    assertEquals(reprintTwice(code), (printed, printed))
   }
 
   test("postfix: a generator in braces, then another") {
