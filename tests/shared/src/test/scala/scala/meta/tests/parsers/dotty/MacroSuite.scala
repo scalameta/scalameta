@@ -55,11 +55,12 @@ class MacroSuite extends BaseDottySuite {
     runTestAssert[Stat]("f('{ 2 })")(tapply(tname("f"), Term.QuotedMacroExpr(blk(int(2))))),
   )
 
-  test("macro-quote-expr: if (b) '{ true } else '{ false }")(
-    runTestAssert[Stat]("if (b) '{ true } else '{ false }")(
+  test("macro-quote-expr: if (b) '{ true } else '{ false }") {
+    val layout = "if (b) '{ true } else '{ false }"
+    runTestAssert[Stat]("if (b) '{ true } else '{ false }", assertLayout = Some(layout))(
       Term.If(tname("b"), Term.QuotedMacroExpr(blk(bool(true))), Term.QuotedMacroExpr(blk(bool(false)))),
-    ),
-  )
+    )
+  }
 
   test("macro-quote-expr: '{ val y = a; ${ env } }")(
     runTestAssert[Stat]("'{ val y = a; ${ env } }", assertLayout = None)(Term.QuotedMacroExpr(

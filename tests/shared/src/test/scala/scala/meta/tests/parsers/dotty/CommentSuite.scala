@@ -9892,7 +9892,17 @@ class CommentSuite extends BaseDottySuite {
          |  } yield x
          |}
          |""".stripMargin
-    checkComments(code)("beg Term.Name: // c")
+    checkComments(
+      code,
+      """|object O {
+         |  for {
+         |    x <- // c
+         |      xs
+         |    if x > 1
+         |  } yield x
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
   }
 
   test("object: DSLC, blank line, colon body") {

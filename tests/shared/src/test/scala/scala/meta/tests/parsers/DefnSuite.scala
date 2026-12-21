@@ -548,7 +548,8 @@ class DefnSuite extends ParseSuite {
       Some(pfunc("Int")("Int")),
       Term.If("b", tfunc(tparam("a", "Int"))("a"), "identity", Nil),
     )
-    runTestAssert[Stat](code)(tree)
+    val layout = "def f(b: Boolean): Int => Int = if (b) (a: Int) => a else identity"
+    runTestAssert[Stat](code, assertLayout = Some(layout))(tree)
   }
 
 }

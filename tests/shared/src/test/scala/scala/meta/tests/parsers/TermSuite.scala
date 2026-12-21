@@ -1524,7 +1524,14 @@ class TermSuite extends ParseSuite {
          |  handler(a)
          |}
          |""".stripMargin
-    checkTerm(code, code)(Term.TryWithHandler(
+    checkTerm(
+      code,
+      """|try ??? catch {
+         |  val a = 10
+         |  handler(a)
+         |}
+         |""".stripMargin,
+    )(Term.TryWithHandler(
       tname("???"),
       blk(Defn.Val(Nil, List(patvar("a")), None, int(10)), tapply(tname("handler"), tname("a"))),
       None,

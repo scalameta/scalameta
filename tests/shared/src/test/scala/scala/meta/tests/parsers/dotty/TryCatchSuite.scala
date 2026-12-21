@@ -1917,7 +1917,13 @@ class TryCatchSuite extends BaseDottySuite {
          |  case _ => b /* note */
          |} finally c
          |""".stripMargin
-    runTestAssert[Stat](reprinted)(res(Case(Pat.Wildcard(), None, tnameComments("b")()("/* note */"))))
+    runTestAssert[Stat](
+      reprinted,
+      """|def f = try a catch {
+         |  case _ => b /* note */
+         |} finally c
+         |""".stripMargin,
+    )(res(Case(Pat.Wildcard(), None, tnameComments("b")()("/* note */"))))
   }
 
   test("indented try body, a comment before finally at the body indent") {

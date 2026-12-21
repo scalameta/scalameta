@@ -7182,7 +7182,17 @@ class CommentSuite extends ParseSuite {
          |  } yield x
          |}
          |""".stripMargin
-    checkComments(code)("end Pat.Var, Term.Name: // c1")
+    checkComments(
+      code,
+      """|object A {
+         |  for {
+         |    x
+         |      // c1
+         |      <- xs
+         |  } yield x
+         |}
+         |""".stripMargin,
+    )("end Pat.Var, Term.Name: // c1")
   }
 
   test("type param: DSLC between the name and the upper bound") {
@@ -7778,7 +7788,18 @@ class CommentSuite extends ParseSuite {
          |  } yield y
          |}
          |""".stripMargin
-    checkComments(code)("end Pat.Var, Term.Name: // c1")
+    checkComments(
+      code,
+      """|object A {
+         |  for {
+         |    x <- xs
+         |    y
+         |      // c1
+         |      = x
+         |  } yield y
+         |}
+         |""".stripMargin,
+    )("end Pat.Var, Term.Name: // c1")
   }
 
   test("named arg: DSLC between the name and the equals") {
@@ -10334,7 +10355,15 @@ class CommentSuite extends ParseSuite {
          |  else "c"
          |}
          |""".stripMargin
-    checkComments(code)("beg Lit.String: // c1")
+    checkComments(
+      code,
+      """|object O {
+         |  val x = if (a) "b"
+         |  // c1
+         |  else "c"
+         |}
+         |""".stripMargin,
+    )("beg Lit.String: // c1")
   }
 
   test("match: literal pattern, DSLC, literal alternative") {
