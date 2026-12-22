@@ -208,7 +208,7 @@ class TreeLiftsGenerateMacros(val c: Context)
        |  def liftOptionTree[T: Type](maybeTree: Option[sm.Tree]): qr.Tree
        |  def liftTrees[T: Type](trees: Seq[sm.Tree]): qr.Tree
        |  def liftTreess(treess: List[List[sm.Tree]]): qr.Tree
-       |  def liftHole(quasi: Quasi, optional: Boolean = false): qr.Tree
+       |  def liftHole(quasi: Quasi, optional: Boolean = false, fieldTpe: Option[qr.TypeRepr] = None): qr.Tree
        |  def liftOrigin(origin: Origin): qr.Tree
        |  protected def unquotesName(q: Quasi): Boolean
        |}

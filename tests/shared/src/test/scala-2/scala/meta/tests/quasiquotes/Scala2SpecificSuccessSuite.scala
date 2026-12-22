@@ -31,4 +31,13 @@ class Scala2SpecificSuccessSuite extends TreeSuiteBase {
     assertEquals(tree.origin.dialectOpt, Some(dialects.Scala3))
   }
 
+  test("a pattern for the annotations of a method") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots def f = x" => annots.map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a @b def f = x"), List("@a", "@b"))
+    assertEquals(load(q"@a final def f = x"), List("no match"))
+  }
+
 }

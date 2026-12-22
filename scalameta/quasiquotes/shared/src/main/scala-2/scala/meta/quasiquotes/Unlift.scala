@@ -37,6 +37,26 @@ object Unlift {
       unlift: Unlift[I, O],
   ): Unlift[List[I], List[O]] = Unlift { case x: List[I] => x.flatMap(unlift.apply) }
 
+  /** The whole list, or no match if any element does not convert. */
+  implicit def unliftListToNarrower[I, O <: I](implicit
+      unlift: Unlift[I, O],
+  ): Unlift[List[I], List[O]] = new Unlift[List[I], List[O]] {
+    def apply(x: List[I]): Option[List[O]] = {
+      val res = x.flatMap(unlift.apply)
+      if (res.length == x.length) Some(res) else None
+    }
+  }
+
+  /** The option, or no match if its value does not convert. */
+  implicit def unliftOptionToNarrower[I, O <: I](implicit
+      unlift: Unlift[I, O],
+  ): Unlift[Option[I], Option[O]] = new Unlift[Option[I], Option[O]] {
+    def apply(x: Option[I]): Option[Option[O]] = x match {
+      case Some(v) => unlift(v).map(Some(_))
+      case _ => Some(None)
+    }
+  }
+
   implicit def unliftListViaImplicit[I <: Tree: ClassTag, O <: Tree](implicit
       conv: I => List[O],
   ): Unlift[I, List[O]] = Unlift { case x: I => conv(x) }
