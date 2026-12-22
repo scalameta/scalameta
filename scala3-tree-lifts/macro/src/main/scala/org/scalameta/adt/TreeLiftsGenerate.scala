@@ -70,7 +70,7 @@ class TreeLiftsGenerateMacros(val c: Context)
           |    $localName match {
           |      case ApplyToTripleDots(fn, acq) =>
           |        checkNoTripleDots(fn)
-          |        treeByMode('{sm.internal.trees.Syntactic.TermApply.ArgList})(term(fn), term(List(acq)))
+          |        treeByMode('{sm.internal.trees.Syntactic.TermApply.ArgList})(term(fn), term(List[sm.Term.ArgClause](acq)))
           |      case _ => $body
           |    }
           |""".stripMargin
@@ -85,7 +85,7 @@ class TreeLiftsGenerateMacros(val c: Context)
           |      case _ => $body
           |    }
           |""".stripMargin
-    if (adt.tpe <:< QuasiSymbol.toType) Some(s"liftQuasi0($localName)")
+    if (adt.tpe <:< QuasiSymbol.toType) Some(s"liftHole($localName)")
     else if (adt.tpe <:< TermApplySymbol.toType) Some(specialcaseTermApply)
     else if (adt.tpe <:< ImporterSymbol.toType) Some(specialcaseImporter)
     else if (adt.tpe <:< DefnValSymbol.toType)
@@ -208,7 +208,7 @@ class TreeLiftsGenerateMacros(val c: Context)
        |  def liftOptionTree[T: Type](maybeTree: Option[sm.Tree]): qr.Tree
        |  def liftTrees[T: Type](trees: Seq[sm.Tree]): qr.Tree
        |  def liftTreess(treess: List[List[sm.Tree]]): qr.Tree
-       |  def liftQuasi0(quasi: Quasi, optional: Boolean = false): qr.Tree
+       |  def liftHole(quasi: Quasi, optional: Boolean = false): qr.Tree
        |  def liftOrigin(origin: Origin): qr.Tree
        |  protected def unquotesName(q: Quasi): Boolean
        |}
