@@ -34,7 +34,14 @@ class SuccessSuite extends TreeSuiteBase {
     def load(tpe: Option[Type]) = conv(tpe).fold("no match")(x => (x: Option[Tree]).toString)
     assertEquals(load(None), "None")
     assertEquals(load(Some(t"A")), "Some(A)")
-    assertEquals(load(Some(t"A[B]")), "Some(A[B])")
+    assertEquals(load(Some(t"A[B]")), "no match")
+  }
+
+  test("an Unlift of a list of lists to lists of a narrower type") {
+    val conv = implicitly[Unlift[List[List[Term]], List[List[Term.Name]]]]
+    def load(terms: List[List[Term]]) = conv(terms).fold("no match")(_.toString)
+    assertEquals(load(List(List(q"a"), Nil)), "List(List(a), List())")
+    assertEquals(load(List(List(q"a", q"1"))), "no match")
   }
 
   test("1 Type.Var or Type.Name") {

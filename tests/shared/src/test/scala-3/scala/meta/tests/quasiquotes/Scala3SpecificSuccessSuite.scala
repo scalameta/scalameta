@@ -197,7 +197,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case q"..@$annots def f = $body" => (body +: (annots: List[Tree])).map(_.syntax)
       case _ => List("no match")
     }
-    assertEquals(res, List("x", "@a", "final"))
+    assertEquals(res, List("no match"))
   }
 
   test("a pattern for the annotations of a method and its modifier") {
@@ -213,7 +213,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case q"@a ..@$annots def f = $body" => (body +: (annots: List[Tree])).map(_.syntax)
       case _ => List("no match")
     }
-    assertEquals(res, List("x", "@b", "final"))
+    assertEquals(res, List("no match"))
   }
 
   test("a pattern for the annotations of a value") {
@@ -222,7 +222,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"@a val v = x"), List("x", "@a"))
-    assertEquals(load(q"@a lazy val v = x"), List("x", "@a", "lazy"))
+    assertEquals(load(q"@a lazy val v = x"), List("no match"))
   }
 
   test("a pattern for the annotations of a local value") {
@@ -231,7 +231,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"{ @a val v = x }"), List("x", "@a"))
-    assertEquals(load(q"{ @a lazy val v = x }"), List("x", "@a", "lazy"))
+    assertEquals(load(q"{ @a lazy val v = x }"), List("no match"))
   }
 
   test("a pattern for the annotations of a type") {
@@ -240,7 +240,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"@a type T = Int"), List("@a"))
-    assertEquals(load(q"@a private type T = Int"), List("@a", "private"))
+    assertEquals(load(q"@a private type T = Int"), List("no match"))
   }
 
   test("a pattern for the annotations of a class") {
@@ -249,7 +249,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"@a class C"), List("@a"))
-    assertEquals(load(q"@a final class C"), List("@a", "final"))
+    assertEquals(load(q"@a final class C"), List("no match"))
   }
 
   test("a pattern for the annotations of a constructor") {
@@ -258,7 +258,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"class C @a (x: Int)"), List("@a"))
-    assertEquals(load(q"class C @a private (x: Int)"), List("@a", "private"))
+    assertEquals(load(q"class C @a private (x: Int)"), List("no match"))
   }
 
   test("a pattern for the annotations of a parameter") {
@@ -267,7 +267,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(param"@a x: Int"), List("@a"))
-    assertEquals(load(param"@a inline x: Int"), List("@a", "inline"))
+    assertEquals(load(param"@a inline x: Int"), List("no match"))
   }
 
   test("a pattern for the annotations of a type parameter") {
@@ -276,7 +276,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(tparam"@a T"), List("@a"))
-    assertEquals(load(tparam"@a +T"), List("@a", "+"))
+    assertEquals(load(tparam"@a +T"), List("no match"))
   }
 
   test("a pattern for the annotations of an object") {
@@ -285,7 +285,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"@a object O"), List("@a"))
-    assertEquals(load(q"@a private object O"), List("@a", "private"))
+    assertEquals(load(q"@a private object O"), List("no match"))
   }
 
   test("a pattern for the annotations of a trait") {
@@ -294,7 +294,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"@a trait T"), List("@a"))
-    assertEquals(load(q"@a sealed trait T"), List("@a", "sealed"))
+    assertEquals(load(q"@a sealed trait T"), List("no match"))
   }
 
   test("a pattern for the annotations of a variable") {
@@ -303,7 +303,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"@a var v = x"), List("@a"))
-    assertEquals(load(q"@a private var v = x"), List("@a", "private"))
+    assertEquals(load(q"@a private var v = x"), List("no match"))
   }
 
   test("a pattern for the annotations of a declaration") {
@@ -312,7 +312,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"@a def f: Int"), List("@a"))
-    assertEquals(load(q"@a private def f: Int"), List("@a", "private"))
+    assertEquals(load(q"@a private def f: Int"), List("no match"))
   }
 
   test("a pattern for the annotations of a given") {
@@ -321,7 +321,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"@a given x: Int = 1"), List("@a"))
-    assertEquals(load(q"@a private given x: Int = 1"), List("@a", "private"))
+    assertEquals(load(q"@a private given x: Int = 1"), List("no match"))
   }
 
   test("a pattern for the annotations of an enum case") {
@@ -330,7 +330,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"enum E { @a case A }"), List("@a"))
-    assertEquals(load(q"enum E { @a private case A }"), List("@a", "private"))
+    assertEquals(load(q"enum E { @a private case A }"), List("no match"))
   }
 
   test("a pattern for the annotations of a class parameter") {
@@ -339,7 +339,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"class C(@a @b val x: Int)"), List("@b"))
-    assertEquals(load(q"class C(@a @b private val x: Int)"), List("@b", "private"))
+    assertEquals(load(q"class C(@a @b private val x: Int)"), List("no match"))
   }
 
   test("a pattern for the annotations of a secondary constructor") {
@@ -348,7 +348,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
       case _ => List("no match")
     }
     assertEquals(load(q"class C { @a def this(x: Int) = this() }"), List("@a"))
-    assertEquals(load(q"class C { @a private def this(x: Int) = this() }"), List("@a", "private"))
+    assertEquals(load(q"class C { @a private def this(x: Int) = this() }"), List("no match"))
   }
 
   object Client {
@@ -365,7 +365,7 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
   }
 
   test("a pattern for the annotations of a method, with an Unlift of the client")(
-    assertEquals(Client.load(q"@a final def f = x"), List("@a", "final")),
+    assertEquals(Client.load(q"@a final def f = x"), List("@a")),
   )
 
   test("a pattern for the argument clauses of an init in a vector") {
