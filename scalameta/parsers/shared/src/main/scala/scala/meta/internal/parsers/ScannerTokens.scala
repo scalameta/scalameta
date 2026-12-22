@@ -697,15 +697,19 @@ private[meta] final class ScannerTokens(
     /** spec: whether the colon starts a lambda argument that ends on its line */
     def startsColonLambda(sepRegions: List[SepRegion]): Boolean = dialect.allowFewerBraces &&
       dialect.allowSignificantIndentation && isFewerBracesPrefix(prev) &&
-      (dropRegionLine(sepRegions) match {
+      mightStartColonArg(sepRegions) && !precedesTypedName(prevPos) &&
+      isColonLambdaSameLine(nextNonHTriviaAt(currPos)) && !isInTypeDecl(prevPos)
+
+    /** whether a colon in `sepRegions` might start an argument, where no typed name stands */
+    def mightStartColonArg(sepRegions: List[SepRegion]): Boolean =
+      dropRegionLine(sepRegions) match {
         // an ascription or a type parameter, where a type follows the colon
         case (_: RegionParen | _: RegionBracket) :: _ => false
         // a declaration, a template or a pattern, where a type follows the colon
         case (_: RegionHasParamMark | _: RegionTemplateDecl | _: RegionCaseExpr) :: _ => false
         case Nil => (treeType ne classOf[Term.Param]) && (treeType ne classOf[Type.Param])
         case _ => true
-      }) && !precedesTypedName(prevPos) && isColonLambdaSameLine(nextNonHTriviaAt(currPos)) &&
-      !isInTypeDecl(prevPos)
+      }
 
     def isFewerBracesColon(sepRegions: List[SepRegion]): Boolean = sepRegions match {
       case (_: RegionBracket | _: RegionHasParamMark | _: RegionCaseExprPat) :: _ => false
