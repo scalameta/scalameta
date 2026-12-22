@@ -184,6 +184,190 @@ class Scala3SpecificSuccessSuite extends TreeSuiteBase {
     assertEquals(res, List("x", "@a", "@b"))
   }
 
+  test("a pattern for the annotations of a method without one") {
+    val res = q"def f = x" match {
+      case q"..@$annots def f = $body" => (body +: (annots: List[Tree])).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(res, List("x"))
+  }
+
+  test("a pattern for the annotations of a method with another modifier") {
+    val res = q"@a final def f = x" match {
+      case q"..@$annots def f = $body" => (body +: (annots: List[Tree])).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(res, List("x", "@a", "final"))
+  }
+
+  test("a pattern for the annotations of a method and its modifier") {
+    val res = q"@a @b final def f = x" match {
+      case q"..@$annots final def f = $body" => (body +: (annots: List[Tree])).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(res, List("x", "@a", "@b"))
+  }
+
+  test("a pattern for the annotations of a method after the first") {
+    val res = q"@a @b final def f = x" match {
+      case q"@a ..@$annots def f = $body" => (body +: (annots: List[Tree])).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(res, List("x", "@b", "final"))
+  }
+
+  test("a pattern for the annotations of a value") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots val v = $body" => (body +: (annots: List[Tree])).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a val v = x"), List("x", "@a"))
+    assertEquals(load(q"@a lazy val v = x"), List("x", "@a", "lazy"))
+  }
+
+  test("a pattern for the annotations of a local value") {
+    def load(tree: Tree) = tree match {
+      case q"{ ..@$annots val v = $body }" => (body +: (annots: List[Tree])).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"{ @a val v = x }"), List("x", "@a"))
+    assertEquals(load(q"{ @a lazy val v = x }"), List("x", "@a", "lazy"))
+  }
+
+  test("a pattern for the annotations of a type") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots type T = Int" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a type T = Int"), List("@a"))
+    assertEquals(load(q"@a private type T = Int"), List("@a", "private"))
+  }
+
+  test("a pattern for the annotations of a class") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots class C" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a class C"), List("@a"))
+    assertEquals(load(q"@a final class C"), List("@a", "final"))
+  }
+
+  test("a pattern for the annotations of a constructor") {
+    def load(tree: Tree) = tree match {
+      case q"class C ..@$annots (x: Int)" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"class C @a (x: Int)"), List("@a"))
+    assertEquals(load(q"class C @a private (x: Int)"), List("@a", "private"))
+  }
+
+  test("a pattern for the annotations of a parameter") {
+    def load(tree: Tree) = tree match {
+      case param"..@$annots x: Int" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(param"@a x: Int"), List("@a"))
+    assertEquals(load(param"@a inline x: Int"), List("@a", "inline"))
+  }
+
+  test("a pattern for the annotations of a type parameter") {
+    def load(tree: Tree) = tree match {
+      case tparam"..@$annots T" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(tparam"@a T"), List("@a"))
+    assertEquals(load(tparam"@a +T"), List("@a", "+"))
+  }
+
+  test("a pattern for the annotations of an object") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots object O" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a object O"), List("@a"))
+    assertEquals(load(q"@a private object O"), List("@a", "private"))
+  }
+
+  test("a pattern for the annotations of a trait") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots trait T" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a trait T"), List("@a"))
+    assertEquals(load(q"@a sealed trait T"), List("@a", "sealed"))
+  }
+
+  test("a pattern for the annotations of a variable") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots var v = x" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a var v = x"), List("@a"))
+    assertEquals(load(q"@a private var v = x"), List("@a", "private"))
+  }
+
+  test("a pattern for the annotations of a declaration") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots def f: Int" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a def f: Int"), List("@a"))
+    assertEquals(load(q"@a private def f: Int"), List("@a", "private"))
+  }
+
+  test("a pattern for the annotations of a given") {
+    def load(tree: Tree) = tree match {
+      case q"..@$annots given x: Int = 1" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"@a given x: Int = 1"), List("@a"))
+    assertEquals(load(q"@a private given x: Int = 1"), List("@a", "private"))
+  }
+
+  test("a pattern for the annotations of an enum case") {
+    def load(tree: Tree) = tree match {
+      case q"enum E { ..@$annots case A }" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"enum E { @a case A }"), List("@a"))
+    assertEquals(load(q"enum E { @a private case A }"), List("@a", "private"))
+  }
+
+  test("a pattern for the annotations of a class parameter") {
+    def load(tree: Tree) = tree match {
+      case q"class C(@a ..@$annots val x: Int)" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"class C(@a @b val x: Int)"), List("@b"))
+    assertEquals(load(q"class C(@a @b private val x: Int)"), List("@b", "private"))
+  }
+
+  test("a pattern for the annotations of a secondary constructor") {
+    def load(tree: Tree) = tree match {
+      case q"class C { ..@$annots def this(x: Int) = this() }" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+    assertEquals(load(q"class C { @a def this(x: Int) = this() }"), List("@a"))
+    assertEquals(load(q"class C { @a private def this(x: Int) = this() }"), List("@a", "private"))
+  }
+
+  object Client {
+
+    implicit val annotsOnly: Unlift[List[Mod], List[Mod.Annot]] = Unlift { case x =>
+      x.collect { case y: Mod.Annot => y }
+    }
+
+    def load(tree: Tree): List[String] = tree match {
+      case q"..@$annots def f = x" => (annots: List[Tree]).map(_.syntax)
+      case _ => List("no match")
+    }
+
+  }
+
+  test("a pattern for the annotations of a method, with an Unlift of the client")(
+    assertEquals(Client.load(q"@a final def f = x"), List("@a", "final")),
+  )
+
   test("a pattern for the argument clauses of an init in a vector") {
     val tree: Tree = Init(t"A", Name.Anonymous(), Vector(Term.ArgClause(List(q"a"))))
     def load() = tree match {

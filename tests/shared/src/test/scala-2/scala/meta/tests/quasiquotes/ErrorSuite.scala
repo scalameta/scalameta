@@ -1049,4 +1049,60 @@ class ErrorSuite extends TreeSuiteBase {
     )
   }
 
+  test("a pattern for the annotations of a method") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"@a def f = x" match { case q"..@$annots def f = x" => annots; case _ => Nil }
+    """,
+    )
+      // Scala 2.12 lists the candidates in another order and format
+      .replaceAll(" (both|and) method .*\r?\n", "")
+    assertNoDiff(
+      error,
+      """|<macro>:4: ambiguous implicit values:
+         | match expected type scala.meta.quasiquotes.Unlift[List[scala.meta.Mod],List[scala.meta.Mod.Annot]]
+         |      q"@a def f = x" match { case q"..@$annots def f = x" => annots; case _ => Nil }
+         |                                   ^""".stripMargin,
+    )
+  }
+
+  test("a list of annotations") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"@a def f = x" match { case q"..${annots: List[Mod.Annot]} def f = x" => annots; case _ => Nil }
+    """,
+    )
+      // Scala 2.12 lists the candidates in another order and format
+      .replaceAll(" (both|and) method .*\r?\n", "")
+    assertNoDiff(
+      error,
+      """|<macro>:4: ambiguous implicit values:
+         | match expected type scala.meta.quasiquotes.Unlift[List[scala.meta.Mod],List[scala.meta.Mod.Annot]]
+         |      q"@a def f = x" match { case q"..${annots: List[Mod.Annot]} def f = x" => annots; case _ => Nil }
+         |                                   ^""".stripMargin,
+    )
+  }
+
+  test("a pattern for the arguments of a call, as names") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      q"f(a)" match { case q"f(..${args: List[Term.Name]})" => args; case _ => Nil }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: type mismatch when unquoting;
+         | found   : scala.meta.Term.ArgClause
+         | required: List[scala.meta.Term.Name]
+         |      q"f(a)" match { case q"f(..${args: List[Term.Name]})" => args; case _ => Nil }
+         |                              ^""".stripMargin,
+    )
+  }
+
 }
