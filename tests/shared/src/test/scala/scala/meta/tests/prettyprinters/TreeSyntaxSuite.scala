@@ -830,6 +830,14 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(Show.firstSyntaxElem(Show.sequence(Show.Comment("// c"), " ")), null),
   )
 
+  test("show: first syntax element of a list, and of a separator after a comment") {
+    val xs = List[Show.Result](Show.Comment("// c"), Show.Str(" a "))
+    assertEquals(Show.firstSyntaxElem(Show.Sequence(xs*)), "a")
+    assertEquals(Show.firstSyntaxElem(Show.Repeat(xs, " , ")), ",")
+    assertEquals(Show.firstSyntaxElem(Show.Repeat(xs, " ")), "a")
+    assertEquals(Show.firstSyntaxElem(Show.Repeat(xs.toVector, " ")), "a")
+  }
+
   test("show: leading space within a line")(
     assertEquals(Show.sequence("a", " = b").toString, "a = b"),
   )
