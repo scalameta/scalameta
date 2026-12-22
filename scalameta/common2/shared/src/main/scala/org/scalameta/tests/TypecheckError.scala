@@ -7,6 +7,8 @@ import scala.language.experimental.macros
 import scala.reflect.internal.util.Position
 import scala.reflect.macros.blackbox.Context
 import scala.reflect.macros.{ParseException, TypecheckException}
+import scala.tools.nsc.Global
+import scala.tools.nsc.reporters.StoreReporter
 
 object typecheckError {
   // Typechecks the enclosed code at compile time
@@ -44,10 +46,30 @@ object typecheckError {
       else c.abort(c.enclosingPosition, s"unsupported option: ${options.tpe}")
     }.nl2lf
 
-    try {
-      c.typecheck(tree, silent = false)
-      q"${""}"
-    } catch { case ex: TypecheckException => q"${format(ex)}" }
+    // the compiler can report an error of the code without throwing it
+    val global = c.universe.asInstanceOf[Global]
+    val reporter = global.reporter
+    val store = new StoreReporter(global.settings)
+    global.reporter = store
+    val thrown =
+      try {
+        c.typecheck(tree, silent = false)
+        None
+      } catch { case ex: TypecheckException => Some(ex) } finally global.reporter = reporter
+
+    // the code can make the compiler check other sources; their messages belong to the build
+    val source = tree.find(_.pos != NoPosition).map(_.pos.source)
+    val (reported, other) = store.infos.toList
+      .partition(x => x.severity == store.ERROR && source.contains(x.pos.source))
+    other.foreach(x =>
+      x.severity match {
+        case store.ERROR => reporter.error(x.pos, x.msg)
+        case store.WARNING => reporter.warning(x.pos, x.msg)
+        case _ => reporter.echo(x.pos, x.msg)
+      },
+    )
+    val error = reported.headOption.map(x => TypecheckException(x.pos, x.msg)).orElse(thrown)
+    q"${error.fold("")(format)}"
   }
 
   trait Options
