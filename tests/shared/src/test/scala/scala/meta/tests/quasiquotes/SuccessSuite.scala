@@ -29,6 +29,14 @@ class SuccessSuite extends TreeSuiteBase {
     assertTree(q"foo(..${List(1, 2, 3)})")(tapply(tname("foo"), int(2), int(4), int(6)))
   }
 
+  test("an Unlift of an option to an option of a narrower type") {
+    val conv = implicitly[Unlift[Option[Type], Option[Type.Name]]]
+    def load(tpe: Option[Type]) = conv(tpe).fold("no match")(x => (x: Option[Tree]).toString)
+    assertEquals(load(None), "None")
+    assertEquals(load(Some(t"A")), "Some(A)")
+    assertEquals(load(Some(t"A[B]")), "Some(A[B])")
+  }
+
   test("1 Type.Var or Type.Name") {
     val q"1 match { case _: List[..$tpes] => }" = q"1 match { case _: List[t] => }"
     assertTrees(tpes*)(Type.Var(pname("t")))

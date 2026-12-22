@@ -50,4 +50,38 @@ class DeconstructionAscriptionsSuite extends TreeSuiteBase {
       assertTree(z)(int(3))
   })
 
+  test("a list of literals, and a statement of another kind") {
+    val res = q"{ 1; a; 2 }" match {
+      case q"{ ..${xs: List[Int]} }" => xs
+      case _ => Nil
+    }
+    assertEquals(res, List(1, 2))
+  }
+
+  test("a list of a type parameter") {
+    def load[T <: Stat](tree: Tree): List[Stat] = tree match {
+      case q"{ ..${xs: List[T]} }" => xs
+      case _ => Nil
+    }
+    assertEquals(load[Term.Name](q"{ 1; a }").map(_.syntax), List("1", "a"))
+  }
+
+  test("an option of a type name") {
+    def load(tree: Tree): String = tree match {
+      case q"def f: ${tpe: Option[Type.Name]} = x" => (tpe: Option[Tree]).toString
+      case _ => "no match"
+    }
+    assertEquals(load(q"def f = x"), "None")
+    assertEquals(load(q"def f: A = x"), "Some(A)")
+    assertEquals(load(q"def f: A[B] = x"), "Some(A[B])")
+  }
+
+  test("an option of a type parameter") {
+    def load[T <: Type](tree: Tree): String = tree match {
+      case q"def f: ${tpe: Option[T]} = x" => (tpe: Option[Tree]).toString
+      case _ => "no match"
+    }
+    assertEquals(load[Type.Name](q"def f: A[B] = x"), "Some(A[B])")
+  }
+
 }
