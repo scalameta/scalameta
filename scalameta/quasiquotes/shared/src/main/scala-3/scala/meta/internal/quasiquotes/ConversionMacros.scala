@@ -82,11 +82,11 @@ class ConversionMacros(using val internalQuotes: Quotes) extends HasInternalQuot
       val insideTpe = TypeRepr.of[i].widen
       val outsideTpe = TypeRepr.of[O]
       if (insideTpe <:< outsideTpe) '{ Some(${ inside.asExprOf[O] }) }
-      else {
-        val unliftableMaybe = Expr.summon[Unlift[i, O]]
-        unliftableMaybe match
-          case Some(unliftable) => '{ $unliftable.apply($insideExpr) }
-          case None => report.errorAndAbort(typeMismatchMessage(insideTpe, outsideTpe))
-      }
+      else insideTpe.asType match
+        case '[t] =>
+          val unliftableMaybe = Expr.summon[Unlift[t, O]]
+          unliftableMaybe match
+            case Some(unliftable) => '{ $unliftable.apply(${ insideExpr.asExprOf[t] }) }
+            case None => report.errorAndAbort(typeMismatchMessage(insideTpe, outsideTpe))
 
 }

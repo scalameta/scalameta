@@ -375,7 +375,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
         .asInstanceOf[internalQuotes.reflect.Tree]
       def liftOptionTree[T: Type](maybeTree: Option[MetaTree]): internalQuotes.reflect.Tree =
         maybeTree match {
-          case Some(tree: Quasi) => liftQuasi0(tree, optional = true)
+          case Some(tree: Quasi) => liftHole(tree, optional = true)
           case Some(otherTree) =>
             if mode.isTerm then
               Apply(
@@ -400,7 +400,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
           trees match {
             case (quasi: Quasi) +: rest if quasi.rank == 1 =>
               acc match {
-                case None if prefix.isEmpty => loop(rest, Some(liftQuasi0(quasi)), Nil)
+                case None if prefix.isEmpty => loop(rest, Some(liftHole(quasi)), Nil)
                 case None =>
                   val acc = prefix.foldRight(Option.empty[Tree]) { (curr, acc) =>
                     // Note copied from the Scala 2 counterpart file.
@@ -515,7 +515,7 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
           )
         else report.errorAndAbort(Messages.QuasiquoteAdjacentEllipsesInPattern(2))
       }
-      def liftQuasi0(quasi: Quasi, optional: Boolean = false): Tree =
+      def liftHole(quasi: Quasi, optional: Boolean = false): Tree =
         try {
           pendingQuasis.push(quasi)
           if (quasi.rank == 0) {
@@ -540,12 +540,9 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
                 // Therefore, we're forced to take a two-step unquoting scheme: a) match everything in the corresponding hole,
                 // b) call Unlift.unapply as a normal method in the right-hand side part of the pattern matching clause.
                 val hole = quasi.patternHole
-                val symbol = Symbol.newBind(
-                  Symbol.spliceOwner,
-                  hole.name,
-                  Flags.EmptyFlags,
-                  inferredPt.asInstanceOf[TypeRepr],
-                )
+                val boundTpe = inferredPt.asInstanceOf[TypeRepr]
+                val symbol = Symbol
+                  .newBind(Symbol.spliceOwner, hole.name, Flags.EmptyFlags, boundTpe)
                 val reifier = hole.tpe match
                   case Some(tpe) => Select.overloaded(
                       '{ scala.meta.internal.quasiquotes.Unlift }.asTerm,
@@ -562,12 +559,12 @@ class ReificationMacros(using val internalQuotes: Quotes) extends HasInternalQuo
                 hole.symbol = Some(symbol).asInstanceOf[Option[rei.internalQuotes.reflect.Symbol]]
                 hole.reifier = Some(reifier).asInstanceOf[Option[rei.internalQuotes.reflect.Term]]
                 // without @unchecked, a list of a narrower type than the field's causes a warning
-                val tpe = AnnotatedType(inferredPt.asInstanceOf[TypeRepr], '{ new unchecked }.asTerm)
+                val tpe = AnnotatedType(boundTpe, '{ new unchecked }.asTerm)
                 Bind(symbol, TypedOrTest(Wildcard(), Inferred(tpe)))
             }
             lifted
           } else quasi.tree match {
-            case quasi: Quasi if quasi.rank == 0 => liftQuasi0(quasi)
+            case quasi: Quasi if quasi.rank == 0 => liftHole(quasi)
             case _ => report.errorAndAbort("complex ellipses are not supported yet")
           }
         } finally pendingQuasis.pop()
