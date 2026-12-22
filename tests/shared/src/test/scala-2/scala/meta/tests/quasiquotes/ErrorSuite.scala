@@ -39,6 +39,27 @@ class ErrorSuite extends TreeSuiteBase {
     )
   }
 
+  test("an ambiguous Unlift") {
+    val error = typecheckError {
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala211
+      implicit val one: quasiquotes.Unlift[Term, Int] = quasiquotes.Unlift { case _ => 1 }
+      implicit val two: quasiquotes.Unlift[Term, Int] = quasiquotes.Unlift { case _ => 2 }
+      q"x + y" match { case q"${x: Int} + y" => x }
+    """
+    }
+      // Scala 2.12 lists the candidates in another format
+      .replaceAll(" (both|and) value .*\r?\n", "")
+    assertNoDiff(
+      error,
+      """|<macro>:6: ambiguous implicit values:
+         | match expected type scala.meta.quasiquotes.Unlift[scala.meta.Term,Int]
+         |      q"x + y" match { case q"${x: Int} + y" => x }
+         |                            ^""".stripMargin,
+    )
+  }
+
   test("q\"foo + class\"")(assertNoDiff(
     typecheckError(
       """
