@@ -15,6 +15,20 @@ trait Show[-T] {
 
 private[meta] object Show {
 
+  /**
+   * A separator waiting for the next emission. If followed by a newline, this separator is dropped.
+   * A chain of separators emits one space, if any of them has one.
+   * @param space
+   *   whether to emit a space before the next character
+   * @param outer
+   *   the previous pending separator, if any
+   * @param indented
+   *   whether a newline on either side of the next element indents that element
+   */
+  private final class Pending(val space: Boolean, val outer: Pending, val indented: Boolean) {
+    var prev: Int = -1
+  }
+
   private class Serializer {
 
     private val sb = new StringBuilder
@@ -27,20 +41,6 @@ private[meta] object Show {
     /** Whether the next text that starts a line goes at column 0, not at the indentation. */
     private var atColumn0 = false
     private var stack: List[Result] = Nil
-
-    /**
-     * A separator waiting for the next emission. If followed by a newline, this separator is
-     * dropped. A chain of separators emits one space, if any of them has one.
-     * @param space
-     *   whether to emit a space before the next character
-     * @param outer
-     *   the previous pending separator, if any
-     * @param indented
-     *   whether a newline on either side of the next element indents that element
-     */
-    private final class Pending(val space: Boolean, val outer: Pending, val indented: Boolean) {
-      var prev: Int = -1
-    }
 
     private var pending: Pending = _
 
@@ -109,7 +109,7 @@ private[meta] object Show {
     // the spaces at the ends are separators; `space` adds one before the text
     private def appendStr(value: String, space: Boolean): Unit = {
       val end = endTrimmed(value)
-      val last = stack.isEmpty || stack.head.isInstanceOf[Run]
+      val last = stack.isEmpty || stack.head.isInstanceOf[Task]
       if (end < value.length && !last) // a trailing space is scoped to what follows
         push(SpaceOrIndent(pop(), space = true))
       var beg = 0
@@ -219,14 +219,12 @@ private[meta] object Show {
 
     def nl(): Unit = if (afterEOL <= 0) nl(1)
 
-    private def taskRun(task: => Unit): Result = new Run(() => task)
-
     // enter an indent scope: indent, and newline, return the restore action
     private def taskIndent: Result = {
       val prev = indentation.length
       indentation.append("  ")
       nl()
-      taskRun(indentation.setLength(prev))
+      new RestoreIndent(prev)
     }
 
     // Iterative render: a deeply nested Result would overflow the stack if each
@@ -266,10 +264,7 @@ private[meta] object Show {
             } else {
               val p = pending
               // a newline after the comments indents what follows, as a newline before them would
-              push(taskRun {
-                if (wasNL && hasIndent(p)) pending = p else push(spaceOnly)
-                maybePush(under)
-              })
+              push(new AfterLeadingComments(p, under))
             }
             maybePush(res)
           case Newline(res) =>
@@ -288,7 +283,7 @@ private[meta] object Show {
             maybePush(res)
           case SpaceOrIndent(res, space) =>
             val p = addIndent(space)
-            push(taskRun(closePending(p)))
+            push(new ClosePending(p))
             maybePush(res)
           case SpaceOrNewline(res, space) =>
             if (space) addSpace()
@@ -309,14 +304,19 @@ private[meta] object Show {
               maybePush(x) // first element
             }
           case Repeat(xs, sep) =>
-            val sepRun = taskRun(delay(sep))
-            push(taskRun(delay(null)))
+            val sepRun = new Delay(sep)
+            push(Serializer.EndDelay)
             val it = xs.reverseIterator // most of the time, walk over IndexedSeq
             while (it.hasNext) {
               push(sepRun)
               maybePush(it.next())
             }
-          case r: Run => r.run()
+          case t: RestoreIndent => indentation.setLength(t.length)
+          case t: ClosePending => closePending(t.pending)
+          case t: Delay => delay(t.value)
+          case t: AfterLeadingComments =>
+            if (wasNL && hasIndent(t.pending)) pending = t.pending else push(spaceOnly)
+            maybePush(t.under)
         }
       }
     }
@@ -338,6 +338,11 @@ private[meta] object Show {
     private def push(res: Result): Unit = stack = res :: stack
     private def maybePush(res: Result): Unit = if (res ne None) push(res)
 
+  }
+
+  // the tasks that need only the serializer, built once
+  private object Serializer {
+    val EndDelay = new Delay(null)
   }
 
   sealed abstract class Result {
@@ -438,8 +443,23 @@ private[meta] object Show {
       s"LeadingComments(break=$breakAtLineStart, r=${res.desc}, u=${under.desc})"
   }
 
-  private final class Run(val run: () => Unit) extends Result {
-    override def desc: String = "Run(...)"
+  // a deferred action of the serializer, not a text to print
+  private sealed abstract class Task extends Result
+
+  private final class RestoreIndent(val length: Int) extends Task {
+    override def desc: String = s"RestoreIndent($length)"
+  }
+
+  private final class ClosePending(val pending: Pending) extends Task {
+    override def desc: String = "ClosePending(...)"
+  }
+
+  private final class Delay(val value: CharSequence) extends Task {
+    override def desc: String = s"Delay($value)"
+  }
+
+  private final class AfterLeadingComments(val pending: Pending, val under: Result) extends Task {
+    override def desc: String = s"AfterLeadingComments(u=${under.desc})"
   }
 
   def apply[T](f: T => Result): Show[T] = new Show[T] {
@@ -522,41 +542,56 @@ private[meta] object Show {
   def keyword(value: String): Result = Keyword(value)
 
   // the first syntax elem of the code that `res` prints, past comments and spaces; null if none
-  def firstSyntaxElem(res: Result): String = res match {
-    case s: StringLike =>
-      val c = s.value.trim
-      if (c.isEmpty) null else c
-    case Sequence(xs*) => firstSyntaxElem(xs.iterator, null)
-    case Repeat(xs, sep) => firstSyntaxElem(xs.iterator, sep)
-    case Indent(x) => firstSyntaxElem(x)
-    case SpaceOrIndent(x, _) => firstSyntaxElem(x)
-    case SpaceOrNewline(x, _) => firstSyntaxElem(x)
-    case Newline(x) => firstSyntaxElem(x)
-    case OuterNewline(x) => firstSyntaxElem(x)
-    case NoBlankBefore(x) => firstSyntaxElem(x)
-    case x: Deferred => firstSyntaxElem(x.value)
+  def firstSyntaxElem(res: Result): String = {
+    val text = firstText(res)
+    if (text eq null) null else text.trim
+  }
+
+  // the first text of `res` that is not blank; null if none
+  private def firstText(res: Result): String = res match {
+    case x: StringLike => nonBlank(x.value)
+    case x: Sequence => firstText(x.xs, 0)
+    case x: Repeat =>
+      val xs = x.xs
+      val head = if (xs.isEmpty) null else firstText(xs.head)
+      if ((head ne null) || xs.lengthCompare(1) <= 0) head
+      else {
+        val sep = nonBlank(x.sep)
+        if (sep ne null) sep else firstText(xs, 1)
+      }
+    case x: Indent => firstText(x.res)
+    case x: SpaceOrIndent => firstText(x.res)
+    case x: SpaceOrNewline => firstText(x.res)
+    case x: Newline => firstText(x.res)
+    case x: OuterNewline => firstText(x.res)
+    case x: NoBlankBefore => firstText(x.res)
+    case x: Deferred => firstText(x.value)
     case _ => null // nothing printed, a comment, or a separator
   }
 
-  private def firstSyntaxElem(iter: Iterator[Result]): String = {
-    while (iter.hasNext) {
-      val res = firstSyntaxElem(iter.next())
-      if (res ne null) return res
-    }
-    null
+  // the elements from `idx` on; an iterator would allocate, and indexing a list is linear
+  @tailrec
+  private def firstText(xs: Seq[Result], idx: Int): String = xs match {
+    case xs: List[Result] =>
+      if (xs.isEmpty) null
+      else if (idx > 0) firstText(xs.tail, idx - 1)
+      else {
+        val text = firstText(xs.head)
+        if (text ne null) text else firstText(xs.tail, 0)
+      }
+    case _ =>
+      if (idx >= xs.length) null
+      else {
+        val text = firstText(xs(idx))
+        if (text ne null) text else firstText(xs, idx + 1)
+      }
   }
 
-  private def firstSyntaxElem(iter: Iterator[Result], sep: String): String = {
-    if (!iter.hasNext) return null
-    if (sep ne null) {
-      val res = firstSyntaxElem(iter.next())
-      if (res ne null) return res
-      if (iter.hasNext) {
-        val c = sep.trim
-        if (c.nonEmpty) return c
-      }
-    }
-    firstSyntaxElem(iter)
+  // the text, unless it has only the characters that `trim` removes
+  private def nonBlank(text: String): String = {
+    var idx = 0
+    while (idx < text.length && text.charAt(idx) <= ' ') idx += 1
+    if (idx < text.length) text else null
   }
 
   def asis(value: String): Result = if (value.isEmpty) None else AsIs(value)
