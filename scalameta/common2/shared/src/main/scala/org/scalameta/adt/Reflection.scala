@@ -2,11 +2,12 @@ package org.scalameta.adt
 
 import org.scalameta.adt.Metadata as AdtMetadata
 import org.scalameta.internal.AdtHelpers
+import scala.meta.internal.NullableOps.*
 import scala.meta.internal.trees.Metadata as AstMetadata
 
 import scala.annotation.tailrec
+import scala.reflect.ClassTag
 import scala.reflect.api.Universe
-import scala.reflect.{ClassTag, classTag}
 
 trait Reflection {
 
@@ -19,14 +20,17 @@ trait Reflection {
   implicit class XtensionAnnotatedSymbol(sym: Symbol) {
     // NOTE: Can't use TypeTag here, because this method can be called at runtime as well,
     // and at runtime we may run into classloader problems (I did, actually).
-    def hasAnnotation[T: ClassTag]: Boolean = getAnnotation[T].nonEmpty
+    def hasAnnotation[T](implicit ctag: ClassTag[T]): Boolean = hasTagAnnotation(ctag)
+    def hasTagAnnotation(ctag: ClassTag[?]): Boolean = null ne getTagAnnotation(ctag)
 
-    def getAnnotation[T: ClassTag]: Option[Tree] = {
+    def getTagAnnotation(ctag: ClassTag[?]): Tree = {
       sym.initialize
       val ann = sym.annotations
-        .find(_.tree.tpe.typeSymbol.fullName == classTag[T].runtimeClass.getCanonicalName)
-      ann.map(_.tree)
+        .findOrNull(_.tree.tpe.typeSymbol.fullName == ctag.runtimeClass.getCanonicalName)
+      if (null eq ann) null else ann.tree
     }
+
+    def getAnnotation[T](implicit ctag: ClassTag[T]): Tree = getTagAnnotation(ctag)
 
   }
 
