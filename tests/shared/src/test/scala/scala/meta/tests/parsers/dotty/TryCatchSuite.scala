@@ -5612,11 +5612,19 @@ class TryCatchSuite extends BaseDottySuite {
          |  b
          |}
          |""".stripMargin
-    val error =
-      """|<input>:5: error: `outdent` expected but `identifier` found
+    val layout =
+      """|{
+         |  try a catch {
+         |    case e =>
+         |      def f = 1
+         |      end f
+         |  }
          |  b
-         |  ^""".stripMargin
-    runTestError[Stat](code, error)
+         |}
+         |""".stripMargin
+    val body = blk(Defn.Def(Nil, tname("f"), Nil, None, int(1)), Term.EndMarker(tname("f")))
+    val handler = Case(patvar("e"), None, body)
+    runTestAssert[Stat](code, layout)(blk(Term.Try(tname("a"), List(handler), None), tname("b")))
   }
 
 }
