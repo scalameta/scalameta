@@ -175,6 +175,7 @@ private[meta] final class ScannerTokens(
 
   def mightBeNonKeywordModifier(token: Token): Boolean = token match {
     case t: Ident => isAlphaId(t)
+    case _: Unquote | _: Ellipsis => true
     case _ => false
   }
 
@@ -223,8 +224,8 @@ private[meta] final class ScannerTokens(
   }
 
   def matchesAfterInlineMatchMod(token: Token): Boolean = token match {
-    case _: LeftParen | _: LeftBrace | _: KwNew | _: Ident | _: Literal | _: Interpolation.Id |
-        _: Xml.Start | _: KwSuper | _: KwThis | _: MacroQuote => true
+    case _: LeftParen | _: LeftBrace | _: KwNew | _: Ident | _: Unquote | _: Literal |
+        _: Interpolation.Id | _: Xml.Start | _: KwSuper | _: KwThis | _: MacroQuote => true
     case _ => false
   }
 
@@ -255,6 +256,7 @@ private[meta] final class ScannerTokens(
 
   def isModifier(index: Int, isLocal: Boolean = false): Boolean = tokens(index) match {
     case _: ModifierKeyword => true
+    case _: Unquote | _: Ellipsis => isModifierRun(index, afterMod = false, isLocal)
     case _ => getSoftModifier(index, isLocal = isLocal) ne null
   }
 
