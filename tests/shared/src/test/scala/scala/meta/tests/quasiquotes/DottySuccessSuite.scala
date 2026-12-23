@@ -1388,4 +1388,12 @@ $unquoted */ def g = 1""",
     assertTree(t)(Some(t"T"))
   }
 
+  test("a call of an unquote in a template") {
+    import dialects.Scala3
+    val tree = q"class A { f(1) }"
+    assertTree(q"class A { ${q"f"}(1) }")(tree)
+    val q"class A { $f(1) }" = tree
+    assertTree(f)(q"f")
+  }
+
 }

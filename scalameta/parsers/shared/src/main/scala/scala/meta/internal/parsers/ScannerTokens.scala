@@ -723,11 +723,14 @@ private[meta] final class ScannerTokens(
     def mightTypeUnquote(sepRegions: List[SepRegion]): Boolean = {
       val pos = nonTriviaBeforePrev
       val regions = dropRegionLine(sepRegions)
+      // an ascription is not indented deeper than its name; an arrow ends a self type
+      def isTypedOnNextLine = precedesTypedName(pos) &&
+        (nextIndent <= countIndent(pos, skipNonTrivia = true) || isSelfTypeAt(nextPos))
       // whether a statement or the whole input in `rs` might start with a typed name
       def startsWithTypedName(rs: List[SepRegion]) = rs match {
         case _ :: (_: RegionFor) :: _ => true
-        case _ :: (_: RegionTemplateBody) :: _ => precedesTypedName(pos)
-        case _ :: Nil => (treeType eq classOf[Template]) && precedesTypedName(pos)
+        case _ :: (_: RegionTemplateBody) :: _ => isTypedOnNextLine
+        case _ :: Nil => (treeType eq classOf[Template]) && isTypedOnNextLine
         // a lone parameter, type parameter, pattern, self type or enumerator
         case Nil => !mightStartColonArg(rs) || (treeType eq classOf[Enumerator])
         case _ => false
@@ -1632,6 +1635,30 @@ private[meta] final class ScannerTokens(
       val arrow = nextNonHTriviaAt(end - 1)
       if (tokens(arrow).is[FunctionArrow]) arrow else -1
     }
+  }
+
+  /** whether an arrow follows the type at `pos`, as after a self type */
+  private def isSelfTypeAt(pos: Int): Boolean = {
+    def continuesAtEol(eolPos: Int): Boolean = {
+      val prev = prevNonTriviaAt(eolPos)
+      val next = nextNonTrivia(eolPos)
+      !canEndStat(tokens(prev)) || isInfixOp(prev) || !mightStartStat(next) ||
+      next.isSymbolicInfixOperator
+    }
+    @tailrec
+    def iter(i: Int): Boolean = tokens(i) match {
+      case _: RightArrow => true
+      // no type starts with an empty clause, or with type parameters
+      case _: LeftParen if nextNonTrivia(i).is[RightParen] => false
+      case _: LeftBracket if i == pos => false
+      case _: OpenDelim =>
+        val end = skipDelims(i)
+        end >= 0 && iter(end)
+      case _: AtEOL => continuesAtEol(i) && iter(i + 1)
+      case TypeIntro() | _: Dot | _: Hash | _: KwWith | _: KwType | _: HTrivia => iter(i + 1)
+      case _ => false
+    }
+    iter(pos)
   }
 
   /** whether the arrow at `arrow` has its body, or a curried arrow, on its line */

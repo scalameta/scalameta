@@ -506,11 +506,9 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    y
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `;` expected but `:` found
-           |  $f:
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(tapply(Term.Quasi(0, tname("f")), blk(tname("y"))))))
     }
 
     test("unquote, colon, case on the same line") {
@@ -1602,74 +1600,67 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("template, application of an unquote") {
       val code = "class A { $f(1) }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `(` found
-           |class A { $f(1) }
-           |            ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(tapply(Term.Quasi(0, tname("f")), int(1)))))
     }
 
     test("template, select from an unquote") {
       val code = "class A { $f.g }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `.` found
-           |class A { $f.g }
-           |            ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Term.Select(Term.Quasi(0, tname("f")), tname("g")))))
     }
 
     test("template, type application of an unquote") {
       val code = "class A { $f[Int] }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `[` found
-           |class A { $f[Int] }
-           |            ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(tapplytype(Term.Quasi(0, tname("f")), pname("Int")))))
     }
 
     test("template, block argument of an unquote") {
       val code = "class A { $f { x } }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `{` found
-           |class A { $f { x } }
-           |             ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(tapply(Term.Quasi(0, tname("f")), blk(tname("x"))))))
     }
 
     test("template, infix with an unquote") {
       val code = "class A { $a + 1 }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `identifier` found
-           |class A { $a + 1 }
-           |             ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(
+        Defn
+          .Class(Nil, pname("A"), Nil, ctor, tpl(tinfix(Term.Quasi(0, tname("a")), tname("+"), int(1)))),
+      )
     }
 
     test("template, match on an unquote") {
       val code = "class A { $a match { case 1 => } }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `match` found
-           |class A { $a match { case 1 => } }
-           |             ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tmatch(Term.Quasi(0, tname("a")), Case(int(1), None, blk()))),
+      ))
     }
 
     test("template, assignment to an unquote") {
       val code = "class A { $a = 1 }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `=` found
-           |class A { $a = 1 }
-           |             ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Term.Assign(Term.Quasi(0, tname("a")), int(1)))))
     }
 
     test("template, ascription of an unquote after a statement") {
       val code = "class A { b; $a: Int }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `:` found
-           |class A { b; $a: Int }
-           |               ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tname("b"), Term.Ascribe(Term.Quasi(0, tname("a")), pname("Int"))),
+      ))
     }
 
     test("template, applications of unquotes on two lines") {
@@ -1678,20 +1669,21 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f(1)
            |  $g(2)
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `;` expected but `(` found
-           |  $f(1)
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(Term.Quasi(0, tname("f")), int(1)), tapply(Term.Quasi(0, tname("g")), int(2))),
+      ))
     }
 
     test("extension, application of an unquote") {
       val code = "extension (a: A) { def f = 1; $f(1) }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `(` found
-           |extension (a: A) { def f = 1; $f(1) }
-           |                                ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.ExtensionGroup(
+        Some(pcg(tpc(tparam("a", pname("A"))))),
+        blk(Defn.Def(Nil, tname("f"), Nil, None, int(1)), tapply(Term.Quasi(0, tname("f")), int(1))),
+      ))
     }
 
     test("template, unquotes as statements") {
@@ -1739,7 +1731,7 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Stat.Quasi(0, tname("a")), Term.ApplyUnary(tname("+"), tname("b"))),
+        tpl(tinfix(Term.Quasi(0, tname("a")), tname("+"), tname("b"))),
       ))
     }
 
@@ -1794,11 +1786,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    case x => x
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: `identifier` expected but `case` found
-           |    case x => x
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(
+          Term.Quasi(0, tname("f")),
+          Term.PartialFunction(List(Case(patvar("x"), None, tname("x")))),
+        )),
+      ))
     }
 
     test("template, unquote, colon at line end, one-line lambda in a call on the next line") {
@@ -1807,11 +1804,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    xs.map: y => z
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: illegal start of declaration
-           |    xs.map: y => z
-           |            ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(
+          Term.Quasi(0, tname("f")),
+          blk(tapply(Term.Select(tname("xs"), tname("map")), blk(tfunc(tparam("y"))(tname("z"))))),
+        )),
+      ))
     }
 
     test("template, unquote, colon at line end, value with a lambda on the next line") {
@@ -1820,11 +1822,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    val g = x => y
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `;` expected but `:` found
-           |  $f:
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(
+          Term.Quasi(0, tname("f")),
+          blk(Defn.Val(Nil, List(patvar("g")), None, tfunc(tparam("x"))(tname("y")))),
+        )),
+      ))
     }
 
     test("template, unquote, colon at line end, if with a lambda on the next line") {
@@ -1833,11 +1840,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    if a then x => y else z
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: `identifier` expected but `if` found
-           |    if a then x => y else z
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(
+          Term.Quasi(0, tname("f")),
+          blk(Term.If(tname("a"), tfunc(tparam("x"))(tname("y")), tname("z"), Nil)),
+        )),
+      ))
     }
 
     test("template, unquote, colon at line end, lambda on the second line") {
@@ -1847,11 +1859,13 @@ class QuasiquoteSuite extends ParseSuite {
            |    x
            |    y => z
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `;` expected but `:` found
-           |  $f:
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(Term.Quasi(0, tname("f")), blk(tname("x"), tfunc(tparam("y"))(tname("z"))))),
+      ))
     }
 
     test("template, unquote, colon at line end, lambda without parameters on the next line") {
@@ -1860,11 +1874,13 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    () => y
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: `identifier` expected but `)` found
-           |    () => y
-           |     ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(Term.Quasi(0, tname("f")), blk(tfunc()(tname("y"))))),
+      ))
     }
 
     test("template, unquote, colon at line end, context lambda on the next line") {
@@ -1873,11 +1889,13 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    x ?=> y
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `;` expected but `:` found
-           |  $f:
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(Term.Quasi(0, tname("f")), blk(tctxfunc(tparam("x"))(tname("y"))))),
+      ))
     }
 
     test("template, unquote, colon at line end, polymorphic lambda on the next line") {
@@ -1886,11 +1904,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    [T] => (x: T) => y
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: `identifier` expected but `[` found
-           |    [T] => (x: T) => y
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(
+          Term.Quasi(0, tname("f")),
+          blk(Term.PolyFunction(List(pparam("T")), tfunc(tparam("x", pname("T")))(tname("y")))),
+        )),
+      ))
     }
 
     test("template, unquote, colon at line end, lambda in parentheses on the next line") {
@@ -1899,11 +1922,13 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |    (x => y)
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `;` expected but `:` found
-           |  $f:
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(Term.Quasi(0, tname("f")), blk(tfunc(tparam("x"))(tname("y"))))),
+      ))
     }
 
     test("template, unquote, colon at line end, type on the next line, not indented") {
@@ -1912,11 +1937,9 @@ class QuasiquoteSuite extends ParseSuite {
            |  $f:
            |  T
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:2: error: `;` expected but `:` found
-           |  $f:
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Term.Ascribe(Term.Quasi(0, tname("f")), pname("T")))))
     }
 
     test("template, unquote, colon at line end, name and one-line arrow on the next line") {
@@ -2038,11 +2061,16 @@ class QuasiquoteSuite extends ParseSuite {
            |    case x => x
            |}
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: `identifier` expected but `case` found
-           |    case x => x
-           |    ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(tapply(
+          Term.Quasi(0, tname("f")),
+          Term.PartialFunction(List(Case(patvar("x"), None, tname("x")))),
+        )),
+      ))
     }
 
     test("template alone, unquote, colon at line end, case on the next line") {
@@ -3538,11 +3566,9 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("2.13: template, application of an unquote") {
       val code = "class A { $f(1) }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `(` found
-           |class A { $f(1) }
-           |            ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(tapply(Term.Quasi(0, tname("f")), int(1)))))
     }
 
     test("2.13: case, unquote as a pattern") {
@@ -3666,7 +3692,7 @@ class QuasiquoteSuite extends ParseSuite {
            |""".stripMargin
       assertTree(
         stat(code),
-      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Stat.Quasi(0, tname("a")), blk(tname("b")))))
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(tapply(Term.Quasi(0, tname("a")), blk(tname("b"))))))
     }
 
     test("2.13: class parameter without a name, function type from an unquote") {
