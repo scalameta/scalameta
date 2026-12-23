@@ -1217,6 +1217,2126 @@ class QuasiquoteSuite extends ParseSuite {
       assertTree(stat(code))(Defn.ExtensionGroup(tparams, List(List(tparam("x", pname("T")))), defn))
     }
 
+    test("colon lambda, unquote as its parameter") {
+      val code = "xs.map: $x => x"
+      assertTree(stat(code))(Term.Ascribe(
+        Term.Select(tname("xs"), tname("map")),
+        pfunc(Type.Quasi(0, tname("x")))(pname("x")),
+      ))
+    }
+
+    test("colon lambda, unquote as its parameter, body on the next line") {
+      val code =
+        """|xs.map: $x =>
+           |  x
+           |""".stripMargin
+      assertTree(stat(code))(Term.Ascribe(
+        Term.Select(tname("xs"), tname("map")),
+        pfunc(Type.Quasi(0, tname("x")))(pname("x")),
+      ))
+    }
+
+    test("colon lambda of an infix, unquote as its parameter") {
+      val code = "xs map: $x => x"
+      assertTree(stat(code))(Term.Ascribe(
+        Term.SelectPostfix(tname("xs"), tname("map")),
+        pfunc(Type.Quasi(0, tname("x")))(pname("x")),
+      ))
+    }
+
+    test("colon lambda after an unquote, unquote as its parameter and its body") {
+      val code = "$f: $t => $r"
+      assertTree(stat(code))(Term.Ascribe(
+        Term.Quasi(0, tname("f")),
+        pfunc(Type.Quasi(0, tname("t")))(Type.Quasi(0, tname("r"))),
+      ))
+    }
+
+    test("colon context lambda, unquote as its parameter") {
+      val code = "xs.map: $x ?=> x"
+      assertTree(stat(code))(Term.Ascribe(
+        Term.Select(tname("xs"), tname("map")),
+        Type.ContextFunction(List(Type.Quasi(0, tname("x"))), pname("x")),
+      ))
+    }
+
+    test("curried colon lambda, unquotes as its parameters") {
+      val code = "xs.map: $x => $y => x"
+      assertTree(stat(code))(Term.Ascribe(
+        Term.Select(tname("xs"), tname("map")),
+        pfunc(Type.Quasi(0, tname("x")))(pfunc(Type.Quasi(0, tname("y")))(pname("x"))),
+      ))
+    }
+
+    test("colon lambda in an argument, unquote as its parameter, body on the next line") {
+      val code =
+        """|g(xs.map: $x =>
+           |  x)
+           |""".stripMargin
+      assertTree(stat(code))(tapply(
+        tname("g"),
+        Term.Ascribe(
+          Term.Select(tname("xs"), tname("map")),
+          pfunc(Type.Quasi(0, tname("x")))(pname("x")),
+        ),
+      ))
+    }
+
+    test("ascription in parentheses, function type of unquotes") {
+      val code = "($f: $t => $r)"
+      assertTree(stat(code))(Term.Ascribe(
+        Term.Quasi(0, tname("f")),
+        pfunc(Type.Quasi(0, tname("t")))(Type.Quasi(0, tname("r"))),
+      ))
+    }
+
+    test("val with a function type of unquotes") {
+      val code = "val a: $t => $r = b"
+      assertTree(stat(code))(Defn.Val(
+        Nil,
+        List(patvar("a")),
+        Some(pfunc(Type.Quasi(0, tname("t")))(Type.Quasi(0, tname("r")))),
+        tname("b"),
+      ))
+    }
+
+    test("colon lambda, unquote and name as its parameters") {
+      val code =
+        """|xs.map: ($x, y) =>
+           |  x
+           |""".stripMargin
+      assertTree(stat(code))(Term.Ascribe(
+        Term.Select(tname("xs"), tname("map")),
+        pfunc(Type.Quasi(0, tname("x")), pname("y"))(pname("x")),
+      ))
+    }
+
+    test("colon lambda, unquote as its typed parameter in parentheses") {
+      val code = "xs.map: ($x: T) => x"
+      assertTree(stat(code))(tapply(
+        Term.Select(tname("xs"), tname("map")),
+        blk(tfunc(Term.Param(Nil, Term.Name.Quasi(0, tname("x")), Some(pname("T")), None))(tname("x"))),
+      ))
+    }
+
+    test("colon lambda, unquote as its using parameter") {
+      val code = "xs.map: (using $x) => x"
+      assertTree(stat(code))(tapply(
+        Term.Select(tname("xs"), tname("map")),
+        blk(Term.Function(
+          tpc(Mod.Using(), Term.Param(List(Mod.Using()), Term.Name.Quasi(0, tname("x")), None, None)),
+          tname("x"),
+        )),
+      ))
+    }
+
+    test("colon lambda, unquote as its erased parameter") {
+      val code = "xs.map: (erased $x: T) => x"
+      assertTree(stat(code))(tapply(
+        Term.Select(tname("xs"), tname("map")),
+        blk(
+          tfunc(
+            Term.Param(List(Mod.Erased()), Term.Name.Quasi(0, tname("x")), Some(pname("T")), None),
+          )(tname("x")),
+        ),
+      ))
+    }
+
+    test("lambda, unquote as its using erased parameter") {
+      val code = "(using erased $x) => x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `=>` found
+           |(using erased $x) => x
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("lambda, unquote as its typed using erased parameter") {
+      val code = "(using erased $x: T) => x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `=>` found
+           |(using erased $x: T) => x
+           |                     ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("call of an unquote, lambda with an unquote on the next line, then a statement") {
+      val code =
+        """|$f:
+           |  $x =>
+           |    y
+           |  z
+           |""".stripMargin
+      assertTree(stat(code))(tapply(
+        Term.Quasi(0, tname("f")),
+        blk(tfunc(Term.Param.Quasi(0, tname("x")))(tname("y")), tname("z")),
+      ))
+    }
+
+    test("call of an unquote, lambda with an unquote on the next line, select at its column") {
+      val code =
+        """|$f:
+           |  $x =>
+           |    y
+           |  .b
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:4: error: `outdent` expected but `.` found
+           |  .b
+           |  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("implicit lambda in a block, unquote as its parameter") {
+      val code = "{ implicit $x => x }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |{ implicit $x => x }
+           |              ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("implicit lambda in a block, unquote as its typed parameter") {
+      val code = "{ implicit $x: Int => x }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |{ implicit $x: Int => x }
+           |           ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("implicit definition in a block, unquote of a modifier") {
+      val code = "{ implicit $m def f = 1 }"
+      assertTree(stat(code))(blk(
+        Defn.Def(List(Mod.Implicit(), Mod.Quasi(0, tname("m"))), tname("f"), Nil, None, int(1)),
+      ))
+    }
+
+    test("end marker, unquote") {
+      val code = "end $f"
+      assertTree(stat(code))(Term.SelectPostfix(tname("end"), Term.Name.Quasi(0, tname("f"))))
+    }
+
+    test("end marker in a block, unquote, a statement after it") {
+      val code =
+        """|{
+           |  def f = 1
+           |  end $f
+           |  g
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(blk(
+        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+        tinfix(tname("end"), Term.Name.Quasi(0, tname("f")), tname("g")),
+      ))
+    }
+
+    test("end marker in a template, unquote") {
+      val code =
+        """|class A:
+           |  def f =
+           |    1
+           |  end $f
+           |  def g = 2
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+          Term.SelectPostfix(tname("end"), Term.Name.Quasi(0, tname("f"))),
+          Defn.Def(Nil, tname("g"), Nil, None, int(2)),
+        ),
+      ))
+    }
+
+    test("end marker, unquote, name on the next line") {
+      val code =
+        """|end $f
+           |b
+           |""".stripMargin
+      assertTree(stat(code))(tinfix(tname("end"), Term.Name.Quasi(0, tname("f")), tname("b")))
+    }
+
+    test("infix end, unquote") {
+      val code = "a end $f"
+      assertTree(stat(code))(tinfix(tname("a"), tname("end"), Term.Quasi(0, tname("f"))))
+    }
+
+    test("enum case, unquote") {
+      val code = "enum A { case $X }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: illegal start of definition `case`
+           |enum A { case $X }
+           |         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("enum case with parameters, unquote") {
+      val code = "enum A { case $X(a: Int) }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: illegal start of definition `case`
+           |enum A { case $X(a: Int) }
+           |         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("enum case with a type parameter, unquote") {
+      val code = "enum A { case $X[T] }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: illegal start of definition `case`
+           |enum A { case $X[T] }
+           |         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("enum case with a parent, unquote") {
+      val code = "enum A { case $X extends B }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: illegal start of definition `case`
+           |enum A { case $X extends B }
+           |         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("enum cases on one line, unquotes") {
+      val code = "enum A { case $X, $Y }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: illegal start of definition `case`
+           |enum A { case $X, $Y }
+           |         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("enum cases on one line, unquote after a name") {
+      val code = "enum A { case X, $Y }"
+      assertTree(stat(code))(Defn.Enum(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.RepeatedEnumCase(Nil, List(tname("X"), Term.Name.Quasi(0, tname("Y"))))),
+      ))
+    }
+
+    test("enum case with a modifier, unquote") {
+      val code = "enum A { private case $X }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |enum A { private case $X }
+           |                 ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("enum case with an annotation, unquote") {
+      val code = "enum A { @a case $X }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |enum A { @a case $X }
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("enum cases on two lines, unquotes") {
+      val code =
+        """|enum A:
+           |  case $X
+           |  case $Y
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:2: error: illegal start of definition `case`
+           |  case $X
+           |  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, application of an unquote") {
+      val code = "class A { $f(1) }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `(` found
+           |class A { $f(1) }
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, select from an unquote") {
+      val code = "class A { $f.g }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `.` found
+           |class A { $f.g }
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, type application of an unquote") {
+      val code = "class A { $f[Int] }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `[` found
+           |class A { $f[Int] }
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, block argument of an unquote") {
+      val code = "class A { $f { x } }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `{` found
+           |class A { $f { x } }
+           |             ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, infix with an unquote") {
+      val code = "class A { $a + 1 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `identifier` found
+           |class A { $a + 1 }
+           |             ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, match on an unquote") {
+      val code = "class A { $a match { case 1 => } }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `match` found
+           |class A { $a match { case 1 => } }
+           |             ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, assignment to an unquote") {
+      val code = "class A { $a = 1 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `=` found
+           |class A { $a = 1 }
+           |             ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, ascription of an unquote after a statement") {
+      val code = "class A { b; $a: Int }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `:` found
+           |class A { b; $a: Int }
+           |               ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, applications of unquotes on two lines") {
+      val code =
+        """|class A:
+           |  $f(1)
+           |  $g(2)
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:2: error: `;` expected but `(` found
+           |  $f(1)
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("extension, application of an unquote") {
+      val code = "extension (a: A) { def f = 1; $f(1) }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `(` found
+           |extension (a: A) { def f = 1; $f(1) }
+           |                                ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquotes as statements") {
+      val code = "class A { $s; $t }"
+      assertTree(stat(code))(
+        Defn
+          .Class(Nil, pname("A"), Nil, ctor, tpl(Stat.Quasi(0, tname("s")), Stat.Quasi(0, tname("t")))),
+      )
+    }
+
+    test("template, unquote, block on the next line") {
+      val code =
+        """|class A {
+           |  $a
+           |  { b }
+           |}
+           |""".stripMargin
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Stat.Quasi(0, tname("a")), blk(tname("b")))))
+    }
+
+    test("template, unquote, block after a blank line") {
+      val code =
+        """|class A {
+           |  $a
+           |
+           |  { b }
+           |}
+           |""".stripMargin
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Stat.Quasi(0, tname("a")), blk(tname("b")))))
+    }
+
+    test("template, unquote, leading infix on the next line") {
+      val code =
+        """|class A {
+           |  $a
+           |  + b
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Stat.Quasi(0, tname("a")), Term.ApplyUnary(tname("+"), tname("b"))),
+      ))
+    }
+
+    test("template, unquote as a self type") {
+      val code = "class A { $s => b }"
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Self.Quasi(0, tname("s")), tname("b"))))
+    }
+
+    test("template, typed unquote as a self type") {
+      val code = "class A { $s: B => b }"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Self(Name.Quasi(0, tname("s")), Some(pname("B"))), tname("b")),
+      ))
+    }
+
+    test("template, unquote as a modifier") {
+      val code = "class A { $a def f = 1 }"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+      ))
+    }
+
+    test("template, unquote, definition on the next line") {
+      val code =
+        """|class A {
+           |  $a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+      ))
+    }
+
+    test("template, unquote, colon at line end, case on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    case x => x
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: `identifier` expected but `case` found
+           |    case x => x
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, one-line lambda in a call on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    xs.map: y => z
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: illegal start of declaration
+           |    xs.map: y => z
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, value with a lambda on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    val g = x => y
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:2: error: `;` expected but `:` found
+           |  $f:
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, if with a lambda on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    if a then x => y else z
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: `identifier` expected but `if` found
+           |    if a then x => y else z
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, lambda on the second line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    x
+           |    y => z
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:2: error: `;` expected but `:` found
+           |  $f:
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, lambda without parameters on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    () => y
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: `identifier` expected but `)` found
+           |    () => y
+           |     ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, context lambda on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    x ?=> y
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:2: error: `;` expected but `:` found
+           |  $f:
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, polymorphic lambda on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    [T] => (x: T) => y
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: `identifier` expected but `[` found
+           |    [T] => (x: T) => y
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, lambda in parentheses on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    (x => y)
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:2: error: `;` expected but `:` found
+           |  $f:
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, type on the next line, not indented") {
+      val code =
+        """|class A:
+           |  $f:
+           |  T
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:2: error: `;` expected but `:` found
+           |  $f:
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote, colon at line end, name and one-line arrow on the next line") {
+      val code =
+        """|class A:
+           |  $f:
+           |    x => y
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Self(Name.Quasi(0, tname("f")), Some(pname("x"))), tname("y")),
+      ))
+    }
+
+    test("template, unquote, colon at line end, self type on the next line") {
+      val code =
+        """|class A:
+           |  $s:
+           |    B with C[D] =>
+           |  def f = 1
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Self(Name.Quasi(0, tname("s")), Some(Type.With(pname("B"), papply(pname("C"), pname("D"))))),
+          Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+        ),
+      ))
+    }
+
+    test("template, unquote, colon at line end, refinement on the next line") {
+      val code =
+        """|class A:
+           |  $s:
+           |    B { def x: Int } =>
+           |  def f = 1
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Self(
+            Name.Quasi(0, tname("s")),
+            Some(
+              Type
+                .Refine(Some(pname("B")), Stat.Block(List(Decl.Def(Nil, tname("x"), Nil, pname("Int"))))),
+            ),
+          ),
+          Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+        ),
+      ))
+    }
+
+    test("template, unquote, colon at line end, singleton type on the next line") {
+      val code =
+        """|class A:
+           |  $s:
+           |    b.type =>
+           |  def f = 1
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Self(Name.Quasi(0, tname("s")), Some(Type.Singleton(tname("b")))),
+          Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+        ),
+      ))
+    }
+
+    test("template, unquote, colon at line end, compound type and arrow on the next lines") {
+      val code =
+        """|class A:
+           |  $f:
+           |    B with
+           |    C =>
+           |  a
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Self(Name.Quasi(0, tname("f")), Some(Type.With(pname("B"), pname("C")))), tname("a")),
+      ))
+    }
+
+    test("template, unquote, colon at line end, infix type on lines that start with its operator") {
+      val code =
+        """|class A:
+           |  $f:
+           |    B
+           |    & C =>
+           |  a
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Self(Name.Quasi(0, tname("f")), Some(pinfix(pname("B"), "&", pname("C")))), tname("a")),
+      ))
+    }
+
+    test("template in braces, unquote, colon at line end, case on the next line") {
+      val code =
+        """|class A {
+           |  $f:
+           |    case x => x
+           |}
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: `identifier` expected but `case` found
+           |    case x => x
+           |    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template alone, unquote, colon at line end, case on the next line") {
+      val code =
+        """|{
+           |  $f:
+           |    case x => x
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(blk(tapply(
+        Term.Quasi(0, tname("f")),
+        Term.PartialFunction(List(Case(patvar("x"), None, tname("x")))),
+      )))
+    }
+
+    test("package, unquotes") {
+      val code = "package p { $a; $b }"
+      assertTree(
+        stat(code),
+      )(Pkg(tname("p"), Pkg.Body(List(Stat.Quasi(0, tname("a")), Stat.Quasi(0, tname("b"))))))
+    }
+
+    test("package, unquote as a modifier") {
+      val code = "package p { $m class A }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `class` found
+           |package p { $m class A }
+           |               ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("package, unquote, definition on the next line") {
+      val code =
+        """|package p {
+           |  $a
+           |  class A
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(Stat.Quasi(0, tname("a")), Defn.Class(Nil, pname("A"), Nil, ctor, tplNoBody()))),
+      ))
+    }
+
+    test("given alias, unquote") {
+      val code = "given $g: T = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `:` found
+           |given $g: T = 1
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given with a body, unquote") {
+      val code = "given $g: T with { def a = 1 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `:` found
+           |given $g: T with { def a = 1 }
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given with an indented body, unquote") {
+      val code =
+        """|given $g: T:
+           |  def a = 1
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `:` found
+           |given $g: T:
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given with a type parameter, unquote") {
+      val code = "given $g[T]: B[T] = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `:` found
+           |given $g[T]: B[T] = 1
+           |           ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given with a using clause, unquote") {
+      val code = "given $g(using a: A): B = b"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `:` found
+           |given $g(using a: A): B = b
+           |                    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given with a condition, unquote") {
+      val code = "given $g: A => B = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `:` found
+           |given $g: A => B = 1
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given without a body, unquote") {
+      val code = "given $g: T"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `:` found
+           |given $g: T
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given, unquote as a condition") {
+      val code = "given $a => B = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `=>` found
+           |given $a => B = 1
+           |         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given, unquote as a type") {
+      val code = "given $t = 1"
+      assertTree(stat(code))(Defn.GivenAlias(Nil, anon, Nil, Type.Quasi(0, tname("t")), int(1)))
+    }
+
+    test("given, unquote as a type, body") {
+      val code = "given $t with { def a = 1 }"
+      assertTree(stat(code))(Defn.Given(
+        Nil,
+        anon,
+        Nil,
+        tpl(List(init(Type.Quasi(0, tname("t")))), List(Defn.Def(Nil, tname("a"), Nil, None, int(1)))),
+      ))
+    }
+
+    test("given, unquote as a type constructor") {
+      val code = "given $t[Int] = 1"
+      assertTree(stat(code))(Defn.GivenAlias(
+        Nil,
+        anon,
+        Nil,
+        Type.Apply(Type.Quasi(0, tname("t")), List(pname("Int"))),
+        int(1),
+      ))
+    }
+
+    test("given, unquote as a type constructor, wildcard argument") {
+      val code = "given $t[?] = 1"
+      assertTree(stat(code))(Defn.GivenAlias(
+        Nil,
+        anon,
+        Nil,
+        papply(Type.Quasi(0, tname("t")), Type.Wildcard(bounds(cb = Nil))),
+        int(1),
+      ))
+    }
+
+    test("given, unquote as a type constructor in an infix type") {
+      val code = "given $a[T] & B = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `identifier` found
+           |given $a[T] & B = 1
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given with two conditions, unquotes") {
+      val code = "given $a => $b => C = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `=>` found
+           |given $a => $b => C = 1
+           |         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("given with a name, unquote as a condition") {
+      val code = "given g: $b => C = 1"
+      intercept[UnsupportedOperationException](stat(code))
+    }
+
+    test("given with a type parameter, unquote as a condition") {
+      val code = "given [T] => $b => C = 1"
+      intercept[UnsupportedOperationException](stat(code))
+    }
+
+    test("given, function type from an unquote in parentheses as a condition") {
+      val code = "given ($a => B) => C = 1"
+      assertTree(stat(code))(Defn.GivenAlias(
+        Nil,
+        anon,
+        List(pcg(tpc(tparam(List(Mod.Quasi(0, tname("a"))), "", Type.ByName(pname("B")))))),
+        pname("C"),
+        int(1),
+      ))
+    }
+
+    test("given, unquote in parentheses as a condition") {
+      val code = "given ($a) => C = 1"
+      assertTree(stat(code))(
+        Defn
+          .GivenAlias(Nil, anon, List(pcg(tpc(Term.Param.Quasi(0, tname("a"))))), pname("C"), int(1)),
+      )
+    }
+
+    test("case, unquote as a pattern") {
+      val code = "x match { case $s => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `=>` found
+           |x match { case $s => s }
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, unquote as a pattern, guard") {
+      val code = "x match { case $s if a => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `if` found
+           |x match { case $s if a => s }
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, unquote as a typed pattern") {
+      val code = "x match { case $s: T => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `:` found
+           |x match { case $s: T => s }
+           |                 ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, unquote in an alternative") {
+      val code = "x match { case $s | b => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `identifier` found
+           |x match { case $s | b => s }
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, unquote bound to a pattern") {
+      val code = "x match { case $s @ b => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `@` found
+           |x match { case $s @ b => s }
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, unquote as an extractor") {
+      val code = "x match { case $s(b) => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `(` found
+           |x match { case $s(b) => s }
+           |                 ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, unquote in an infix pattern") {
+      val code = "x match { case $s :: b => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `identifier` found
+           |x match { case $s :: b => s }
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, select from an unquote") {
+      val code = "x match { case $s.b => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `.` found
+           |x match { case $s.b => s }
+           |                 ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, unquote as an infix operator") {
+      val code = "x match { case $a $op $b => 1 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `unquote` found
+           |x match { case $a $op $b => 1 }
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("partial function, unquote as a pattern") {
+      val code = "{ case $s => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `=>` found
+           |{ case $s => s }
+           |          ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("catch, unquote as a pattern") {
+      val code = "try a catch { case $s => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `=>` found
+           |try a catch { case $s => s }
+           |                      ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("indented cases, unquote as a pattern") {
+      val code =
+        """|x match
+           |  case $s => s
+           |  case b => b
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:2: error: `outdent` expected but `=>` found
+           |  case $s => s
+           |          ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("unquotes of cases") {
+      val code = "x match { case $c; case $d }"
+      assertTree(stat(code))(tmatch(tname("x"), Case.Quasi(0, tname("c")), Case.Quasi(0, tname("d"))))
+    }
+
+    test("unquotes of a case and of a list of cases") {
+      val code = "x match { case $c ..case $d }"
+      assertTree(
+        stat(code),
+      )(tmatch(tname("x"), Case.Quasi(0, tname("c")), Case.Quasi(1, Case.Quasi(0, tname("d")))))
+    }
+
+    test("extractor pattern, unquote as a sequence") {
+      val code = "x match { case A($s*) => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: bad simple pattern: use _* to match a sequence
+           |x match { case A($s*) => s }
+           |                    ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("extractor pattern, unquote as a sequence after a colon") {
+      val code = "a match { case List($xs: _*) => }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `identifier` found
+           |a match { case List($xs: _*) => }
+           |                          ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("generator, unquote as a pattern") {
+      val code = "for ($x <- y) yield x"
+      assertTree(
+        stat(code),
+      )(Term.ForYield(List(Enumerator.Generator(Pat.Quasi(0, tname("x")), tname("y"))), tname("x")))
+    }
+
+    test("generator, unquote as a typed pattern") {
+      val code = "for ($x: T <- y) yield x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `<-` found
+           |for ($x: T <- y) yield x
+           |           ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("generator, unquote as an extractor") {
+      val code = "for ($x(a) <- y) yield x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `<-` found
+           |for ($x(a) <- y) yield x
+           |           ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("generator, unquote bound to a pattern") {
+      val code = "for ($x @ a <- y) yield x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `<-` found
+           |for ($x @ a <- y) yield x
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("generator, unquote in an infix pattern") {
+      val code = "for ($x :: a <- y) yield x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `<-` found
+           |for ($x :: a <- y) yield x
+           |             ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("generator, select from an unquote") {
+      val code = "for ($x.a <- y) yield x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `<-` found
+           |for ($x.a <- y) yield x
+           |          ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("value in a for, unquote as a typed pattern") {
+      val code = "for { a <- b; $x: T = y } yield x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `:` found
+           |for { a <- b; $x: T = y } yield x
+           |                ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("unquotes of enumerators") {
+      val code = "for ($e; $d) yield x"
+      assertTree(stat(code))(Term.ForYield(
+        List(Enumerator.Quasi(0, tname("e")), Enumerator.Quasi(0, tname("d"))),
+        tname("x"),
+      ))
+    }
+
+    test("unquote of an enumerator, guard") {
+      val code = "for ($e if a) yield x"
+      assertTree(
+        stat(code),
+      )(Term.ForYield(List(Enumerator.Quasi(0, tname("e")), Enumerator.Guard(tname("a"))), tname("x")))
+    }
+
+    test("unquote of an enumerator without delimiters") {
+      val code = "for $e yield x"
+      assertTree(stat(code))(Term.ForYield(List(Enumerator.Quasi(0, tname("e"))), tname("x")))
+    }
+
+    test("inline match on an unquote") {
+      val code = "inline $x match { case 1 => 2 }"
+      assertTree(stat(code))(tmatch(
+        Term.SelectPostfix(tname("inline"), Term.Name.Quasi(0, tname("x"))),
+        Case(int(1), None, int(2)),
+      ))
+    }
+
+    test("inline match on an application of an unquote") {
+      val code = "inline $f(1) match { case 1 => 2 }"
+      assertTree(stat(code))(tmatch(
+        tinfix(tname("inline"), Term.Name.Quasi(0, tname("f")), int(1)),
+        Case(int(1), None, int(2)),
+      ))
+    }
+
+    test("inline match on a select from an unquote") {
+      val code = "inline $x.y match { case 1 => 2 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `.` found
+           |inline $x.y match { case 1 => 2 }
+           |         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("inline match on an unquote as a body") {
+      val code = "def f = inline $x match { case 1 => 2 }"
+      assertTree(stat(code))(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        None,
+        tmatch(
+          Term.SelectPostfix(tname("inline"), Term.Name.Quasi(0, tname("x"))),
+          Case(int(1), None, int(2)),
+        ),
+      ))
+    }
+
+    test("inline without a match, unquote") {
+      val code = "inline $x"
+      assertTree(stat(code))(Term.SelectPostfix(tname("inline"), Term.Name.Quasi(0, tname("x"))))
+    }
+
+    test("inline without a match, infix with an unquote") {
+      val code = "inline $op b"
+      assertTree(stat(code))(tinfix(tname("inline"), Term.Name.Quasi(0, tname("op")), tname("b")))
+    }
+
+    test("inline, unquote, class on the next line") {
+      val code =
+        """|{
+           |  inline $x
+           |  class A
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(blk(
+        Term.SelectPostfix(tname("inline"), Term.Name.Quasi(0, tname("x"))),
+        Defn.Class(Nil, pname("A"), Nil, ctor, tplNoBody()),
+      ))
+    }
+
+    test("inline definition, unquote of a modifier") {
+      val code = "inline $m def f = 1"
+      assertTree(
+        stat(code),
+      )(Defn.Def(List(Mod.Inline(), Mod.Quasi(0, tname("m"))), tname("f"), Nil, None, int(1)))
+    }
+
+    test("infix inline, unquote") {
+      val code = "a inline $x"
+      assertTree(stat(code))(tinfix(tname("a"), tname("inline"), Term.Quasi(0, tname("x"))))
+    }
+
+    test("parameter with an unknown modifier, unquote") {
+      val code = "def f(consume $x: T): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `:` found
+           |def f(consume $x: T): Int
+           |                ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("class parameter with an unknown modifier, unquote") {
+      val code = "class A(consume $x: T)"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `:` found
+           |class A(consume $x: T)
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("unknown modifier, unquote of a modifier") {
+      val code = "update $m def f: Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `def` found
+           |update $m def f: Int
+           |          ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("transparent, unquote as a modifier of a trait") {
+      val code = "transparent $m trait S"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `trait` found
+           |transparent $m trait S
+           |               ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("transparent, unquote as a modifier of a function") {
+      val code = "transparent $m def f = 1"
+      assertTree(
+        stat(code),
+      )(Defn.Def(List(Mod.Transparent(), Mod.Quasi(0, tname("m"))), tname("f"), Nil, None, int(1)))
+    }
+
+    test("transparent, unquote before inline") {
+      val code = "transparent $m inline def f = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `def` found
+           |transparent $m inline def f = 1
+           |                      ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("transparent, unquote alone") {
+      val code = "transparent $x"
+      assertTree(stat(code))(Term.SelectPostfix(tname("transparent"), Term.Name.Quasi(0, tname("x"))))
+    }
+
+    test("transparent, unquote, class on the next line") {
+      val code =
+        """|{
+           |  transparent $x
+           |  class A
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(blk(
+        Term.SelectPostfix(tname("transparent"), Term.Name.Quasi(0, tname("x"))),
+        Defn.Class(Nil, pname("A"), Nil, ctor, tplNoBody()),
+      ))
+    }
+
+    test("into, unquote as a modifier of a class") {
+      val code = "into $m class B"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `class` found
+           |into $m class B
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("inline, sequence of modifiers") {
+      val code = "inline ..$m def f = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `ellipsis` found
+           |inline ..$m def f = 1
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("transparent, sequence of modifiers of a trait") {
+      val code = "transparent ..$m trait S"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `ellipsis` found
+           |transparent ..$m trait S
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("unknown modifier, sequence of modifiers") {
+      val code = "update ..$m def f: Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `ellipsis` found
+           |update ..$m def f: Int
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("class parameter after an annotation, unquote as its modifier") {
+      val code = "class A @a($m val c: C)"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `val` found
+           |class A @a($m val c: C)
+           |              ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, unquote as its type") {
+      val code = "def f(using $t): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `)` found
+           |def f(using $t): Int
+           |              ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameters without a name, unquote as a type") {
+      val code = "def f(using $t, B): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `,` found
+           |def f(using $t, B): Int
+           |              ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, unquote as a type constructor") {
+      val code = "def f(using $t[A]): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `[` found
+           |def f(using $t[A]): Int
+           |              ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, select from an unquote") {
+      val code = "def f(using $t.B): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `.` found
+           |def f(using $t.B): Int
+           |              ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, function type from an unquote") {
+      val code = "def f(using $a => B): Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using(), Mod.Quasi(0, tname("a"))), "", Type.ByName(pname("B"))),
+        ))),
+        pname("Int"),
+      ))
+    }
+
+    test("using parameter without a name, context function type from an unquote") {
+      val code = "def f(using $a ?=> B): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `?=>` found
+           |def f(using $a ?=> B): Int
+           |               ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, unquote with a symbolic operator") {
+      val code = "def f(using $a & B): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `)` found
+           |def f(using $a & B): Int
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, unquote with a name as an operator") {
+      val code = "def f(using $a Or B): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `)` found
+           |def f(using $a Or B): Int
+           |                   ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, unquote with a compound type") {
+      val code = "def f(using $a with B): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `with` found
+           |def f(using $a with B): Int
+           |               ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, refinement of an unquote") {
+      val code = "def f(using $a { type T = B }): Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(
+            List(Mod.Using(), Mod.Quasi(0, tname("a"))),
+            "",
+            Type.Refine(
+              None,
+              Stat.Block(List(Defn.Type(Nil, pname("T"), Nil, pname("B"), bounds(cb = Nil)))),
+            ),
+          ),
+        ))),
+        pname("Int"),
+      ))
+    }
+
+    test("using parameter without a name, annotation of an unquote") {
+      val code = "def f(using $a @b): Int"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `@` found
+           |def f(using $a @b): Int
+           |               ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("using parameter without a name, unquote of a repeated type") {
+      val code = "def f(using $a*): Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using(), Mod.Quasi(0, tname("a"))), "", Type.AnonymousParam(None)),
+        ))),
+        pname("Int"),
+      ))
+    }
+
+    test("using parameter without a name, inline, function type from an unquote") {
+      val code = "def f(using inline $a => B): Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(
+            List(Mod.Using(), Mod.Inline(), Mod.Quasi(0, tname("a"))),
+            "",
+            Type.ByName(pname("B")),
+          ),
+        ))),
+        pname("Int"),
+      ))
+    }
+
+    test("using parameter without a name, unquote of a modifier, name") {
+      val code = "def f(using $m B): Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(Mod.Using(), tparam(List(Mod.Using(), Mod.Quasi(0, tname("m"))), "", pname("B"))))),
+        pname("Int"),
+      ))
+    }
+
+    test("using parameter without a name, unquote of a modifier, function type") {
+      val code = "def f(using $m B => C): Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using(), Mod.Quasi(0, tname("m"))), "", pfunc(pname("B"))(pname("C"))),
+        ))),
+        pname("Int"),
+      ))
+    }
+
+    test("using parameter, unquote of a modifier, name and type") {
+      val code = "def f(using $m x: B): Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(Mod.Using(), tparam(List(Mod.Using(), Mod.Quasi(0, tname("m"))), "x", pname("B"))))),
+        pname("Int"),
+      ))
+    }
+
+    test("using parameter, unquote of a modifier, unquote and type") {
+      val code = "def f(using $m $x: B): Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          Term.Param(
+            List(Mod.Using(), Mod.Quasi(0, tname("m"))),
+            Name.Quasi(0, tname("x")),
+            Some(pname("B")),
+            None,
+          ),
+        ))),
+        pname("Int"),
+      ))
+    }
+
+    test("implicit parameter without a name, unquote as its type") {
+      val code = "def f(implicit $p) = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `)` found
+           |def f(implicit $p) = 1
+           |                 ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("parameter without a name, unquote before a repeated type") {
+      val code = "def f($m B*) = 1"
+      assertTree(stat(code))(Defn.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(tparam(List(Mod.Quasi(0, tname("m"))), "", Type.Repeated(pname("B")))))),
+        None,
+        int(1),
+      ))
+    }
+
+    test("parameter without a name, unquote before a refined type") {
+      val code = "def f($m B { type T = C }) = 1"
+      assertTree(stat(code))(Defn.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(tparam(
+          List(Mod.Quasi(0, tname("m"))),
+          "",
+          Type.Refine(
+            Some(pname("B")),
+            Stat.Block(List(Defn.Type(Nil, pname("T"), Nil, pname("C"), bounds(cb = Nil)))),
+          ),
+        )))),
+        None,
+        int(1),
+      ))
+    }
+
+    test("parameter without a name, two unquotes before a type") {
+      val code = "def f($m $n B) = 1"
+      assertTree(stat(code))(Defn.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(tparam(List(Mod.Quasi(0, tname("m")), Mod.Quasi(0, tname("n"))), "", pname("B"))))),
+        None,
+        int(1),
+      ))
+    }
+
+    test("parameter, two unquotes") {
+      val code = "def f($m $p) = 1"
+      assertTree(
+        stat(code),
+      )(Defn.Def(Nil, tname("f"), List(pcg(tpc(Term.Param.Quasi(0, tname("m"))))), None, int(1)))
+    }
+
+    test("class parameter, val and an unquote") {
+      val code = "class A(val $p)"
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctorp(Term.Param.Quasi(0, tname("p"))), tplNoBody()))
+    }
+
+    test("class parameter, annotation, unquote") {
+      val code = "class A(@$b $a)"
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctorp(Term.Param.Quasi(0, tname("b"))), tplNoBody()))
+    }
+
+    test("class parameter without a name, function type from an unquote") {
+      val code = "class A($a => B)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctorp(tparam(List(Mod.Quasi(0, tname("a"))), "", Type.ByName(pname("B")))),
+        tplNoBody(),
+      ))
+    }
+
+    test("class parameter, unquote of a modifier, private val") {
+      val code = "class A($m private val x: B)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctorp(
+          tparam(List(Mod.Quasi(0, tname("m")), Mod.Private(anon), Mod.ValParam()), "x", pname("B")),
+        ),
+        tplNoBody(),
+      ))
+    }
+
+    test("type in parentheses, unquote, refinement in braces") {
+      val code = "def f: ($a { type T = B }) = 1"
+      assertTree(stat(code))(Defn.Def(
+        Nil,
+        tname("f"),
+        Nil,
+        Some(Type.Refine(
+          Some(Type.Quasi(0, tname("a"))),
+          Stat.Block(List(Defn.Type(Nil, pname("T"), Nil, pname("B"), bounds(cb = Nil)))),
+        )),
+        int(1),
+      ))
+    }
+
+    test("type, select from an unquote") {
+      val code = "a: $b.C"
+      interceptMessage[ParseException](
+        """|<input>:1: error: identifier expected
+           |a: $b.C
+           |   ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("type argument, select from an unquote") {
+      val code = "a: A[$b.C]"
+      interceptMessage[ParseException](
+        """|<input>:1: error: identifier expected
+           |a: A[$b.C]
+           |     ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("type, unquote selected from an unquote") {
+      val code = "a: $b.$C"
+      assertTree(stat(code))(Term.Ascribe(
+        tname("a"),
+        Type.Select(Term.Ref.Quasi(0, tname("b")), Type.Name.Quasi(0, tname("C"))),
+      ))
+    }
+
+    test("type, unquote in the middle of a path") {
+      val code = "a: b.$c.D"
+      assertTree(stat(code))(Term.Ascribe(
+        tname("a"),
+        Type.Select(Term.Select(tname("b"), Term.Name.Quasi(0, tname("c"))), pname("D")),
+      ))
+    }
+
+    test("parent, unquote as a type constructor") {
+      val code = "class A extends $B[Int]"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `[` found
+           |class A extends $B[Int]
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("parent, unquote as a type constructor, arguments") {
+      val code = "class A extends $B[Int](1)"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `[` found
+           |class A extends $B[Int](1)
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("parent, select from an unquote") {
+      val code = "class A extends $B.C"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `.` found
+           |class A extends $B.C
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("parent, unquote, arguments") {
+      val code = "class A extends $B(1)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(List(init(Type.Quasi(0, tname("B")), List(int(1)))), Nil),
+      ))
+    }
+
+    test("parent, unquote with an annotation") {
+      val code = "class A extends $b @a"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `@` found
+           |class A extends $b @a
+           |                   ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("annotation of a parent, unquote, arguments") {
+      val code = "class A extends B @$a(1)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          List(init(Type.Annotate(pname("B"), List(Mod.Annot.Quasi(0, tname("a")))), List(int(1)))),
+          Nil,
+        ),
+      ))
+    }
+
+    test("second parent, unquote as a type constructor") {
+      val code = "class A extends B with $C[Int]"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `[` found
+           |class A extends B with $C[Int]
+           |                         ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("new, unquote as a type constructor") {
+      val code = "new $B[Int]"
+      assertTree(stat(code))(Term.ApplyType(Term.New(Init.Quasi(0, tname("B"))), List(pname("Int"))))
+    }
+
+    test("new, select from an unquote") {
+      val code = "new $B.C"
+      assertTree(stat(code))(Term.Select(Term.New(Init.Quasi(0, tname("B"))), tname("C")))
+    }
+
+    test("new, projection from an unquote") {
+      val code = "new $B#C"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `#` found
+           |new $B#C
+           |      ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("new, unquote") {
+      val code = "new $B"
+      assertTree(stat(code))(Term.New(Init.Quasi(0, tname("B"))))
+    }
+
+    test("annotation of a definition, unquote, arguments") {
+      val code = "@$a(1) def f = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |@$a(1) def f = 1
+           |   ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("annotation of a definition, unquote as a type constructor") {
+      val code = "@$a[T] def f = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |@$a[T] def f = 1
+           |   ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("annotation of a definition, select from an unquote") {
+      val code = "@$a.b def f = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |@$a.b def f = 1
+           |   ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("annotation of a definition, unquote") {
+      val code = "@$a def f = 1"
+      assertTree(
+        stat(code),
+      )(Defn.Def(List(Mod.Annot.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1)))
+    }
+
+    test("value, annotation without a type, unquote") {
+      val code = "val x: @$a = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `@` found
+           |val x: @$a = 1
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("value, annotation without a type, select from an unquote") {
+      val code = "val x: @$a.b = 1"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `identifier` expected but `@` found
+           |val x: @$a.b = 1
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("annotation of a constructor, unquote, parameters") {
+      val code = "class A @$a (x: Int)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        Ctor.Primary(List(Mod.Annot.Quasi(0, tname("a"))), anon, List(tpc(tparam("x", pname("Int"))))),
+        tplNoBody(),
+      ))
+    }
+
+    test("annotation of a constructor, unquote, no arguments, parameters") {
+      val code = "class A @$a() (x: Int)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        Ctor.Primary(
+          List(Mod.Annot.Quasi(0, tname("a"))),
+          anon,
+          List(tpc(), tpc(tparam("x", pname("Int")))),
+        ),
+        tplNoBody(),
+      ))
+    }
+
+    test("annotation of a constructor, unquote as a type constructor, parameters") {
+      val code = "class A @$a[T] (x: Int)"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `[` found
+           |class A @$a[T] (x: Int)
+           |           ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("annotation of a type, unquote, arguments") {
+      val code = "a: B @$c(d)"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `(` found
+           |a: B @$c(d)
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("annotation of a type, unquote as a type constructor") {
+      val code = "a: B @$c[T]"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `[` found
+           |a: B @$c[T]
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("import, unquote") {
+      val code = "import a.$b"
+      intercept[UnsupportedOperationException](stat(code))
+    }
+
+    test("import, unquote with a new name") {
+      val code = "import a.$b as c"
+      intercept[UnsupportedOperationException](stat(code))
+    }
+
+    test("import without a qualifier, unquote with a new name") {
+      val code = "import $a as c"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `.` expected but `identifier` found
+           |import $a as c
+           |          ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("import of a given, unquote as its type") {
+      val code = "import a.given $T"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `unquote` found
+           |import a.given $T
+           |               ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("import of a given in braces, unquote as its type") {
+      val code = "import a.{given $T}"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `unquote` found
+           |import a.{given $T}
+           |                ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("type, unquote at the end of a path") {
+      val code = "a: a.b.$C"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `type` expected but `unquote` found
+           |a: a.b.$C
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("case, unquote at the end of a path") {
+      val code = "a match { case a.b.$C => x }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `=>` expected but `.` found
+           |a match { case a.b.$C => x }
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("package, unquote at the end of a path") {
+      val code = "package a.b.$c { }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `.` found
+           |package a.b.$c { }
+           |           ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("import, select from an unquote") {
+      val code = "import a.$b.c"
+      assertTree(stat(code))(Import(List(
+        Importer(Term.Select(tname("a"), Term.Name.Quasi(0, tname("b"))), Importee.Name(Name("c"))),
+      )))
+    }
+
+    test("import, unquotes in the middle and at the end of a path") {
+      val code = "import a.$b.$c"
+      assertTree(stat(code))(Import(List(Importer(
+        Term.Select(tname("a"), Term.Name.Quasi(0, tname("b"))),
+        Importee.Name(Name.Quasi(0, tname("c"))),
+      ))))
+    }
+
+    test("import, select from a select of an unquote") {
+      val code = "import a.b.$c.{given}"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `.` found
+           |import a.b.$c.{given}
+           |             ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("export, unquote") {
+      val code = "export a.$b"
+      intercept[UnsupportedOperationException](stat(code))
+    }
+
+    test("named tuple type, unquote as a name") {
+      val code = "a: ($x: Int, y: B)"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `:` found
+           |a: ($x: Int, y: B)
+           |      ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("named type argument, unquote as a name") {
+      val code = "a: F[$X = Int]"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `]` expected but `=` found
+           |a: F[$X = Int]
+           |        ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("context bound with a name, unquote as its type") {
+      val code = "def f[A: $B as c]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(cb = List(Type.ApplyInfix(Type.Quasi(0, tname("B")), pname("as"), pname("c")))),
+        )))),
+        pname("Int"),
+      ))
+    }
+
+    test("context bound with a name, unquote as its name") {
+      val code = "def f[A: B as $c]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(cb = List(pinfix(pname("B"), "as", Type.Quasi(0, tname("c"))))),
+        )))),
+        pname("Int"),
+      ))
+    }
+
+    test("context bound with a name, unquotes as its type and its name") {
+      val code = "def f[A: $B as $c]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(cb = List(pinfix(Type.Quasi(0, tname("B")), "as", Type.Quasi(0, tname("c"))))),
+        )))),
+        pname("Int"),
+      ))
+    }
+
+    test("context bound, unquote as an operator") {
+      val code = "def f[A: B $op C]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(cb = List(Type.ApplyInfix(pname("B"), Type.Name.Quasi(0, tname("op")), pname("C")))),
+        )))),
+        pname("Int"),
+      ))
+    }
+
+    test("context bound, unquotes as an operator and its arguments") {
+      val code = "def f[A: $B $op $C]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(cb =
+            List(Type.ApplyInfix(
+              Type.Quasi(0, tname("B")),
+              Type.Name.Quasi(0, tname("op")),
+              Type.Quasi(0, tname("C")),
+            )),
+          ),
+        )))),
+        pname("Int"),
+      ))
+    }
   }
 
   locally {
@@ -1228,6 +3348,270 @@ class QuasiquoteSuite extends ParseSuite {
            |  y
            |""".stripMargin
       assertTree(stat(code))(Term.Ascribe(Term.Quasi(0, tname("f")), pname("y")))
+    }
+  }
+
+  locally {
+    implicit val dialect = dialects.Scala213.unquoteTerm(multiline = true)
+
+    test("2.13: implicit lambda in a block, unquote as its parameter") {
+      val code = "{ implicit $x => x }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |{ implicit $x => x }
+           |              ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: template, application of an unquote") {
+      val code = "class A { $f(1) }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `;` expected but `(` found
+           |class A { $f(1) }
+           |            ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: case, unquote as a pattern") {
+      val code = "x match { case $s => s }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `}` expected but `=>` found
+           |x match { case $s => s }
+           |                  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: generator, unquote as a typed pattern") {
+      val code = "for ($x: T <- y) yield x"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `:` found
+           |for ($x: T <- y) yield x
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: new, unquote as a type constructor") {
+      val code = "new $B[Int]"
+      assertTree(stat(code))(Term.ApplyType(Term.New(Init.Quasi(0, tname("B"))), List(pname("Int"))))
+    }
+
+    test("2.13: import, unquote") {
+      val code = "import a.$b"
+      intercept[UnsupportedOperationException](stat(code))
+    }
+
+    test("2.13: view bound, unquote as an operator") {
+      val code = "def f[A <% B $op C]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(vb = List(Type.ApplyInfix(pname("B"), Type.Name.Quasi(0, tname("op")), pname("C")))),
+        )))),
+        pname("Int"),
+      ))
+    }
+
+    test("2.13: view bound, unquotes as an operator and its arguments") {
+      val code = "def f[A <% $B $op $C]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(vb =
+            List(Type.ApplyInfix(
+              Type.Quasi(0, tname("B")),
+              Type.Name.Quasi(0, tname("op")),
+              Type.Quasi(0, tname("C")),
+            )),
+          ),
+        )))),
+        pname("Int"),
+      ))
+    }
+
+    test("2.13: view bound, infix `as` between unquotes") {
+      val code = "def f[A <% $B as $C]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(vb =
+            List(Type.ApplyInfix(Type.Quasi(0, tname("B")), pname("as"), Type.Quasi(0, tname("C")))),
+          ),
+        )))),
+        pname("Int"),
+      ))
+    }
+
+    test("2.13: context bound, infix `as` between unquotes") {
+      val code = "def f[A: $B as $C]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(cb =
+            List(Type.ApplyInfix(Type.Quasi(0, tname("B")), pname("as"), Type.Quasi(0, tname("C")))),
+          ),
+        )))),
+        pname("Int"),
+      ))
+    }
+
+    test("2.13: end with an unquote") {
+      val code = "end $f"
+      assertTree(stat(code))(Term.SelectPostfix(tname("end"), Term.Name.Quasi(0, tname("f"))))
+    }
+
+    test("2.13: extractor pattern, unquote as a sequence after an at") {
+      val code = "a match { case List($xs @ _*) => }"
+      assertTree(stat(code))(tmatch(
+        tname("a"),
+        Case(
+          Pat.Extract(tname("List"), List(Pat.Bind(Pat.Quasi(0, tname("xs")), Pat.SeqWildcard()))),
+          None,
+          blk(),
+        ),
+      ))
+    }
+
+    test("2.13: template, unquote, block on the next line") {
+      val code =
+        """|class A {
+           |  $a
+           |  { b }
+           |}
+           |""".stripMargin
+      assertTree(
+        stat(code),
+      )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Stat.Quasi(0, tname("a")), blk(tname("b")))))
+    }
+
+    test("2.13: class parameter without a name, function type from an unquote") {
+      val code = "class A($a => B)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctorp(tparam(List(Mod.Quasi(0, tname("a"))), "", Type.ByName(pname("B")))),
+        tplNoBody(),
+      ))
+    }
+  }
+
+  Seq("2.13" -> dialects.Scala213, "3" -> dialects.Scala3).foreach { case (version, base) =>
+    implicit val dialect = base.unquoteTerm(multiline = true)
+
+    test(s"$version: annotation of a constructor, unquote and type in parentheses") {
+      val code = "class A @a($c: C)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        EmptyCtor(
+          List(Mod.Annot(init(pname("a"), List(Term.Ascribe(Term.Quasi(0, tname("c")), pname("C")))))),
+        ),
+        tplNoBody(),
+      ))
+    }
+
+    test(s"$version: annotation of a constructor, unquote and type in parentheses after a space") {
+      val code = "class A @a ($c: C)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        EmptyCtor(
+          List(Mod.Annot(init(pname("a"), List(Term.Ascribe(Term.Quasi(0, tname("c")), pname("C")))))),
+        ),
+        tplNoBody(),
+      ))
+    }
+
+    test(s"$version: annotation of a constructor, unquote, type and default in parentheses") {
+      val code = "class A @a($c: C = d)"
+      interceptMessage[ParseException](
+        """|<input>:1: error: `)` expected but `=` found
+           |class A @a($c: C = d)
+           |                 ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test(s"$version: annotation of a constructor with an argument, unquote and type in parentheses") {
+      val code = "class A @a(b)($c: C)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        Ctor.Primary(
+          List(Mod.Annot(init(pname("a"), List(tname("b"))))),
+          anon,
+          List(tpc(Term.Param(Nil, Name.Quasi(0, tname("c")), Some(pname("C")), None))),
+        ),
+        tplNoBody(),
+      ))
+    }
+
+    test(s"$version: annotation of a constructor, unquote in parentheses") {
+      val code = "class A @a($c)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        EmptyCtor(List(Mod.Annot(init(pname("a"), List(Term.Quasi(0, tname("c"))))))),
+        tplNoBody(),
+      ))
+    }
+
+    test(s"$version: annotation of a constructor, application of an unquote in parentheses") {
+      val code = "class A @a($f(1))"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        EmptyCtor(List(Mod.Annot(init(pname("a"), List(tapply(Term.Quasi(0, tname("f")), int(1))))))),
+        tplNoBody(),
+      ))
+    }
+
+    test(s"$version: annotation of a constructor, infix with an unquote in parentheses") {
+      val code = "class A @a($x op b)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        EmptyCtor(List(
+          Mod.Annot(init(pname("a"), List(tinfix(Term.Quasi(0, tname("x")), tname("op"), tname("b"))))),
+        )),
+        tplNoBody(),
+      ))
+    }
+
+    test(s"$version: annotation of a constructor, unquote, then unquote and type in parentheses") {
+      val code = "class A @$a ($c: C)"
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        Ctor.Primary(
+          List(Mod.Annot.Quasi(0, tname("a"))),
+          anon,
+          List(tpc(Term.Param(Nil, Name.Quasi(0, tname("c")), Some(pname("C")), None))),
+        ),
+        tplNoBody(),
+      ))
     }
   }
 
