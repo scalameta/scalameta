@@ -42,6 +42,7 @@ the end of the document.
 | New Anonymous     | `q"new { ..$stat } with ..$inits { $self => ..$stats }"`                  |
 | Placeholder       | `q"_"`                                                                    |
 | Eta Expansion     | `q"$expr _"`                                                              |
+| End Marker        | `q"end $ename"`                                                           |
 | Repeated          | `q"$expr: _*"`                                                            |
 
 ## Types (meta.Type)
@@ -109,10 +110,12 @@ the end of the document.
 | Var            | `q"..$mods var ..$patsnel: $tpeopt = $expropt"`                           |
 | Def            | `q"..$mods def $ename[..$tparams](...$paramss): $tpeopt = $expr"`         |
 | Macro          | `q"..$mods def $ename[..$tparams](...$paramss): $tpeopt = macro $expr"`   |
+| Given          | `q"..$mods given $ename[..$tparams](...$paramss): $tpe = $expr"`          |
 | Type           | `q"..$mods type $tname[..$tparams] = $tpe"`                               |
 | Class          | `q"..$mods class $tname[..$tparams] ..$ctorMods (...$paramss) $template"` |
 | Trait          | `q"..$mods trait $tname[..$tparams] $template"`                           |
 | Object         | `q"..$mods object $ename $template"`                                      |
+| Enum Case      | `q"..$mods case $ename[..$tparams] ..$ctorMods (...$paramss) extends ..$inits"` |
 | Package Object | `q"package object $ename $template"`                                      |
 | Package        | `q"package $eref { ..$stats }"`                                           |
 | Primary Ctor   | `q"..$mods def this(...$paramss)"`                                        |
