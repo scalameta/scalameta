@@ -1075,12 +1075,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"enum A { case ${q"X"} }" match { case q"enum A { case $x }" => x }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: illegal start of definition `case`
-         |      q"enum A { case ${q"X"} }" match { case q"enum A { case $x }" => x }
-         |                 ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("a given with an unquoted name") {
@@ -1091,12 +1086,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"given ${q"g"}: T = 1" match { case q"given $g: T = 1" => g }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: `;` expected but `:` found
-         |      q"given ${q"g"}: T = 1" match { case q"given $g: T = 1" => g }
-         |                     ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("an implicit lambda with an unquoted parameter") {
@@ -1107,12 +1097,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"{ implicit ${q"x"} => y }" match { case q"{ implicit $x => y }" => x }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: expected start of definition
-         |      q"{ implicit ${q"x"} => y }" match { case q"{ implicit $x => y }" => x }
-         |                           ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("a case with an unquoted pattern") {
@@ -1123,12 +1108,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"x match { case ${p"y"} => z }" match { case q"x match { case $y => z }" => y }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: `}` expected but `=>` found
-         |      q"x match { case ${p"y"} => z }" match { case q"x match { case $y => z }" => y }
-         |                               ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("a generator with an unquoted typed pattern") {
@@ -1139,12 +1119,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"for (${p"x"}: T <- y) z" match { case q"for ($x: T <- y) z" => x }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: `)` expected but `<-` found
-         |      q"for (${p"x"}: T <- y) z" match { case q"for ($x: T <- y) z" => x }
-         |                        ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("a type selected from an unquote") {
@@ -1155,12 +1130,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"a: ${q"b"}.C" match { case q"a: $b.C" => b }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: identifier expected
-         |      q"a: ${q"b"}.C" match { case q"a: $b.C" => b }
-         |           ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("a named tuple type with an unquoted name") {
@@ -1171,12 +1141,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"a: (${t"x"}: B, y: C)" match { case q"a: ($x: B, y: C)" => x }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: `)` expected but `:` found
-         |      q"a: (${t"x"}: B, y: C)" match { case q"a: ($x: B, y: C)" => x }
-         |                   ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("an import of an unquoted name") {
@@ -1187,11 +1152,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"import a.${q"b"}" match { case q"import a.$b" => b }
     """,
     ).linesIterator.take(2).mkString("\n")
-    assertNoDiff(
-      error,
-      """|<macro>:4: exception during macro expansion: 
-         |java.lang.UnsupportedOperationException: unsupported unquoting position""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("a using parameter with an unquoted type") {

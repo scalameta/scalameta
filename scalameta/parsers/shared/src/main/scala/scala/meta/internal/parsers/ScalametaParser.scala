@@ -1607,7 +1607,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
     private def namedTypeOpt(fmods: => List[Mod], allowFunctionType: Boolean): Type.TypedParam =
       currToken match {
-        case _: Ident if peek[Colon] =>
+        case _: Ident | _: Unquote if peek[Colon] =>
           val startPos = currIndex
           val name = typeName()
           next() // skip colon
@@ -1727,7 +1727,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     def entrypointType(): Type = paramType()
 
     private def typeArg(): Type = currToken match {
-      case _: Ident if peek[Equals] =>
+      case _: Ident | _: Unquote if peek[Equals] =>
         val startPos = currIndex
         val name = typeName()
         next() // skip equals
@@ -1867,12 +1867,12 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           Type.Singleton(ref.become[Term.Ref])
         } else ref match {
           case q: Quasi => q.become[Type]
-          case Term.Select(qual: Term.Quasi, name: Term.Name.Quasi) =>
+          case Term.Select(qual: Term.Quasi, name) =>
             val newQual = qual.become[Term.Ref]
-            val newName = name.become[Type.Name]
+            val newName = nameAsTypeName(name)
             Type.Select(newQual, newName)
           case Term.Select(qual: Term.Ref, name) =>
-            val newName = name.becomeOr(x => copyPos(x)(Type.Name(x.value)))
+            val newName = nameAsTypeName(name)
             Type.Select(qual, newName)
           case name: Term.Name => Type.Name(name.value)
           case _ => syntaxError("identifier expected", at = ref)
@@ -1978,13 +1978,16 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     case _ => syntaxErrorExpected[Ident](t)
   }
 
+  private def nameAs[T <: Name: AstInfo](t: Name)(implicit allowedName: AllowedName[T]): T = t
+    .becomeOr[T](x => copyPos(x)(allowedName.ctor(x.value)))
+
   def termName(): Term.Name = name[Term.Name]()
   def typeName(): Type.Name = name[Type.Name]()
   def termName(pos: Int, t: Token): Term.Name = name[Term.Name](pos, t)
   def typeName(pos: Int, t: Token): Type.Name = name[Type.Name](pos, t)
 
-  private def nameAsTypeName(t: Name): Type.Name = copyPos(t)(Type.Name(t.value))
-  private def nameAsType(t: Name): Type = nameAsTypeName(t)
+  private def nameAsTypeName(t: Name): Type.Name = nameAs[Type.Name](t)
+  private def nameAsType(t: Name): Type = t.becomeOr[Type](nameAsTypeName)
   private def termName(ident: String): Term.Name = identName[Term.Name](ident)
   private def termName(t: Ident): Term.Name = termName(t.value)
   private def typeName(t: Ident): Type.Name = identName[Type.Name](t.value)
@@ -2051,7 +2054,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   @tailrec
   private final def selectors(t: Term, startPos: Int): Term.Ref = {
     val t1 = selector(t, startPos)
-    if (at[Dot] && tryAhead[Ident]) selectors(t1, startPos) else t1
+    if (at[Dot] && tryAhead[Ident, Unquote]) selectors(t1, startPos) else t1
   }
 
   private final def selectors(t: Term): Term.Ref = selectors(t, t.begIndex)
@@ -2233,7 +2236,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   def typedOpt(): Option[Type] =
     if (acceptOpt[Colon]) Some(
-      if (at[At] && peek[Ident]) {
+      if (at[At] && peek[Ident, Unquote]) {
         val startPos = currIndex
         outPattern.annotTypeRest(autoEndPos(startPos)(Type.AnonymousName()), startPos)
       } else typ(),
@@ -2694,6 +2697,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
             val name = arg match {
               case n: Term.Placeholder => copyPos(n)(Name.Placeholder())
               case n: Name => n
+              case n: Quasi => n.become[Term.Name]
               case _ => return null
             }
             val mods = getMod(t.lhs, mod :: Nil)
@@ -3191,13 +3195,16 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case t: Ellipsis => ellipsis[Term.Param](t, 1)
         case t: Ident =>
           val mod =
-            if (peek[Ident]) t.text match {
+            if (peek[Ident, Unquote]) t.text match {
               case soft.KwErased() => atCurPosNext(Mod.Erased())
               case soft.KwUsing() => atCurPosNext(Mod.Using())
               case _ => null
             }
             else null
           if (mod eq null) afterName(termName(t)) else getParam(mod :: mods, fullTypeOK)
+        case t: Unquote =>
+          val isParamName = mods.nonEmpty || fullTypeOK && peek[Colon]
+          if (isParamName) afterName(termName()) else unquote[Term.Param](t)
         case _: Underscore => afterName(namePlaceholder())
         case _ => syntaxErrorExpected[Ident]
       }
@@ -3213,7 +3220,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         ))
       case _: LeftBracket => getPolyFunction(typeParamClauseOnBracket())
       case t: Ellipsis if t.rank == 2 => getFunctionTerm(ellipsis[Term.ParamClause](t))
-      case _: Ident | _: Underscore | _: Ellipsis => getParamAsFunction(None)
+      case _: Ident | _: Unquote | _: Underscore | _: Ellipsis => getParamAsFunction(None)
       case _: KwImplicit => getParamAsFunction(Some(atCurPosNext(Mod.Implicit())))
       case _ => null
     }
@@ -3457,7 +3464,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         iter()
       case _: KwCase if isCaseIntroOnKwCase() =>
         next()
-        val quasiCase = unquoteOpt[Case]
+        val quasiCase =
+          unquoteOpt[Case](!(peek[RightArrow, KwIf] || continuesPatternAfterUnquote(peekToken)))
         cases += (if (quasiCase eq null) caseClause(catchSameLine = catchSameLine) else quasiCase)
         if (quasiCase ne null) skipAllStatSep()
         else if (currToken.is[StatDelim]) tryAhead(isCaseIntro())
@@ -3466,6 +3474,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     }
     iter()
     if (cases.isEmpty) null else cases.toList
+  }
+
+  private def continuesPatternAfterUnquote(token: Token): Boolean = token match {
+    case _: Dot | _: LeftParen | _: LeftBracket | _: Colon | _: At | _: Ident | _: Unquote => true
+    case _ => false
   }
 
   private def guardOnIf(): Term = {
@@ -3492,7 +3505,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   private def enumerator(isFirst: Boolean = false): Enumerator = currToken match {
     case _: KwIf if !isFirst => enumeratorGuardOnIf()
     case t: Ellipsis => ellipsis[Enumerator](t, 1)
-    case t: Unquote if !peek[Equals, LeftArrow] => unquote[Enumerator](t) // support for q"for ($enum1; ..$enums; $enum2)"
+    case t: Unquote if !(peek[Equals, LeftArrow] || continuesPatternAfterUnquote(peekToken)) =>
+      unquote[Enumerator](t) // support for q"for ($enum1; ..$enums; $enum2)"
     case _ => generator()
   }
 
@@ -3594,10 +3608,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       def typed() = Pat.Typed(p, super.patternTyp(allowInfix = false))
       val pat = p match {
         case _ if !at[Colon] => p
-        case _: Quasi =>
-          next()
-          typed()
-        case _: Pat.Var =>
+        case _: Quasi | _: Pat.Var =>
           next()
           getSeqWildcard(dialect.allowColonForExtractorVarargs, typed(), Pat.Bind(p, _))
         case _: Pat.Wildcard =>
@@ -3703,10 +3714,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
               sid match {
                 case name: Term.Name if isNamedTupleOk && acceptOpt[Equals] =>
                   Pat.Assign(name, noSeqWithNamed.pattern())
+                case name: Term.Name if soft.StarSplice(currToken) && tryAhead[RightParen, Comma] =>
+                  Pat.Repeated(name)
                 case name: Term.Name.Quasi => name.become[Pat]
                 case name: Term.Name =>
-                  if (soft.StarSplice(currToken) && tryAhead[RightParen, Comma]) Pat.Repeated(name)
-                  else if (if (!isForComprehension && sidToken.isBackquoted) at[Colon, At]
+                  if (if (!isForComprehension && sidToken.isBackquoted) at[Colon, At]
                     else {
                       val first = name.value.head
                       first == '_' || Character.getType(first) == Character.LOWERCASE_LETTER ||
@@ -3957,7 +3969,10 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       case _: At =>
         next()
         annots +=
-          (unquoteOpt[Mod.Annot] match {
+          (unquoteOpt[Mod.Annot](peekToken match {
+            case _: LeftParen => insidePrimaryCtorAnnot // the parameters of the constructor
+            case t => !continuesTypeAfterUnquote(t)
+          }) match {
             case null => autoEndPos(prevIndex)(
                 Mod.Annot(initRest(exprSimpleType(), allowArgss, insidePrimaryCtorAnnot)),
               )
@@ -4152,8 +4167,14 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   def contextBoundOrAlias(allowAlias: Boolean) = currToken match {
     case t: Ellipsis => ellipsis[Type](t, 1)
     case _ => typ() match {
-        case tpe @ Type.ApplyInfix(nm: Type.Name, Type.Name("as"), alias: Type.Name)
-            if allowAlias => copyPos(tpe)(Type.BoundsAlias(alias, nm))
+        case tpe @ Type.ApplyInfix(nm @ (_: Type.Name | _: Type.Quasi), Type.Name("as"), alias)
+            if allowAlias =>
+          val aliasName = alias match {
+            case alias: Type.Name => alias
+            case alias: Quasi => alias.become[Type.Name]
+            case _ => null
+          }
+          if (null eq aliasName) tpe else copyPos(tpe)(Type.BoundsAlias(aliasName, nm))
         case tpe => tpe
       }
   }
@@ -4196,9 +4217,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   }
 
   def importer(): Importer = autoPos {
-    def name(tn: Term.Name) = copyPos(tn)(Name.Indeterminate(tn.value))
+    def name(tn: Term.Name) = tn.becomeOr[Name](x => copyPos(x)(Name.Indeterminate(x.value)))
     (stableId() match {
-      case q: Quasi => q.become[Term.Ref]
+      case q: Quasi if !soft.KwAs(currToken) => q.become[Term.Ref]
       case sid @ Term.Select(q: Quasi, name) => copyPos(sid)(Term.Select(q.become[Term.Ref], name))
       case path => path
     }) match {
@@ -4249,7 +4270,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         Importee.Wildcard()
       case _: KwGiven =>
         next()
-        if (at[Ident]) {
+        if (at[Ident, Unquote]) {
           markNoTreeEnd(prevIndex)
           Importee.Given(typ())
         } else Importee.GivenAll()
@@ -4313,7 +4334,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           else syntaxError("Illegal secondary constructor", at = t)
         }
       case _: KwType => typeDefOrDcl(mods)
-      case _: KwCase if dialect.allowEnums && peek[Ident] =>
+      case _: KwCase if dialect.allowEnums && peek[Ident, Unquote] =>
         autoEndPos(mods) {
           next() // skip KwCase, now at Ident
           if (peek[Comma]) enumRepeatedCaseDef(mods) else enumSingleCaseDef(mods)
@@ -4331,7 +4352,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     next()
     markTreeEnd(currIndex) // the name can be a keyword, such as `if`
     Term.EndMarker(currToken match {
-      case _: Ident => termName()
+      case _: Ident | _: Unquote => termName()
       case t => termName(t.text)
     })
   }
@@ -4443,11 +4464,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
    */
   private def givenSig(): GivenSig = tryParse {
     GivenSigContext.within {
-      val ident = currToken.as[Ident]
+      val token = currToken
       def newSyntax = dialect.allowImprovedTypeClassesSyntax
-      if (ident ne null) { // possibly named typeclass
+      if (token.isAny[Ident, Unquote]) { // possibly named typeclass
         val identPos = currIndex
-        def name = atPos(identPos)(Term.Name(ident.value))
+        def name = termName(identPos, token)
         def anon = anonNameAt(identPos)
         if (tryAhead[Colon])
           if (!tryAheadNot[Indentation.Indent]) null
@@ -4461,7 +4482,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           else null
         else if (newSyntax)
           if (!tryAhead[RightArrow]) givenSigOther(anon) // only with old syntax
-          else givenSigOnArrow(anon, atPos(identPos)(Type.Name(ident.value)))
+          else givenSigOnArrow(anon, nameAsType(name))
         else null
       } else // anonymous typeclass or start of decltype
       if (isAfterOptNewLine[LeftBracket]) givenSigOnBracket(anonName())
@@ -4489,6 +4510,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         val anon = anonNameAt(name)
         if (dialect.allowImprovedTypeClassesSyntax && acceptOpt[RightArrow])
           givenSigAfterArrow(anon, convertTypeToTermParamClause(tpe))
+        // re-parse as a type, where `?` is a wildcard
+        else if ((tpe eq tpeInit) && name.is[Quasi]) null
         else GivenSig(anon, declType = tpe)
       } else if (dialect.allowImprovedTypeClassesSyntax && acceptOpt[RightArrow])
         givenSigAfterArrow(name, pcg.tparamClause)
@@ -4623,8 +4646,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     },
   )
 
-  private def convertTypeToTermParamClause(tpe: Type) = tpe.becomeOr[Term.ParamClause](x =>
-    copyPos(x)(Term.ParamClause(copyPos(x)(Term.Param(Nil, anonNameAt(x), Some(x), None)) :: Nil)),
+  private def convertTypeToTermParamClause(tpe: Type) = copyPos(tpe)(
+    Term.ParamClause(copyPos(tpe)(Term.Param(Nil, anonNameAt(tpe), Some(tpe), None)) :: Nil),
   )
 
   // TmplDef           ::= ‘extension’ [DefTypeParamClause] ‘(’ DefParam ‘)’ {UsingParamClause} ExtMethods
@@ -4874,7 +4897,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         // explained here:
         // https://github.com/lampepfl/dotty/blob/675ae0c6440d5527150d650ad45d20fda5e03e69/compiler/src/dotty/tools/dotc/parsing/Parsers.scala#L2581
         case _: RightParen => argss.isEmpty
-        case t: Ident => !ahead(peek[Colon]) &&
+        case t @ (_: Ident | _: Unquote) => !ahead(peek[Colon]) &&
           !(mightBeNonKeywordModifier(t) && isParamModifierRun(peekIndex, nameColonOK = false))
         case _: At | _: KwVal | _: KwVar => false
         case _ => !isModifier(peekIndex)
@@ -4900,15 +4923,17 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     initImpl(startPos, tpe)(getArgss)
   }
 
+  private def continuesTypeAfterUnquote(token: Token): Boolean = token.isAny[Dot, Hash, LeftBracket]
+
   def initRest(
       typeParser: => Type,
       allowArgss: Boolean,
       insidePrimaryCtorAnnot: Boolean = false,
       allowBraces: Boolean = false,
   ): Init = unquoteOpt[Init](peekToken match {
-    case _: LeftParen => false
+    case _: LeftParen | _: At => false
     case _: LeftBrace => !allowBraces
-    case _ => true
+    case t => !continuesTypeAfterUnquote(t)
   }) match {
     case null => initRestAt(currIndex, typeParser)(
         allowArgss = allowArgss,
@@ -5279,6 +5304,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         val isClosure = currToken match {
           case _: Underscore => true
           case _: Ident => getSoftModifier(currIndex, afterMod = true) eq null
+          case _: Unquote => !isDefIntro(currIndex, isLocal = true)
           case _ => false
         }
         if (isClosure) implicitClosure(BlockStat) else localDef(atPos(implicitPos)(Mod.Implicit()))

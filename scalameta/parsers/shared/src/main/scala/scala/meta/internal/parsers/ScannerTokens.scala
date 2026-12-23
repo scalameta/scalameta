@@ -81,7 +81,7 @@ private[meta] final class ScannerTokens(
   private def isEndMarkerIdentifier(token: Token) = soft.KwEnd(token)
 
   private def isEndMarkerSpecifier(token: Token) = token match {
-    case _: EndMarkerSpecifier => true
+    case _: EndMarkerSpecifier | _: Unquote => true
     case _ => false
   }
 
@@ -180,7 +180,7 @@ private[meta] final class ScannerTokens(
 
   private def isCaseDefnIntro(index: Int, isLocal: Boolean): Boolean = nextNonTrivia(index) match {
     case _: KwClass | _: KwObject => true
-    case _: Ident => !isLocal && dialect.allowEnums
+    case _: Ident | _: Unquote => !isLocal && dialect.allowEnums
     case _ => false
   }
 
@@ -1510,10 +1510,7 @@ private[meta] final class ScannerTokens(
     val firstOp = tokens.getOrNull(beforePos) match {
       case null | _: AtEOL | _: BOF => // a leading infix operator, or a prefix one
         tokens(start).isSymbolicInfixOperator && tokens(start + 1).is[Whitespace] ||
-        isPrefixOp(start) || isEndMarkerIntro(start) ||
-        // the parser does not read an unquote in an end marker
-        tokens(pos).is[Unquote] &&
-        isEndMarkerIdentifier(tokens(start)) && nextNonHTriviaAt(start) == pos
+        isPrefixOp(start) || isEndMarkerIntro(start)
       case _: Dot | _: Hash => false
       // the body starts after the header of a control statement
       case _: RightParen => !isControlHeaderEnd(beforePos) || isPrefixOp(start)
@@ -1624,7 +1621,7 @@ private[meta] final class ScannerTokens(
   /** the index of the arrow after the parameters of a lambda at `pos`, or -1 */
   private def colonLambdaArrowAt(pos: Int): Int = {
     val end = tokens(pos) match {
-      case _: Ident | _: Underscore => pos + 1
+      case _: Ident | _: Unquote | _: Underscore => pos + 1
       case _: LeftParen | _: LeftBracket => skipDelims(pos)
       case _ => -1
     }

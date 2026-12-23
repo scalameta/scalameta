@@ -1263,12 +1263,12 @@ $unquoted */ def g = 1""",
 
   test("an end marker with an unquoted name") {
     import dialects.Scala3
-    assertTree(q"end ${q"f"}")(Term.SelectPostfix(tname("end"), tname("f")))
+    assertTree(q"end ${q"f"}")(Term.EndMarker(tname("f")))
     val res = q"end f" match {
       case q"end $f" => f.toString
       case _ => "no match"
     }
-    assertEquals(res, "no match")
+    assertEquals(res, "f")
   }
 
   test("a new instance of a type selected from an unquote") {
@@ -1277,7 +1277,7 @@ $unquoted */ def g = 1""",
       case q"new $b.C" => b.toString
       case _ => "no match"
     }
-    assertEquals(res, "no match")
+    assertEquals(res, "b")
   }
 
   test("an unquote and a type in parentheses after a constructor annotation") {
@@ -1286,14 +1286,14 @@ $unquoted */ def g = 1""",
       Nil,
       pname("A"),
       Nil,
-      EmptyCtor(List(Mod.Annot(init("a", List(Term.Ascribe(tname("c"), pname("C"))))))),
+      Ctor.Primary(List(Mod.Annot(init("a"))), anon, List(tpc(tparam("c", pname("C"))))),
       tplNoBody(),
     ))
     val res = q"class A @a(c: C)" match {
       case q"class A @a($c: C)" => c.toString
       case _ => "no match"
     }
-    assertEquals(res, "no match")
+    assertEquals(res, "c")
   }
 
   test("an inline match on an unquote") {
@@ -1307,6 +1307,78 @@ $unquoted */ def g = 1""",
       case _ => "no match"
     }
     assertEquals(res, "no match")
+  }
+
+  test("an enum case with an unquoted name") {
+    import dialects.Scala3
+    val tree = q"enum A { case X }"
+    assertTree(q"enum A { case ${q"X"} }")(tree)
+    val q"enum A { case $x }" = tree
+    assertTree(x)(q"X")
+  }
+
+  test("a given with an unquoted name") {
+    import dialects.Scala3
+    val tree = q"given g: T = 1"
+    assertTree(q"given ${q"g"}: T = 1")(tree)
+    val q"given $g: T = 1" = tree
+    assertTree(g)(q"g")
+  }
+
+  test("a colon lambda with an unquoted parameter") {
+    import dialects.Scala3
+    val tree = q"xs.map: x => y"
+    assertTree(q"xs.map: ${tparam("x")} => y")(tree)
+    val q"xs.map: $x => y" = tree
+    assertTree(x)(tparam("x"))
+  }
+
+  test("an implicit lambda with an unquoted parameter") {
+    import dialects.Scala3
+    val tree = q"{ implicit x => y }"
+    assertTree(q"{ implicit ${q"x"} => y }")(tree)
+    val q"{ implicit $x => y }" = tree
+    assertTree(x)(q"x")
+  }
+
+  test("a case with an unquoted pattern") {
+    import dialects.Scala3
+    val tree = q"x match { case y => z }"
+    assertTree(q"x match { case ${p"y"} => z }")(tree)
+    val q"x match { case $y => z }" = tree
+    assertTree(y)(p"y")
+  }
+
+  test("a generator with an unquoted typed pattern") {
+    import dialects.Scala3
+    val tree = q"for (x: T <- y) z"
+    assertTree(q"for (${p"x"}: T <- y) z")(tree)
+    val q"for ($x: T <- y) z" = tree
+    assertTree(x)(p"x")
+  }
+
+  test("a type selected from an unquote") {
+    import dialects.Scala3
+    val tree = q"a: b.C"
+    assertTree(q"a: ${q"b"}.C")(tree)
+    val q"a: $b.C" = tree
+    assertTree(b)(q"b")
+  }
+
+  test("a named tuple type with an unquoted name") {
+    import dialects.Scala3
+    val tree = q"a: (x: B, y: C)"
+    assertTree(q"a: (${t"x"}: B, y: C)")(tree)
+    val q"a: ($x: B, y: C)" = tree
+    assertTree(x)(t"x")
+  }
+
+  test("an import of an unquoted name") {
+    import dialects.Scala3
+    val tree = q"import a.b"
+    assertTree(q"import a.${Name("b")}")(tree)
+    val q"import a.$b" = tree
+    assertTree(b)(Name("b"))
   }
 
 }
