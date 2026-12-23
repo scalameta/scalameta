@@ -169,9 +169,13 @@ private[meta] final class ScannerTokens(
     tokens(next) match {
       case _: ModifierKeyword | _: DeclBegKeyword | _: TmplBegKeyword => true
       case _: KwCase => isCaseDefnIntro(next, isLocal)
-      case t: Ident => isAlphaId(t) && isModifierRun(next, afterMod, isLocal)
-      case _ => false
+      case t => mightBeNonKeywordModifier(t) && isModifierRun(next, afterMod, isLocal)
     }
+  }
+
+  def mightBeNonKeywordModifier(token: Token): Boolean = token match {
+    case t: Ident => isAlphaId(t)
+    case _ => false
   }
 
   private def isCaseDefnIntro(index: Int, isLocal: Boolean): Boolean = nextNonTrivia(index) match {
@@ -202,13 +206,12 @@ private[meta] final class ScannerTokens(
   @tailrec
   private def isParamModifierRunAt(idx: Int, nameColonOK: Boolean): Boolean = tokens(idx) match {
     case _: ModifierKeyword | _: KwVal | _: KwVar => true
-    case t: Ident =>
-      val alphaId = isAlphaId(t)
-      (nameColonOK || alphaId) && {
+    case t =>
+      val maybeMod = mightBeNonKeywordModifier(t)
+      (maybeMod || nameColonOK && t.is[Ident]) && {
         val next = nextNonTriviaAt(idx)
-        nameColonOK && tokens(next).is[Colon] || alphaId && isParamModifierRunAt(next, nameColonOK)
+        nameColonOK && tokens(next).is[Colon] || maybeMod && isParamModifierRunAt(next, nameColonOK)
       }
-    case _ => false
   }
 
   /**
@@ -250,8 +253,10 @@ private[meta] final class ScannerTokens(
   def isKwExtension(index: Int): Boolean = soft.KwExtension(tokens(index)) && nextNonTrivia(index)
     .isAny[LeftParen, LeftBracket]
 
-  def isModifier(index: Int, isLocal: Boolean = false): Boolean = tokens(index)
-    .is[ModifierKeyword] || (getSoftModifier(index, isLocal = isLocal) ne null)
+  def isModifier(index: Int, isLocal: Boolean = false): Boolean = tokens(index) match {
+    case _: ModifierKeyword => true
+    case _ => getSoftModifier(index, isLocal = isLocal) ne null
+  }
 
   def isNonlocalModifier(token: Token): Boolean = token match {
     case _: KwPrivate | _: KwProtected | _: KwOverride | soft.KwOpen() => true
