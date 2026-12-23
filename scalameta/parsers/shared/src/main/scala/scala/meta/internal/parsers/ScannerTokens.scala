@@ -1510,7 +1510,7 @@ private[meta] final class ScannerTokens(
     val firstOp = tokens.getOrNull(beforePos) match {
       case null | _: AtEOL | _: BOF => // a leading infix operator, or a prefix one
         tokens(start).isSymbolicInfixOperator && tokens(start + 1).is[Whitespace] ||
-        isPrefixOp(start) ||
+        isPrefixOp(start) || isEndMarkerIntro(start) ||
         // the parser does not read an unquote in an end marker
         tokens(pos).is[Unquote] &&
         isEndMarkerIdentifier(tokens(start)) && nextNonHTriviaAt(start) == pos
