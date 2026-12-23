@@ -1261,4 +1261,52 @@ $unquoted */ def g = 1""",
     assertEquals(res, "f, y")
   }
 
+  test("an end marker with an unquoted name") {
+    import dialects.Scala3
+    assertTree(q"end ${q"f"}")(Term.SelectPostfix(tname("end"), tname("f")))
+    val res = q"end f" match {
+      case q"end $f" => f.toString
+      case _ => "no match"
+    }
+    assertEquals(res, "no match")
+  }
+
+  test("a new instance of a type selected from an unquote") {
+    import dialects.Scala3
+    val res = q"new b.C" match {
+      case q"new $b.C" => b.toString
+      case _ => "no match"
+    }
+    assertEquals(res, "no match")
+  }
+
+  test("an unquote and a type in parentheses after a constructor annotation") {
+    import dialects.Scala3
+    assertTree(q"class A @a(${q"c"}: C)")(Defn.Class(
+      Nil,
+      pname("A"),
+      Nil,
+      EmptyCtor(List(Mod.Annot(init("a", List(Term.Ascribe(tname("c"), pname("C"))))))),
+      tplNoBody(),
+    ))
+    val res = q"class A @a(c: C)" match {
+      case q"class A @a($c: C)" => c.toString
+      case _ => "no match"
+    }
+    assertEquals(res, "no match")
+  }
+
+  test("an inline match on an unquote") {
+    import dialects.Scala3
+    assertTree(q"inline ${q"x"} match { case 1 => 2 }")(tmatch(
+      Term.SelectPostfix(tname("inline"), tname("x")),
+      Case(int(1), None, int(2)),
+    ))
+    val res = q"inline x match { case 1 => 2 }" match {
+      case q"inline $x match { case 1 => 2 }" => x.toString
+      case _ => "no match"
+    }
+    assertEquals(res, "no match")
+  }
+
 }

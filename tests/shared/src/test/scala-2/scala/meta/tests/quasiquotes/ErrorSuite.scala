@@ -1067,4 +1067,163 @@ class ErrorSuite extends TreeSuiteBase {
     )
   }
 
+  test("an enum case with an unquoted name") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"enum A { case ${q"X"} }" match { case q"enum A { case $x }" => x }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: illegal start of definition `case`
+         |      q"enum A { case ${q"X"} }" match { case q"enum A { case $x }" => x }
+         |                 ^""".stripMargin,
+    )
+  }
+
+  test("a given with an unquoted name") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"given ${q"g"}: T = 1" match { case q"given $g: T = 1" => g }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: `;` expected but `:` found
+         |      q"given ${q"g"}: T = 1" match { case q"given $g: T = 1" => g }
+         |                     ^""".stripMargin,
+    )
+  }
+
+  test("an implicit lambda with an unquoted parameter") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"{ implicit ${q"x"} => y }" match { case q"{ implicit $x => y }" => x }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: expected start of definition
+         |      q"{ implicit ${q"x"} => y }" match { case q"{ implicit $x => y }" => x }
+         |                           ^""".stripMargin,
+    )
+  }
+
+  test("a case with an unquoted pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"x match { case ${p"y"} => z }" match { case q"x match { case $y => z }" => y }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: `}` expected but `=>` found
+         |      q"x match { case ${p"y"} => z }" match { case q"x match { case $y => z }" => y }
+         |                               ^""".stripMargin,
+    )
+  }
+
+  test("a generator with an unquoted typed pattern") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"for (${p"x"}: T <- y) z" match { case q"for ($x: T <- y) z" => x }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: `)` expected but `<-` found
+         |      q"for (${p"x"}: T <- y) z" match { case q"for ($x: T <- y) z" => x }
+         |                        ^""".stripMargin,
+    )
+  }
+
+  test("a type selected from an unquote") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"a: ${q"b"}.C" match { case q"a: $b.C" => b }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: identifier expected
+         |      q"a: ${q"b"}.C" match { case q"a: $b.C" => b }
+         |           ^""".stripMargin,
+    )
+  }
+
+  test("a named tuple type with an unquoted name") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"a: (${t"x"}: B, y: C)" match { case q"a: ($x: B, y: C)" => x }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: `)` expected but `:` found
+         |      q"a: (${t"x"}: B, y: C)" match { case q"a: ($x: B, y: C)" => x }
+         |                   ^""".stripMargin,
+    )
+  }
+
+  test("an import of an unquoted name") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"import a.${q"b"}" match { case q"import a.$b" => b }
+    """,
+    ).linesIterator.take(2).mkString("\n")
+    assertNoDiff(
+      error,
+      """|<macro>:4: exception during macro expansion: 
+         |java.lang.UnsupportedOperationException: unsupported unquoting position""".stripMargin,
+    )
+  }
+
+  test("a using parameter with an unquoted type") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"def f(using ${t"T"}): Int" match { case q"def f(using $t): Int" => t }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: `identifier` expected but `)` found
+         |      q"def f(using ${t"T"}): Int" match { case q"def f(using $t): Int" => t }
+         |                           ^""".stripMargin,
+    )
+  }
+
+  test("a call of an unquote in a template") {
+    val error = typecheckError(
+      """
+      import scala.meta._
+      import scala.meta.dialects.Scala3
+      q"class A { ${q"f"}(1) }" match { case q"class A { $f(1) }" => f }
+    """,
+    )
+    assertNoDiff(
+      error,
+      """|<macro>:4: `;` expected but `(` found
+         |      q"class A { ${q"f"}(1) }" match { case q"class A { $f(1) }" => f }
+         |                         ^""".stripMargin,
+    )
+  }
+
 }
