@@ -1174,12 +1174,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"class A { ${q"f"}(1) }" match { case q"class A { $f(1) }" => f }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: `;` expected but `(` found
-         |      q"class A { ${q"f"}(1) }" match { case q"class A { $f(1) }" => f }
-         |                         ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
 }

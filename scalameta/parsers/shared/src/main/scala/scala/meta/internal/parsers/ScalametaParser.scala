@@ -5262,10 +5262,10 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     case _: KwImport => importStmt()
     case _: KwExport => exportStmt()
     case _ if isDefIntro(currIndex) => nonLocalDefOrDcl()
-    case t: Unquote => unquote[Stat](t)
     case t: Ellipsis => ellipsis[Stat](t, 1)
     case _ if isAtEndMarker() => endMarker()
-    case _ if isIdentOrExprIntro(currToken) => expr(location = TemplateStat, allowRepeated = false)
+    case _ if isIdentOrExprIntro(currToken) =>
+      stat(expr(location = TemplateStat, allowRepeated = false))
   }
 
   private def refineStatSeq(): List[Stat] = listBy[Stat] { stats =>
