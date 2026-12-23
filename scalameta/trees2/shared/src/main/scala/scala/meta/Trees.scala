@@ -222,7 +222,7 @@ object Tree extends InternalTreeXtensions {
     final def isSingleline: Boolean = parts.headOrNull.nnHas(_.value.startsWith("//"))
     final def getNewlinesAfter: Int =
       if (newlinesAfter > 0) newlinesAfter else if (isSingleline) 1 else 0
-    final def hasNewlinesAfter: Boolean = newlinesAfter > 0 || isSingleline
+    final def hasBreakAfter: Boolean = newlinesAfter > 0 || isSingleline
     final def hasBlankAfter: Boolean = newlinesAfter > 1
 
     final def isMultiline: Boolean = parts.headOrNull.nnHas { x =>
@@ -231,7 +231,7 @@ object Tree extends InternalTreeXtensions {
       (len == 4 || len > 4 && part.charAt(2) != '*') && part.startsWith("/*")
     }
 
-    final def hasNewlines: Boolean = origin match {
+    final def hasBreakInside: Boolean = origin match {
       case _: Origin.Parsed => pos.hasNewlines // not ParsedPartial: can cover unexpanded quasiquotes
       case _ => parts.exists { x =>
           val part = x.value
@@ -244,16 +244,22 @@ object Tree extends InternalTreeXtensions {
   object Comment {
 
     private[meta] implicit class ImplicitComments(private val self: List[Comment]) extends AnyVal {
-      final def hasNewlinesAfter: Boolean = self.last.hasNewlinesAfter
+      final def hasBreakAfter: Boolean = self.last.hasBreakAfter
       final def hasBlankAfter: Boolean = self.last.hasBlankAfter
 
       @tailrec
-      final def hasNewlinesBeforeLast: Boolean = self match {
-        case x :: xs if xs.nonEmpty => x.hasNewlinesAfter || xs.hasNewlinesBeforeLast
+      final def hasBreakBetween: Boolean = self match {
+        case x :: xs if xs.nonEmpty => x.hasBreakAfter || xs.hasBreakBetween
         case _ => false
       }
 
-      final def hasNewlines: Boolean = self.exists(_.hasNewlines)
+      @tailrec
+      final def hasBreakAfterAny: Boolean = self match {
+        case x :: xs => x.hasBreakAfter || xs.hasBreakAfterAny
+        case _ => false
+      }
+
+      final def hasBreakInside: Boolean = self.exists(_.hasBreakInside)
     }
 
   }
@@ -267,10 +273,11 @@ object Tree extends InternalTreeXtensions {
   ) extends Tree {
     final def isDetached: Boolean = newlinesBefore > 0
     final def hasBlankBefore: Boolean = newlinesBefore > 1
-    final def hasNewlinesBeforeLast: Boolean = isDetached || values.hasNewlinesBeforeLast
-    final def hasNewlinesAfter: Boolean = values.hasNewlinesAfter
-    final def hasNewlinesBeforeOrAfter: Boolean = isDetached || hasNewlinesAfter
-    final def hasNewlines: Boolean = values.hasNewlines
+    final def hasDetached: Boolean = isDetached || values.hasBreakBetween
+    final def hasBreakAround: Boolean = isDetached || values.hasBreakAfterAny
+    final def hasBreakAfter: Boolean = values.hasBreakAfter
+    final def hasBreakBeforeOrAfter: Boolean = isDetached || hasBreakAfter
+    final def hasBreakInside: Boolean = values.hasBreakInside
     final def hasBlankAfter: Boolean = values.hasBlankAfter
   }
 
