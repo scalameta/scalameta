@@ -2067,11 +2067,10 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("package, unquote as a modifier") {
       val code = "package p { $m class A }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `class` found
-           |package p { $m class A }
-           |               ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(Defn.Class(List(Mod.Quasi(0, tname("m"))), pname("A"), Nil, ctor, tplNoBody()))),
+      ))
     }
 
     test("package, unquote, definition on the next line") {
@@ -2252,7 +2251,7 @@ class QuasiquoteSuite extends ParseSuite {
       assertTree(stat(code))(Defn.GivenAlias(
         Nil,
         anon,
-        List(pcg(tpc(tparam(List(Mod.Quasi(0, tname("a"))), "", Type.ByName(pname("B")))))),
+        List(pcg(tpc(tparam("", pfunc(Type.Quasi(0, tname("a")))(pname("B")))))),
         pname("C"),
         int(1),
       ))
@@ -2499,27 +2498,24 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("inline match on an unquote") {
       val code = "inline $x match { case 1 => 2 }"
-      assertTree(stat(code))(tmatch(
-        Term.SelectPostfix(tname("inline"), Term.Name.Quasi(0, tname("x"))),
-        Case(int(1), None, int(2)),
-      ))
+      assertTree(
+        stat(code),
+      )(tmatch(Mod.Inline())(Term.Quasi(0, tname("x")), Case(int(1), None, int(2))))
     }
 
     test("inline match on an application of an unquote") {
       val code = "inline $f(1) match { case 1 => 2 }"
-      assertTree(stat(code))(tmatch(
-        tinfix(tname("inline"), Term.Name.Quasi(0, tname("f")), int(1)),
-        Case(int(1), None, int(2)),
-      ))
+      assertTree(
+        stat(code),
+      )(tmatch(Mod.Inline())(tapply(Term.Quasi(0, tname("f")), int(1)), Case(int(1), None, int(2))))
     }
 
     test("inline match on a select from an unquote") {
       val code = "inline $x.y match { case 1 => 2 }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `.` found
-           |inline $x.y match { case 1 => 2 }
-           |         ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(tmatch(Mod.Inline())(
+        Term.Select(Term.Quasi(0, tname("x")), tname("y")),
+        Case(int(1), None, int(2)),
+      ))
     }
 
     test("inline match on an unquote as a body") {
@@ -2529,21 +2525,26 @@ class QuasiquoteSuite extends ParseSuite {
         tname("f"),
         Nil,
         None,
-        tmatch(
-          Term.SelectPostfix(tname("inline"), Term.Name.Quasi(0, tname("x"))),
-          Case(int(1), None, int(2)),
-        ),
+        tmatch(Mod.Inline())(Term.Quasi(0, tname("x")), Case(int(1), None, int(2))),
       ))
     }
 
     test("inline without a match, unquote") {
       val code = "inline $x"
-      assertTree(stat(code))(Term.SelectPostfix(tname("inline"), Term.Name.Quasi(0, tname("x"))))
+      interceptMessage[ParseException](
+        """|<input>:1: error: `inline` must be followed by an `if` or a `match`
+           |inline $x
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
     }
 
     test("inline without a match, infix with an unquote") {
       val code = "inline $op b"
-      assertTree(stat(code))(tinfix(tname("inline"), Term.Name.Quasi(0, tname("op")), tname("b")))
+      interceptMessage[ParseException](
+        """|<input>:1: error: `inline` must be followed by an `if` or a `match`
+           |inline $op b
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
     }
 
     test("inline, unquote, class on the next line") {
@@ -2554,8 +2555,7 @@ class QuasiquoteSuite extends ParseSuite {
            |}
            |""".stripMargin
       assertTree(stat(code))(blk(
-        Term.SelectPostfix(tname("inline"), Term.Name.Quasi(0, tname("x"))),
-        Defn.Class(Nil, pname("A"), Nil, ctor, tplNoBody()),
+        Defn.Class(List(Mod.Inline(), Mod.Quasi(0, tname("x"))), pname("A"), Nil, ctor, tplNoBody()),
       ))
     }
 
@@ -2573,38 +2573,51 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("parameter with an unknown modifier, unquote") {
       val code = "def f(consume $x: T): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `:` found
-           |def f(consume $x: T): Int
-           |                ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(Term.Param(
+          List(Mod.SoftUnknown("consume")),
+          Name.Quasi(0, tname("x")),
+          Some(pname("T")),
+          None,
+        )))),
+        pname("Int"),
+      ))
     }
 
     test("class parameter with an unknown modifier, unquote") {
       val code = "class A(consume $x: T)"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `:` found
-           |class A(consume $x: T)
-           |                  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctorp(Term.Param(
+          List(Mod.SoftUnknown("consume")),
+          Name.Quasi(0, tname("x")),
+          Some(pname("T")),
+          None,
+        )),
+        tplNoBody(),
+      ))
     }
 
     test("unknown modifier, unquote of a modifier") {
       val code = "update $m def f: Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `def` found
-           |update $m def f: Int
-           |          ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        List(Mod.SoftUnknown("update"), Mod.Quasi(0, tname("m"))),
+        tname("f"),
+        Nil,
+        pname("Int"),
+      ))
     }
 
     test("transparent, unquote as a modifier of a trait") {
       val code = "transparent $m trait S"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `trait` found
-           |transparent $m trait S
-           |               ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(
+        Defn
+          .Trait(List(Mod.Transparent(), Mod.Quasi(0, tname("m"))), pname("S"), Nil, ctor, tplNoBody()),
+      )
     }
 
     test("transparent, unquote as a modifier of a function") {
@@ -2616,11 +2629,13 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("transparent, unquote before inline") {
       val code = "transparent $m inline def f = 1"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `def` found
-           |transparent $m inline def f = 1
-           |                      ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Def(
+        List(Mod.Transparent(), Mod.Quasi(0, tname("m")), Mod.Inline()),
+        tname("f"),
+        Nil,
+        None,
+        int(1),
+      ))
     }
 
     test("transparent, unquote alone") {
@@ -2643,83 +2658,105 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("into, unquote as a modifier of a class") {
       val code = "into $m class B"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `class` found
-           |into $m class B
-           |        ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Defn.Class(List(Mod.Into(), Mod.Quasi(0, tname("m"))), pname("B"), Nil, ctor, tplNoBody()))
     }
 
     test("inline, sequence of modifiers") {
       val code = "inline ..$m def f = 1"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `ellipsis` found
-           |inline ..$m def f = 1
-           |       ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Def(
+        List(Mod.Inline(), Mod.Quasi(1, Mod.Quasi(0, tname("m")))),
+        tname("f"),
+        Nil,
+        None,
+        int(1),
+      ))
     }
 
     test("transparent, sequence of modifiers of a trait") {
       val code = "transparent ..$m trait S"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `ellipsis` found
-           |transparent ..$m trait S
-           |            ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Trait(
+        List(Mod.Transparent(), Mod.Quasi(1, Mod.Quasi(0, tname("m")))),
+        pname("S"),
+        Nil,
+        ctor,
+        tplNoBody(),
+      ))
     }
 
     test("unknown modifier, sequence of modifiers") {
       val code = "update ..$m def f: Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `ellipsis` found
-           |update ..$m def f: Int
-           |       ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        List(Mod.SoftUnknown("update"), Mod.Quasi(1, Mod.Quasi(0, tname("m")))),
+        tname("f"),
+        Nil,
+        pname("Int"),
+      ))
     }
 
     test("class parameter after an annotation, unquote as its modifier") {
       val code = "class A @a($m val c: C)"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `)` expected but `val` found
-           |class A @a($m val c: C)
-           |              ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        Ctor.Primary(
+          List(Mod.Annot(init(pname("a")))),
+          anon,
+          List(tpc(tparam(List(Mod.Quasi(0, tname("m")), Mod.ValParam()), "c", pname("C")))),
+        ),
+        tplNoBody(),
+      ))
     }
 
     test("using parameter without a name, unquote as its type") {
       val code = "def f(using $t): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `)` found
-           |def f(using $t): Int
-           |              ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(Mod.Using(), tparam(List(Mod.Using()), "", Type.Quasi(0, tname("t")))))),
+        pname("Int"),
+      ))
     }
 
     test("using parameters without a name, unquote as a type") {
       val code = "def f(using $t, B): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `,` found
-           |def f(using $t, B): Int
-           |              ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using()), "", Type.Quasi(0, tname("t"))),
+          tparam(List(Mod.Using()), "", pname("B")),
+        ))),
+        pname("Int"),
+      ))
     }
 
     test("using parameter without a name, unquote as a type constructor") {
       val code = "def f(using $t[A]): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `)` expected but `[` found
-           |def f(using $t[A]): Int
-           |              ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(
+          tpc(Mod.Using(), tparam(List(Mod.Using()), "", papply(Type.Quasi(0, tname("t")), pname("A")))),
+        )),
+        pname("Int"),
+      ))
     }
 
     test("using parameter without a name, select from an unquote") {
       val code = "def f(using $t.B): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `.` found
-           |def f(using $t.B): Int
-           |              ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using()), "", Type.Select(Term.Ref.Quasi(0, tname("t")), pname("B"))),
+        ))),
+        pname("Int"),
+      ))
     }
 
     test("using parameter without a name, function type from an unquote") {
@@ -2727,48 +2764,63 @@ class QuasiquoteSuite extends ParseSuite {
       assertTree(stat(code))(Decl.Def(
         Nil,
         tname("f"),
-        List(pcg(tpc(
-          Mod.Using(),
-          tparam(List(Mod.Using(), Mod.Quasi(0, tname("a"))), "", Type.ByName(pname("B"))),
-        ))),
+        List(pcg(
+          tpc(Mod.Using(), tparam(List(Mod.Using()), "", pfunc(Type.Quasi(0, tname("a")))(pname("B")))),
+        )),
         pname("Int"),
       ))
     }
 
     test("using parameter without a name, context function type from an unquote") {
       val code = "def f(using $a ?=> B): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `?=>` found
-           |def f(using $a ?=> B): Int
-           |               ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using()), "", pctxfunc(Type.Quasi(0, tname("a")))(pname("B"))),
+        ))),
+        pname("Int"),
+      ))
     }
 
     test("using parameter without a name, unquote with a symbolic operator") {
       val code = "def f(using $a & B): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `)` found
-           |def f(using $a & B): Int
-           |                  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using()), "", pinfix(Type.Quasi(0, tname("a")), "&", pname("B"))),
+        ))),
+        pname("Int"),
+      ))
     }
 
     test("using parameter without a name, unquote with a name as an operator") {
       val code = "def f(using $a Or B): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `)` found
-           |def f(using $a Or B): Int
-           |                   ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using()), "", pinfix(Type.Quasi(0, tname("a")), "Or", pname("B"))),
+        ))),
+        pname("Int"),
+      ))
     }
 
     test("using parameter without a name, unquote with a compound type") {
       val code = "def f(using $a with B): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `with` found
-           |def f(using $a with B): Int
-           |               ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(List(Mod.Using()), "", Type.With(Type.Quasi(0, tname("a")), pname("B"))),
+        ))),
+        pname("Int"),
+      ))
     }
 
     test("using parameter without a name, refinement of an unquote") {
@@ -2779,10 +2831,10 @@ class QuasiquoteSuite extends ParseSuite {
         List(pcg(tpc(
           Mod.Using(),
           tparam(
-            List(Mod.Using(), Mod.Quasi(0, tname("a"))),
+            List(Mod.Using()),
             "",
             Type.Refine(
-              None,
+              Some(Type.Quasi(0, tname("a"))),
               Stat.Block(List(Defn.Type(Nil, pname("T"), Nil, pname("B"), bounds(cb = Nil)))),
             ),
           ),
@@ -2793,11 +2845,19 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("using parameter without a name, annotation of an unquote") {
       val code = "def f(using $a @b): Int"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `@` found
-           |def f(using $a @b): Int
-           |               ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(
+          Mod.Using(),
+          tparam(
+            List(Mod.Using()),
+            "",
+            Type.Annotate(Type.Quasi(0, tname("a")), List(Mod.Annot(init(pname("b"))))),
+          ),
+        ))),
+        pname("Int"),
+      ))
     }
 
     test("using parameter without a name, unquote of a repeated type") {
@@ -2805,10 +2865,9 @@ class QuasiquoteSuite extends ParseSuite {
       assertTree(stat(code))(Decl.Def(
         Nil,
         tname("f"),
-        List(pcg(tpc(
-          Mod.Using(),
-          tparam(List(Mod.Using(), Mod.Quasi(0, tname("a"))), "", Type.AnonymousParam(None)),
-        ))),
+        List(
+          pcg(tpc(Mod.Using(), tparam(List(Mod.Using()), "", Type.Repeated(Type.Quasi(0, tname("a")))))),
+        ),
         pname("Int"),
       ))
     }
@@ -2820,11 +2879,7 @@ class QuasiquoteSuite extends ParseSuite {
         tname("f"),
         List(pcg(tpc(
           Mod.Using(),
-          tparam(
-            List(Mod.Using(), Mod.Inline(), Mod.Quasi(0, tname("a"))),
-            "",
-            Type.ByName(pname("B")),
-          ),
+          tparam(List(Mod.Using(), Mod.Inline()), "", pfunc(Type.Quasi(0, tname("a")))(pname("B"))),
         ))),
         pname("Int"),
       ))
@@ -2883,11 +2938,13 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("implicit parameter without a name, unquote as its type") {
       val code = "def f(implicit $p) = 1"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `identifier` expected but `)` found
-           |def f(implicit $p) = 1
-           |                 ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(Mod.Implicit(), tparam(List(Mod.Implicit()), "", Type.Quasi(0, tname("p")))))),
+        None,
+        int(1),
+      ))
     }
 
     test("parameter without a name, unquote before a repeated type") {
@@ -2895,7 +2952,10 @@ class QuasiquoteSuite extends ParseSuite {
       assertTree(stat(code))(Defn.Def(
         Nil,
         tname("f"),
-        List(pcg(tpc(tparam(List(Mod.Quasi(0, tname("m"))), "", Type.Repeated(pname("B")))))),
+        List(pcg(tpc(tparam(
+          "",
+          Type.AnonymousLambda(pinfix(Type.Quasi(0, tname("m")), "B", Type.AnonymousParam(None))),
+        )))),
         None,
         int(1),
       ))
@@ -2907,11 +2967,14 @@ class QuasiquoteSuite extends ParseSuite {
         Nil,
         tname("f"),
         List(pcg(tpc(tparam(
-          List(Mod.Quasi(0, tname("m"))),
           "",
-          Type.Refine(
-            Some(pname("B")),
-            Stat.Block(List(Defn.Type(Nil, pname("T"), Nil, pname("C"), bounds(cb = Nil)))),
+          pinfix(
+            Type.Quasi(0, tname("m")),
+            "B",
+            Type.Refine(
+              None,
+              Stat.Block(List(Defn.Type(Nil, pname("T"), Nil, pname("C"), bounds(cb = Nil)))),
+            ),
           ),
         )))),
         None,
@@ -2924,7 +2987,10 @@ class QuasiquoteSuite extends ParseSuite {
       assertTree(stat(code))(Defn.Def(
         Nil,
         tname("f"),
-        List(pcg(tpc(tparam(List(Mod.Quasi(0, tname("m")), Mod.Quasi(0, tname("n"))), "", pname("B"))))),
+        List(pcg(tpc(tparam(
+          "",
+          Type.ApplyInfix(Type.Quasi(0, tname("m")), Type.Name.Quasi(0, tname("n")), pname("B")),
+        )))),
         None,
         int(1),
       ))
@@ -2932,23 +2998,35 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("parameter, two unquotes") {
       val code = "def f($m $p) = 1"
-      assertTree(
-        stat(code),
-      )(Defn.Def(Nil, tname("f"), List(pcg(tpc(Term.Param.Quasi(0, tname("m"))))), None, int(1)))
+      assertTree(stat(code))(Defn.Def(
+        Nil,
+        tname("f"),
+        List(pcg(tpc(tparam(List(Mod.Quasi(0, tname("m"))), "", Type.Quasi(0, tname("p")))))),
+        None,
+        int(1),
+      ))
     }
 
     test("class parameter, val and an unquote") {
       val code = "class A(val $p)"
-      assertTree(
-        stat(code),
-      )(Defn.Class(Nil, pname("A"), Nil, ctorp(Term.Param.Quasi(0, tname("p"))), tplNoBody()))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctorp(tparam(List(Mod.ValParam()), "", Type.Quasi(0, tname("p")))),
+        tplNoBody(),
+      ))
     }
 
     test("class parameter, annotation, unquote") {
       val code = "class A(@$b $a)"
-      assertTree(
-        stat(code),
-      )(Defn.Class(Nil, pname("A"), Nil, ctorp(Term.Param.Quasi(0, tname("b"))), tplNoBody()))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctorp(tparam(List(Mod.Annot.Quasi(0, tname("b"))), "", Type.Quasi(0, tname("a")))),
+        tplNoBody(),
+      ))
     }
 
     test("class parameter without a name, function type from an unquote") {
@@ -2957,7 +3035,7 @@ class QuasiquoteSuite extends ParseSuite {
         Nil,
         pname("A"),
         Nil,
-        ctorp(tparam(List(Mod.Quasi(0, tname("a"))), "", Type.ByName(pname("B")))),
+        ctorp(tparam("", pfunc(Type.Quasi(0, tname("a")))(pname("B")))),
         tplNoBody(),
       ))
     }
@@ -3597,7 +3675,7 @@ class QuasiquoteSuite extends ParseSuite {
         Nil,
         pname("A"),
         Nil,
-        ctorp(tparam(List(Mod.Quasi(0, tname("a"))), "", Type.ByName(pname("B")))),
+        ctorp(tparam("", pfunc(Type.Quasi(0, tname("a")))(pname("B")))),
         tplNoBody(),
       ))
     }

@@ -1163,12 +1163,7 @@ class ErrorSuite extends TreeSuiteBase {
       q"def f(using ${t"T"}): Int" match { case q"def f(using $t): Int" => t }
     """,
     )
-    assertNoDiff(
-      error,
-      """|<macro>:4: `identifier` expected but `)` found
-         |      q"def f(using ${t"T"}): Int" match { case q"def f(using $t): Int" => t }
-         |                           ^""".stripMargin,
-    )
+    assertNoDiff(error, "")
   }
 
   test("a call of an unquote in a template") {

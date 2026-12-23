@@ -3789,7 +3789,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
    * These are default entry points into the pattern context sensitive methods: they are all
    * initiated from non-pattern context.
    */
-  def typ() = outPattern.typ()
+  def typ(inParam: Boolean = false) = outPattern.typ(inParam = inParam)
   def paramType() = outPattern.paramType()
   private def typeBlock() = outPattern.typeBlock()
   def typeIndentedOpt() = outPattern.typeIndentedOpt()
@@ -3914,17 +3914,24 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     }
     // the only things that can come after $mod or $mods are either keywords or names; the former is easy,
     // but in the case of the latter, we need to take care to not hastily parse those names as modifiers
-    def continueLoop = peekToken match {
-      case _: Colon | _: Equals | _: EOF | _: LeftBracket | _: Subtype | _: Supertype |
-          _: Viewbound => true
-      case _ => false
+    def isNameOrType = {
+      typ(inParam = true) // start at the unquote, as in `$a => B`
+      currToken match {
+        case _: Colon | _: Equals | _: Comma | _: RightParen | _: EOF => true
+        case _ => isStar // a repeated type
+      }
     }
     @tailrec
     def loop: Unit = currToken match {
       case _: AtEOL if !isLocal =>
         next()
         loop
-      case t: Unquote => if (!continueLoop) {
+      case t: Unquote =>
+        val unquoteIsMod =
+          if (isParams) isParamModifierRun(currIndex, nameColonOK = true) ||
+          !Try(tryParseIf(isNameOrType)(_ => false)).getOrElse(false)
+          else isDefIntro(currIndex, isLocal)
+        if (unquoteIsMod) {
           append(unquote[Mod](t))
           loop
         }
@@ -4103,12 +4110,10 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     mods.headOption.collect { case q: Mod.Quasi if endParamQuasi => q.become[Term.Param] }.getOrElse {
       currToken match {
         case t: Ellipsis => ellipsis[Term.Param](t, 1)
-        case t: Unquote =>
+        case t: Unquote if mods.isEmpty && peek[RightParen, Comma] => unquote[Term.Param](t)
+        case t: Unquote if peek[Colon, Equals] =>
           val name = unquote[Name](t)
-          if (endParamQuasi) name.asInstanceOf[Quasi].become[Term.Param]
-          else if (acceptOpt[Colon]) getParam(name, Some(getParamType))
-          else if (at[Equals]) getParam(name, None)
-          else getParam(anonNameAt(name), Some(name.asInstanceOf[Quasi].become[Type]))
+          getParam(name, if (acceptOpt[Colon]) Some(getParamType) else None)
         case _ if !peek[Colon] => getParam(anonName(), Some(getParamType))
         case t: Ident =>
           val name = termName(t)
@@ -5231,7 +5236,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   val topStat: PartialFunction[Token, Stat] = {
     case t: Ellipsis => ellipsis[Stat](t, 1)
-    case t: Unquote => unquote[Stat](t)
+    case t: Unquote if statDelimOrSeqEnd(peekToken) => unquote[Stat](t)
     case _: KwPackage => packageOrPackageObjectDef(topStat)
     case _: KwImport => importStmt()
     case _: KwExport => exportStmt()

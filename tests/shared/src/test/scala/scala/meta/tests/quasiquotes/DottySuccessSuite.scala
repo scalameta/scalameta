@@ -1298,15 +1298,14 @@ $unquoted */ def g = 1""",
 
   test("an inline match on an unquote") {
     import dialects.Scala3
-    assertTree(q"inline ${q"x"} match { case 1 => 2 }")(tmatch(
-      Term.SelectPostfix(tname("inline"), tname("x")),
-      Case(int(1), None, int(2)),
-    ))
+    assertTree(q"inline ${q"x"} match { case 1 => 2 }")(
+      tmatch(Mod.Inline())(tname("x"), Case(int(1), None, int(2))),
+    )
     val res = q"inline x match { case 1 => 2 }" match {
       case q"inline $x match { case 1 => 2 }" => x.toString
       case _ => "no match"
     }
-    assertEquals(res, "no match")
+    assertEquals(res, "x")
   }
 
   test("an enum case with an unquoted name") {
@@ -1379,6 +1378,14 @@ $unquoted */ def g = 1""",
     assertTree(q"import a.${Name("b")}")(tree)
     val q"import a.$b" = tree
     assertTree(b)(Name("b"))
+  }
+
+  test("a using parameter with an unquoted type") {
+    import dialects.Scala3
+    val tree = q"def f(using T): Int"
+    assertTree(q"def f(using ${t"T"}): Int")(tree)
+    val q"def f(using $t): Int" = tree
+    assertTree(t)(Some(t"T"))
   }
 
 }
