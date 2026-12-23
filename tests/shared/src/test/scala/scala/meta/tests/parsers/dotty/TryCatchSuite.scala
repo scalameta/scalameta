@@ -5603,4 +5603,20 @@ class TryCatchSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(blk(tmatch(tname("x"), Case(int(1), None, body)), tname("c")))
   }
 
+  test("catch case on the same line, end marker at the end of its body, next statement") {
+    val code =
+      """|{
+         |  try a catch case e =>
+         |    def f = 1
+         |    end f
+         |  b
+         |}
+         |""".stripMargin
+    val error =
+      """|<input>:5: error: `outdent` expected but `identifier` found
+         |  b
+         |  ^""".stripMargin
+    runTestError[Stat](code, error)
+  }
+
 }
