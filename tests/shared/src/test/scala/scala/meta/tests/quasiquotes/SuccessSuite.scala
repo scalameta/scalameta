@@ -2736,14 +2736,14 @@ class SuccessSuite extends TreeSuiteBase {
     assertTree(q"val foo = 0 /* $content has been unquoted */")(tree)
   }
 
-  test("comments: unquoted modifiers, DSLC before def") {
+  test("comments: annotation, unquoted modifiers, DSLC before def") {
     val mods = List(Mod.Private(Name.Anonymous()), Mod.Final())
-    val tree = q"""..$mods
+    val tree = q"""@a ..$mods
 // c
 def f = 1"""
     assertTree(tree)(
-      Defn.Def.newBuilder(mods, tname("f"), Nil, None, int(1)).begComment(detachedComments("// c"))
-        .result(),
+      Defn.Def.newBuilder(Mod.Annot(init("a")) :: mods, tname("f"), Nil, None, int(1))
+        .begComment(detachedComments("// c")).result(),
     )
   }
 
@@ -2758,13 +2758,13 @@ def f = 1"""
     )
   }
 
-  test("comments: unquoted modifier, DSLC before a modifier") {
+  test("comments: annotation, unquoted modifier, DSLC before a modifier") {
     val mod = Mod.Private(Name.Anonymous())
-    val tree = q"""$mod
+    val tree = q"""@a $mod
 // c
 final def f = 1"""
     val fin = Mod.Final.newBuilder().begComment(detachedComments("// c")).result()
-    assertTree(tree)(Defn.Def(List(mod, fin), tname("f"), Nil, None, int(1)))
+    assertTree(tree)(Defn.Def(List(Mod.Annot(init("a")), mod, fin), tname("f"), Nil, None, int(1)))
   }
 
   test("comments: DSLC before the paren of an unquoted arg clause") {

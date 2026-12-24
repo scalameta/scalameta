@@ -1423,6 +1423,194 @@ class QuasiquoteSuite extends ParseSuite {
       ))
     }
 
+    test("block, unquote as a modifier") {
+      val code = "{ $m def f = 1 }"
+      assertTree(stat(code))(blk(
+        Defn.Def(List(Mod.Quasi(0, tname("m"))), tname("f"), Nil, None, int(1)),
+      ))
+    }
+
+    test("block, unquote, definition on the next line") {
+      val code =
+        """|{
+           |  $a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      val tree = stat(code)
+      assertTree(tree)(blk(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))))
+    }
+
+    test("block, ellipsis, definition on the next line") {
+      val code =
+        """|{
+           |  ..$a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      val tree = stat(code)
+      assertTree(tree)(blk(
+        Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("a")))), tname("f"), Nil, None, int(1)),
+      ))
+    }
+
+    test("case body, unquote, definition on the next line") {
+      val code =
+        """|x match {
+           |  case y => $b
+           |  def h = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(tmatch(
+        tname("x"),
+        Case(
+          patvar("y"),
+          None,
+          blk(Defn.Def(List(Mod.Quasi(0, tname("b"))), tname("h"), Nil, None, int(1))),
+        ),
+      ))
+    }
+
+    test("unquote, definition on the next line") {
+      val code =
+        """|$a
+           |def f = 1
+           |""".stripMargin
+      val tree = stat(code)
+      assertTree(tree)(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1)))
+    }
+
+    test("ellipsis, definition on the next line") {
+      val code =
+        """|..$a
+           |def f = 1
+           |""".stripMargin
+      assertTree(
+        stat(code),
+      )(Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("a")))), tname("f"), Nil, None, int(1)))
+    }
+
+    test("unquote, declaration on the next line") {
+      val code =
+        """|$a
+           |def f: Int
+           |""".stripMargin
+      assertTree(stat(code))(Decl.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, pname("Int")))
+    }
+
+    test("annotation ellipsis, definition on the next line") {
+      val code =
+        """|..@$a
+           |def f = 1
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Def(
+        List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
+        tname("f"),
+        Nil,
+        None,
+        int(1),
+      ))
+    }
+
+    test("block, annotation ellipsis, definition on the next line") {
+      val code =
+        """|{
+           |  ..@$a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(blk(Defn.Def(
+        List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
+        tname("f"),
+        Nil,
+        None,
+        int(1),
+      )))
+    }
+
+    test("template, annotation ellipsis, definition on the next line") {
+      val code =
+        """|class A {
+           |  ..@$a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(
+          List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
+          tname("f"),
+          Nil,
+          None,
+          int(1),
+        )),
+      ))
+    }
+
+    test("indented template, unquote, definition on the next line") {
+      val code =
+        """|class A:
+           |  $a
+           |  def f = 1
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+      ))
+    }
+
+    test("indented template, unquote at its end, definition at the outer indent") {
+      val code =
+        """|object O {
+           |  class A:
+           |    $a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: expected start of definition
+           |    $a
+           |      ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquote and a comment, definition on the next line") {
+      val code =
+        """|class A {
+           |  $a // c
+           |  def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+      ))
+    }
+
+    test("enum, unquote, case on the next line") {
+      val code =
+        """|enum E:
+           |  $a
+           |  case B
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Enum(
+        Nil,
+        pname("E"),
+        Nil,
+        ctor,
+        tpl(Defn.EnumCase(List(Mod.Quasi(0, tname("a"))), tname("B"), Nil, ctor, Nil)),
+      ))
+    }
+
     test("end marker, unquote") {
       val code = "end $f"
       assertTree(stat(code))(Term.EndMarker(Term.Name.Quasi(0, tname("f"))))
@@ -1777,6 +1965,123 @@ class QuasiquoteSuite extends ParseSuite {
         Nil,
         ctor,
         tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+      ))
+    }
+
+    test("template, unquote, definition after a blank line") {
+      val code =
+        """|class A {
+           |  $a
+           |
+           |  def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+      ))
+    }
+
+    test("template, ellipsis, definition on the next line") {
+      val code =
+        """|class A {
+           |  ..$a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("a")))), tname("f"), Nil, None, int(1))),
+      ))
+    }
+
+    test("template, unquote, class on the next line") {
+      val code =
+        """|class A {
+           |  $a
+           |  class C
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Class(List(Mod.Quasi(0, tname("a"))), pname("C"), Nil, ctor, tplNoBody())),
+      ))
+    }
+
+    test("template, unquote, private definition on the next line") {
+      val code =
+        """|class A {
+           |  $a
+           |  private def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(List(Mod.Quasi(0, tname("a")), Mod.Private(anon)), tname("f"), Nil, None, int(1))),
+      ))
+    }
+
+    test("template, unquote, annotated definition on the next line") {
+      val code =
+        """|class A {
+           |  $a
+           |  @b def f = 1
+           |}
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: Annotations must precede keyword modifiers
+           |  @b def f = 1
+           |  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("template, unquotes on two lines, definition on the second") {
+      val code =
+        """|class A {
+           |  $a
+           |  $b def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(
+          List(Mod.Quasi(0, tname("a")), Mod.Quasi(0, tname("b"))),
+          tname("f"),
+          Nil,
+          None,
+          int(1),
+        )),
+      ))
+    }
+
+    test("template, modifier, unquote, definition on the next line") {
+      val code =
+        """|class A {
+           |  private $a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(Defn.Def(List(Mod.Private(anon), Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
       ))
     }
 
@@ -3551,6 +3856,20 @@ class QuasiquoteSuite extends ParseSuite {
   }
 
   locally {
+    implicit val dialect = dialects.Scala3.unquotePat(multiline = true)
+
+    test("pattern: ellipsis, definition on the next line") {
+      val code =
+        """|..$m
+           |def f = 1
+           |""".stripMargin
+      assertTree(
+        stat(code),
+      )(Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, patvar("m")))), tname("f"), Nil, None, int(1)))
+    }
+  }
+
+  locally {
     implicit val dialect = dialects.Scala213.unquoteTerm(multiline = true)
 
     test("2.13: implicit lambda in a block, unquote as its parameter") {
@@ -3693,6 +4012,119 @@ class QuasiquoteSuite extends ParseSuite {
       assertTree(
         stat(code),
       )(Defn.Class(Nil, pname("A"), Nil, ctor, tpl(tapply(Term.Quasi(0, tname("a")), blk(tname("b"))))))
+    }
+
+    test("2.13: block, unquote as a modifier") {
+      val code = "{ $m def f = 1 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |{ $m def f = 1 }
+           |     ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: implicit definition in a block, unquote of a modifier") {
+      val code = "{ implicit $m def f = 1 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |{ implicit $m def f = 1 }
+           |              ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: block, unquote as a modifier of a class") {
+      val code = "{ $m class C }"
+      assertTree(stat(code))(blk(
+        Defn.Class(List(Mod.Quasi(0, tname("m"))), pname("C"), Nil, ctor, tplNoBody()),
+      ))
+    }
+
+    test("2.13: block, ellipsis as a modifier") {
+      val code = "{ ..$m def f = 1 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |{ ..$m def f = 1 }
+           |       ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: block, ellipsis, definition on the next line") {
+      val code =
+        """|{
+           |  ..$a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: expected start of definition
+           |  def f = 1
+           |  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: block, unquote as a modifier of a value") {
+      val code = "{ $m val x = 1 }"
+      interceptMessage[ParseException](
+        """|<input>:1: error: expected start of definition
+           |{ $m val x = 1 }
+           |     ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: block, lazy, unquote, value on the next line") {
+      val code =
+        """|{
+           |  lazy $a
+           |  val x = 1
+           |}
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: expected start of definition
+           |  val x = 1
+           |  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: block, implicit, unquote, definition on the next line") {
+      val code =
+        """|{
+           |  implicit $m
+           |  def f = 1
+           |}
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: expected start of definition
+           |  def f = 1
+           |  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: block, unquote, definition on the next line") {
+      val code =
+        """|{
+           |  $a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: expected start of definition
+           |  def f = 1
+           |  ^""".stripMargin.lf2nl,
+      )(stat(code))
+    }
+
+    test("2.13: case body, unquote, definition on the next line") {
+      val code =
+        """|x match {
+           |  case y => $b
+           |  def h = 1
+           |}
+           |""".stripMargin
+      interceptMessage[ParseException](
+        """|<input>:3: error: expected start of definition
+           |  def h = 1
+           |  ^""".stripMargin.lf2nl,
+      )(stat(code))
     }
 
     test("2.13: class parameter without a name, function type from an unquote") {
