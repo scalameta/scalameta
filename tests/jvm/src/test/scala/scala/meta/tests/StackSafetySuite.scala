@@ -70,6 +70,55 @@ class StackSafetySuite extends FunSuite {
     assert(!load().isEmpty)
   }
 
+  private def nest(inner: Term => Term): Term = {
+    var t: Term = Term.Name("x")
+    var i = 0
+    while (i < depth) {
+      t = inner(t)
+      i += 1
+    }
+    t
+  }
+
+  test("deeply nested tree - syntax of an apply chain") {
+    val tree = nest(Term.Apply(_, Term.ArgClause(List(Lit.Int(1)))))
+    def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
+    try {
+      load()
+      fail("expected a stack overflow")
+    } catch { case _: StackOverflowError => }
+  }
+
+  test("deeply nested tree - syntax of an if in a then branch") {
+    val tree = nest(Term.If(Term.Name("c"), _, Lit.Unit()))
+    def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
+    try {
+      load()
+      fail("expected a stack overflow")
+    } catch { case _: StackOverflowError => }
+  }
+
+  test("deeply nested tree - syntax of a left-nested infix") {
+    val tree =
+      nest(Term.ApplyInfix(_, Term.Name("+"), Type.ArgClause(Nil), Term.ArgClause(List(Lit.Int(1)))))
+    def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
+    try {
+      load()
+      fail("expected a stack overflow")
+    } catch { case _: StackOverflowError => }
+  }
+
+  test("deeply nested tree - syntax of a right-nested infix") {
+    val tree = nest(t =>
+      Term.ApplyInfix(Lit.Int(1), Term.Name("::"), Type.ArgClause(Nil), Term.ArgClause(List(t))),
+    )
+    def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
+    try {
+      load()
+      fail("expected a stack overflow")
+    } catch { case _: StackOverflowError => }
+  }
+
   test("deeply nested tree - syntax") {
     val tree = TestHelpers.deepTree(depth)
     def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
