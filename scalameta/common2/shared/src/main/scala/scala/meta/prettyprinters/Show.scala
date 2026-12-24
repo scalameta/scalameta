@@ -4,8 +4,6 @@ package prettyprinters
 import org.scalameta.internal.ScalaCompat.EOL
 import scala.meta.internal.tokens.Chars.{isIdentifierPart, isOperatorPart}
 
-import java.nio.CharBuffer
-
 import scala.annotation.tailrec
 import scala.language.implicitConversions
 
@@ -138,7 +136,7 @@ private[meta] object Show {
 
     def appendTrimmed(value: String, beg: Int, end: Int): Unit = if (beg < end) {
       appendPrepare()
-      appendImpl(CharBuffer.wrap(value, beg, end))
+      appendImpl(value, beg, end)
       endText()
     }
 
@@ -187,22 +185,21 @@ private[meta] object Show {
     private def hasDelay: Boolean = delay ne null
 
     private def appendDelay(): Unit = if (hasDelay) {
-      appendImpl(delay)
+      appendImpl(delay, 0, delay.length)
       delay = null
     }
 
     private def appendEOL(): Unit = sb.append(EOL)
 
-    private def appendImpl(value: CharSequence): Unit = {
-      val len = value.length
-      var idx = 0
-      while (idx < len) {
+    private def appendImpl(value: CharSequence, beg: Int, end: Int): Unit = {
+      var idx = beg
+      while (idx < end) {
         value.charAt(idx) match {
           case '\r' =>
             appendEOL()
             // now skip '\n'
             idx += 1
-            if (idx < len && value.charAt(idx) != '\n') idx -= 1
+            if (idx < end && value.charAt(idx) != '\n') idx -= 1
           case '\n' => appendEOL()
           case ch => sb.append(ch)
         }
