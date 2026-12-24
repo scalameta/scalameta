@@ -344,6 +344,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(TreeSyntax.reprint(tree).toString, "-")
   }
 
+  test("name: non-ASCII letters") {
+    val names = List("café", "π", "café+").map(x => TreeSyntax.reprint(Term.Name(x)).toString)
+    assertEquals(names, List("café", "π", "`café+`"))
+  }
+
   test("postfix: select on a postfix in parens") {
     val code = "object A { val x = (a b).c }"
     assertEquals(reprintTwice(code), (code, code))
