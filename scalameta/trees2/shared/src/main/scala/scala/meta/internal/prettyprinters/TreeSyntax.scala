@@ -382,16 +382,15 @@ object TreeSyntax {
           case _ => delimited(t, "(", t.values, ")", o(t.mod, " "), nosplit = true)(showTree)
         }
       case t: Term.Apply =>
+        val cond = hasBlankInsideBegComments(t.argClause) && sameInParens(t)
+        val owned = ownParens(t, t.fun, cond)
         val res = s(pContinued(SimpleExpr1, t.fun), printApplyArgs(t.argClause, " "))
-        val out = ownParens(t, t.fun, res, hasBlankInsideBegComments(t.argClause) && sameInParens(t))
-        m(SimpleExpr1, out)
+        m(SimpleExpr1, inParens(res, cond, owned))
       case t: Term.ApplyUsing =>
         val args = s("(", kw("using"), " ", rsep(t.argClause.values), ")")
         m(SimpleExpr1, s(pContinued(SimpleExpr1, t.fun), nosp(withComments(t.argClause)(args))))
       case t: Term.ApplyType => m(SimpleExpr1, s(pContinued(SimpleExpr, t.fun), t.targClause))
-      case t: Term.ApplyInfix =>
-        val rest = s(" ", t.op, t.targClause, " ", printApplyArgs(t.argClause, ""))
-        printInfix(t, new InfixExpr(t), SimpleExpr1, rest)
+      case t: Term.ApplyInfix => printInfix(t, new InfixExpr(t), SimpleExpr1)
       case t: Term.ApplyUnary =>
         val needSpace = !t.op.value.lastOption.forall(isOperatorPart)
         val arg = p(SimpleExpr, t.arg)
@@ -520,8 +519,9 @@ object TreeSyntax {
       case t: Term.NewAnonymous =>
         val blank = hasBlankInsideBegComments(t.templ.body) ||
           hasBlankInsideEndComments(t.templ.inits)
-        val out = ownParens(t, t.templ, s(kw("new"), " ", alt(t.templ, "{}")), blank)
-        m(SimpleExpr, out)
+        val owned = ownParens(t, t.templ, blank)
+        val res = s(kw("new"), " ", alt(t.templ, "{}"))
+        m(SimpleExpr, inParens(res, blank, owned))
       case _: Term.Placeholder => m(SimpleExpr1, kw("_"))
       case t: Term.Eta => m(PostfixExpr, s(pContinued(SimpleExpr1, t.expr), " ", kw("_")))
       case t: Term.Repeated =>
@@ -554,9 +554,7 @@ object TreeSyntax {
         def arg(x: Type) = parens(Typ, showTree(x))
         if (t.isEmpty) s() else delimited(t, "[", t.values, "]", nosplit = true)(arg)
       case t: Type.Apply => m(SimpleTyp, s(p(SimpleTyp, t.tpe), t.argClause))
-      case t: Type.ApplyInfix =>
-        val sg = new InfixTyp(t)
-        printInfix(t, sg, SimpleTyp, s(" ", t.op, " ", p(sg, t.rhs)))
+      case t: Type.ApplyInfix => printInfix(t, new InfixTyp(t), SimpleTyp)
       case t: Type.FuncParamClause => t.values match {
           case arg :: Nil if (arg match {
                 case _: Type.Tuple | _: Type.ByNameType | _: Type.FunctionParamOrArg |
@@ -574,7 +572,6 @@ object TreeSyntax {
       case t: Type.And => s(Type.ApplyInfix(t.lhs, Type.Name("&"), t.rhs))
       case t: Type.Or => s(Type.ApplyInfix(t.lhs, Type.Name("|"), t.rhs))
       case t: Type.Refine =>
-        val res = s(t.tpe.fold(s(""))(tpe => s(p(WithTyp, tpe), " ")), t.body)
         // a blank line between the type and the body would end the refinement
         val blank = t.tpe match {
           // in delimiters, or if parens move comments, only a blank line in a comment counts
@@ -583,8 +580,9 @@ object TreeSyntax {
               hasBlankInsideEndComments(tpe))
           case None => hasBlankInsideBegComments(t.body)
         }
-        val out = ownParens(t, t.tpe.getOrElse(t.body), res, blank)
-        m(RefineTyp, out)
+        val owned = ownParens(t, t.tpe.getOrElse(t.body), blank)
+        val res = s(t.tpe.fold(s(""))(tpe => s(p(WithTyp, tpe), " ")), t.body)
+        m(RefineTyp, inParens(res, blank, owned))
       case t: Type.Existential =>
         m(Typ, s(pBeforeKeyword(AnyInfixTyp, t.tpe), " ", kw("forSome"), " ", t.body))
       case t: Type.Annotate => m(AnnotTyp, s(p(SimpleTyp, t.tpe), " ", t.annots))
@@ -688,14 +686,7 @@ object TreeSyntax {
           else delimited(t, "(", t.values, ")")(showTree)
         m(SimplePattern, args)
       case t: Pat.Extract => m(SimplePattern, s(t.fun, t.argClause))
-      case t: Pat.ExtractInfix =>
-        val pop = new InfixPat(t)
-        val rhs = t.argClause match {
-          case args @ Pat.ArgClause(pat :: Nil) if !pat.is[Lit.Unit] =>
-            withComments(args)(p(pop, pat))
-          case pats => s(pats)
-        }
-        printInfix(t, pop, SimplePattern, s(" ", t.op, " ", rhs))
+      case t: Pat.ExtractInfix => printInfix(t, new InfixPat(t), SimplePattern)
       case t: Pat.Interpolate =>
         m(SimplePattern, printInterpolate(t.prefix, t.parts, t.args)(arg => printBracedExpr(arg)))
       case t: Pat.Xml =>
@@ -1267,8 +1258,8 @@ object TreeSyntax {
         t: Member.Infix,
         sg: TreeSyntacticGroup,
         enclosed: TreeSyntacticGroup,
-        rest: Show.Result,
     ): Show.Result = {
+      val rest = infixRest(t, sg)
       val opBeg = ownBegComments(t.op)
       val opEnd = ownEndComments(t.op)
       val argBeg = ownBegComments(t.arg)
@@ -1295,19 +1286,31 @@ object TreeSyntax {
         (!lhsBlankAfterComment || ignoreBlankAfterComment) && !lhsEnd.nnHas(hasBlankInside))
         m(sg, s(p(sg, t.lhs), rest))
       else {
+        val needParens = parensNeeded(opBlank)
+        val owned = ownParens(t, t.lhs, needParens)
         // without leading operators, only the parens continue the infix at the operator
         val res = s(p(sg, t.lhs, force = forcesParens(t.lhs)), rest)
-        val needParens = parensNeeded(opBlank)
-        val out = ownParens(t, t.lhs, res, needParens)
-        m(if (needParens) enclosed else sg, out)
+        m(if (needParens) enclosed else sg, inParens(res, needParens, owned))
       }
+    }
+
+    private def infixRest(t: Member.Infix, sg: TreeSyntacticGroup): Show.Result = t match {
+      case t: Term.ApplyInfix => s(" ", t.op, t.targClause, " ", printApplyArgs(t.argClause, ""))
+      case t: Type.ApplyInfix => s(" ", t.op, " ", p(sg, t.rhs))
+      case t: Pat.ExtractInfix =>
+        val rhs = t.argClause match {
+          case args @ Pat.ArgClause(pat :: Nil) if !pat.is[Lit.Unit] => withComments(args)(p(sg, pat))
+          case pats => s(pats)
+        }
+        s(" ", t.op, " ", rhs)
     }
 
     private def printFunctionLikeType(
         t: Type.FunctionLikeType,
-        params: Show.Result,
+        paramClause: Type.FuncParamClause, // null for a by-name type
         arrow: String,
     ): Show.Result = {
+      val params = if (paramClause eq null) s() else s(paramClause)
       val caps = t.parent match {
         case Some(p: Type.Capturing) if p.tpe eq t => s(p.caps)
         case _ => Show.None
@@ -1316,10 +1319,10 @@ object TreeSyntax {
     }
 
     private def printFunctionType(t: Type.ParamFunctionType, arrow: String): Show.Result =
-      printFunctionLikeType(t, s(t.paramClause), arrow)
+      printFunctionLikeType(t, t.paramClause, arrow)
 
     private def printByNameType(t: Type.ByNameType, arrow: String): Show.Result =
-      printFunctionLikeType(t, s(), arrow)
+      printFunctionLikeType(t, null, arrow)
 
     private def printMaybeBackquoted(name: Name, backquote: Boolean = false) =
       printBackquoted(name, backquote || guessIsBackquoted(name))
@@ -1416,21 +1419,27 @@ object TreeSyntax {
       (parensOwners ne null) && parensOwners.contains(tree)
 
     /**
-     * The parens around the tree's output if `cond`, with its leading comments inside them if its
-     * first child holds them too. Call it outside `m`: `withComments` reads the owners first.
+     * Records the tree as a parens owner if `cond` and its first child holds the tree's leading
+     * comments too; returns those comments then, else null. Call it outside `m`: `withComments`
+     * reads the owners first.
      */
-    private def ownParens(t: Tree, first: Tree, res: Show.Result, cond: Boolean): Show.Result =
-      if (!cond) res
+    private def ownParens(t: Tree, first: Tree, cond: Boolean): Tree.Comments =
+      if (!cond) null
       else {
         val c = ownBegComments(t)
-        if ((c eq null) || first.begComment.isEmpty || (ownBegComments(first) ne null))
-          s("(", res, ")")
+        if ((c eq null) || first.begComment.isEmpty || (ownBegComments(first) ne null)) null
         else {
           if (parensOwners eq null) parensOwners = newIdentitySet()
           parensOwners.add(t)
-          s("(", spi(s(printLeading(c.values, c.newlinesBefore), res), space = false), ")")
+          c
         }
       }
+
+    /** The parens around `res` if `cond`, with the leading comments `owned` inside them, if any. */
+    private def inParens(res: Show.Result, cond: Boolean, owned: Tree.Comments): Show.Result =
+      if (!cond) res
+      else if (owned eq null) s("(", res, ")")
+      else s("(", spi(s(printLeading(owned.values, owned.newlinesBefore), res), space = false), ")")
 
     private def beforeKeyword(body: Tree, keyword: String): Show.Result =
       beforeKeyword(body, keyword, reprint(body))
