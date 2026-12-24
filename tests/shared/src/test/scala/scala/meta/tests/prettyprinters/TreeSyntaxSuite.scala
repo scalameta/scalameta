@@ -844,9 +844,11 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   test("show: a deferred result is built once") {
     var built = 0
-    val res = Show.defer {
-      built += 1
-      Show.Str("a")
+    val res = new Show.Deferred {
+      def render: Show.Result = {
+        built += 1
+        Show.Str("a")
+      }
     }
     assertEquals(Show.sequence(res, res).toString, "aa")
     assertEquals(built, 1)

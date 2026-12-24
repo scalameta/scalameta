@@ -17,7 +17,9 @@ object TreeStructure {
     // Defer the child's structure so it is built lazily, one level at a time,
     // by the iterative renderer -- a deep tree would otherwise overflow the
     // stack while constructing the Result.
-    case el: Tree => Show.defer(anyTree(el))
+    case el: Tree => new Show.Deferred {
+        def render = anyTree(el)
+      }
     case None => s("None")
     case Some(el) => s("Some(", i(anyStructure(el)), n(")"))
     case el: List[?] => iterableStructure(el, "List")
