@@ -235,6 +235,17 @@ private[meta] final class ScannerTokens(
     case _ => isDclIntro(index) || isTemplateIntro(index, isLocal)
   }
 
+  /**
+   * Whether a definition starts the statement at `index`. An unquote there is a modifier only if a
+   * definition follows it on the same line, as for a name that is not a soft modifier.
+   */
+  @tailrec
+  final def isStatDefIntro(index: Int, isLocal: Boolean = false): Boolean = tokens(index) match {
+    case _: Ellipsis => isStatDefIntro(nextNonTriviaAt(index), isLocal)
+    case _: Unquote => isModifier(index, isLocal)
+    case _ => isDefIntro(index, isLocal)
+  }
+
   @tailrec
   final def isTemplateIntro(index: Int, isLocal: Boolean = false): Boolean = tokens(index) match {
     case _: At | _: TmplBegKeyword => true
