@@ -48,6 +48,14 @@ object TreeSyntax {
     s(res.result()*)
   }
 
+  private sealed trait OperatorState
+
+  private object OperatorState {
+    case object Accepted extends OperatorState
+    case object Required extends OperatorState
+    case object Forbidden extends OperatorState
+  }
+
   private final class SyntaxInstances(comments: Boolean)(implicit dialect: Dialect) {
 
     val keywords = tokenizers.keywords(dialect)
@@ -130,67 +138,27 @@ object TreeSyntax {
 
     def guessIsBackquoted(t: Name): Boolean = {
       def cantBeWrittenWithoutBackquotes(t: Name): Boolean = {
-        // Fold over codepoints for a given string
-        def foldCodepoints[T](value: String, start: T)(f: (Int, T, Int) => T): T = {
-          val length = value.length
-          @annotation.tailrec
-          def work(offset: Int, acc: T): T =
-            if (offset >= length) acc
-            else {
-              val codepoint = value.codePointAt(offset)
-              work(offset + Character.charCount(codepoint), f(offset, acc, codepoint))
-            }
-          work(0, start)
-        }
         // These rules are transcribed from
         // https://github.com/scala/scala/blob/2.13.x/spec/01-lexical-syntax.md#lexical-syntax
-        def lexicalWhitespace(codepoint: Int): Boolean =
-          Set[Int]('\u0020', '\u0009', '\u000D', '\u000A').contains(codepoint)
-        def lexicalLetter(codepoint: Int): Boolean = isNameStart(codepoint) || codepoint == '$'
         def lexicalDigit(codepoint: Int): Boolean = '0' <= codepoint && codepoint <= '9'
-        def lexicalParentheses(codepoint: Int): Boolean = Set[Int]('(', ')', '[', ']', '{', '}')
-          .contains(codepoint)
-        def lexicalDelimiter(codepoint: Int): Boolean = Set[Int]('`', '\'', '"', '.', ';', ',')
-          .contains(codepoint)
-        def lexicalOperator(codepoint: Int): Boolean = isSpecial(codepoint) ||
-          '\u0020' <= codepoint && codepoint <= '\u007E' &&
-          !(lexicalWhitespace(codepoint) || lexicalLetter(codepoint) || lexicalDigit(codepoint) ||
-            lexicalParentheses(codepoint) || lexicalDelimiter(codepoint))
-
-        sealed trait OperatorState
-        case object Accepted extends OperatorState
-        case object Required extends OperatorState
-        case object Forbidden extends OperatorState
-
-        sealed trait ValidityState
-        case object Valid extends ValidityState
-        case object Invalid extends ValidityState
+        def lexicalAlnum(codepoint: Int): Boolean = isNameStart(codepoint) || codepoint == '$' ||
+          lexicalDigit(codepoint)
 
         def validPlainid(string: String): Boolean = {
-          val (_, validity) =
-            foldCodepoints[(OperatorState, ValidityState)](string, (Accepted, Valid)) {
-              // Any invalid state is invalid
-              case (_, (_, Invalid), _) => (Forbidden, Invalid)
-              // Must start with either a letter or an operator
-              case (0, (Accepted, Valid), next) if lexicalLetter(next) => (Forbidden, Valid)
-              case (0, (Accepted, Valid), next) if lexicalOperator(next) => (Required, Valid)
-              // Non-leading underscores reset operator validity
-              case (_, (Forbidden, Valid), '_') => (Accepted, Valid)
-              // Non-leading operators are accepted only after underscores
-              case (_, (Accepted, Valid), next) if lexicalOperator(next) => (Required, Valid)
-              // Operators must not be followed by non-operators
-              case (_, (Required, Valid), next) if lexicalOperator(next) => (Required, Valid)
-              // Lexical letters and digits can follow underscores
-              case (_, (Accepted, Valid), next) if lexicalLetter(next) => (Forbidden, Valid)
-              case (_, (Accepted, Valid), next) if lexicalDigit(next) => (Forbidden, Valid)
-              // Non-operators must not be followed by operators
-              case (_, (Forbidden, Valid), next) if lexicalLetter(next) => (Forbidden, Valid)
-              case (_, (Forbidden, Valid), next) if lexicalDigit(next) => (Forbidden, Valid)
-              // Bail on anything not matched here
-              case _ => (Forbidden, Invalid)
-            }
+          import OperatorState.*
+          var state: OperatorState = Accepted
+          var offset = 0
+          while (offset < string.length) {
+            val next = string.codePointAt(offset)
+            state =
+              if ((state eq Forbidden) && next == '_') Accepted
+              else if ((state ne Forbidden) && isOperatorPart(next)) Required
+              else if ((state ne Required) && lexicalAlnum(next)) Forbidden
+              else return false
+            offset += Character.charCount(next)
+          }
 
-          validity == Valid
+          true
         }
 
         @tailrec
@@ -235,8 +203,11 @@ object TreeSyntax {
        * https://github.com/scala-native/scala-native/issues/2187
        * instead we went with if clause to work around the issue.
        */
-      def isEscapableSoftKeyword(t: Name, parent: Tree): Boolean = escapableSoftKeywords.get(t.value)
-        .exists(_.exists(_.isInstance(parent)))
+      def isEscapableSoftKeyword(t: Name, parent: Tree): Boolean =
+        escapableSoftKeywords.get(t.value) match {
+          case Some(classes) => classes.exists(_.isInstance(parent))
+          case _ => false
+        }
 
       def isAmbiguousInParent(t: Tree)(parent: Tree): Boolean = t match {
         case t: Name =>
@@ -248,7 +219,11 @@ object TreeSyntax {
           t.value.isEmpty || t.value.head.isLower && patVarIsOk || isEscapableSoftKeyword(t, parent)
         case _ => false
       }
-      cantBeWrittenWithoutBackquotes(t) || t.parent.exists(isAmbiguousInParent(t))
+      cantBeWrittenWithoutBackquotes(t) ||
+      (t.parent match {
+        case Some(p) => isAmbiguousInParent(t)(p)
+        case _ => false
+      })
     }
 
     def guessHasExpr(t: Term.Return): Boolean = t.expr match {
