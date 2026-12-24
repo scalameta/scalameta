@@ -1832,14 +1832,8 @@ object TreeSyntax {
   private def sharesBegCommentWithParentAndChild(t: Tree): Boolean =
     sharesBegCommentWithParent(t) && t.hasChild(sharesBegCommentWithParent)
 
-  /**
-   * true if parens around the tree would leave a comment group to fewer trees: its leading group,
-   * or, with `ownParens`, the end group that its last child shares with it
-   */
-  private def parensMoveComments(t: Tree): Boolean = sharesBegCommentWithParentAndChild(t) || {
-    val x = t.lastChild
-    (x ne null) && sharesEndCommentWithParent(x)
-  }
+  /** true if parens around the tree would leave its leading comment group to fewer trees */
+  private def parensMoveComments(t: Tree): Boolean = sharesBegCommentWithParentAndChild(t)
 
   @tailrec
   private def nlEndsStatIn(t: Tree, p: Tree): Boolean = p match {
