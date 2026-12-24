@@ -1187,6 +1187,64 @@ class CommentSuite extends ParseSuite {
     )("beg Term.ArgClause, Term.Name: /* c */")
   }
 
+  test("infix in parens: MLC on the line after a trailing operator, then a blank line, ASLC before the paren") {
+    val code =
+      """|object A {
+         |  def f = (
+         |    a op
+         |    /* c */
+         |
+         |    b // d
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = a op
+         |    /* c */
+         |
+         |    b // d
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Defn.Def: /* c */", "end Term.Name: // d"),
+      twice =
+        """|object A {
+           |  def f = a op
+           |  /* c */
+           |
+           |  b // d
+           |}
+           |""".stripMargin,
+    )(
+      "end Term.ApplyInfix, Term.ArgClause, Term.Name: // d",
+      "beg Term.ArgClause, Term.Name: /* c */",
+    )
+  }
+
+  test("infix in parens: MLC on the line after a trailing operator, then a blank line, ASLC after the paren") {
+    val code =
+      """|object A {
+         |  def f = (
+         |    a op
+         |    /* c */
+         |
+         |    b
+         |  ) // d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = (a op
+         |    /* c */
+         |
+         |    b) // d
+         |}
+         |""".stripMargin,
+    )("end Defn.Def, Term.ApplyInfix: // d", "beg Term.ArgClause, Term.Name: /* c */")
+  }
+
   test("type infix in parens: MLC on the line after the operator, then a blank line") {
     val code =
       """|object A {
@@ -1208,6 +1266,53 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
     )("beg Type.Name: /* c */")
+  }
+
+  test("type infix in parens: MLC on the line after the operator, then a blank line, ASLC before the paren") {
+    val code =
+      """|object A {
+         |  type T = (
+         |    A op
+         |    /* c */
+         |
+         |    B // d
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = A op
+         |    /* c */
+         |
+         |    B // d
+         |}
+         |""".stripMargin,
+      reprintError = "`identifier` expected but",
+    )("end Type.ApplyInfix, Type.Name: // d", "beg Type.Name: /* c */")
+  }
+
+  test("type infix in parens: MLC on the line after the operator, then a blank line, ASLC after the paren") {
+    val code =
+      """|object A {
+         |  type T = (
+         |    A op
+         |    /* c */
+         |
+         |    B
+         |  ) // d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = (A op
+         |    /* c */
+         |
+         |    B) // d
+         |}
+         |""".stripMargin,
+    )("end Defn.Type, Type.ApplyInfix: // d", "beg Type.Name: /* c */")
   }
 
   test("infix in parens: DSLC after the operand, then a blank line, leading operator on the next line, Scala213Source3") {
@@ -1845,6 +1950,67 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
     )("beg Stat.Block: /* c */")
+  }
+
+  test("refinement in parens: a blank line, MLC, brace on the next line, ASLC before the paren") {
+    val code =
+      """|object A {
+         |  type T = (
+         |    A
+         |
+         |    /* c */
+         |    { def g: Int } // d
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = A
+         |
+         |    /* c */
+         |    {
+         |      def g: Int
+         |    } // d
+         |}
+         |""".stripMargin,
+      reprinted = Seq("beg Term.Block: /* c */", "end Term.Block: // d"),
+      twice =
+        """|object A {
+           |  type T = A
+           |
+           |  /* c */
+           |  {
+           |    def g: Int
+           |  } // d
+           |}
+           |""".stripMargin,
+    )("end Type.Refine, Stat.Block: // d", "beg Stat.Block: /* c */")
+  }
+
+  test("refinement in parens: a blank line, MLC, brace on the next line, ASLC after the paren") {
+    val code =
+      """|object A {
+         |  type T = (
+         |    A
+         |
+         |    /* c */
+         |    { def g: Int }
+         |  ) // d
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = (A
+         |
+         |    /* c */
+         |    {
+         |      def g: Int
+         |    }) // d
+         |}
+         |""".stripMargin,
+    )("end Defn.Type, Type.Refine: // d", "beg Stat.Block: /* c */")
   }
 
   test("pattern infix: MLC on the line after the operator, then a blank line") {
@@ -12282,6 +12448,357 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin
     checkComments(code)("end Importer, Importee.Name, Name.Indeterminate: // c")
+  }
+
+  test("statement in parens: infix, DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  (a + b)
+         |  // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  a + b
+         |  z
+         |}
+         |""".stripMargin,
+    )()
+  }
+
+  test("statement in parens: name, DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  (a)
+         |  // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  a
+         |  z
+         |}
+         |""".stripMargin,
+    )()
+  }
+
+  test("statement in parens: infix in a block, DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  def f = {
+         |    (a + b)
+         |    // c
+         |
+         |    z
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = {
+         |    a + b
+         |    z
+         |  }
+         |}
+         |""".stripMargin,
+    )()
+  }
+
+  test("statement in parens: infix, an indented DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  (a + b)
+         |    // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  a + b
+         |  // c
+         |
+         |  z
+         |}
+         |""".stripMargin,
+    )("end Term.ApplyInfix: // c")
+  }
+
+  test("statement in parens: infix, ASLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  (a + b) // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  a + b // c
+         |
+         |  z
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
+    )("end Term.ApplyInfix: // c")
+  }
+
+  test("statement in parens: infix, DSLC, statement") {
+    val code =
+      """|object A {
+         |  (a + b)
+         |  // c
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  a + b
+         |  // c
+         |  z
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // c")
+  }
+
+  test("statement in parens: infix as the last statement, DSLC, closing brace") {
+    val code =
+      """|object A {
+         |  z
+         |  (a + b)
+         |  // c
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  z
+         |  a + b
+         |  // c
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
+    )("end Term.ApplyInfix: // c")
+  }
+
+  test("statement in parens: infix as the last statement, DSLC at column 0, closing brace") {
+    val code =
+      """|object A {
+         |  z
+         |  (a + b)
+         |// c
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  z
+         |  a + b
+         |}
+         |""".stripMargin,
+    )()
+  }
+
+  test("statement in parens: infix, ASLC, statement") {
+    val code =
+      """|object A {
+         |  (a + b) // c
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  a + b // c
+         |  z
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
+    )("end Term.ApplyInfix: // c")
+  }
+
+  test("statement in parens: apply, DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  (f(x))
+         |  // c
+         |
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  f(x)
+         |  z
+         |}
+         |""".stripMargin,
+    )()
+  }
+
+  test("statement in parens: infix in a case body, DSLC, blank line, statement") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      (a + b)
+         |      // c
+         |
+         |      z
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      a + b
+         |      z
+         |  }
+         |}
+         |""".stripMargin,
+    )()
+  }
+
+  test("statement in parens: infix as the last statement of a case, DSLC, next case") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      z
+         |      (a + b)
+         |      // c
+         |    case 2 =>
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  x match {
+         |    case 1 =>
+         |      z
+         |      a + b
+         |      // c
+         |      // c
+         |    case 2 =>
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c\n      // c"),
+    )("end Case: // c", "end Term.ApplyInfix: // c")
+  }
+
+  test("statement in parens: infix as an argument, ASLC after the comma") {
+    val code =
+      """|object A {
+         |  f(
+         |    (a + b), // c
+         |    z
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  f(
+         |    a + b, // c
+         |    z
+         |  )
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
+    )("end Term.ApplyInfix: // c")
+  }
+
+  test("statement in parens: infix as the body of a val, ASLC") {
+    val code =
+      """|object A {
+         |  val x = (a + b) // c
+         |  z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  val x = a + b // c
+         |  z
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Defn.Val, Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
+    )("end Defn.Val, Term.ApplyInfix: // c")
+  }
+
+  test("case guard in parens: MLC before the arrow") {
+    val code =
+      """|object A {
+         |  x match {
+         |    case y if (a > b) /* c */ => z
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  x match {
+         |    case y if a > b /* c */ => z
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c */"),
+    )("end Term.ApplyInfix: /* c */")
+  }
+
+  test("lambda in parens: untyped param in parens, MLC before the arrow") {
+    val code =
+      """|object O {
+         |  xs.map((x) /* c */ => x + 1)
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O { xs.map(x /* c */ => x + 1) }
+         |""".stripMargin,
+    )("end Term.ParamClause, Term.Param, Term.Name: /* c */")
+  }
+
+  test("lambda in parens: placeholder param in parens, MLC before the arrow") {
+    val code =
+      """|object O {
+         |  xs.map((_: Int) /* c */ => 1)
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O { xs.map((_: Int) /* c */ => 1) }
+         |""".stripMargin,
+    )("end Term.ParamClause, Term.Param: /* c */")
+  }
+
+  test("placeholder lambda in parens: MLC after the paren") {
+    val code =
+      """|object A {
+         |  xs.map((_ + 1) /* c */)
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A { xs.map(_ + 1 /* c */ ) }
+         |""".stripMargin,
+      reprinted =
+        Seq("end Term.AnonymousFunction, Term.ApplyInfix, Term.ArgClause, Lit.Int: /* c */"),
+    )("end Term.AnonymousFunction: /* c */")
   }
 
 }
