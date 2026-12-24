@@ -705,10 +705,23 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     concatComments(inner, trailingComments(from, detached = true, pastBlank = true))
   }
 
+  /**
+   * Returns the end comments of the tree after the paren at `rpPos`, and removes them from the
+   * tree.
+   */
+  private def getEndCommentsAfterParen(tree: Tree, rpPos: Int): Tree.Comments =
+    tree.endComment match {
+      case Some(c) if c.values.last.begTokenIdx > rpPos =>
+        val (inner, after) = c.values.span(_.begTokenIdx <= rpPos)
+        tree.privateSetEndComment(asComments(inner))
+        asComments(after)
+      case _ => null
+    }
+
   private def begOfComments(tree: Tree): Int = tree.begComment.getOrElse(tree).begTokenIdx
   // the token after the tree and the end comments of its last descendants
-  private def endOfComments(tree: Tree): Int = endOfCommentsFinder.compute(tree)(tokens)
-  private val endOfCommentsFinder = new ScalametaParser.EndOfComments
+  private def endOfComments(tree: Tree): Int = endOfCommentsFinder.compute(tree)
+  private val endOfCommentsFinder = new ScalametaParser.EndOfComments(tokens)
 
   // the tree takes the detached comments after it, up to `bound`
   private def appendTrailingComments(
@@ -2376,14 +2389,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           case null =>
             // a body follows the parentheses: the comments after them lead it
             markNoTreeEnd(rpPos)
-            simpleExpr.endComment match {
-              case Some(c) if c.values.last.begTokenIdx > rpPos =>
-                val (before, after) = c.values.span(_.begTokenIdx <= rpPos)
-                simpleExpr.privateSetEndComment(asComments(before))
-                if (argsOrInitBody ne null) // otherwise, the body will find own comments
-                  prependBegComment(argsOrInitBody, asComments(after))
-              case _ =>
-            }
+            val after = getEndCommentsAfterParen(simpleExpr, rpPos)
+            if (argsOrInitBody ne null) // otherwise, the body will find own comments
+              prependBegComment(argsOrInitBody, after)
             simpleExpr -> {
               if (argsOrInitBody ne null)
                 exprAfterSimpleInit(argsOrInitBody, argPos, canApply = true)
@@ -5448,11 +5456,11 @@ object ScalametaParser {
   }
 
   // reused as its own visitor, so `endOfComments` allocates nothing per step
-  private final class EndOfComments extends (Tree => Unit) {
+  private final class EndOfComments(tokens: Tokens) extends (Tree => Unit) {
     private var end = 0
     private var cur: Tree = null
 
-    def compute(tree: Tree)(implicit tokens: Tokens): Int = {
+    def compute(tree: Tree): Int = {
       end = tree.endTokenIdx
       /* a scan from the tree's end finds nothing unless a comment follows it, so skip the walk;
        * the tree's own comments may lie past a paren after it */
