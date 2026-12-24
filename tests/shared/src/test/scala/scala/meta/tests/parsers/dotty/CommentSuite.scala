@@ -1115,6 +1115,45 @@ class CommentSuite extends BaseDottySuite {
     )("beg Term.Name: /* c */")
   }
 
+  test("infix in parens: MLC after the operand, then a blank line, leading operator, ASLC after the paren") {
+    val code =
+      """|def f = (
+         |  a
+         |  /* c */
+         |
+         |  + b
+         |) // d
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = (a
+         |  /* c */
+         |
+         |  + b) // d
+         |""".stripMargin,
+    )("end Defn.Def, Term.ApplyInfix: // d", "beg Term.Name: /* c */")
+  }
+
+  test("infix in parens: MLC after the operand, then a blank line, leading operator, ASLC before the paren") {
+    val code =
+      """|def f = (
+         |  a
+         |  /* c */
+         |
+         |  + b // d
+         |)
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f = a
+         |  /* c */
+         |
+         |  + b // d
+         |""".stripMargin,
+      reprintError = "illegal start of definition",
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // d", "beg Term.Name: /* c */")
+  }
+
   test("infix arg in parens: MLC with a blank line before the operand") {
     val code =
       """|object A {
@@ -6580,6 +6619,24 @@ class CommentSuite extends BaseDottySuite {
          |}
          |""".stripMargin,
     )("end Term.Name: /* c */")
+  }
+
+  test("infix: MLC after an infix argument in parens, colon lambda") {
+    val code =
+      """|object A {
+         |  val y = x op (a + b) /* c */: z => z
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  val y = x op (a + b /* c */ ) {
+         |    z => z
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c */"),
+    )("end Term.ApplyInfix: /* c */")
   }
 
   test("if: MLC between the condition and a brace body") {
@@ -12348,6 +12405,66 @@ class CommentSuite extends BaseDottySuite {
          |}
          |""".stripMargin,
     )("end Term.Name: // c")
+  }
+
+  test("statement in parens: infix in a braceless body, DSLC, blank line, statement") {
+    val code =
+      """|object A:
+         |  (a + b)
+         |  // c
+         |
+         |  z
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  a + b
+         |  z
+         |}
+         |""".stripMargin,
+    )()
+  }
+
+  test("statement in parens: infix as the last statement of a braceless body, DSLC, blank line, outdent") {
+    val code =
+      """|object A:
+         |  def f =
+         |    z
+         |    (a + b)
+         |    // c
+         |
+         |  val y = 1
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = {
+         |    z
+         |    a + b
+         |    // c
+         |
+         |  }
+         |  val y = 1
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
+    )("end Term.ApplyInfix: // c")
+  }
+
+  test("if: infix condition in parens, ASLC, body on the next line") {
+    val code =
+      """|object A:
+         |  if (x > 0) // c
+         |    foo()
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  if (x > 0) // c
+         |    foo()
+         |}
+         |""".stripMargin,
+    )("beg Term.Apply, Term.Name: // c")
   }
 
 }
