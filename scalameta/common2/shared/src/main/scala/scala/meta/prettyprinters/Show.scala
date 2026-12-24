@@ -483,13 +483,14 @@ private[meta] object Show {
     override def desc: String = s"OuterNewline(r=${res.desc})"
   }
 
-  sealed class Deferred(res: () => Result) extends Result {
-    lazy val value: Result = res()
+  abstract class Deferred extends Result {
+    protected def render: Result
+    lazy val value: Result = render
     override def desc: String = s"Deferred(...)"
   }
 
-  // `data` can be consulted without materializing `res`
-  final class Meta(val data: Any, res: () => Result) extends Deferred(res) {
+  // `data` can be consulted without materializing the body
+  abstract class Meta(val data: Any) extends Deferred {
     override def desc: String = s"Meta(d=$data, ...)"
   }
 
@@ -585,9 +586,9 @@ private[meta] object Show {
 
   // body by-name + no eager None-elision: the child render is deferred, and
   // serialize's `delay` mechanism elides empties dynamically instead.
-  def meta(data: Any, res: => Result): Result = new Meta(data, () => res)
-
-  def defer(res: => Result): Result = new Deferred(() => res)
+  def meta(data: Any, res: => Result): Result = new Meta(data) {
+    def render = res
+  }
 
   // wrap if non-empty
   def wrap(x: Result, suffix: => String): Result = if (x eq None) None else sequence(x, suffix)
