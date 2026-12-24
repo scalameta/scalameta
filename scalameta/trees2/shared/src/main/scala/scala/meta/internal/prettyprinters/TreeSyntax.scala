@@ -1653,27 +1653,28 @@ object TreeSyntax {
     def hasComments(tree: Tree): Boolean = comments && tree.hasComments
     def hasComments(trees: Iterable[Tree]): Boolean = comments && trees.exists(_.hasComments)
 
+    private val afterKW: Tree => Boolean = t => hasKeywordOwner(t) || hasParensOwner(t)
+
     def withComments(
         tree: Tree,
         after: Show.Result = Show.None,
         indents: Int = 1,
         blankAfter: Boolean = false,
     )(res: Show.Result): Show.Result =
-      if (comments) {
-        def afterKW = hasKeywordOwner(tree) || hasParensOwner(tree)
-        TreeSyntax.withComments(
-          tree,
-          after = after,
-          indents = indents,
-          blankAfter = blankAfter,
-          afterKeyword = afterKW,
-        )(res)
-      } else s(res, after)
+      if (comments) TreeSyntax.withComments(
+        tree,
+        after = after,
+        indents = indents,
+        blankAfter = blankAfter,
+        afterKeyword = afterKW,
+      )(res)
+      else s(res, after)
 
     // a comment that breaks a line inside the values puts them on lines of their own
     private def hasMultilineComments(t: Tree*): Boolean = comments && {
       val q = new ListBuffer[Tree]
-      def appendChildren(tree: Tree): Unit = tree.foreachChild(q += _)
+      val appendChild: Tree => Unit = q += _
+      def appendChildren(tree: Tree): Unit = tree.foreachChild(appendChild)
       t.foreach(appendChildren)
       while (q.nonEmpty) {
         val child = q.remove(0)
@@ -1730,7 +1731,8 @@ object TreeSyntax {
       }
     }
 
-    implicit def syntaxTree[T <: Tree]: Syntax[T] = Syntax[T](reprint(_))
+    private val reprintSyntax: Syntax[Tree] = Syntax(reprint(_))
+    implicit def syntaxTree[T <: Tree]: Syntax[T] = reprintSyntax
 
   }
 
@@ -2048,39 +2050,35 @@ object TreeSyntax {
       after: Show.Result = Show.None,
       indents: Int = 1, // the levels that the comments under the tree indent
       blankAfter: Boolean = false, // the printer puts a blank line after the tree
-      afterKeyword: => Boolean = false,
+      afterKeyword: Tree => Boolean = _ => false,
   )(syntax: Show.Result): Show.Result = {
-    val res = s(
-      {
-        val c = ownBegComments(tree)
-        if (null eq c) syntax
-        else if (!layout) s(printBegCommentsPlain(c), syntax)
-        else if (afterKeyword) syntax
-        // a body's comments go on lines of their own, at the column of its brace
-        else if (opensBody(tree))
-          s(s(c.values.map(x => Show.outerNewline(printComment(x)))*), syntax)
-        else { // a blank line inside an infix would end it
-          val newlines = if (isAfterInfixLhs(tree)) c.newlinesBefore.min(1) else c.newlinesBefore
-          s(printLeading(c.values, newlines), syntax)
-        }
-      },
-      after,
-      printEndComments(
-        tree,
-        if (!layout) printEndCommentsPlain
-        else { c =>
-          // what follows a modifier keeps its column, unless its tree continues after the comments
-          if (tree.is[Mod])
-            i(printEndComments(c), c.newlinesBefore > 0 && !tree.parent.forall(_.is[Stat]))
-          else if (tree.parent.forall {
-              case _: Self => false
-              case p: Pat.Alternative => (p.lhs ne tree) || isBarAfterDetachedBar(p)
-              case p => p.lastChild eq tree
-            }) printEndComments(c)
-          else printEndComments(c, tree, after, indents, blankAfter)
-        },
-      ),
-    )
+    val beg = {
+      val c = ownBegComments(tree)
+      if (null eq c) syntax
+      else if (!layout) s(printBegCommentsPlain(c), syntax)
+      else if (afterKeyword(tree)) syntax
+      // a body's comments go on lines of their own, at the column of its brace
+      else if (opensBody(tree)) s(s(c.values.map(x => Show.outerNewline(printComment(x)))*), syntax)
+      else { // a blank line inside an infix would end it
+        val newlines = if (isAfterInfixLhs(tree)) c.newlinesBefore.min(1) else c.newlinesBefore
+        s(printLeading(c.values, newlines), syntax)
+      }
+    }
+    val end = {
+      val c = if (endCommentsInside(tree)) null else ownEndComments(tree)
+      if (null eq c) s()
+      else if (!layout) printEndCommentsPlain(c)
+      // what follows a modifier keeps its column, unless its tree continues after the comments
+      else if (tree.is[Mod])
+        i(printEndComments(c), c.newlinesBefore > 0 && !tree.parent.forall(_.is[Stat]))
+      else if (tree.parent.forall {
+          case _: Self => false
+          case p: Pat.Alternative => (p.lhs ne tree) || isBarAfterDetachedBar(p)
+          case p => p.lastChild eq tree
+        }) printEndComments(c)
+      else printEndComments(c, tree, after, indents, blankAfter)
+    }
+    val res = if ((after eq Show.None) && (end eq Show.None)) beg else Show.Sequence(beg, after, end)
     // keep the syntactic group, so that the parentheses go around the comments too
     syntax match {
       case x: Show.Meta if res ne x => m(x.data, res)
