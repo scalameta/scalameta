@@ -2301,6 +2301,39 @@ class CommentSuite extends ParseSuite {
     )
   }
 
+  test("apply in parens in the second arg: MLC, MLC with a blank line, brace on the next line") {
+    val code =
+      """|object A {
+         |  def f = foo(x, (/* c */ bar
+         |    /* x
+         |
+         |       y */
+         |    { z }
+         |  ))
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = foo(
+         |    x, ( /* c */ bar
+         |      /* x
+         |
+         |       y */
+         |      {
+         |        z
+         |      })
+         |  )
+         |}
+         |""".stripMargin,
+    )(
+      """|beg Term.Apply, Term.Name: /* c */""".stripMargin,
+      """|beg Term.ArgClause, Term.Block: /* x
+         |
+         |       y */""".stripMargin,
+    )
+  }
+
   test("apply in args: MLC with a blank line, brace on the next line") {
     val code =
       """|object A {
@@ -2400,6 +2433,42 @@ class CommentSuite extends ParseSuite {
     )
   }
 
+  test("apply in parens after else: DSLC, MLC with a blank line, brace on the next line") {
+    val code =
+      """|object A {
+         |  def f = if (c) d else (
+         |    // e
+         |    foo
+         |    /* x
+         |
+         |       y */
+         |    { z }
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  def f = if (c) d
+         |    else (
+         |      // e
+         |      foo
+         |        /* x
+         |
+         |       y */
+         |        {
+         |          z
+         |        })
+         |}
+         |""".stripMargin,
+    )(
+      """|beg Term.Apply, Term.Name: // e""".stripMargin,
+      """|beg Term.ArgClause, Term.Block: /* x
+         |
+         |       y */""".stripMargin,
+    )
+  }
+
   test("new in parens: DSLC, MLC with a blank line, brace on the next line") {
     val code =
       """|object A {
@@ -2464,6 +2533,74 @@ class CommentSuite extends ParseSuite {
          |""".stripMargin,
     )(
       """|beg Type.Refine, Type.Name: // c""".stripMargin,
+      """|beg Stat.Block: /* x
+         |
+         |       y */""".stripMargin,
+    )
+  }
+
+  test(
+    "refinement in parens in the first type arg: MLC, MLC with a blank line, brace on the next line",
+  ) {
+    val code =
+      """|object A {
+         |  type T = F[(/* c */ A
+         |    /* x
+         |
+         |       y */
+         |    { def g: Int }
+         |  )]
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = F[
+         |    ( /* c */ A
+         |      /* x
+         |
+         |       y */
+         |      {
+         |        def g: Int
+         |      })
+         |  ]
+         |}
+         |""".stripMargin,
+    )(
+      """|beg Type.Refine, Type.Name: /* c */""".stripMargin,
+      """|beg Stat.Block: /* x
+         |
+         |       y */""".stripMargin,
+    )
+  }
+
+  test("refinement in parens in the second type arg: MLC, MLC with a blank line, brace on the next line") {
+    val code =
+      """|object A {
+         |  type T = F[X, (/* c */ A
+         |    /* x
+         |
+         |       y */
+         |    { def g: Int }
+         |  )]
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  type T = F[
+         |    X, ( /* c */ A
+         |      /* x
+         |
+         |       y */
+         |      {
+         |        def g: Int
+         |      })
+         |  ]
+         |}
+         |""".stripMargin,
+    )(
+      """|beg Type.Refine, Type.Name: /* c */""".stripMargin,
       """|beg Stat.Block: /* x
          |
          |       y */""".stripMargin,
@@ -10020,6 +10157,29 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
     )("beg Term.Name: // c")
+  }
+
+  test("args: DSLC before a middle arg, MLC before the last arg on the same line") {
+    val code =
+      """|object A {
+         |  f(
+         |    x,
+         |    // d
+         |    a, /* c */ b
+         |  )
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object A {
+         |  f(
+         |    x,
+         |    // d
+         |    a, /* c */ b
+         |  )
+         |}
+         |""".stripMargin,
+    )("beg Term.Name: // d", "beg Term.Name: /* c */")
   }
 
   test("params: ASLC after the paren, two params") {

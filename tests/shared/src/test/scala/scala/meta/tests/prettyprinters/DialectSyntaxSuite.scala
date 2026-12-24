@@ -201,6 +201,22 @@ class DialectSyntaxSuite extends TreeSuiteBase {
     assert(e.getMessage.contains("doesn't support extractor varargs"))
   }
 
+  test("xml literal term requires allowXmlLiterals") {
+    val tree = Term.Xml(List(Lit.String("<a/>")), Nil)
+    val dialect = dialects.Scala3.withAllowXmlLiterals(false)
+    val e = intercept[UnsupportedOperationException](tree.reprint(dialect))
+    assert(e.getMessage.contains("doesn't support xml literals"))
+    assertNoDiff(tree.reprint(dialects.Scala213), "<a/>")
+  }
+
+  test("xml literal pattern requires allowXmlLiterals") {
+    val tree = Pat.Xml(List(Lit.String("<a/>")), Nil)
+    val dialect = dialects.Scala3.withAllowXmlLiterals(false)
+    val e = intercept[UnsupportedOperationException](tree.reprint(dialect))
+    assert(e.getMessage.contains("doesn't support xml literals"))
+    assertNoDiff(tree.reprint(dialects.Scala213), "<a/>")
+  }
+
   test("literal-type pattern") {
     val tree = Pat.Typed(patvar("x"), lit(1))
     val syntax = "x: 1"

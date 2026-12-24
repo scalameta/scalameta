@@ -1191,6 +1191,18 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code, dialects.Scala3), (first, second))
   }
 
+  test("select-match built with a modifier, then a select") {
+    val cases = Term.CasesBlock(List(Case(Pat.Wildcard(), None, Lit.Int(1))))
+    val tree = Term
+      .Select(Term.SelectMatch(Term.Name("a"), cases, List(Mod.Inline())), Term.Name("b"))
+    assertEquals(
+      TreeSyntax.reprint(tree)(dialects.Scala3).toString,
+      """|(inline a.match {
+         |  case _ => 1
+         |}).b""".stripMargin.lf2nl,
+    )
+  }
+
   test("statement in parens after a case class: negative literal qualifier") {
     val code =
       """|object A {
