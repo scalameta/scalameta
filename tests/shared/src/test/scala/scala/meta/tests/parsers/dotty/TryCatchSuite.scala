@@ -5892,7 +5892,8 @@ class TryCatchSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|{
-         |  try a catch {
+         |  try a
+         |  catch {
          |    case e =>
          |      def f = 1
          |      end f
