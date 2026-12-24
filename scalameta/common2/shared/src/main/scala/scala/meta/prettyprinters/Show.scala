@@ -542,10 +542,30 @@ private[meta] object Show {
   def sequenceFiltered(xs: Result*): Result = xs match {
     case Seq() => None
     case Seq(head) => head
-    case res => Sequence(res*)
+    case _ => Sequence(xs*)
   }
 
-  def sequence(xs: Result*): Result = sequenceFiltered(xs.filter(_ ne None)*)
+  def sequence(xs: Result*): Result = xs match {
+    case Seq() => None
+    case Seq(head) => head
+    case xs: IndexedSeq[Result] =>
+      var idx = 0
+      while (idx < xs.length) {
+        val elem = xs(idx)
+        idx += 1
+        if (elem ne None) {
+          while (idx < xs.length) {
+            if (xs(idx) ne None) return Sequence(xs*)
+            idx += 1
+          }
+          return elem
+        }
+      }
+      None
+    case _ =>
+      val idx = xs.indexWhere(_ ne None)
+      if (idx < 0) None else if (xs.indexWhere(_ ne None, idx + 1) < 0) xs(idx) else Sequence(xs*)
+  }
 
   def indent(res: Result): Result = if (res eq None) None else Indent(res)
   def indent(res: Result, cond: Boolean): Result = if (cond) indent(res) else res
