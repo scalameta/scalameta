@@ -83,29 +83,20 @@ class StackSafetySuite extends FunSuite {
   test("deeply nested tree - syntax of an apply chain") {
     val tree = nest(Term.Apply(_, Term.ArgClause(List(Lit.Int(1)))))
     def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
-    try {
-      load()
-      fail("expected a stack overflow")
-    } catch { case _: StackOverflowError => }
+    assert(load().endsWith("(1)"))
   }
 
   test("deeply nested tree - syntax of an if in a then branch") {
     val tree = nest(Term.If(Term.Name("c"), _, Lit.Unit()))
     def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
-    try {
-      load()
-      fail("expected a stack overflow")
-    } catch { case _: StackOverflowError => }
+    assert(load().endsWith(") x"))
   }
 
   test("deeply nested tree - syntax of a left-nested infix") {
     val tree =
       nest(Term.ApplyInfix(_, Term.Name("+"), Type.ArgClause(Nil), Term.ArgClause(List(Lit.Int(1)))))
     def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
-    try {
-      load()
-      fail("expected a stack overflow")
-    } catch { case _: StackOverflowError => }
+    assert(load().endsWith("+ 1"))
   }
 
   test("deeply nested tree - syntax of a right-nested infix") {
@@ -113,10 +104,7 @@ class StackSafetySuite extends FunSuite {
       Term.ApplyInfix(Lit.Int(1), Term.Name("::"), Type.ArgClause(Nil), Term.ArgClause(List(t))),
     )
     def load() = tree.printSyntaxFor(scala.meta.dialects.Scala213)
-    try {
-      load()
-      fail("expected a stack overflow")
-    } catch { case _: StackOverflowError => }
+    assert(load().endsWith(":: x"))
   }
 
   test("deeply nested tree - syntax") {
