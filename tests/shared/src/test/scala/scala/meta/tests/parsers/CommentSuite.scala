@@ -1201,21 +1201,16 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  def f = a op
+         |  def f = (a op
          |    /* c */
          |
-         |    b // d
+         |    b) // d
          |}
          |""".stripMargin,
-      reprinted = Seq("end Defn.Def: /* c */", "end Term.Name: // d"),
-      twice =
-        """|object A {
-           |  def f = a op
-           |  /* c */
-           |
-           |  b // d
-           |}
-           |""".stripMargin,
+      reprinted = Seq(
+        "end Defn.Def, Term.ApplyInfix, Term.ArgClause, Term.Name: // d",
+        "beg Term.ArgClause, Term.Name: /* c */",
+      ),
     )(
       "end Term.ApplyInfix, Term.ArgClause, Term.Name: // d",
       "beg Term.ArgClause, Term.Name: /* c */",
@@ -1242,7 +1237,10 @@ class CommentSuite extends ParseSuite {
          |    b) // d
          |}
          |""".stripMargin,
-    )("end Defn.Def, Term.ApplyInfix: // d", "beg Term.ArgClause, Term.Name: /* c */")
+    )(
+      "end Defn.Def, Term.ApplyInfix, Term.ArgClause, Term.Name: // d",
+      "beg Term.ArgClause, Term.Name: /* c */",
+    )
   }
 
   test("type infix in parens: MLC on the line after the operator, then a blank line") {
@@ -1282,13 +1280,13 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  type T = A op
+         |  type T = (A op
          |    /* c */
          |
-         |    B // d
+         |    B) // d
          |}
          |""".stripMargin,
-      reprintError = "`identifier` expected but",
+      reprinted = Seq("end Defn.Type, Type.ApplyInfix, Type.Name: // d", "beg Type.Name: /* c */"),
     )("end Type.ApplyInfix, Type.Name: // d", "beg Type.Name: /* c */")
   }
 
@@ -1312,7 +1310,7 @@ class CommentSuite extends ParseSuite {
          |    B) // d
          |}
          |""".stripMargin,
-    )("end Defn.Type, Type.ApplyInfix: // d", "beg Type.Name: /* c */")
+    )("end Defn.Type, Type.ApplyInfix, Type.Name: // d", "beg Type.Name: /* c */")
   }
 
   test("infix in parens: DSLC after the operand, then a blank line, leading operator on the next line, Scala213Source3") {
@@ -1966,25 +1964,15 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object A {
-         |  type T = A
+         |  type T = (A
          |
          |    /* c */
          |    {
          |      def g: Int
-         |    } // d
+         |    }) // d
          |}
          |""".stripMargin,
-      reprinted = Seq("beg Term.Block: /* c */", "end Term.Block: // d"),
-      twice =
-        """|object A {
-           |  type T = A
-           |
-           |  /* c */
-           |  {
-           |    def g: Int
-           |  } // d
-           |}
-           |""".stripMargin,
+      reprinted = Seq("end Defn.Type, Type.Refine, Stat.Block: // d", "beg Stat.Block: /* c */"),
     )("end Type.Refine, Stat.Block: // d", "beg Stat.Block: /* c */")
   }
 
@@ -2010,7 +1998,7 @@ class CommentSuite extends ParseSuite {
          |    }) // d
          |}
          |""".stripMargin,
-    )("end Defn.Type, Type.Refine: // d", "beg Stat.Block: /* c */")
+    )("end Defn.Type, Type.Refine, Stat.Block: // d", "beg Stat.Block: /* c */")
   }
 
   test("pattern infix: MLC on the line after the operator, then a blank line") {
@@ -9731,7 +9719,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Term.Ascribe, Type.Apply, Type.ArgClause: // c"),
-    )("end Term.Ascribe: // c")
+    )("end Term.Ascribe, Type.Apply, Type.ArgClause: // c")
   }
 
   test("class: ASLC after the brace, blank line, statement") {
@@ -11098,7 +11086,7 @@ class CommentSuite extends ParseSuite {
       """|object A { def f = (a op b /* c1 */ )(x) }
          |""".stripMargin,
       reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */"),
-    )("end Term.ApplyInfix: /* c1 */")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */")
   }
 
   test("callee in parens: DSLC at a lower indent before the paren") {
@@ -11417,7 +11405,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Pat.Var, Term.Name: /* c */"),
-    )("end Pat.Var: /* c */")
+    )("end Pat.Var, Term.Name: /* c */")
   }
 
   test("pattern in parens: ASLC before the paren") {
@@ -11482,7 +11470,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Pat.Var, Term.Name: /* c */"),
-    )("end Pat.Var: /* c */")
+    )("end Pat.Var, Term.Name: /* c */")
   }
 
   test("pattern: MLC after an infix operand in parens") {
@@ -11502,7 +11490,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Pat.Var, Term.Name: /* c */"),
-    )("end Pat.Var: /* c */")
+    )("end Pat.Var, Term.Name: /* c */")
   }
 
   test("pattern: MLC after a middle infix operand in parens") {
@@ -11600,7 +11588,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Pat.Var, Term.Name: /* c */"),
-    )("end Pat.Var: /* c */")
+    )("end Pat.Var, Term.Name: /* c */")
   }
 
   test("MLC after a repeated arg in parens") {
@@ -11646,7 +11634,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Pat.Typed, Type.Name: /* c */"),
-    )("end Pat.Typed: /* c */")
+    )("end Pat.Typed, Type.Name: /* c */")
   }
 
   test("pattern: MLC after a type in parens, case without body") {
@@ -11711,7 +11699,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Pat.Var, Term.Name: /* c */"),
-    )("end Pat.Var: /* c */")
+    )("end Pat.Var, Term.Name: /* c */")
   }
 
   test("pattern: MLC after a bound pattern in parens") {
@@ -11731,7 +11719,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Pat.Var, Term.Name: /* c */"),
-    )("end Pat.Var: /* c */")
+    )("end Pat.Var, Term.Name: /* c */")
   }
 
   test("pattern: MLC after a bound wildcard in parens") {
@@ -11771,7 +11759,7 @@ class CommentSuite extends ParseSuite {
          |}
          |""".stripMargin,
       reprinted = Seq("end Pat.Alternative, Pat.Var, Term.Name: /* c */"),
-    )("end Pat.Alternative, Pat.Var: /* c */")
+    )("end Pat.Alternative, Pat.Var, Term.Name: /* c */")
   }
 
   test("pattern: ASLCs around a middle infix operand in parens") {
@@ -12463,10 +12451,12 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  a + b
+         |  // c
+         |
          |  z
          |}
          |""".stripMargin,
-    )()
+    )("end Term.ApplyInfix: // c")
   }
 
   test("statement in parens: name, DSLC, blank line, statement") {
@@ -12482,10 +12472,12 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  a
+         |  // c
+         |
          |  z
          |}
          |""".stripMargin,
-    )()
+    )("end Term.Name: // c")
   }
 
   test("statement in parens: infix in a block, DSLC, blank line, statement") {
@@ -12504,11 +12496,13 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  def f = {
          |    a + b
+         |    // c
+         |
          |    z
          |  }
          |}
          |""".stripMargin,
-    )()
+    )("end Term.ApplyInfix: // c")
   }
 
   test("statement in parens: infix, an indented DSLC, blank line, statement") {
@@ -12524,12 +12518,12 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  a + b
-         |  // c
+         |    // c
          |
          |  z
          |}
          |""".stripMargin,
-    )("end Term.ApplyInfix: // c")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("statement in parens: infix, ASLC, blank line, statement") {
@@ -12548,8 +12542,7 @@ class CommentSuite extends ParseSuite {
          |  z
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
-    )("end Term.ApplyInfix: // c")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("statement in parens: infix, DSLC, statement") {
@@ -12587,8 +12580,7 @@ class CommentSuite extends ParseSuite {
          |  // c
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
-    )("end Term.ApplyInfix: // c")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("statement in parens: infix as the last statement, DSLC at column 0, closing brace") {
@@ -12604,9 +12596,10 @@ class CommentSuite extends ParseSuite {
       """|object A {
          |  z
          |  a + b
+         |// c
          |}
          |""".stripMargin,
-    )()
+    )("end Term.ApplyInfix: // c")
   }
 
   test("statement in parens: infix, ASLC, statement") {
@@ -12623,8 +12616,7 @@ class CommentSuite extends ParseSuite {
          |  z
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
-    )("end Term.ApplyInfix: // c")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("statement in parens: apply, DSLC, blank line, statement") {
@@ -12640,10 +12632,12 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A {
          |  f(x)
+         |  // c
+         |
          |  z
          |}
          |""".stripMargin,
-    )()
+    )("end Term.Apply: // c")
   }
 
   test("statement in parens: infix in a case body, DSLC, blank line, statement") {
@@ -12664,11 +12658,13 @@ class CommentSuite extends ParseSuite {
          |  x match {
          |    case 1 =>
          |      a + b
+         |      // c
+         |
          |      z
          |  }
          |}
          |""".stripMargin,
-    )()
+    )("end Term.ApplyInfix: // c")
   }
 
   test("statement in parens: infix as the last statement of a case, DSLC, next case") {
@@ -12691,13 +12687,11 @@ class CommentSuite extends ParseSuite {
          |      z
          |      a + b
          |      // c
-         |      // c
          |    case 2 =>
          |  }
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c\n      // c"),
-    )("end Case: // c", "end Term.ApplyInfix: // c")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("statement in parens: infix as an argument, ASLC after the comma") {
@@ -12718,8 +12712,7 @@ class CommentSuite extends ParseSuite {
          |  )
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
-    )("end Term.ApplyInfix: // c")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("statement in parens: infix as the body of a val, ASLC") {
@@ -12736,8 +12729,7 @@ class CommentSuite extends ParseSuite {
          |  z
          |}
          |""".stripMargin,
-      reprinted = Seq("end Defn.Val, Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
-    )("end Defn.Val, Term.ApplyInfix: // c")
+    )("end Defn.Val, Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("case guard in parens: MLC before the arrow") {
@@ -12756,8 +12748,7 @@ class CommentSuite extends ParseSuite {
          |  }
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c */"),
-    )("end Term.ApplyInfix: /* c */")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c */")
   }
 
   test("lambda in parens: untyped param in parens, MLC before the arrow") {
@@ -12796,9 +12787,7 @@ class CommentSuite extends ParseSuite {
       code,
       """|object A { xs.map(_ + 1 /* c */ ) }
          |""".stripMargin,
-      reprinted =
-        Seq("end Term.AnonymousFunction, Term.ApplyInfix, Term.ArgClause, Lit.Int: /* c */"),
-    )("end Term.AnonymousFunction: /* c */")
+    )("end Term.AnonymousFunction, Term.ApplyInfix, Term.ArgClause, Lit.Int: /* c */")
   }
 
 }

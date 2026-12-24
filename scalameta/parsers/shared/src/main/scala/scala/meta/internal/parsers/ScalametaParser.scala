@@ -635,7 +635,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
               case _ => false
             })
           def from =
-            if (prev ne null) appendTrailingComments(prev, bound = bound)
+            if (prev ne null) appendTrailingComments(prev, pastParens(endOfComments(prev)), bound)
             // the element took the comments before our opening delimiter
             else if (bound < start && bodyBegToken.is[OpenDelim]) bound
             else {
@@ -654,7 +654,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           elems = elems.tail
         }
         val lastBound = if (bodyEndToken.is[CloseDelim]) endExcl - 1 else endPos + 1
-        appendTrailingComments(prev, bound = lastBound, pastBlank = true)
+        appendTrailingComments(prev, pastParens(endOfComments(prev)), lastBound, pastBlank = true)
       }
 
       if (maxChild eq null) {
@@ -705,15 +705,29 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     concatComments(inner, trailingComments(from, detached = true, pastBlank = true))
   }
 
+  /** Sets `group` on the last descendants of the tree that hold `old`. */
+  private def shareEndComment(tree: Tree, old: Tree.Comments, group: Option[Tree.Comments]): Unit =
+    if (!tree.is[Quasi]) {
+      val end = tree.endTokenIdx
+      val endsWithTree: Tree => Boolean = t => t.endTokenIdx == end && t.begTokenIdx < end
+      var child = tree.findChild(endsWithTree)
+      while ((null ne child) && !child.is[Quasi] && (child.endCommentOrNull eq old)) {
+        child.privateSetEndComment(group)
+        child = child.findChild(endsWithTree)
+      }
+    }
+
   /**
-   * Returns the end comments of the tree after the paren at `rpPos`, and removes them from the
-   * tree.
+   * Returns the end comments of the tree after the paren at `rpPos`, and removes them from the tree
+   * and from its last descendants.
    */
   private def getEndCommentsAfterParen(tree: Tree, rpPos: Int): Tree.Comments =
     tree.endComment match {
       case Some(c) if c.values.last.begTokenIdx > rpPos =>
         val (inner, after) = c.values.span(_.begTokenIdx <= rpPos)
-        tree.privateSetEndComment(asComments(inner))
+        val group = Option(asComments(inner))
+        shareEndComment(tree, c, group)
+        tree.privateSetEndComment(group)
         asComments(after)
       case _ => null
     }
@@ -722,6 +736,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   // the token after the tree and the end comments of its last descendants
   private def endOfComments(tree: Tree): Int = endOfCommentsFinder.compute(tree)
   private val endOfCommentsFinder = new ScalametaParser.EndOfComments(tokens)
+
+  /** the index past the parens outside the tree that ends at `idx` */
+  @tailrec
+  private def pastParens(idx: Int): Int = {
+    val next = tokens.skipIf(isWhitespace, idx)
+    if (tokens.getOrNull(next).isInstanceOf[RightParen]) pastParens(next + 1) else idx
+  }
 
   // the tree takes the detached comments after it, up to `bound`
   private def appendTrailingComments(
@@ -1400,7 +1421,12 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case Right(x) =>
           if (options.captureComments) { // we are dropping parens: let's find comments outside them
             prependLeadingComments(x, lpPos)
-            if (tokens(rpPos).is[RightParen]) appendTrailingComments(x, rpPos + 1, detached = false)
+            if (tokens(rpPos).is[RightParen]) {
+              val old = x.endCommentOrNull
+              appendTrailingComments(x, rpPos + 1, detached = false)
+              // give the comments to the last descendants too, as in a parse of the reprint
+              if (x.endCommentOrNull ne old) shareEndComment(x, old, x.endComment)
+            }
           }
           x
         case Left(x) => atPos(lpPos, rpPos)(tuple(x))
@@ -2372,6 +2398,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           case _: LeftBrace => blockExprOnBrace()
           case _ => null
         }
+        val argsRpPos = prevIndex
         def longerCond() = tryParse {
           val simpleExprWithArgs =
             if (argsOrInitBody eq null) simpleExpr
@@ -2380,7 +2407,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
               autoEndPos(startPos)(Term.Apply(simpleExpr, args))
             }
           Try(exprAfterSimpleInit(simpleExprWithArgs, startPos = startPos, canApply = true)) match {
-            case Success(x) if acceptIfAfterOptNL[T] => (x, null)
+            case Success(x) if acceptIfAfterOptNL[T] =>
+              // the parens belong to the arg clause; only the clause holds the comments after them
+              if ((argsOrInitBody ne null) && argsOrInitBody.endTokenIdx <= argsRpPos)
+                getEndCommentsAfterParen(argsOrInitBody, argsRpPos)
+              (x, null)
             case _ => null
           }
         }
@@ -2611,6 +2642,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     def allowParam(hasType: Boolean) = location.funcParamOK && // scala3 requires typed in parens
       !(hasType && dialect.allowFewerBraces) || tokens(startPos).is[LeftParen] && prev[RightParen]
 
+    /* parens around the term before an arrow enclose the lambda's params, or the input is
+     * invalid; only the term keeps the comments after them, for the param that copies it */
+    if (at[FunctionArrow] && prev[RightParen] && tokens(startPos).is[LeftParen] &&
+      res.begTokenIdx > startPos && res.endTokenIdx <= prevIndex) {
+      val c = res.endComment
+      if (getEndCommentsAfterParen(res, prevIndex) ne null) res.privateSetEndComment(c)
+    }
     val funcParamClauseOpt = res match {
       case _ if !at[FunctionArrow] => null
       case _: Lit.Unit => Nil
@@ -5420,6 +5458,8 @@ object ScalametaParser {
   private val isSeparator: Token => Boolean =
     t => t.isAny[Whitespace, Comma, Semicolon] || t.isEmpty
 
+  private val isWhitespaceOrRightParen: Token => Boolean = _.isAny[Whitespace, RightParen]
+
   // the first and the last child, with their comments; reused, as every tree computes them
   private final class ChildSpan extends (Tree => Unit) {
     private var from = 0
@@ -5458,15 +5498,16 @@ object ScalametaParser {
   // reused as its own visitor, so `endOfComments` allocates nothing per step
   private final class EndOfComments(tokens: Tokens) extends (Tree => Unit) {
     private var end = 0
+    private var endsAtParen = false
     private var cur: Tree = null
 
     def compute(tree: Tree): Int = {
       end = tree.endTokenIdx
-      /* a scan from the tree's end finds nothing unless a comment follows it, so skip the walk;
-       * the tree's own comments may lie past a paren after it */
+      // skip the walk unless a comment follows the tree: we would find nothing
       if (tree.endComment.isEmpty &&
         !tokens.getOrNull(tokens.skipIf(isSeparator, end)).isInstanceOf[HTrivia]) return end
 
+      endsAtParen = tokens.getOrNull(end - 1).isInstanceOf[RightParen]
       cur = tree
       while (cur.endComment match {
           // the comments inside an empty enclosure end before it does
@@ -5481,7 +5522,14 @@ object ScalametaParser {
     }
 
     // an empty child holds no comment, and would hide a sibling that ends at the same token
-    def apply(x: Tree): Unit = if (x.endTokenIdx == end && x.begTokenIdx < end) cur = x
+    def apply(x: Tree): Unit = {
+      val xEnd = x.endTokenIdx
+      // parens outside a child may end the tree
+      if ((xEnd == end ||
+          endsAtParen && tokens.skipIf(isWhitespaceOrRightParen, xEnd, end) == end) &&
+        x.begTokenIdx < xEnd) cur = x
+    }
+
   }
 
   def doWhile(body: => Unit)(cond: => Boolean): Unit = {

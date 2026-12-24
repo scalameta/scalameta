@@ -1131,7 +1131,7 @@ class CommentSuite extends BaseDottySuite {
          |
          |  + b) // d
          |""".stripMargin,
-    )("end Defn.Def, Term.ApplyInfix: // d", "beg Term.Name: /* c */")
+    )("end Defn.Def, Term.ApplyInfix, Term.ArgClause, Term.Name: // d", "beg Term.Name: /* c */")
   }
 
   test("infix in parens: MLC after the operand, then a blank line, leading operator, ASLC before the paren") {
@@ -1145,12 +1145,15 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f = a
+      """|def f = (a
          |  /* c */
          |
-         |  + b // d
+         |  + b) // d
          |""".stripMargin,
-      reprintError = "illegal start of definition",
+      reprinted = Seq(
+        "end Defn.Def, Term.ApplyInfix, Term.ArgClause, Term.Name: // d",
+        "beg Term.Name: /* c */",
+      ),
     )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // d", "beg Term.Name: /* c */")
   }
 
@@ -1864,7 +1867,7 @@ class CommentSuite extends BaseDottySuite {
          |)
          |""".stripMargin,
       reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
-    )("end Term.ApplyInfix: // c")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("infix in args: ASLC, DSLC indented under the operand, blank line, leading operator") {
@@ -6569,7 +6572,7 @@ class CommentSuite extends BaseDottySuite {
       """|object A { val x = (a + b /* c1 */ ) * c }
          |""".stripMargin,
       reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */"),
-    )("end Term.ApplyInfix: /* c1 */")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */")
   }
 
   test("infix: MLC after an argument in parens, colon, lambda arrow at end of line") {
@@ -6635,8 +6638,7 @@ class CommentSuite extends BaseDottySuite {
          |  }
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c */"),
-    )("end Term.ApplyInfix: /* c */")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c */")
   }
 
   test("if: MLC between the condition and a brace body") {
@@ -6667,7 +6669,7 @@ class CommentSuite extends BaseDottySuite {
       """|object A { f(a + b /* c1 */ ) }
          |""".stripMargin,
       reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */"),
-    )("end Term.ApplyInfix: /* c1 */")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */")
   }
 
   test("val: MLC after a parenthesized type") {
@@ -6699,8 +6701,7 @@ class CommentSuite extends BaseDottySuite {
          |  }
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Lit.Int: /* c1 */"),
-    )("end Term.ApplyInfix: /* c1 */")
+    )("end Term.ApplyInfix, Term.ArgClause, Lit.Int: /* c1 */")
   }
 
   test("while: MLC between the condition and a brace body") {
@@ -7450,8 +7451,8 @@ class CommentSuite extends BaseDottySuite {
       ),
     )(
       "end Term.Apply, Term.ArgClause: /* c3 */",
-      "end Term.Apply, Term.ArgClause, Term.ApplyInfix: /* c2 */",
-      "end Term.ApplyInfix: /* c1 */",
+      "end Term.Apply, Term.ArgClause: /* c2 */",
+      "end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */",
     ).reprint
     assertNoDiff(
       source(first).reprint,
@@ -7475,8 +7476,8 @@ class CommentSuite extends BaseDottySuite {
       ),
     )(
       "end Term.Apply, Term.ArgClause: /* c3 */",
-      "end Term.Apply, Term.ArgClause, Term.ApplyInfix: /* c2 */",
-      "end Term.ApplyInfix: /* c1 */",
+      "end Term.Apply, Term.ArgClause: /* c2 */",
+      "end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */",
     ).reprint
     assertNoDiff(
       source(first).reprint,
@@ -7501,7 +7502,7 @@ class CommentSuite extends BaseDottySuite {
     )(
       "beg Term.SelectPostfix, Term.Apply, Term.ApplyInfix: /* c1 */",
       "end Term.Apply, Term.ArgClause: /* c3 */",
-      "end Term.ApplyInfix: /* c2 */",
+      "end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c2 */",
     ).reprint
     assertNoDiff(
       source(first).reprint,
@@ -7530,7 +7531,7 @@ class CommentSuite extends BaseDottySuite {
     )(
       "beg Term.Apply, Term.Apply, Term.ApplyInfix: /* c1 */",
       "end Term.Apply, Term.ArgClause: /* c3 */",
-      "end Term.ApplyInfix: /* c2 */",
+      "end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c2 */",
     ).reprint
     assertNoDiff(
       source(first).reprint,
@@ -7579,7 +7580,7 @@ class CommentSuite extends BaseDottySuite {
       """|object A { if ((a op b /* c1 */ ) == x) g }
          |""".stripMargin,
       reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */"),
-    )("end Term.ApplyInfix: /* c1 */").reprint
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */").reprint
     assertNoDiff(source(first).reprint, "object A { if ((a op b /* c1 */ ) == x) g }")
   }
 
@@ -7594,7 +7595,7 @@ class CommentSuite extends BaseDottySuite {
       """|object A { if ((a op b /* c1 */ ) == x) g }
          |""".stripMargin,
       reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */"),
-    )("end Term.ApplyInfix: /* c1 */").reprint
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */").reprint
     assertNoDiff(source(first).reprint, "object A { if ((a op b /* c1 */ ) == x) g }")
   }
 
@@ -7608,7 +7609,7 @@ class CommentSuite extends BaseDottySuite {
       """|object A { if ((a op b /* c1 */ ).c) g }
          |""".stripMargin,
       reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */"),
-    )("end Term.ApplyInfix: /* c1 */").reprint
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */").reprint
     assertNoDiff(source(first).reprint, "object A { if ((a op b /* c1 */ ).c) g }")
   }
 
@@ -7625,8 +7626,10 @@ class CommentSuite extends BaseDottySuite {
         "beg Term.Apply, Term.ApplyInfix: /* c0 */",
         "end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */",
       ),
-    )("beg Term.Apply, Term.ApplyInfix, Term.Name: /* c0 */", "end Term.ApplyInfix: /* c1 */")
-      .reprint
+    )(
+      "beg Term.Apply, Term.ApplyInfix, Term.Name: /* c0 */",
+      "end Term.ApplyInfix, Term.ArgClause, Term.Name: /* c1 */",
+    ).reprint
     assertNoDiff(source(first).reprint, "object A { if ( /* c0 */ (a op b /* c1 */ )(c op d)) g }")
   }
 
@@ -12419,10 +12422,12 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|object A {
          |  a + b
+         |  // c
+         |
          |  z
          |}
          |""".stripMargin,
-    )()
+    )("end Term.ApplyInfix: // c")
   }
 
   test("statement in parens: infix as the last statement of a braceless body, DSLC, blank line, outdent") {
@@ -12447,8 +12452,7 @@ class CommentSuite extends BaseDottySuite {
          |  val y = 1
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c"),
-    )("end Term.ApplyInfix: // c")
+    )("end Term.ApplyInfix, Term.ArgClause, Term.Name: // c")
   }
 
   test("if: infix condition in parens, ASLC, body on the next line") {
