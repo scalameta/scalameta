@@ -5180,7 +5180,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     case _: KwExport => exportStmt()
     case _: KwPackage =>
       packageOrPackageObjectDef(if (dialect.allowToplevelTerms) consumeStat else topStat)
-    case _ if isDefIntro(currIndex) => TemplateOwnerContext.within(OwnedByClass)(nonLocalDefOrDcl())
+    case _ if isStatDefIntro(currIndex) =>
+      TemplateOwnerContext.within(OwnedByClass)(nonLocalDefOrDcl())
     case _ if isAtEndMarker() => endMarker()
     case _ if isIdentOrExprIntro(currToken) => stat(expr(location = NoStat, allowRepeated = true))
     case t: Ellipsis => ellipsis[Stat](t, 1)
@@ -5261,7 +5262,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   val templateStat: PartialFunction[Token, Stat] = {
     case _: KwImport => importStmt()
     case _: KwExport => exportStmt()
-    case _ if isDefIntro(currIndex) => nonLocalDefOrDcl()
+    case _ if isStatDefIntro(currIndex) => nonLocalDefOrDcl()
     case t: Ellipsis => ellipsis[Stat](t, 1)
     case _ if isAtEndMarker() => endMarker()
     case _ if isIdentOrExprIntro(currToken) =>
@@ -5290,7 +5291,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     }
     if (mods.forall {
         case _: Mod.Implicit | _: Mod.Lazy | _: Mod.Inline | _: Mod.Infix | _: Mod.Annot |
-            _: Mod.SoftUnknown => true
+            _: Mod.SoftUnknown | _: Mod.Quasi => true
         case _ => false
       }) defOrDclOrSecondaryCtor(mods)
     else tmplDef(mods)
@@ -5313,7 +5314,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           case _ => false
         }
         if (isClosure) implicitClosure(BlockStat) else localDef(atPos(implicitPos)(Mod.Implicit()))
-      case t if !isNonlocalModifier(t) && isDefIntro(currIndex, isLocal = true) => localDef(null)
+      case t if !isNonlocalModifier(t) && isStatDefIntro(currIndex, isLocal = true) => localDef(null)
       case _ if isAtEndMarker() => endMarker()
       case _ if isIdentOrExprIntro(currToken) =>
         stat(expr(location = BlockStat, allowRepeated = allowRepeated))

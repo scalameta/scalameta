@@ -1438,7 +1438,7 @@ class QuasiquoteSuite extends ParseSuite {
            |}
            |""".stripMargin
       val tree = stat(code)
-      assertTree(tree)(blk(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))))
+      assertTree(tree)(blk(Stat.Quasi(0, tname("a")), Defn.Def(Nil, tname("f"), Nil, None, int(1))))
     }
 
     test("block, ellipsis, definition on the next line") {
@@ -1449,9 +1449,9 @@ class QuasiquoteSuite extends ParseSuite {
            |}
            |""".stripMargin
       val tree = stat(code)
-      assertTree(tree)(blk(
-        Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("a")))), tname("f"), Nil, None, int(1)),
-      ))
+      assertTree(tree)(
+        blk(Stat.Quasi(1, Stat.Quasi(0, tname("a"))), Defn.Def(Nil, tname("f"), Nil, None, int(1))),
+      )
     }
 
     test("case body, unquote, definition on the next line") {
@@ -1466,7 +1466,7 @@ class QuasiquoteSuite extends ParseSuite {
         Case(
           patvar("y"),
           None,
-          blk(Defn.Def(List(Mod.Quasi(0, tname("b"))), tname("h"), Nil, None, int(1))),
+          blk(Stat.Quasi(0, tname("b")), Defn.Def(Nil, tname("h"), Nil, None, int(1))),
         ),
       ))
     }
@@ -1477,7 +1477,7 @@ class QuasiquoteSuite extends ParseSuite {
            |def f = 1
            |""".stripMargin
       val tree = stat(code)
-      assertTree(tree)(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1)))
+      assertTree(tree)(blk(Stat.Quasi(0, tname("a")), Defn.Def(Nil, tname("f"), Nil, None, int(1))))
     }
 
     test("ellipsis, definition on the next line") {
@@ -1487,7 +1487,7 @@ class QuasiquoteSuite extends ParseSuite {
            |""".stripMargin
       assertTree(
         stat(code),
-      )(Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("a")))), tname("f"), Nil, None, int(1)))
+      )(blk(Stat.Quasi(1, Stat.Quasi(0, tname("a"))), Defn.Def(Nil, tname("f"), Nil, None, int(1))))
     }
 
     test("unquote, declaration on the next line") {
@@ -1495,7 +1495,11 @@ class QuasiquoteSuite extends ParseSuite {
         """|$a
            |def f: Int
            |""".stripMargin
-      assertTree(stat(code))(Decl.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, pname("Int")))
+      interceptMessage[ParseException](
+        """|<input>:1: error: these statements can't be mixed together
+           |$a
+           |^""".stripMargin.lf2nl,
+      )(stat(code))
     }
 
     test("annotation ellipsis, definition on the next line") {
@@ -1561,7 +1565,7 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+        tpl(Stat.Quasi(0, tname("a")), Defn.Def(Nil, tname("f"), Nil, None, int(1))),
       ))
     }
 
@@ -1573,11 +1577,14 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: expected start of definition
-           |    $a
-           |      ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Object(
+        Nil,
+        tname("O"),
+        tpl(
+          Defn.Class(Nil, pname("A"), Nil, ctor, tpl(Stat.Quasi(0, tname("a")))),
+          Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+        ),
+      ))
     }
 
     test("template, unquote and a comment, definition on the next line") {
@@ -1592,7 +1599,7 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+        tpl(Stat.Quasi(0, tname("a")), Defn.Def(Nil, tname("f"), Nil, None, int(1))),
       ))
     }
 
@@ -1607,7 +1614,7 @@ class QuasiquoteSuite extends ParseSuite {
         pname("E"),
         Nil,
         ctor,
-        tpl(Defn.EnumCase(List(Mod.Quasi(0, tname("a"))), tname("B"), Nil, ctor, Nil)),
+        tpl(Stat.Quasi(0, tname("a")), Defn.EnumCase(Nil, tname("B"), Nil, ctor, Nil)),
       ))
     }
 
@@ -1964,7 +1971,7 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+        tpl(Stat.Quasi(0, tname("a")), Defn.Def(Nil, tname("f"), Nil, None, int(1))),
       ))
     }
 
@@ -1981,7 +1988,7 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Defn.Def(List(Mod.Quasi(0, tname("a"))), tname("f"), Nil, None, int(1))),
+        tpl(Stat.Quasi(0, tname("a")), Defn.Def(Nil, tname("f"), Nil, None, int(1))),
       ))
     }
 
@@ -1997,7 +2004,7 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("a")))), tname("f"), Nil, None, int(1))),
+        tpl(Stat.Quasi(1, Stat.Quasi(0, tname("a"))), Defn.Def(Nil, tname("f"), Nil, None, int(1))),
       ))
     }
 
@@ -2013,7 +2020,7 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Defn.Class(List(Mod.Quasi(0, tname("a"))), pname("C"), Nil, ctor, tplNoBody())),
+        tpl(Stat.Quasi(0, tname("a")), Defn.Class(Nil, pname("C"), Nil, ctor, tplNoBody())),
       ))
     }
 
@@ -2029,7 +2036,10 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Defn.Def(List(Mod.Quasi(0, tname("a")), Mod.Private(anon)), tname("f"), Nil, None, int(1))),
+        tpl(
+          Stat.Quasi(0, tname("a")),
+          Defn.Def(List(Mod.Private(anon)), tname("f"), Nil, None, int(1)),
+        ),
       ))
     }
 
@@ -2040,11 +2050,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  @b def f = 1
            |}
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: Annotations must precede keyword modifiers
-           |  @b def f = 1
-           |  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Stat.Quasi(0, tname("a")),
+          Defn.Def(List(Mod.Annot(init(pname("b")))), tname("f"), Nil, None, int(1)),
+        ),
+      ))
     }
 
     test("template, unquotes on two lines, definition on the second") {
@@ -2059,13 +2074,10 @@ class QuasiquoteSuite extends ParseSuite {
         pname("A"),
         Nil,
         ctor,
-        tpl(Defn.Def(
-          List(Mod.Quasi(0, tname("a")), Mod.Quasi(0, tname("b"))),
-          tname("f"),
-          Nil,
-          None,
-          int(1),
-        )),
+        tpl(
+          Stat.Quasi(0, tname("a")),
+          Defn.Def(List(Mod.Quasi(0, tname("b"))), tname("f"), Nil, None, int(1)),
+        ),
       ))
     }
 
@@ -3865,7 +3877,7 @@ class QuasiquoteSuite extends ParseSuite {
            |""".stripMargin
       assertTree(
         stat(code),
-      )(Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, patvar("m")))), tname("f"), Nil, None, int(1)))
+      )(blk(Stat.Quasi(1, Stat.Quasi(0, patvar("m"))), Defn.Def(Nil, tname("f"), Nil, None, int(1))))
     }
   }
 
@@ -4016,20 +4028,16 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("2.13: block, unquote as a modifier") {
       val code = "{ $m def f = 1 }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: expected start of definition
-           |{ $m def f = 1 }
-           |     ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(blk(
+        Defn.Def(List(Mod.Quasi(0, tname("m"))), tname("f"), Nil, None, int(1)),
+      ))
     }
 
     test("2.13: implicit definition in a block, unquote of a modifier") {
       val code = "{ implicit $m def f = 1 }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: expected start of definition
-           |{ implicit $m def f = 1 }
-           |              ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(blk(
+        Defn.Def(List(Mod.Implicit(), Mod.Quasi(0, tname("m"))), tname("f"), Nil, None, int(1)),
+      ))
     }
 
     test("2.13: block, unquote as a modifier of a class") {
@@ -4041,11 +4049,9 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("2.13: block, ellipsis as a modifier") {
       val code = "{ ..$m def f = 1 }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: expected start of definition
-           |{ ..$m def f = 1 }
-           |       ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(blk(
+        Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), tname("f"), Nil, None, int(1)),
+      ))
     }
 
     test("2.13: block, ellipsis, definition on the next line") {
@@ -4055,20 +4061,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: expected start of definition
-           |  def f = 1
-           |  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(blk(Stat.Quasi(1, Stat.Quasi(0, tname("a"))), Defn.Def(Nil, tname("f"), Nil, None, int(1))))
     }
 
     test("2.13: block, unquote as a modifier of a value") {
       val code = "{ $m val x = 1 }"
-      interceptMessage[ParseException](
-        """|<input>:1: error: expected start of definition
-           |{ $m val x = 1 }
-           |     ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(blk(
+        Defn.Val(List(Mod.Quasi(0, tname("m"))), List(patvar("x")), None, int(1)),
+      ))
     }
 
     test("2.13: block, lazy, unquote, value on the next line") {
@@ -4078,11 +4080,9 @@ class QuasiquoteSuite extends ParseSuite {
            |  val x = 1
            |}
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: expected start of definition
-           |  val x = 1
-           |  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(blk(
+        Defn.Val(List(Mod.Lazy(), Mod.Quasi(0, tname("a"))), List(patvar("x")), None, int(1)),
+      ))
     }
 
     test("2.13: block, implicit, unquote, definition on the next line") {
@@ -4092,11 +4092,9 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: expected start of definition
-           |  def f = 1
-           |  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(blk(
+        Defn.Def(List(Mod.Implicit(), Mod.Quasi(0, tname("m"))), tname("f"), Nil, None, int(1)),
+      ))
     }
 
     test("2.13: block, unquote, definition on the next line") {
@@ -4106,11 +4104,9 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: expected start of definition
-           |  def f = 1
-           |  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(blk(Stat.Quasi(0, tname("a")), Defn.Def(Nil, tname("f"), Nil, None, int(1))))
     }
 
     test("2.13: case body, unquote, definition on the next line") {
@@ -4120,11 +4116,14 @@ class QuasiquoteSuite extends ParseSuite {
            |  def h = 1
            |}
            |""".stripMargin
-      interceptMessage[ParseException](
-        """|<input>:3: error: expected start of definition
-           |  def h = 1
-           |  ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(tmatch(
+        tname("x"),
+        Case(
+          patvar("y"),
+          None,
+          blk(Stat.Quasi(0, tname("b")), Defn.Def(Nil, tname("h"), Nil, None, int(1))),
+        ),
+      ))
     }
 
     test("2.13: class parameter without a name, function type from an unquote") {
