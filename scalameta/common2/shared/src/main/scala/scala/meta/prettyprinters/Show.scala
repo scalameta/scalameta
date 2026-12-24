@@ -483,6 +483,7 @@ private[meta] object Show {
     override def desc: String = s"OuterNewline(r=${res.desc})"
   }
 
+  // no eager None-elision: the child render is deferred
   abstract class Deferred extends Result {
     protected def render: Result
     lazy val value: Result = render
@@ -584,9 +585,7 @@ private[meta] object Show {
   def outerNewline(res: Result): Result = if (res eq None) None else OuterNewline(res)
   def noBlankBefore(res: Result): Result = if (res eq None) None else NoBlankBefore(res)
 
-  // body by-name + no eager None-elision: the child render is deferred, and
-  // serialize's `delay` mechanism elides empties dynamically instead.
-  def meta(data: Any, res: => Result): Result = new Meta(data) {
+  def meta(data: Any, res: Result): Result = new Meta(data) {
     def render = res
   }
 

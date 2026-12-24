@@ -19,9 +19,9 @@ import scala.reflect.{ClassTag, classTag}
 
 object TreeSyntax {
 
-  import Show.{alt, blank, indent as i, keyword as kw, literal as lit, meta as m, newline as n,
-    nosplit as nosp, opt as o, repeat as r, sequence as s, sequenceFiltered as sf, spaceOnly as spc,
-    spacei as spi, spacen as spn, wrap as w}
+  import Show.{Meta as M, alt, blank, indent as i, keyword as kw, literal as lit, meta as m,
+    newline as n, nosplit as nosp, opt as o, repeat as r, sequence as s, sequenceFiltered as sf,
+    spaceOnly as spc, spacei as spi, spacen as spn, wrap as w}
 
   /** Collects from `iter` up to and including the first element that satisfies `isLast`. */
   private def collect[T](iter: Iterator[T], isLast: T => Boolean)(
@@ -344,28 +344,41 @@ object TreeSyntax {
       case t: Name.Indeterminate => printMaybeBackquoted(t)
 
       // Term
-      case t: Term.This => m(Path, s(w(t.qual, "."), kw("this")))
-      case t: Term.Super => m(Path, s(w(t.thisp, "."), kw("super"), w("[", t.superp, "]")))
+      case t: Term.This => new M(Path) {
+          def render = s(w(t.qual, "."), kw("this"))
+        }
+      case t: Term.Super => new M(Path) {
+          def render = s(w(t.thisp, "."), kw("super"), w("[", t.superp, "]"))
+        }
       case t: Term.Name => m(Path, printMaybeBackquoted(t))
       case t: Term.CapSetName => m(Path, s(printMaybeBackquoted(t), "^"))
-      case t: Term.Select => m(Path, s(printSelectLhs(t.qual), beforeKeyword(t.name, ".")))
-      case t: Term.SelectPostfix =>
-        val (sep, backquoteExpr) = t.qual match {
-          case q: Term.Name // if it looks like a leading infix, don't use space
-              if dialect.allowInfixOperatorAfterNL &&
-                q.value.isIdentSymbolicNonBackquotedInfixOperator =>
-            "" -> t.name.value.isIdentSymbolicNonBackquotedInfixOperator
-          case _ => " " -> false
+      case t: Term.Select => new M(Path) {
+          def render = s(printSelectLhs(t.qual), beforeKeyword(t.name, "."))
         }
-        m(PostfixExpr, s(printSelectLhs(t.qual, backquote = backquoteExpr), sep, t.name))
-      case t: Term.Interpolate =>
-        m(SimpleExpr1, printInterpolate(t.prefix, t.parts, t.args)(printInterpolateArg))
-      case t: Term.Xml =>
-        if (!dialect.allowXmlLiterals)
-          throw new UnsupportedOperationException(s"$dialect doesn't support xml literals")
-        val partsIter = t.parts.iterator.map { case Lit.String(part) => part }
-        val partsArgs = printPartsArgs(partsIter, t.args, "xml literal")(printBracedExpr(_))
-        m(SimpleExpr1, partsArgs)
+      case t: Term.SelectPostfix => new M(PostfixExpr) {
+          def render = {
+            val (sep, backquoteExpr) = t.qual match {
+              case q: Term.Name // if it looks like a leading infix, don't use space
+                  if dialect.allowInfixOperatorAfterNL &&
+                    q.value.isIdentSymbolicNonBackquotedInfixOperator =>
+                "" -> t.name.value.isIdentSymbolicNonBackquotedInfixOperator
+              case _ => " " -> false
+            }
+            s(printSelectLhs(t.qual, backquote = backquoteExpr), sep, t.name)
+          }
+        }
+      case t: Term.Interpolate => new M(SimpleExpr1) {
+          def render = printInterpolate(t.prefix, t.parts, t.args)(printInterpolateArg)
+        }
+      case t: Term.Xml => new M(SimpleExpr1) {
+          def render = {
+            if (!dialect.allowXmlLiterals)
+              throw new UnsupportedOperationException(s"$dialect doesn't support xml literals")
+            val partsIter = t.parts.iterator.map { case Lit.String(part) => part }
+            val partsArgs = printPartsArgs(partsIter, t.args, "xml literal")(printBracedExpr(_))
+            partsArgs
+          }
+        }
 
       case t: Term.ArgClause => t.parent match {
           // an infix argument drops its parentheses unless its kind or its modifier needs them
@@ -384,113 +397,177 @@ object TreeSyntax {
       case t: Term.Apply =>
         val cond = hasBlankInsideBegComments(t.argClause) && sameInParens(t)
         val owned = ownParens(t, t.fun, cond)
-        val res = s(pContinued(SimpleExpr1, t.fun), printApplyArgs(t.argClause, " "))
-        m(SimpleExpr1, inParens(res, cond, owned))
-      case t: Term.ApplyUsing =>
-        val args = s("(", kw("using"), " ", rsep(t.argClause.values), ")")
-        m(SimpleExpr1, s(pContinued(SimpleExpr1, t.fun), nosp(withComments(t.argClause)(args))))
-      case t: Term.ApplyType => m(SimpleExpr1, s(pContinued(SimpleExpr, t.fun), t.targClause))
-      case t: Term.ApplyInfix => printInfix(t, new InfixExpr(t), SimpleExpr1)
-      case t: Term.ApplyUnary =>
-        val needSpace = !t.op.value.lastOption.forall(isOperatorPart)
-        val arg = p(SimpleExpr, t.arg)
-        val needParens = t.arg match {
-          case _: Lit.Unit => false
-          // the parser reads an operator and the literal after it as one literal
-          case _: Lit => true
-          // a minus joins a number, and operator characters join the operator
-          case _ =>
-            val elem = Show.firstSyntaxElem(arg)
-            (elem ne null) && {
-              val c = elem.codePointAt(0)
-              isOperatorPart(c) || t.op.value == "-" && (c == '.' || Character.isDigit(c))
-            }
+        new M(SimpleExpr1) {
+          def render = {
+            val res = s(pContinued(SimpleExpr1, t.fun), printApplyArgs(t.argClause, " "))
+            inParens(res, cond, owned)
+          }
         }
-        m(PrefixExpr, s(w(t.op, " ", needSpace), w("(", arg, ")", needParens)))
-      case t: Term.Assign => m(Expr1, s(p(SimpleExpr1, t.lhs), " ", kw("="), " ", p(Expr, t.rhs)))
-      case t: Term.Return =>
-        m(Expr1, s(kw("return"), if (guessHasExpr(t)) s(" ", p(Expr, t.expr)) else s()))
-      case t: Term.Throw => m(Expr1, s(kw("throw"), " ", p(Expr, t.expr)))
-      case t: Term.Ascribe => m(Expr1, s(p(PostfixExpr, t.expr), printColonType(t.tpe, AnyInfixTyp)))
-      case t: Term.Annotate => m(Expr1, s(p(PostfixExpr, t.expr), kw(":"), " ", t.annots))
-      case t: Term.Tuple => m(SimpleExpr1, delimited(t, "(", t.args, ")")(showTree))
+      case t: Term.ApplyUsing => new M(SimpleExpr1) {
+          def render = {
+            val args = s("(", kw("using"), " ", rsep(t.argClause.values), ")")
+            s(pContinued(SimpleExpr1, t.fun), nosp(withComments(t.argClause)(args)))
+          }
+        }
+      case t: Term.ApplyType => new M(SimpleExpr1) {
+          def render = s(pContinued(SimpleExpr, t.fun), t.targClause)
+        }
+      case t: Term.ApplyInfix => printInfix(t, new InfixExpr(t), SimpleExpr1)
+      case t: Term.ApplyUnary => new M(PrefixExpr) {
+          def render = {
+            val needSpace = !t.op.value.lastOption.forall(isOperatorPart)
+            val arg = p(SimpleExpr, t.arg)
+            val needParens = t.arg match {
+              case _: Lit.Unit => false
+              // the parser reads an operator and the literal after it as one literal
+              case _: Lit => true
+              // a minus joins a number, and operator characters join the operator
+              case _ =>
+                val elem = Show.firstSyntaxElem(arg)
+                (elem ne null) && {
+                  val c = elem.codePointAt(0)
+                  isOperatorPart(c) || t.op.value == "-" && (c == '.' || Character.isDigit(c))
+                }
+            }
+            s(w(t.op, " ", needSpace), w("(", arg, ")", needParens))
+          }
+        }
+      case t: Term.Assign => new M(Expr1) {
+          def render = s(p(SimpleExpr1, t.lhs), " ", kw("="), " ", p(Expr, t.rhs))
+        }
+      case t: Term.Return => new M(Expr1) {
+          def render = s(kw("return"), if (guessHasExpr(t)) s(" ", p(Expr, t.expr)) else s())
+        }
+      case t: Term.Throw => new M(Expr1) {
+          def render = s(kw("throw"), " ", p(Expr, t.expr))
+        }
+      case t: Term.Ascribe => new M(Expr1) {
+          def render = s(p(PostfixExpr, t.expr), printColonType(t.tpe, AnyInfixTyp))
+        }
+      case t: Term.Annotate => new M(Expr1) {
+          def render = s(p(PostfixExpr, t.expr), kw(":"), " ", t.annots)
+        }
+      case t: Term.Tuple => new M(SimpleExpr1) {
+          def render = delimited(t, "(", t.args, ")")(showTree)
+        }
       case t: Term.Block =>
-        def block(pre: Show.Result, x: Show.Result) = m(SimpleExpr, s("{", w(" ", pre), x, n("}")))
+        def block(pre: Show.Result, x: Show.Result) = s("{", w(" ", pre), x, n("}"))
         def bare(stats: List[Stat]) = printStats(stats, indent = false)
         def plain(stats: List[Stat]) = // a commented block must keep its braces for idempotency
-          if (!hasComments(t) && isCaseBody(t)) bare(stats) else m(SimpleExpr, printBlock(t, stats))
+          if (!hasComments(t) && isCaseBody(t)) bare(stats)
+          else new M(SimpleExpr) {
+            def render = printBlock(t, stats)
+          }
         t.stats match {
           case stats @ (f: Term.Function) :: Nil => f.body match {
               // a body of one statement keeps its braces: after `x =>`, one statement is no block
               case body: Term.Block if body.stats.lengthCompare(1) != 0 =>
-                val pre = s(f.paramClause, " =>")
-                body.stats match {
-                  case Nil => block(withComments(f)(pre), s()) // else the comments are lost
-                  case x => block(withComments(f)(s(pre, i(withComments(body)(bare(x))))), s())
+                new M(SimpleExpr) {
+                  def render = {
+                    val pre = s(f.paramClause, " =>")
+                    body.stats match {
+                      case Nil => block(withComments(f)(pre), s()) // else the comments are lost
+                      case x => block(withComments(f)(s(pre, i(withComments(body)(bare(x))))), s())
+                    }
+                  }
                 }
               case _ => plain(stats)
             }
           case stats => plain(stats)
         }
-      case t: Term.If =>
-        val needParens: Boolean = t.thenp match {
-          case innerIf: Term.If => !guessHasElsep(innerIf) && guessHasElsep(t)
-          case _ => false
+      case t: Term.If => new M(Expr1) {
+          def render = {
+            val needParens: Boolean = t.thenp match {
+              case innerIf: Term.If => !guessHasElsep(innerIf) && guessHasElsep(t)
+              case _ => false
+            }
+            val showThen = p(Expr, t.thenp, force = needParens)
+            val hasElsep = guessHasElsep(t)
+            val showElse = if (!hasElsep) s() else beforeKeyword(t.elsep, "else", p(Expr, t.elsep))
+            breakBeforeKeywords(t, printMods(t), kw("if"), " (", t.cond, ") ", showThen)(showElse)
+          }
         }
-        val showThen = p(Expr, t.thenp, force = needParens)
-        val hasElsep = guessHasElsep(t)
-        val showElse = if (!hasElsep) s() else beforeKeyword(t.elsep, "else", p(Expr, t.elsep))
-        breakBeforeKeywords(t, printMods(t), kw("if"), " (", t.cond, ") ", showThen)(showElse)
       case t: Term.SelectMatch if dialect.allowMatchAsOperator =>
         val mods = t.mods
         val pref = if (mods.isEmpty) Path else Expr1
-        val casesBlock = beforeKeyword(t.casesBlock, ".match")
-        m(pref, s(printMods(mods), printSelectLhs(t.expr), casesBlock))
-      case t: Term.MatchLike =>
-        val casesBlock = beforeKeyword(t.casesBlock, "match")
-        m(Expr1, s(printMods(t.mods), p(PostfixExpr, t.expr), casesBlock))
-      case t: Term.TryClause =>
-        val showExpr = p(Expr, t.expr)
-        val showCatch = t.catchClause.fold(s())(beforeKeyword(_, "catch"))
-        val showFinally = t.finallyp.fold(s())(beforeKeyword(_, "finally"))
-        val notBareTry = !showCatch.isEmpty || !showFinally.isEmpty
-        val needParensAroundExpr = t.expr match {
-          // a body on lines of its own, then a detached comment: scala 3 would read a block
-          case e // need parens for comments
-              if comments && notBareTry && e.begComment.hasBreakBeforeOrAfter &&
-                hasDetachedEndComment(e) => true
-          case e: Term.TryClause if e.finallyp.isEmpty =>
-            if (e.catchClause.isEmpty) notBareTry else showCatch.isEmpty && !showFinally.isEmpty
-          case _ => false
+        new M(pref) {
+          def render = {
+            val casesBlock = beforeKeyword(t.casesBlock, ".match")
+            s(printMods(mods), printSelectLhs(t.expr), casesBlock)
+          }
         }
-        val showTry = if (needParensAroundExpr) s("(", i(showExpr), n(")")) else showExpr
-        breakBeforeKeywords(t, kw("try"), " ", showTry)(showCatch, showFinally)
+      case t: Term.MatchLike => new M(Expr1) {
+          def render = {
+            val casesBlock = beforeKeyword(t.casesBlock, "match")
+            s(printMods(t.mods), p(PostfixExpr, t.expr), casesBlock)
+          }
+        }
+      case t: Term.TryClause => new M(Expr1) {
+          def render = {
+            val showExpr = p(Expr, t.expr)
+            val showCatch = t.catchClause.fold(s())(beforeKeyword(_, "catch"))
+            val showFinally = t.finallyp.fold(s())(beforeKeyword(_, "finally"))
+            val notBareTry = !showCatch.isEmpty || !showFinally.isEmpty
+            val needParensAroundExpr = t.expr match {
+              // a body on lines of its own, then a detached comment: scala 3 would read a block
+              case e // need parens for comments
+                  if comments && notBareTry && e.begComment.hasBreakBeforeOrAfter &&
+                    hasDetachedEndComment(e) => true
+              case e: Term.TryClause if e.finallyp.isEmpty =>
+                if (e.catchClause.isEmpty) notBareTry else showCatch.isEmpty && !showFinally.isEmpty
+              case _ => false
+            }
+            val showTry = if (needParensAroundExpr) s("(", i(showExpr), n(")")) else showExpr
+            breakBeforeKeywords(t, kw("try"), " ", showTry)(showCatch, showFinally)
+          }
+        }
       case t: Term.AnonymousFunction => s(t.body)
-      case t: Term.FunctionTerm =>
-        val arrow = t match {
-          case _: Term.Function => "=>"
-          case _: Term.ContextFunction => "?=>"
+      case t: Term.FunctionTerm => new M(Expr) {
+          def render = {
+            val arrow = t match {
+              case _: Term.Function => "=>"
+              case _: Term.ContextFunction => "?=>"
+            }
+            s(t.paramClause, " ", kw(arrow), " ", p(Expr, t.body))
+          }
         }
-        m(Expr, s(t.paramClause, " ", kw(arrow), " ", p(Expr, t.body)))
-      case t: Term.PolyFunction => m(Expr, s(t.tparamClause, " ", kw("=>"), " ", p(Expr, t.body)))
+      case t: Term.PolyFunction => new M(Expr) {
+          def render = s(t.tparamClause, " ", kw("=>"), " ", p(Expr, t.body))
+        }
       case t: Term.QuotedMacroType => s("'[ ", p(Typ, t.tpe), spn("]"))
       case t: Term.QuotedMacroExpr => printMacroExprBody(t.body, "'")
       case t: Term.SplicedMacroExpr => printMacroExprBody(t.body, "$")
       case t: Term.SplicedMacroPat => s("${ ", t.pat, spn("}"))
-      case t: Pat.Macro => m(SimplePattern, s(t.body))
-      case t: Type.Macro => m(SimpleTyp, s(t.body))
-      case t: Term.PartialFunction => m(SimpleExpr, s("{", t.cases, n("}")))
-      case t: Term.While => m(Expr1, s(kw("while"), " (", t.expr, ") ", p(Expr, t.body)))
-      case t: Term.Do =>
-        val cond = beforeKeyword(t.expr, "while", t.expr, wrapPre = "(", wrapPost = ")")
-        val body = p(Expr, t.body, force = endsWithPostfix(t.body))
-        breakBeforeKeywords(t, kw("do"), " ", body)(cond)
-      case t: Term.For =>
-        // a comment after the enumerators would end them: a commented body starts a line
-        val body = if (comments && t.body.begComment.isDefined) i(t.body) else s(" ", t.body)
-        m(Expr1, s(kw("for"), " ", t.enumsBlock, body))
-      case t: Term.ForYield =>
-        breakBeforeKeywords(t, kw("for"), " ", t.enumsBlock)(beforeKeyword(t.body, "yield"))
+      case t: Pat.Macro => new M(SimplePattern) {
+          def render = s(t.body)
+        }
+      case t: Type.Macro => new M(SimpleTyp) {
+          def render = s(t.body)
+        }
+      case t: Term.PartialFunction => new M(SimpleExpr) {
+          def render = s("{", t.cases, n("}"))
+        }
+      case t: Term.While => new M(Expr1) {
+          def render = s(kw("while"), " (", t.expr, ") ", p(Expr, t.body))
+        }
+      case t: Term.Do => new M(Expr1) {
+          def render = {
+            val cond = beforeKeyword(t.expr, "while", t.expr, wrapPre = "(", wrapPost = ")")
+            val body = p(Expr, t.body, force = endsWithPostfix(t.body))
+            breakBeforeKeywords(t, kw("do"), " ", body)(cond)
+          }
+        }
+      case t: Term.For => new M(Expr1) {
+          def render = {
+            // a comment after the enumerators would end them: a commented body starts a line
+            val body = if (comments && t.body.begComment.isDefined) i(t.body) else s(" ", t.body)
+            s(kw("for"), " ", t.enumsBlock, body)
+          }
+        }
+      case t: Term.ForYield => new M(Expr1) {
+          def render =
+            breakBeforeKeywords(t, kw("for"), " ", t.enumsBlock)(beforeKeyword(t.body, "yield"))
+        }
       // enumerators with comments print one per line, in braces
       case t: Term.EnumeratorsBlock =>
         val enums = t.enums
@@ -514,16 +591,24 @@ object TreeSyntax {
           lines += n("}")
           Show.Sequence(lines.result()*)
         } else s("(", rsep(enums, ";"), ")")
-      case t: Term.New => m(SimpleExpr, s(kw("new"), " ", t.init))
+      case t: Term.New => new M(SimpleExpr) {
+          def render = s(kw("new"), " ", t.init)
+        }
       case t: Term.EndMarker => s(kw("end"), " ", withComments(t.name)(t.name.value))
       case t: Term.NewAnonymous =>
         val blank = hasBlankInsideBegComments(t.templ.body) ||
           hasBlankInsideEndComments(t.templ.inits)
         val owned = ownParens(t, t.templ, blank)
-        val res = s(kw("new"), " ", alt(t.templ, "{}"))
-        m(SimpleExpr, inParens(res, blank, owned))
+        new M(SimpleExpr) {
+          def render = {
+            val res = s(kw("new"), " ", alt(t.templ, "{}"))
+            inParens(res, blank, owned)
+          }
+        }
       case _: Term.Placeholder => m(SimpleExpr1, kw("_"))
-      case t: Term.Eta => m(PostfixExpr, s(pContinued(SimpleExpr1, t.expr), " ", kw("_")))
+      case t: Term.Eta => new M(PostfixExpr) {
+          def render = s(pContinued(SimpleExpr1, t.expr), " ", kw("_"))
+        }
       case t: Term.Repeated =>
         val varargs = if (dialect.allowPostfixStarVarargSplices) kw("*") else nosp(kw(": _*"))
         s(p(PostfixExpr, t.expr), varargs)
@@ -547,13 +632,21 @@ object TreeSyntax {
       case _: Type.AnonymousName => m(Path, s(""))
       case t: Type.Name => m(Path, printMaybeBackquoted(t))
       case t: Type.CapSetName => m(Path, s(printMaybeBackquoted(t), "^"))
-      case t: Type.Select => m(SimpleTyp, s(t.qual, kw("."), t.name))
-      case t: Type.Project => m(SimpleTyp, s(p(SimpleTyp, t.qual), nosp(s(kw("#"), t.name))))
-      case t: Type.Singleton => m(SimpleTyp, s(p(SimpleExpr1, t.ref), ".", kw("type")))
+      case t: Type.Select => new M(SimpleTyp) {
+          def render = s(t.qual, kw("."), t.name)
+        }
+      case t: Type.Project => new M(SimpleTyp) {
+          def render = s(p(SimpleTyp, t.qual), nosp(s(kw("#"), t.name)))
+        }
+      case t: Type.Singleton => new M(SimpleTyp) {
+          def render = s(p(SimpleExpr1, t.ref), ".", kw("type"))
+        }
       case t: Type.ArgClause =>
         def arg(x: Type) = parens(Typ, showTree(x))
         if (t.isEmpty) s() else delimited(t, "[", t.values, "]", nosplit = true)(arg)
-      case t: Type.Apply => m(SimpleTyp, s(p(SimpleTyp, t.tpe), t.argClause))
+      case t: Type.Apply => new M(SimpleTyp) {
+          def render = s(p(SimpleTyp, t.tpe), t.argClause)
+        }
       case t: Type.ApplyInfix => printInfix(t, new InfixTyp(t), SimpleTyp)
       case t: Type.FuncParamClause => t.values match {
           case arg :: Nil if (arg match {
@@ -567,8 +660,12 @@ object TreeSyntax {
       case t: Type.ContextFunction => printFunctionType(t, "?=>")
       case t: Type.PureFunction => printFunctionType(t, Token.pureFunctionArrow)
       case t: Type.PureContextFunction => printFunctionType(t, Token.pureContextFunctionArrow)
-      case t: Type.Tuple => m(SimpleTyp, delimited(t, "(", t.args, ")")(showTree))
-      case t: Type.With => m(WithTyp, s(pBeforeKeyword(WithTyp, t.lhs), " with ", p(WithTyp, t.rhs)))
+      case t: Type.Tuple => new M(SimpleTyp) {
+          def render = delimited(t, "(", t.args, ")")(showTree)
+        }
+      case t: Type.With => new M(WithTyp) {
+          def render = s(pBeforeKeyword(WithTyp, t.lhs), " with ", p(WithTyp, t.rhs))
+        }
       case t: Type.And => s(Type.ApplyInfix(t.lhs, Type.Name("&"), t.rhs))
       case t: Type.Or => s(Type.ApplyInfix(t.lhs, Type.Name("|"), t.rhs))
       case t: Type.Refine =>
@@ -581,39 +678,62 @@ object TreeSyntax {
           case None => hasBlankInsideBegComments(t.body)
         }
         val owned = ownParens(t, t.tpe.getOrElse(t.body), blank)
-        val res = s(t.tpe.fold(s(""))(tpe => s(p(WithTyp, tpe), " ")), t.body)
-        m(RefineTyp, inParens(res, blank, owned))
-      case t: Type.Existential =>
-        m(Typ, s(pBeforeKeyword(AnyInfixTyp, t.tpe), " ", kw("forSome"), " ", t.body))
-      case t: Type.Annotate => m(AnnotTyp, s(p(SimpleTyp, t.tpe), " ", t.annots))
-      case t: Type.Lambda => m(Typ, s(t.tparamClause, " ", kw("=>>"), " ", p(Typ, t.tpe)))
-      case t: Type.PolyFunction => m(Typ, s(t.tparamClause, " ", kw("=>"), " ", p(Typ, t.tpe)))
-      case t: Type.Match =>
-        val cases = withComments(t.casesBlock)(s("{", t.cases, n("}")))
-        m(Typ, s(pBeforeKeyword(AnyInfixTyp, t.tpe), " ", kw("match"), " ", cases))
+        new M(RefineTyp) {
+          def render = {
+            val res = s(t.tpe.fold(s(""))(tpe => s(p(WithTyp, tpe), " ")), t.body)
+            inParens(res, blank, owned)
+          }
+        }
+      case t: Type.Existential => new M(Typ) {
+          def render = s(pBeforeKeyword(AnyInfixTyp, t.tpe), " ", kw("forSome"), " ", t.body)
+        }
+      case t: Type.Annotate => new M(AnnotTyp) {
+          def render = s(p(SimpleTyp, t.tpe), " ", t.annots)
+        }
+      case t: Type.Lambda => new M(Typ) {
+          def render = s(t.tparamClause, " ", kw("=>>"), " ", p(Typ, t.tpe))
+        }
+      case t: Type.PolyFunction => new M(Typ) {
+          def render = s(t.tparamClause, " ", kw("=>"), " ", p(Typ, t.tpe))
+        }
+      case t: Type.Match => new M(Typ) {
+          def render = {
+            val cases = withComments(t.casesBlock)(s("{", t.cases, n("}")))
+            s(pBeforeKeyword(AnyInfixTyp, t.tpe), " ", kw("match"), " ", cases)
+          }
+        }
       case t: Type.AnonymousLambda => s(t.tpe)
-      case t: Type.AnonymousParam =>
-        val useStar = dialect.allowStarAsTypePlaceholder &&
-          t.origin.tokensOpt.forall(!_.lastOption.is[Token.Underscore])
-        val ph = if (useStar) "*" else "_"
-        m(SimpleTyp, s(o(t.variant), ph))
-      case t: Type.Wildcard =>
-        /* In order not to break existing tools `.syntax` should still return
-         * `_` instead `?` unless specifically used.
-         */
-        def questionMarkUsed = t.origin.tokensOpt.exists(!_.headOption.is[Token.Underscore])
-        val useQM = dialect.allowQuestionMarkAsTypeWildcard &&
-          (dialect.allowUnderscoreAsTypePlaceholder || questionMarkUsed)
-        m(SimpleTyp, s(kw(if (useQM) "?" else "_"), spn(t.bounds)))
+      case t: Type.AnonymousParam => new M(SimpleTyp) {
+          def render = {
+            val useStar = dialect.allowStarAsTypePlaceholder &&
+              t.origin.tokensOpt.forall(!_.lastOption.is[Token.Underscore])
+            val ph = if (useStar) "*" else "_"
+            s(o(t.variant), ph)
+          }
+        }
+      case t: Type.Wildcard => new M(SimpleTyp) {
+          def render = {
+            /* In order not to break existing tools `.syntax` should still return
+             * `_` instead `?` unless specifically used.
+             */
+            def questionMarkUsed = t.origin.tokensOpt.exists(!_.headOption.is[Token.Underscore])
+            val useQM = dialect.allowQuestionMarkAsTypeWildcard &&
+              (dialect.allowUnderscoreAsTypePlaceholder || questionMarkUsed)
+            s(kw(if (useQM) "?" else "_"), spn(t.bounds))
+          }
+        }
       case _: Type.PatWildcard => m(SimpleTyp, kw("_"))
-      case t: Type.Placeholder =>
-        /* In order not to break existing tools `.syntax` should still return
-         * `_` instead `?` unless specifically used.
-         */
-        def questionMarkUsed = t.origin.tokensOpt.exists(!_.exists(_.is[Token.Underscore]))
-        val useQM = dialect.allowQuestionMarkAsTypeWildcard &&
-          (dialect.allowUnderscoreAsTypePlaceholder || questionMarkUsed)
-        m(SimpleTyp, s(kw(if (useQM) "?" else "_"), spn(t.bounds)))
+      case t: Type.Placeholder => new M(SimpleTyp) {
+          def render = {
+            /* In order not to break existing tools `.syntax` should still return
+             * `_` instead `?` unless specifically used.
+             */
+            def questionMarkUsed = t.origin.tokensOpt.exists(!_.exists(_.is[Token.Underscore]))
+            val useQM = dialect.allowQuestionMarkAsTypeWildcard &&
+              (dialect.allowUnderscoreAsTypePlaceholder || questionMarkUsed)
+            s(kw(if (useQM) "?" else "_"), spn(t.bounds))
+          }
+        }
       case t: Type.Bounds =>
         val res = Seq.newBuilder[Show.Result]
         def add(str: String)(tpe: Type): Unit = res += " " += kw(str) += " " += p(Typ, tpe)
@@ -632,19 +752,28 @@ object TreeSyntax {
           case _ =>
         }
         s(res.result()*)
-      case t: Type.Repeated => t.tpe match {
-          case tByName: Type.ByName => m(ParamTyp, s(kw("=>"), " ", p(Typ, tByName.tpe), kw("*")))
-          case _ => m(ParamTyp, s(p(Typ, t.tpe), kw("*")))
+      case t: Type.Repeated => new M(ParamTyp) {
+          def render = t.tpe match {
+            case tByName: Type.ByName => s(kw("=>"), " ", p(Typ, tByName.tpe), kw("*"))
+            case _ => s(p(Typ, t.tpe), kw("*"))
+          }
         }
       case t: Type.ByName => printByNameType(t, "=>")
       case t: Type.PureByName => printByNameType(t, Token.pureFunctionArrow)
       case t: Type.Var => m(SimpleTyp, s(t.name.value))
-      case t: Type.FunctionArg => m(ParamTyp, s(w(t.mods, " "), p(Typ, t.tpe)))
-      case t: Type.TypedParam =>
-        m(NamedTupleTyp, s(w(t.mods, " "), t.name, printColonType(t.typ, Typ)))
-      case t: Type.Assign => m(SimpleTyp, s(t.name.value, " ", kw("="), " ", p(Typ, t.rhs)))
+      case t: Type.FunctionArg => new M(ParamTyp) {
+          def render = s(w(t.mods, " "), p(Typ, t.tpe))
+        }
+      case t: Type.TypedParam => new M(NamedTupleTyp) {
+          def render = s(w(t.mods, " "), t.name, printColonType(t.typ, Typ))
+        }
+      case t: Type.Assign => new M(SimpleTyp) {
+          def render = s(t.name.value, " ", kw("="), " ", p(Typ, t.rhs))
+        }
       case t: Type.ParamClause => if (t.isEmpty) s() else delimited(t, "[", t.values, "]")(showTree)
-      case t: Type.BoundsAlias => m(SimpleTyp, s(t.bounds, " ", "as", " ", t.name))
+      case t: Type.BoundsAlias => new M(SimpleTyp) {
+          def render = s(t.bounds, " ", "as", " ", t.name)
+        }
       case t: Type.Param =>
         def isVariant(m: Mod) = m.is[Mod.Variant]
         val mods = t.mods.filterNot(isVariant)
@@ -660,42 +789,70 @@ object TreeSyntax {
         }
 
       // Pat
-      case t: Pat.Var => m(SimplePattern, t.name)
-      case _: Pat.Wildcard => m(SimplePattern, kw("_"))
-      case a: Pat.Assign => m(SimplePattern, s(a.name, " ", kw("="), " ", a.rhs))
-      case _: Pat.SeqWildcard => m(SimplePattern, kw("_*"))
-      case t: Pat.Repeated => m(SimplePattern, s(t.name, kw("*")))
-      case pat: Pat.Given => m(AnyPattern3, s(kw("given"), " ", p(RefineTyp, pat.tpe)))
-      case t: Pat.Bind =>
-        val separator = t.rhs match {
-          case Pat.SeqWildcard() =>
-            if (dialect.allowAtForExtractorVarargs) s(" ", kw("@"))
-            else if (dialect.allowColonForExtractorVarargs) s(kw(":"))
-            else
-              throw new UnsupportedOperationException(s"$dialect doesn't support extractor varargs")
-          case _ => s(" ", kw("@"))
+      case t: Pat.Var => new M(SimplePattern) {
+          def render = t.name
         }
-        m(Pattern2, s(p(SimplePattern, t.lhs), separator, " ", p(AnyPattern3, t.rhs)))
-      case t: Pat.Alternative =>
-        val indent = !comments || !isBarAfterDetachedBar(t)
-        m(Pattern, s(p(Pattern, t.lhs), beforeKeyword(t.rhs, "|", p(Pattern, t.rhs), indent = indent)))
-      case t: Pat.Tuple => m(SimplePattern, delimited(t, "(", t.args, ")")(showTree))
-      case t: Pat.ArgClause =>
-        val args =
-          if (t.isEmpty) nosp(emptyBlock(t, comments, "(", ")"))
-          else delimited(t, "(", t.values, ")")(showTree)
-        m(SimplePattern, args)
-      case t: Pat.Extract => m(SimplePattern, s(t.fun, t.argClause))
+      case _: Pat.Wildcard => m(SimplePattern, kw("_"))
+      case a: Pat.Assign => new M(SimplePattern) {
+          def render = s(a.name, " ", kw("="), " ", a.rhs)
+        }
+      case _: Pat.SeqWildcard => m(SimplePattern, kw("_*"))
+      case t: Pat.Repeated => new M(SimplePattern) {
+          def render = s(t.name, kw("*"))
+        }
+      case pat: Pat.Given => new M(AnyPattern3) {
+          def render = s(kw("given"), " ", p(RefineTyp, pat.tpe))
+        }
+      case t: Pat.Bind => new M(Pattern2) {
+          def render = {
+            val separator = t.rhs match {
+              case Pat.SeqWildcard() =>
+                if (dialect.allowAtForExtractorVarargs) s(" ", kw("@"))
+                else if (dialect.allowColonForExtractorVarargs) s(kw(":"))
+                else throw new UnsupportedOperationException(
+                  s"$dialect doesn't support extractor varargs",
+                )
+              case _ => s(" ", kw("@"))
+            }
+            s(p(SimplePattern, t.lhs), separator, " ", p(AnyPattern3, t.rhs))
+          }
+        }
+      case t: Pat.Alternative => new M(Pattern) {
+          def render = {
+            val indent = !comments || !isBarAfterDetachedBar(t)
+            s(p(Pattern, t.lhs), beforeKeyword(t.rhs, "|", p(Pattern, t.rhs), indent = indent))
+          }
+        }
+      case t: Pat.Tuple => new M(SimplePattern) {
+          def render = delimited(t, "(", t.args, ")")(showTree)
+        }
+      case t: Pat.ArgClause => new M(SimplePattern) {
+          def render = {
+            val args =
+              if (t.isEmpty) nosp(emptyBlock(t, comments, "(", ")"))
+              else delimited(t, "(", t.values, ")")(showTree)
+            args
+          }
+        }
+      case t: Pat.Extract => new M(SimplePattern) {
+          def render = s(t.fun, t.argClause)
+        }
       case t: Pat.ExtractInfix => printInfix(t, new InfixPat(t), SimplePattern)
-      case t: Pat.Interpolate =>
-        m(SimplePattern, printInterpolate(t.prefix, t.parts, t.args)(arg => printBracedExpr(arg)))
-      case t: Pat.Xml =>
-        if (!dialect.allowXmlLiterals)
-          throw new UnsupportedOperationException(s"$dialect doesn't support xml literals")
-        val partsIter = t.parts.iterator.map { case Lit.String(part) => part }
-        val partsArgs = printPartsArgs(partsIter, t.args, "xml literal")(printBracedExpr(_))
-        m(SimplePattern, partsArgs)
-      case t: Pat.Typed => m(Pattern1, s(p(SimplePattern, t.lhs), printColonType(t.rhs, RefineTyp)))
+      case t: Pat.Interpolate => new M(SimplePattern) {
+          def render = printInterpolate(t.prefix, t.parts, t.args)(arg => printBracedExpr(arg))
+        }
+      case t: Pat.Xml => new M(SimplePattern) {
+          def render = {
+            if (!dialect.allowXmlLiterals)
+              throw new UnsupportedOperationException(s"$dialect doesn't support xml literals")
+            val partsIter = t.parts.iterator.map { case Lit.String(part) => part }
+            val partsArgs = printPartsArgs(partsIter, t.args, "xml literal")(printBracedExpr(_))
+            partsArgs
+          }
+        }
+      case t: Pat.Typed => new M(Pattern1) {
+          def render = s(p(SimplePattern, t.lhs), printColonType(t.rhs, RefineTyp))
+        }
 
       // Lit
       case Lit.Boolean(value) => m(Literal, s(value.toString))
@@ -1166,18 +1323,15 @@ object TreeSyntax {
     private def breakBeforeKeywords(
         t: Tree,
         head: Show.Result*,
-    )(next: Show.Result, last: Show.Result = Show.None): Show.Result = {
-      val res =
-        if (next.isEmpty && last.isEmpty) s(head*)
-        else {
-          val res = s((head :+ Show.outerNewline(next) :+ Show.outerNewline(last))*)
-          t.parent match {
-            case Some(p: Term.If) if (p.elsep eq t) && t.is[Term.If] => res
-            case _ => Show.HangingIndent(res)
-          }
+    )(next: Show.Result, last: Show.Result = Show.None): Show.Result =
+      if (next.isEmpty && last.isEmpty) s(head*)
+      else {
+        val res = s((head :+ Show.outerNewline(next) :+ Show.outerNewline(last))*)
+        t.parent match {
+          case Some(p: Term.If) if (p.elsep eq t) && t.is[Term.If] => res
+          case _ => Show.HangingIndent(res)
         }
-      m(Expr1, res)
-    }
+      }
 
     // a case body of one term prints as the term, as its block prints without braces
     private def caseBodyStat(body: Term): Term = body match {
@@ -1259,7 +1413,6 @@ object TreeSyntax {
         sg: TreeSyntacticGroup,
         enclosed: TreeSyntacticGroup,
     ): Show.Result = {
-      val rest = infixRest(t, sg)
       val opBeg = ownBegComments(t.op)
       val opEnd = ownEndComments(t.op)
       val argBeg = ownBegComments(t.arg)
@@ -1284,13 +1437,19 @@ object TreeSyntax {
       if (dialect.allowInfixOperatorAfterNL && !opBlank && !lhsEnd.nnHas(hasBlankBeforeOrAfter) &&
         (t.op.is[Quasi] || t.op.value.isIdentSymbolicNonBackquotedInfixOperator) &&
         (!lhsBlankAfterComment || ignoreBlankAfterComment) && !lhsEnd.nnHas(hasBlankInside))
-        m(sg, s(p(sg, t.lhs), rest))
+        new M(sg) {
+          def render = s(p(sg, t.lhs), infixRest(t, sg))
+        }
       else {
         val needParens = parensNeeded(opBlank)
         val owned = ownParens(t, t.lhs, needParens)
-        // without leading operators, only the parens continue the infix at the operator
-        val res = s(p(sg, t.lhs, force = forcesParens(t.lhs)), rest)
-        m(if (needParens) enclosed else sg, inParens(res, needParens, owned))
+        new M(if (needParens) enclosed else sg) {
+          def render = {
+            // without leading operators, only the parens continue the infix at the operator
+            val res = s(p(sg, t.lhs, force = forcesParens(t.lhs)), infixRest(t, sg))
+            inParens(res, needParens, owned)
+          }
+        }
       }
     }
 
@@ -1309,13 +1468,15 @@ object TreeSyntax {
         t: Type.FunctionLikeType,
         paramClause: Type.FuncParamClause, // null for a by-name type
         arrow: String,
-    ): Show.Result = {
-      val params = if (paramClause eq null) s() else s(paramClause)
-      val caps = t.parent match {
-        case Some(p: Type.Capturing) if p.tpe eq t => s(p.caps)
-        case _ => Show.None
+    ): Show.Result = new M(Typ) {
+      def render = {
+        val params = if (paramClause eq null) s() else s(paramClause)
+        val caps = t.parent match {
+          case Some(p: Type.Capturing) if p.tpe eq t => s(p.caps)
+          case _ => Show.None
+        }
+        s(w(params, " "), kw(arrow), caps, spn(p(Typ, t.res)))
       }
-      m(Typ, s(w(params, " "), kw(arrow), caps, spn(p(Typ, t.res))))
     }
 
     private def printFunctionType(t: Type.ParamFunctionType, arrow: String): Show.Result =
@@ -1335,13 +1496,15 @@ object TreeSyntax {
       case t => p(SimpleExpr, t)
     }
 
-    private def printMacroExprBody(t: Term, prefix: String) = {
-      val body = t match {
-        case b @ Term.Block(stat :: Nil) => withComments(b)(s("{ ", stat, spn("}")))
-        case body => p(Expr, body)
+    private def printMacroExprBody(t: Term, prefix: String) = new M(SimpleExpr) {
+      def render = {
+        val body = t match {
+          case b @ Term.Block(stat :: Nil) => withComments(b)(s("{ ", stat, spn("}")))
+          case body => p(Expr, body)
+        }
+        // a comment after the prefix would join it into another token
+        s(prefix, body)
       }
-      // a comment after the prefix would join it into another token
-      m(SimpleExpr, s(prefix, body))
     }
 
     private def printBracedExpr(t: Show.Result, useBraces: Boolean = true): Show.Result =
@@ -1420,8 +1583,8 @@ object TreeSyntax {
 
     /**
      * Records the tree as a parens owner if `cond` and its first child holds the tree's leading
-     * comments too; returns those comments then, else null. Call it outside `m`: `withComments`
-     * reads the owners first.
+     * comments too; returns those comments then, else null. Call it outside `render`:
+     * `withComments` reads the owners first.
      */
     private def ownParens(t: Tree, first: Tree, cond: Boolean): Tree.Comments =
       if (!cond) null
