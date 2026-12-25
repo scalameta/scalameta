@@ -8016,4 +8016,16 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertNoDiff(tree.reprint, "given x: (A @foo)(a)")
   }
 
+  locally {
+    implicit val dialect: Dialect = dialects.Scala3
+    def testBoundsAlias(bounds: Type)(expected: String)(implicit loc: munit.Location): Unit = test(
+      s"named context bound, ${bounds.productPrefix}",
+    )(assertNoDiff(Type.BoundsAlias(Type.Name("m"), bounds).reprint, expected))
+
+    testBoundsAlias(tpe("[X] =>> F[X]"))("[X] =>> F[X] as m")
+    testBoundsAlias(tpe("X => B"))("X => B as m")
+    testBoundsAlias(tpe("B & C"))("B & C as m")
+    testBoundsAlias(tpe("B @c"))("B @c as m")
+  }
+
 }
