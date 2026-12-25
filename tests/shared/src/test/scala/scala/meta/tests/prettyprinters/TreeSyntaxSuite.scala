@@ -3929,11 +3929,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val code = "object A { do (_ op) while (c) }"
     val printed =
       """|object A {
-         |  do _ op
+         |  do (_ op)
          |  while (c)
          |}""".stripMargin.lf2nl
-    val reprinted = "illegal start of simple expression"
-    assertEquals(reprintTwice(code), (printed, reprinted))
+    assertEquals(reprintTwice(code), (printed, printed))
   }
 
   test("postfix: a placeholder function, then a name") {
@@ -3941,10 +3940,10 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  val f = _ op
+         |
          |  x
          |}""".stripMargin.lf2nl
-    val reprinted = "object A { val f = _ op x }"
-    assertEquals(reprintTwice(code), (printed, reprinted))
+    assertEquals(reprintTwice(code), (printed, printed))
   }
 
   test("postfix: an infix with a placeholder function, then a name") {
@@ -3952,6 +3951,7 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  xs foreach (_ op)
+         |
          |  x
          |}""".stripMargin.lf2nl
     assertEquals(reprintTwice(code), (printed, printed))
@@ -3962,17 +3962,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  val f = _ + x
+         |
          |  {
          |    y
          |  }
          |}""".stripMargin.lf2nl
-    val reprinted =
-      """|object A {
-         |  val f = _ + x {
-         |    y
-         |  }
-         |}""".stripMargin.lf2nl
-    assertEquals(reprintTwice(code), (printed, reprinted))
+    assertEquals(reprintTwice(code), (printed, printed))
   }
 
   test("a placeholder function that ends in a placeholder, then a block") {
@@ -3980,17 +3975,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  val f = _ + _
+         |
          |  {
          |    y
          |  }
          |}""".stripMargin.lf2nl
-    val reprinted =
-      """|object A {
-         |  val f = _ + _ {
-         |    y
-         |  }
-         |}""".stripMargin.lf2nl
-    assertEquals(reprintTwice(code), (printed, reprinted))
+    assertEquals(reprintTwice(code), (printed, printed))
   }
 
   test("a variable without an initial value, then a block") {
@@ -3998,17 +3988,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  var x: Int = _
+         |
          |  {
          |    y
          |  }
          |}""".stripMargin.lf2nl
-    val reprinted =
-      """|object A {
-         |  var x: Int = _ {
-         |    y
-         |  }
-         |}""".stripMargin.lf2nl
-    assertEquals(reprintTwice(code), (printed, reprinted))
+    assertEquals(reprintTwice(code), (printed, printed))
   }
 
   test("an infix with a placeholder function, then a block") {
@@ -4016,17 +4001,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  xs foreach (_ + x)
+         |
          |  {
          |    y
          |  }
          |}""".stripMargin.lf2nl
-    val reprinted =
-      """|object A {
-         |  xs foreach (_ + x) {
-         |    y
-         |  }
-         |}""".stripMargin.lf2nl
-    assertEquals(reprintTwice(code), (printed, reprinted))
+    assertEquals(reprintTwice(code), (printed, printed))
   }
 
   test("a call with a placeholder, then a block") {
@@ -4034,17 +4014,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     val printed =
       """|object A {
          |  val f = g(_)
+         |
          |  {
          |    y
          |  }
          |}""".stripMargin.lf2nl
-    val reprinted =
-      """|object A {
-         |  val f = g(_) {
-         |    y
-         |  }
-         |}""".stripMargin.lf2nl
-    assertEquals(reprintTwice(code), (printed, reprinted))
+    assertEquals(reprintTwice(code), (printed, printed))
   }
 
   test("keyword after a body: assignment to a select, indented") {
