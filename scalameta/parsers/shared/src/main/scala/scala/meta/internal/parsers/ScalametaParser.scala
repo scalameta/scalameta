@@ -1506,10 +1506,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
    */
   trait PatternContextSensitive {
 
-    private def tupleInfixType(allowFunctionType: Boolean = true): Type = autoPosOpt {
+    private def tupleInfixType(typeLoc: TypeLocation = TypeLocation.Other): Type = autoPosOpt {
       // NOTE: This is a really hardcore disambiguation caused by introduction of Type.Method.
       // We need to accept `(T, U) => W`, `(x: T): x.U` and also support unquoting.
       var hasImplicits = false
+      val allowFunctionType = typeLoc ne TypeLocation.MatchCase
 
       def modOrType(modsBuf: mutable.Builder[Mod, List[Mod]]): Type = currToken match {
         case _: KwImplicit if !hasImplicits && allowFunctionType =>
@@ -1572,7 +1573,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       else {
         val simple = simpleTypeRest(makeTuple(ts), openParenPos)
         val compound = compoundTypeRest(annotTypeRest(simple, openParenPos), openParenPos)
-        infixTypeRest(compound) match {
+        infixTypeRest(compound, typeLoc) match {
           case `compound` => compound
           case t => autoEndPos(openParenPos)(t)
         }
@@ -1778,8 +1779,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     def typeArgsInBrackets(): Type.ArgClause = typeClauseInBrackets(typeArg(), Type.ArgClause.apply)
 
     def infixTypeOrTuple(typeLoc: TypeLocation): Type =
-      if (!at[LeftParen]) infixType(typeLoc)
-      else tupleInfixType(allowFunctionType = typeLoc ne TypeLocation.MatchCase)
+      if (!at[LeftParen]) infixType(typeLoc) else tupleInfixType(typeLoc)
 
     @inline
     final def infixType(typeLoc: TypeLocation): Type =
@@ -1909,9 +1909,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case _: Underscore => wildcardType()
         case _: Literal => literal()
         case Unary(unary) if tryAhead[Literal] => literal(unary)
-        case t: Ident if typeLoc ne TypeLocation.MatchCase =>
-          t.text match {
+        case t: Ident => t.text match {
             case soft.QuestionMarkAsTypeWildcard() => wildcardType()
+            case _ if typeLoc eq TypeLocation.MatchCase => pathSimpleType()
             case soft.StarAsTypePlaceholder(value) =>
               next()
               anonymousParamWithVariant(value)
