@@ -8022,8 +8022,8 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
       s"named context bound, ${bounds.productPrefix}",
     )(assertNoDiff(Type.BoundsAlias(Type.Name("m"), bounds).reprint, expected))
 
-    testBoundsAlias(tpe("[X] =>> F[X]"))("[X] =>> F[X] as m")
-    testBoundsAlias(tpe("X => B"))("X => B as m")
+    testBoundsAlias(tpe("[X] =>> F[X]"))("([X] =>> F[X]) as m")
+    testBoundsAlias(tpe("X => B"))("(X => B) as m")
     testBoundsAlias(tpe("B & C"))("B & C as m")
     testBoundsAlias(tpe("B @c"))("B @c as m")
   }
