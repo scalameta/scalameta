@@ -12531,4 +12531,37 @@ class CommentSuite extends BaseDottySuite {
     )("beg Term.Apply, Term.Name: // c")
   }
 
+  test("context bound with a name: MLC after as") {
+    val code =
+      """|def f[A: F[X] as /* c */ m]: Int
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f[A: F[X] as /* c */ m]: Int
+         |""".stripMargin,
+    )("end Type.Name: /* c */")
+  }
+
+  test("context bound with a name: MLC before as") {
+    val code =
+      """|def f[A: F[X] /* c */ as m]: Int
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f[A: F[X] /* c */ as m]: Int
+         |""".stripMargin,
+    )("end Type.Apply, Type.ArgClause: /* c */")
+  }
+
+  test("context bound with a name, plain type: MLC after as") {
+    val code =
+      """|def f[A: B as /* c */ m]: Int
+         |""".stripMargin
+    checkComments(
+      code,
+      """|def f[A: B as m]: Int
+         |""".stripMargin,
+    )()
+  }
+
 }

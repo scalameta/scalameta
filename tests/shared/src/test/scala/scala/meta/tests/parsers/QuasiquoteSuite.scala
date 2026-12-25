@@ -3839,6 +3839,27 @@ class QuasiquoteSuite extends ParseSuite {
       ))
     }
 
+    test("context bound with a name, unquotes as its type argument and its name") {
+      val code = "def f[A: B[$C] as $c]: Int"
+      assertTree(stat(code))(Decl.Def(
+        Nil,
+        tname("f"),
+        List(pcg(List(Type.Param(
+          Nil,
+          pname("A"),
+          Nil,
+          bounds(cb =
+            List(Type.ApplyInfix(
+              papply(pname("B"), Type.Quasi(0, tname("C"))),
+              pname("as"),
+              Type.Quasi(0, tname("c")),
+            )),
+          ),
+        )))),
+        pname("Int"),
+      ))
+    }
+
     test("context bound, unquote as an operator") {
       val code = "def f[A: B $op C]: Int"
       assertTree(stat(code))(Decl.Def(
