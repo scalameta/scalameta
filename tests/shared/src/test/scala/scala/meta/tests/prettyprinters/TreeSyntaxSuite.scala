@@ -3502,6 +3502,591 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
     assertEquals(reprintTwice(code), (layout, layout))
   }
 
+  /**
+   * Compares the reprint of `code` with `layout`.
+   *
+   * @param same
+   *   whether the reprint parses to the same tree and prints the same again
+   */
+  private def testKeywordAfterBody(
+      title: String,
+      ds: Dialect*,
+  )(code: String, layout: String, same: Boolean = true)(implicit loc: munit.Location): Unit = test(
+    s"keyword after a body: $title",
+  )(ds.foreach { implicit dialect =>
+    val tree = templStat(code)
+    val reprinted = TreeSyntax.reprint(tree).toString
+    assertEquals(reprinted, layout.lf2nl)
+    val again = templStat(reprinted)
+    val stable = TreeSyntax.reprint(again).toString == reprinted
+    assertEquals((again.structure == tree.structure, stable), (same, same))
+  })
+
+  testKeywordAfterBody("if: while", dialects.Scala213, dialects.Scala3)(
+    "if (a) (while (b) if (c) d) else e",
+    """|if (a) while (b) if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: for", dialects.Scala213, dialects.Scala3)(
+    "if (a) (for (b <- x) if (c) d) else e",
+    """|if (a) for (b <- x) if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: for with yield", dialects.Scala213, dialects.Scala3)(
+    "if (a) (for (b <- x) yield if (c) d) else e",
+    """|if (a) for (b <- x)
+       |  yield if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: lambda", dialects.Scala213, dialects.Scala3)(
+    "if (a) (b => if (c) d) else e",
+    """|if (a) b => if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: assignment", dialects.Scala213)(
+    "if (a) (b = if (c) d) else e",
+    """|if (a) b = if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: return", dialects.Scala213, dialects.Scala3)(
+    "if (a) (return if (c) d) else e",
+    """|if (a) return if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: throw", dialects.Scala213, dialects.Scala3)(
+    "if (a) (throw if (c) d) else e",
+    """|if (a) throw if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: try", dialects.Scala213, dialects.Scala3)(
+    "if (a) (try if (c) d) else e",
+    """|if (a) try if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: catch handler", dialects.Scala213, dialects.Scala3)(
+    "if (a) (try b catch (if (c) d)) else e",
+    """|if (a) try b
+       |  catch if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: finally", dialects.Scala213, dialects.Scala3)(
+    "if (a) (try b finally if (c) d) else e",
+    """|if (a) try b
+       |  finally if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: else if", dialects.Scala213, dialects.Scala3)(
+    "if (a) (if (b) c else if (d) x) else e",
+    """|if (a) if (b) c
+       |  else if (d) x
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: two levels", dialects.Scala213, dialects.Scala3)(
+    "if (a) (while (b) for (x <- y) if (c) d) else e",
+    """|if (a) while (b) for (x <- y) if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: while, then else if", dialects.Scala213, dialects.Scala3)(
+    "if (a) (while (b) if (c) d) else if (x) y",
+    """|if (a) while (b) if (c) d
+       |else if (x) y""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: placeholder condition", dialects.Scala213, dialects.Scala3)(
+    "if (a) (if (_) c) else e",
+    """|if (a) if (_) c
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: else if, indented", dialects.Scala3)(
+    """|if a then
+       |  if b then c
+       |  else if d then x
+       |else e""".stripMargin,
+    """|if (a) if (b) c
+       |  else if (d) x
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: while, indented", dialects.Scala3)(
+    """|if a then
+       |  while b do
+       |    if c then d
+       |else e""".stripMargin,
+    """|if (a) while (b) if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: if", dialects.Scala213, dialects.Scala3)(
+    "if (a) (if (c) d) else e",
+    """|if (a) (if (c) d)
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("if: if with else", dialects.Scala213, dialects.Scala3)(
+    "if (a) (while (b) if (c) d else x) else e",
+    """|if (a) while (b) if (c) d
+       |  else x
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("if: no else", dialects.Scala213, dialects.Scala3)(
+    "if (a) (while (b) if (c) d)",
+    "if (a) while (b) if (c) d",
+  )
+
+  testKeywordAfterBody("if: unit else", dialects.Scala213, dialects.Scala3)(
+    "if (a) (while (b) if (c) d) else ()",
+    "if (a) while (b) if (c) d",
+  )
+
+  testKeywordAfterBody("if: block", dialects.Scala213, dialects.Scala3)(
+    "if (a) { while (b) if (c) d } else e",
+    """|if (a) {
+       |  while (b) if (c) d
+       |}
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("if: do", dialects.Scala213, dialects.Scala3)(
+    "if (a) (do if (c) d while (b)) else e",
+    """|if (a) do if (c) d
+       |  while (b)
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("if: infix argument", dialects.Scala213, dialects.Scala3)(
+    "if (a) (b + (if (c) d)) else e",
+    """|if (a) b + (if (c) d)
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("if: unary operand", dialects.Scala213, dialects.Scala3)(
+    "if (a) !(if (c) d) else e",
+    """|if (a) !(if (c) d)
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("if: match", dialects.Scala213, dialects.Scala3)(
+    "if (a) (b match { case x => if (c) d }) else e",
+    """|if (a) b match {
+       |  case x =>
+       |    if (c) d
+       |}
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("if: assignment in scala 3", dialects.Scala3)(
+    "if (a) (b = if (c) d) else e",
+    """|if (a) (b = if (c) d)
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("try: while, catch", dialects.Scala213, dialects.Scala3)(
+    "try (while (a) try b) catch { case x => y }",
+    """|try while (a) try b
+       |catch {
+       |  case x => y
+       |}""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: while, finally", dialects.Scala213, dialects.Scala3)(
+    "try (while (a) try b) finally c",
+    """|try while (a) try b
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: while, catch, finally", dialects.Scala213, dialects.Scala3)(
+    "try (while (a) try b) catch h finally c",
+    """|try while (a) try b
+       |catch h
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: while with catch, finally", dialects.Scala213, dialects.Scala3)(
+    "try (while (a) try b catch h) finally c",
+    """|try while (a) try b
+       |  catch h
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: lambda, finally", dialects.Scala213, dialects.Scala3)(
+    "try (x => try b) finally c",
+    """|try x => try b
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: else, finally", dialects.Scala213, dialects.Scala3)(
+    "try (if (a) b else try d) finally c",
+    """|try if (a) b
+       |  else try d
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: finally, finally", dialects.Scala213, dialects.Scala3)(
+    "try (try b finally try d) finally c",
+    """|try try b
+       |  finally try d
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: while, indented, finally", dialects.Scala3)(
+    """|try
+       |  while a do
+       |    try b
+       |finally c""".stripMargin,
+    """|try while (a) try b
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: try, finally", dialects.Scala213, dialects.Scala3)(
+    "try (try b) finally c",
+    """|try (
+       |  try b
+       |)
+       |finally c""".stripMargin,
+  )
+
+  testKeywordAfterBody("try: while with finally, finally", dialects.Scala213, dialects.Scala3)(
+    "try (while (a) try b finally d) finally c",
+    """|try while (a) try b
+       |  finally d
+       |finally c""".stripMargin,
+  )
+
+  testKeywordAfterBody("try: while with catch, catch", dialects.Scala213, dialects.Scala3)(
+    "try (while (a) try b catch h) catch i",
+    """|try while (a) try b
+       |  catch h
+       |catch i""".stripMargin,
+  )
+
+  testKeywordAfterBody("try: infix argument, finally", dialects.Scala213, dialects.Scala3)(
+    "try (b + (try d)) finally c",
+    """|try b + (try d)
+       |finally c""".stripMargin,
+  )
+
+  testKeywordAfterBody("try: no handler", dialects.Scala213, dialects.Scala3)(
+    "try (while (a) try b)",
+    "try while (a) try b",
+  )
+
+  testKeywordAfterBody("if: if between two whiles", dialects.Scala213, dialects.Scala3)(
+    "if (a) (while (b) if (c) while (d) x) else e",
+    """|if (a) while (b) if (c) while (d) x
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: context lambda", dialects.Scala3)(
+    "if (a) (b ?=> if (c) d) else e",
+    """|if (a) b ?=> if (c) d
+       |else e""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("if: catch cases", dialects.Scala213, dialects.Scala3)(
+    "if (a) (try b catch { case x => if (c) d }) else e",
+    """|if (a) try b
+       |  catch {
+       |    case x =>
+       |      if (c) d
+       |  }
+       |else e""".stripMargin,
+  )
+
+  testKeywordAfterBody("try: if, finally", dialects.Scala213, dialects.Scala3)(
+    "try (if (a) try b) finally c",
+    """|try if (a) try b
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody("try: catch handler, finally", dialects.Scala213, dialects.Scala3)(
+    "try a catch (x => try b) finally c",
+    """|try a
+       |catch x => try b
+       |finally c""".stripMargin,
+    same = false,
+  )
+
+  testKeywordAfterBody(
+    "try: catch handler with finally, finally",
+    dialects.Scala213,
+    dialects.Scala3,
+  )(
+    "try a catch (x => try b finally d) finally c",
+    """|try a
+       |catch x => try b
+       |  finally d
+       |finally c""".stripMargin,
+  )
+
+  testKeywordAfterBody("try: catch cases, finally", dialects.Scala213, dialects.Scala3)(
+    "try a catch { case x => try b } finally c",
+    """|try a
+       |catch {
+       |  case x =>
+       |    try b
+       |}
+       |finally c""".stripMargin,
+  )
+
+  test("keyword after a body: if: while, built in code") {
+    val inner = Term.If(tname("c"), tname("d"), Lit.Unit())
+    val tree = Term.If(tname("a"), Term.While(tname("b"), inner), tname("e"))
+    val layout =
+      """|if (a) while (b) if (c) d
+         |else e""".stripMargin.lf2nl
+    assertEquals(TreeSyntax.reprint(tree).toString, layout)
+  }
+
+  test("keyword after a body: assignment, indented") {
+    val code =
+      """|object A:
+         |  if a then
+         |    b = if c then d
+         |  else e
+         |  try
+         |    b = x => try y
+         |  finally c
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  if (a) b = if (c) d
+         |  else e
+         |  try b = x => try y
+         |  finally c
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  if (a) b = if (c) d
+         |    else e
+         |  try b = x => try y
+         |    finally c
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (printed, reprinted))
+  }
+
+  test("keyword after a body: assignment, indented, without named tuples") {
+    val code =
+      """|object A:
+         |  if a then
+         |    b = if c then d
+         |  else e
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  if (a) b = if (c) d
+         |  else e
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  if (a) b = if (c) d
+         |    else e
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala33), (printed, reprinted))
+  }
+
+  test("postfix: a do body that is a placeholder function") {
+    val code = "object A { do (_ op) while (c) }"
+    val printed =
+      """|object A {
+         |  do _ op
+         |  while (c)
+         |}""".stripMargin.lf2nl
+    val reprinted = "illegal start of simple expression"
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: a placeholder function, then a name") {
+    val code = "object A { val f = (_ op); x }"
+    val printed =
+      """|object A {
+         |  val f = _ op
+         |  x
+         |}""".stripMargin.lf2nl
+    val reprinted = "object A { val f = _ op x }"
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("postfix: an infix with a placeholder function, then a name") {
+    val code = "object A { xs foreach (_ op); x }"
+    val printed =
+      """|object A {
+         |  xs foreach (_ op)
+         |  x
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, printed))
+  }
+
+  test("a placeholder function that ends in a name, then a block") {
+    val code = "object A { val f = _ + x; { y } }"
+    val printed =
+      """|object A {
+         |  val f = _ + x
+         |  {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  val f = _ + x {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("a placeholder function that ends in a placeholder, then a block") {
+    val code = "object A { val f = _ + _; { y } }"
+    val printed =
+      """|object A {
+         |  val f = _ + _
+         |  {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  val f = _ + _ {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("a variable without an initial value, then a block") {
+    val code = "object A { var x: Int = _; { y } }"
+    val printed =
+      """|object A {
+         |  var x: Int = _
+         |  {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  var x: Int = _ {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("an infix with a placeholder function, then a block") {
+    val code = "object A { xs foreach (_ + x); { y } }"
+    val printed =
+      """|object A {
+         |  xs foreach (_ + x)
+         |  {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  xs foreach (_ + x) {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("a call with a placeholder, then a block") {
+    val code = "object A { val f = g(_); { y } }"
+    val printed =
+      """|object A {
+         |  val f = g(_)
+         |  {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  val f = g(_) {
+         |    y
+         |  }
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code), (printed, reprinted))
+  }
+
+  test("keyword after a body: assignment to a select, indented") {
+    val code =
+      """|object A:
+         |  if a then
+         |    x.y = if c then d
+         |  else e
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  if (a) x.y = if (c) d
+         |  else e
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  if (a) x.y = if (c) d
+         |    else e
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (printed, reprinted))
+  }
+
+  test("keyword after a body: polymorphic function") {
+    val code =
+      """|object A:
+         |  if a then
+         |    [T] => (x: T) => if c then d
+         |  else e
+         |""".stripMargin
+    val printed =
+      """|object A {
+         |  if (a) [T] => (x: T) => if (c) d
+         |  else e
+         |}""".stripMargin.lf2nl
+    val reprinted =
+      """|object A {
+         |  if (a) [T] => (x: T) => if (c) d
+         |    else e
+         |}""".stripMargin.lf2nl
+    assertEquals(reprintTwice(code, dialects.Scala3), (printed, reprinted))
+  }
+
   private def testReprintTree(title: String, ds: Dialect*)(code: String, layout: String)(implicit
       loc: munit.Location,
   ): Unit = test(title)(ds.foreach { d =>
