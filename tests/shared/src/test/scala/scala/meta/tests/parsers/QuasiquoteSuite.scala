@@ -2508,12 +2508,15 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("refinement, unquote as a statement") {
       val code = "type T = A { $a }"
-      runTestError[Stat](code, "illegal start of declaration")
+      val refine = Type.Refine(Some(pname("A")), stats(Stat.Quasi(0, tname("a"))))
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("refinement, unquotes as statements") {
       val code = "type T = A { $a; $b }"
-      runTestError[Stat](code, "illegal start of declaration")
+      val refine = Type
+        .Refine(Some(pname("A")), stats(Stat.Quasi(0, tname("a")), Stat.Quasi(0, tname("b"))))
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("refinement, unquote, declaration on the next line") {
@@ -2523,7 +2526,11 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f: Int
            |}
            |""".stripMargin
-      runTestError[Stat](code, "expected start of definition")
+      val refine = Type.Refine(
+        Some(pname("A")),
+        stats(Stat.Quasi(0, tname("a")), Decl.Def(Nil, tname("f"), Nil, pname("Int"))),
+      )
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("refinement, unquote after a declaration") {
@@ -2533,12 +2540,17 @@ class QuasiquoteSuite extends ParseSuite {
            |  $a
            |}
            |""".stripMargin
-      runTestError[Stat](code, "illegal start of declaration")
+      val refine = Type.Refine(
+        Some(pname("A")),
+        stats(Decl.Def(Nil, tname("f"), Nil, pname("Int")), Stat.Quasi(0, tname("a"))),
+      )
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("refinement without a parent, unquote as a statement") {
       val code = "type T = { $a }"
-      runTestError[Stat](code, "illegal start of declaration")
+      val refine = Type.Refine(None, stats(Stat.Quasi(0, tname("a"))))
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("indented refinement, unquote, declaration on the next line") {
@@ -2547,7 +2559,11 @@ class QuasiquoteSuite extends ParseSuite {
            |  $a
            |  def f: Int
            |""".stripMargin
-      runTestError[Stat](code, "expected start of definition")
+      val refine = Type.Refine(
+        Some(pname("A")),
+        stats(Stat.Quasi(0, tname("a")), Decl.Def(Nil, tname("f"), Nil, pname("Int"))),
+      )
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("indented refinement of an unquote, unquote, declaration on the next line") {
@@ -2556,7 +2572,11 @@ class QuasiquoteSuite extends ParseSuite {
            |  $a
            |  def f: Int
            |""".stripMargin
-      runTestError[Stat](code, "expected start of definition")
+      val refine = Type.Refine(
+        Some(Type.Quasi(0, tname("A"))),
+        stats(Stat.Quasi(0, tname("a")), Decl.Def(Nil, tname("f"), Nil, pname("Int"))),
+      )
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("indented refinement, unquote, definition after the type") {
@@ -2567,17 +2587,25 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      runTestError[Stat](code, "expected start of definition")
+      val refine = Type.Refine(Some(pname("A")), stats(Stat.Quasi(0, tname("a"))))
+      assertTree(stat(code))(blk(
+        Defn.Type(Nil, pname("T"), Nil, refine, noBounds),
+        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+      ))
     }
 
     test("refinement of a declared type, unquote as a statement") {
       val code = "def f: A { $a }"
-      runTestError[Stat](code, "illegal start of declaration")
+      val refine = Type.Refine(Some(pname("A")), stats(Stat.Quasi(0, tname("a"))))
+      assertTree(stat(code))(Decl.Def(Nil, tname("f"), Nil, refine))
     }
 
     test("refinement in a context bound with a name, unquote as a statement") {
       val code = "def f[A: B { $a } as c]: Int"
-      runTestError[Stat](code, "illegal start of declaration")
+      val refine = Type.Refine(Some(pname("B")), stats(Stat.Quasi(0, tname("a"))))
+      val tparam = Type
+        .Param(Nil, pname("A"), Nil, bounds(cb = List(Type.BoundsAlias(pname("c"), refine))))
+      assertTree(stat(code))(Decl.Def(Nil, tname("f"), List(pcg(List(tparam))), pname("Int")))
     }
 
     test("refinement, ellipsis, declaration on the next line") {
@@ -2626,7 +2654,9 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("given, refinement of an unquote as a using parameter") {
       val code = "given Foo[T](using $a { $b }): B = 1"
-      runTestError[Stat](code, "`;` expected but `:` found")
+      val refine = Type.Refine(Some(Type.Quasi(0, tname("a"))), stats(Stat.Quasi(0, tname("b"))))
+      val params = pcg(ppc(pparam("T")), tpc(Mod.Using(), tparam(List(Mod.Using()), "", refine)))
+      assertTree(stat(code))(Defn.GivenAlias(Nil, tname("Foo"), List(params), pname("B"), int(1)))
     }
 
     test("refinement after with, unquote, declaration on the next line") {
@@ -2635,7 +2665,11 @@ class QuasiquoteSuite extends ParseSuite {
            |  $a
            |  def f: Int
            |""".stripMargin
-      runTestError[Stat](code, "expected start of definition")
+      val refine = Type.Refine(
+        Some(pname("A")),
+        stats(Stat.Quasi(0, tname("a")), Decl.Def(Nil, tname("f"), Nil, pname("Int"))),
+      )
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("compound type, unquote on the next line, definition after the type") {
@@ -2646,7 +2680,11 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      runTestError[Stat](code, "expected start of definition")
+      val tpe = Type.With(pname("A"), Type.Quasi(0, tname("b")))
+      assertTree(stat(code))(blk(
+        Defn.Type(Nil, pname("T"), Nil, tpe, noBounds),
+        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+      ))
     }
 
     test("compound type, unquotes on the next lines, definition after the type") {
@@ -2658,7 +2696,11 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      runTestError[Stat](code, "expected start of definition")
+      val tpe = Type.With(Type.With(pname("A"), Type.Quasi(0, tname("b"))), Type.Quasi(0, tname("c")))
+      assertTree(stat(code))(blk(
+        Defn.Type(Nil, pname("T"), Nil, tpe, noBounds),
+        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+      ))
     }
 
     test("compound type, two unquotes on the next lines, definition after the type") {
@@ -2670,7 +2712,7 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      runTestError[Stat](code, "expected start of definition")
+      runTestError[Stat](code, "`outdent` expected but `unquote` found")
     }
 
     test("compound type in a match type, unquote on the next line, case after the type") {
@@ -2680,7 +2722,9 @@ class QuasiquoteSuite extends ParseSuite {
            |    $c
            |  case D => E
            |""".stripMargin
-      runTestError[Stat](code, "illegal start of declaration")
+      val tpe = Type.With(pname("B"), Type.Quasi(0, tname("c")))
+      val cases = List(TypeCase(pname("A"), tpe), TypeCase(pname("D"), pname("E")))
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, Type.Match(pname("X"), cases), noBounds))
     }
 
     test("refinement after with, ellipsis, definition after the type") {
@@ -4376,7 +4420,8 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("2.13: existential type, unquote as a statement") {
       val code = "type T = A forSome { $a }"
-      runTestError[Stat](code, "illegal start of declaration")
+      val tpe = Type.Existential(pname("A"), stats(Stat.Quasi(0, tname("a"))))
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, tpe, noBounds))
     }
 
     test("2.13: template, unquote, block on the next line") {
