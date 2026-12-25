@@ -1600,10 +1600,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
     def typeIndentedOpt(): Type = maybeIndented(typ())
 
-    def typ(inParam: Boolean = false): Type = autoPosOpt {
+    def typ(inParam: Boolean = false, typeLoc: TypeLocation = TypeLocation.Other): Type = autoPosOpt {
       val startPos = currIndex
       val t: Type =
-        if (at[LeftBracket] && dialect.allowTypeLambdas) typeLambdaOrPoly() else infixTypeOrTuple()
+        if (at[LeftBracket] && dialect.allowTypeLambdas) typeLambdaOrPoly()
+        else infixTypeOrTuple(typeLoc)
 
       val res = getAfterOptNewLine(currToken match {
         case _: KwForsome => existentialTypeOnForSome(t)
@@ -1750,7 +1751,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         while (at[KwCase]) {
           allCases += autoPos {
             next()
-            val pat = infixTypeOrTuple(inMatchType = true)
+            val pat = infixTypeOrTuple(TypeLocation.MatchCase)
             accept[RightArrow]
             TypeCase(pat, typeIndentedOpt())
           }
@@ -1776,35 +1777,21 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
     def typeArgsInBrackets(): Type.ArgClause = typeClauseInBrackets(typeArg(), Type.ArgClause.apply)
 
-    def infixTypeOrTuple(inMatchType: Boolean = false): Type =
-      if (at[LeftParen]) tupleInfixType(allowFunctionType = !inMatchType)
-      else infixType(inMatchType = inMatchType)
+    def infixTypeOrTuple(typeLoc: TypeLocation): Type =
+      if (!at[LeftParen]) infixType(typeLoc)
+      else tupleInfixType(allowFunctionType = typeLoc ne TypeLocation.MatchCase)
 
     @inline
-    final def infixType(inMatchType: Boolean = false, inGivenSig: Boolean = false): Type =
-      maybeAnonymousLambda(infixTypeRest(
-        compoundType(inMatchType = inMatchType, inGivenSig = inGivenSig),
-        inMatchType = inMatchType,
-        inGivenSig = inGivenSig,
-      ))
+    final def infixType(typeLoc: TypeLocation): Type =
+      maybeAnonymousLambda(infixTypeRest(compoundType(typeLoc), typeLoc))
 
     @inline
-    final def infixTypeRest(
-        t: Type,
-        inMatchType: Boolean = false,
-        inGivenSig: Boolean = false,
-    ): Type =
-      if (dialect.useInfixTypePrecedence)
-        infixTypeRestWithPrecedence(t, inMatchType = inMatchType, inGivenSig = inGivenSig)
-      else infixTypeRestImpl(t, identity, inMatchType = inMatchType, inGivenSig = inGivenSig)
+    final def infixTypeRest(t: Type, typeLoc: TypeLocation = TypeLocation.Other): Type =
+      if (dialect.useInfixTypePrecedence) infixTypeRestWithPrecedence(t, typeLoc)
+      else infixTypeRestImpl(t, identity, typeLoc)
 
     @tailrec
-    private final def infixTypeRestImpl(
-        t: Type,
-        f: Type => Type,
-        inMatchType: Boolean,
-        inGivenSig: Boolean,
-    ): Type = {
+    private final def infixTypeRestImpl(t: Type, f: Type => Type, typeLoc: TypeLocation): Type = {
       val ok = currToken match {
         case _: Unquote | InfixTypeIdent() => true
         case _ => false
@@ -1812,15 +1799,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       if (ok) {
         val op = typeName()
         newLineOptWhenFollowedBy(TypeIntro)
-        val typ = compoundType(inMatchType = inMatchType, inGivenSig = inGivenSig)
-        if (op.isLeftAssoc)
-          infixTypeRestImpl(mkOp(t, op)(typ), f, inMatchType = inMatchType, inGivenSig = inGivenSig)
-        else infixTypeRestImpl(
-          typ,
-          f.compose(mkOp(t, op)),
-          inMatchType = inMatchType,
-          inGivenSig = inGivenSig,
-        )
+        val rhs = compoundType(typeLoc)
+        if (op.isLeftAssoc) infixTypeRestImpl(mkOp(t, op)(rhs), f, typeLoc)
+        else infixTypeRestImpl(rhs, f.compose(mkOp(t, op)), typeLoc)
       } else f(t)
     }
 
@@ -1828,17 +1809,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     private[parsers] def mkOp(t: Type, op: Type.Name)(t1: Type) =
       atPos(t, t1)(Type.ApplyInfix(t, op, t1))
 
-    private final def infixTypeRestWithPrecedence(
-        t: Type,
-        inMatchType: Boolean,
-        inGivenSig: Boolean,
-    ): Type = {
+    private final def infixTypeRestWithPrecedence(t: Type, typeLoc: TypeLocation): Type = {
       import TypeInfixContext.*
       val base = stack
       def getNextRhs(rhs: Typ)(op: Op): Typ = {
         newLineOptWhenFollowedBy(TypeIntro)
         reduceAndPush(base, rhs, op)(UnfinishedInfix.apply)
-        compoundType(inMatchType = inMatchType, inGivenSig = inGivenSig)
+        compoundType(typeLoc)
       }
       @tailrec
       def loop(rhs: Typ): Typ = (currToken match {
@@ -1852,16 +1829,16 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       loop(t)
     }
 
-    def compoundType(inMatchType: Boolean = false, inGivenSig: Boolean = false): Type =
+    def compoundType(typeLoc: TypeLocation = TypeLocation.Other): Type =
       refinement(innerType = null) match {
         case null =>
           val startPos = currIndex
-          val annot = annotType(startPos, inMatchType = inMatchType)
-          if (inGivenSig) annot else compoundTypeRest(annot, startPos)
+          val annot = annotType(startPos, typeLoc)
+          if (typeLoc eq TypeLocation.GivenSig) annot else compoundTypeRest(annot, startPos)
         case x => x
       }
 
-    def compoundTypeRest(typ: Type, startPos: Int): Type = {
+    def compoundTypeRest(tpe: Type, startPos: Int): Type = {
       @tailrec
       def gatherWithTypes(previousType: Type): Type = refinement(previousType) match {
         /* Indentation means a refinement and we cannot join
@@ -1876,21 +1853,20 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case t => t
       }
 
-      gatherWithTypes(typ)
+      gatherWithTypes(tpe)
     }
 
-    def annotType(inMatchType: Boolean = false): Type =
-      annotType(currIndex, inMatchType = inMatchType)
+    def annotType(): Type = annotType(currIndex, TypeLocation.Other)
 
-    private def annotType(startPos: Int, inMatchType: Boolean): Type =
-      annotTypeRest(simpleType(inMatchType = inMatchType), startPos)
+    private def annotType(startPos: Int, typeLoc: TypeLocation): Type =
+      annotTypeRest(simpleType(typeLoc), startPos)
 
     def annotTypeRest(t: Type, startPos: Int): Type = {
       val annots = ScalametaParser.this.annots(skipNewLines = false)
       if (annots.isEmpty) t else autoEndPos(startPos)(Type.Annotate(t, annots))
     }
 
-    def simpleType(inMatchType: Boolean = false): Type = {
+    def simpleType(typeLoc: TypeLocation = TypeLocation.Other): Type = {
       val startPos = currIndex
       def wildcardType(): Type = {
         markNoTreeEnd(currIndex)
@@ -1921,7 +1897,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case _: Ident if peek[Dot] => pathSimpleType()
         case _: LeftParen => makeTupleType(startPos, typesInParens())
         case MacroSplicedIdent(term) => Type.Macro(term)
-        case _: Underscore if inMatchType =>
+        case _: Underscore if typeLoc eq TypeLocation.MatchCase =>
           next()
           Type.PatWildcard()
         case _: Underscore
@@ -1933,7 +1909,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case _: Underscore => wildcardType()
         case _: Literal => literal()
         case Unary(unary) if tryAhead[Literal] => literal(unary)
-        case t: Ident if !inMatchType =>
+        case t: Ident if typeLoc ne TypeLocation.MatchCase =>
           t.text match {
             case soft.QuestionMarkAsTypeWildcard() => wildcardType()
             case soft.StarAsTypePlaceholder(value) =>
@@ -3835,13 +3811,14 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
    * These are default entry points into the pattern context sensitive methods: they are all
    * initiated from non-pattern context.
    */
-  def typ(inParam: Boolean = false) = outPattern.typ(inParam = inParam)
+  def typ(inParam: Boolean = false, typeLoc: TypeLocation = TypeLocation.Other) = outPattern
+    .typ(inParam = inParam, typeLoc = typeLoc)
   def paramType() = outPattern.paramType()
   private def typeBlock() = outPattern.typeBlock()
   def typeIndentedOpt() = outPattern.typeIndentedOpt()
   def quasiquoteType() = outPattern.quasiquoteType()
   def entrypointType() = outPattern.entrypointType()
-  def startInfixType(inGivenSig: Boolean = false) = outPattern.infixType(inGivenSig = inGivenSig)
+  def startInfixType(typeLoc: TypeLocation = TypeLocation.Other) = outPattern.infixType(typeLoc)
   def startModType() = outPattern.annotType()
   def exprTypeArgs() = outPattern.typeArgsInBrackets()
   def exprSimpleType() = outPattern.simpleType()
@@ -4556,7 +4533,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       else if (pcg.paramClauses.nonEmpty) null // too hard to convert to init, re-parse
       else if (!name.isAnonymous) {
         val tpeInit = convertNameTypeParamClauseToType(nameAsType(name), pcg.tparamClause)
-        val tpe = outPattern.infixTypeRest(tpeInit, inGivenSig = true)
+        val tpe = outPattern.infixTypeRest(tpeInit, TypeLocation.GivenSig)
         val anon = anonNameAt(name)
         if (dialect.allowImprovedTypeClassesSyntax && acceptOpt[RightArrow])
           givenSigAfterArrow(anon, convertTypeToTermParamClause(tpe))
@@ -4598,7 +4575,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   // with old syntax deprecated, fold into `givenSigAfterColon`
   private def givenSigOther(name: => Name): GivenSig = {
     val startPos = currIndex
-    val tpe = startInfixType(inGivenSig = true)
+    val tpe = startInfixType(TypeLocation.GivenSig)
     if (at[RightArrow]) givenSigOnArrow(name, tpe)
     else GivenSig(name, declType = tpe, declPos = startPos)
   }
@@ -4653,7 +4630,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       givenSigAfterArrow(name, tpc, pcbuf)
     } else {
       val startPos = currIndex
-      val tpe = startInfixType(inGivenSig = true)
+      val tpe = startInfixType(TypeLocation.GivenSig)
       if (acceptOpt[RightArrow]) {
         pcbuf += convertTypeToTermParamClause(tpe)
         givenSigAfterArrow(name, tpc, pcbuf)
@@ -5686,6 +5663,15 @@ object ScalametaParser {
   private[parsers] case class UnfinishedInfixTerm(lhs: Term, op: Term.Name, targs: Type.ArgClause)
       extends UnfinishedInfixLike[Term, Term.Name] {
     override def toString = s"[$lhs $op$targs]"
+  }
+
+  /** where an infix type is, if its syntax differs there */
+  private[parsers] sealed trait TypeLocation
+
+  private[parsers] object TypeLocation {
+    case object Other extends TypeLocation
+    case object MatchCase extends TypeLocation
+    case object GivenSig extends TypeLocation
   }
 
   // Encapsulates state and behavior of parsing infix syntax.
