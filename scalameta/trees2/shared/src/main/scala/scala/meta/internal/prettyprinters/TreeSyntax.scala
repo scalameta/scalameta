@@ -724,9 +724,10 @@ object TreeSyntax {
             /* In order not to break existing tools `.syntax` should still return
              * `_` instead `?` unless specifically used.
              */
-            def questionMarkUsed = t.origin.tokensOpt.exists(!_.headOption.is[Token.Underscore])
+            def questionMarkNeeded = t.origin.tokensOpt
+              .fold(isInTypeCasePat(t))(!_.headOption.is[Token.Underscore])
             val useQM = dialect.allowQuestionMarkAsTypeWildcard &&
-              (dialect.allowUnderscoreAsTypePlaceholder || questionMarkUsed)
+              (dialect.allowUnderscoreAsTypePlaceholder || questionMarkNeeded)
             s(kw(if (useQM) "?" else "_"), spn(t.bounds))
           }
         }
@@ -1460,6 +1461,14 @@ object TreeSyntax {
           }
         }
       }
+    }
+
+    /** whether `_` in place of `t` could be read as a `Type.PatWildcard` */
+    @tailrec
+    private def isInTypeCasePat(t: Tree): Boolean = t.parentOrNull match {
+      case p @ (_: Type.ApplyInfix | _: Type.AnonymousLambda) => isInTypeCasePat(p)
+      case p: TypeCase => p.pat eq t
+      case _ => false
     }
 
     private def infixRest(t: Member.Infix, sg: TreeSyntacticGroup): Show.Result = t match {

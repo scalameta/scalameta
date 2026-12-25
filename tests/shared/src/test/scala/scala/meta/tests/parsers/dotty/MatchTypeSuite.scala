@@ -160,7 +160,7 @@ class MatchTypeSuite extends BaseDottySuite {
         List(pparam("Left"), pparam("Right")),
         Type.Match(
           pname("Left"),
-          List(TypeCase(pname("Unit"), pname("Right")), TypeCase(pname("?"), pname("Left"))),
+          List(TypeCase(pname("Unit"), pname("Right")), TypeCase(pwildcard, pname("Left"))),
         ),
         noBounds,
       )),
@@ -201,7 +201,7 @@ class MatchTypeSuite extends BaseDottySuite {
             TypeCase(Type.AnonymousLambda(papply("Foo", Type.AnonymousParam(None))), pname("L")),
             TypeCase(papply("Bar", pwildcard), pname("L")),
             TypeCase(Type.PatWildcard(), pname("R")),
-            TypeCase(pname("?"), pname("L")),
+            TypeCase(pwildcard, pname("L")),
           ),
         ),
         noBounds,
@@ -265,9 +265,9 @@ class MatchTypeSuite extends BaseDottySuite {
       pname("X"),
       List(
         TypeCase(pinfix("A", "*:", Type.PatWildcard()), "Int"),
-        TypeCase(pinfix("A", "*:", pname("?")), "Int"),
-        TypeCase(pinfix(pname("?"), "*:", "A"), "Int"),
-        TypeCase(pinfix(ab, "*:", pwildcard), "Int"),
+        TypeCase(pinfix("A", "*:", pwildcard), "Int"),
+        TypeCase(pinfix(pwildcard, "*:", "A"), "Int"),
+        TypeCase(pinfix(ab, "*:", Type.PatWildcard()), "Int"),
         TypeCase(pinfix(ab, "*:", pwildcard), "Int"),
       ),
     )
@@ -283,7 +283,7 @@ class MatchTypeSuite extends BaseDottySuite {
          |}
          |""".stripMargin
     val ab = Type.Tuple(List(pname("A"), pname("B")))
-    val cases = List(TypeCase(pinfix(ab, "*:", Type.AnonymousParam(None)), "Int"))
+    val cases = List(TypeCase(pinfix(ab, "*:", Type.PatWildcard()), "Int"))
     val tpe = Type.Match(pname("X"), cases)
     val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
     runTestAssert[Stat](code)(tree)
