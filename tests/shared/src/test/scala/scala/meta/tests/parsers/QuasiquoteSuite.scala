@@ -2362,7 +2362,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  class C:
            |    def f = 1
            |""".stripMargin
-      runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
+          Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+        ),
+      ))
     }
 
     test(
@@ -2375,7 +2384,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  enum E:
            |    case D
            |""".stripMargin
-      runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
+          Defn.Enum(Nil, pname("E"), Nil, ctor, tpl(Defn.EnumCase(Nil, tname("D"), Nil, ctor, Nil))),
+        ),
+      ))
     }
 
     test("template, unquote, colon at line end, self type on the next line, definition with an indented body") {
