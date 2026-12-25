@@ -250,4 +250,43 @@ class MatchTypeSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  test("wildcards in an infix type as a case pattern") {
+    val code =
+      """|type M[X] = X match {
+         |  case A *: _ => Int
+         |  case A *: ? => Int
+         |  case ? *: A => Int
+         |  case (A, B) *: _ => Int
+         |  case (A, B) *: ? => Int
+         |}
+         |""".stripMargin
+    val ab = Type.Tuple(List(pname("A"), pname("B")))
+    val tpe = Type.Match(
+      pname("X"),
+      List(
+        TypeCase(pinfix("A", "*:", Type.PatWildcard()), "Int"),
+        TypeCase(pinfix("A", "*:", pname("?")), "Int"),
+        TypeCase(pinfix(pname("?"), "*:", "A"), "Int"),
+        TypeCase(pinfix(ab, "*:", pwildcard), "Int"),
+        TypeCase(pinfix(ab, "*:", pwildcard), "Int"),
+      ),
+    )
+    val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test("wildcard after a tuple as a case pattern, with `_` as a placeholder") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code =
+      """|type M[X] = X match {
+         |  case (A, B) *: _ => Int
+         |}
+         |""".stripMargin
+    val ab = Type.Tuple(List(pname("A"), pname("B")))
+    val cases = List(TypeCase(pinfix(ab, "*:", Type.AnonymousParam(None)), "Int"))
+    val tpe = Type.Match(pname("X"), cases)
+    val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
+    runTestAssert[Stat](code)(tree)
+  }
+
 }
