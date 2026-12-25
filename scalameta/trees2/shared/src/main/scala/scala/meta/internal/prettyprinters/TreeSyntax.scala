@@ -262,26 +262,45 @@ object TreeSyntax {
       case _ => false
     }
 
+    /** The body that ends the tree, such as the one of `while`, `else` or `return`, or null. */
+    private def lastBody(t: Tree): Tree = t match {
+      case _: Term.Do => null
+      case t: Tree.WithBody => t.body
+      case t: Term.Return => t.expr
+      case t: Term.Throw => t.expr
+      case t: Term.If => if (guessHasElsep(t)) t.elsep else t.thenp
+      case t: Term.TryClause => t.lastChild
+      case _ => null
+    }
+
+    private val isIfWithoutElse: Tree => Boolean = {
+      case t: Term.If => !guessHasElsep(t)
+      case _ => false
+    }
+
+    private val isBareTry: Tree => Boolean = {
+      case t: Term.TryClause => t.catchClause.isEmpty && t.finallyp.isEmpty
+      case _ => false
+    }
+
+    private val isTryWithoutFinally: Tree => Boolean = {
+      case t: Term.TryClause => t.finallyp.isEmpty
+      case _ => false
+    }
+
     // the tree that ends the statement, past the bodies and operands that end it
     @tailrec
     private def lastExpr(t: Tree): Tree = t match {
       case t: Term.ApplyUnary => lastExpr(t.arg)
-      case _: Decl.Val | _: Decl.Var | _: Decl.Def | _: Defn.Type | _: Term.Do => t
-      case t: Tree.WithBody => lastExpr(t.body)
+      case _: Decl.Val | _: Decl.Var | _: Decl.Def | _: Defn.Type => t
       case t: Term.ApplyInfix => t.argClause.values match {
           case arg :: Nil => lastExpr(arg)
           case _ => t
         }
-      case t: Term.Return => lastExpr(t.expr)
-      case t: Term.Throw => lastExpr(t.expr)
       case t: Enumerator.Guard => lastExpr(t.cond)
-      case t: Term.If => lastExpr(if (guessHasElsep(t)) t.elsep else t.thenp)
-      case t: Term.Try => t.finallyp match {
-          case Some(x) => lastExpr(x)
-          case _ => if (t.catchClause.isEmpty) lastExpr(t.expr) else t
-        }
-      case t: Term.TryWithHandler => lastExpr(t.finallyp.getOrElse(t.catchp))
-      case t => t
+      case t =>
+        val body = lastBody(t)
+        if (body eq null) t else lastExpr(body)
     }
 
     // the parser would read a token after the text as the operand of its postfix operator
@@ -452,12 +471,9 @@ object TreeSyntax {
         }
       case t: Term.If => new M(Expr1) {
           def render = {
-            val needParens: Boolean = t.thenp match {
-              case innerIf: Term.If => !guessHasElsep(innerIf) && guessHasElsep(t)
-              case _ => false
-            }
-            val showThen = p(Expr, t.thenp, force = needParens)
             val hasElsep = guessHasElsep(t)
+            val needParens = hasElsep && isIfWithoutElse(t.thenp)
+            val showThen = p(Expr, t.thenp, force = needParens)
             val showElse = if (!hasElsep) s() else beforeKeyword(t.elsep, "else", p(Expr, t.elsep))
             breakBeforeKeywords(t, printMods(t), kw("if"), " (", t.cond, ") ", showThen)(showElse)
           }
@@ -480,17 +496,16 @@ object TreeSyntax {
       case t: Term.TryClause => new M(Expr1) {
           def render = {
             val showExpr = p(Expr, t.expr)
-            val showCatch = t.catchClause.fold(s())(beforeKeyword(_, "catch"))
+            val showCatch = t.catchClause.fold(s())(x => beforeKeyword(x, "catch", p(Expr, x)))
             val showFinally = t.finallyp.fold(s())(beforeKeyword(_, "finally"))
             val notBareTry = !showCatch.isEmpty || !showFinally.isEmpty
+            def isOpenTry = if (showCatch.isEmpty) isTryWithoutFinally else isBareTry
             val needParensAroundExpr = t.expr match {
               // a body on lines of its own, then a detached comment: scala 3 would read a block
               case e // need parens for comments
                   if comments && notBareTry && e.begComment.hasBreakBeforeOrAfter &&
                     hasDetachedEndComment(e) => true
-              case e: Term.TryClause if e.finallyp.isEmpty =>
-                if (e.catchClause.isEmpty) notBareTry else showCatch.isEmpty && !showFinally.isEmpty
-              case _ => false
+              case e => notBareTry && isOpenTry(e)
             }
             val showTry = if (needParensAroundExpr) s("(", i(showExpr), n(")")) else showExpr
             breakBeforeKeywords(t, kw("try"), " ", showTry)(showCatch, showFinally)
