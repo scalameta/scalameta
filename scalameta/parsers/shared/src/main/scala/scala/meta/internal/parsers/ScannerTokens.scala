@@ -1117,11 +1117,14 @@ private[meta] final class ScannerTokens(
           next.isSymbolicInfixOperator) isLeadingInfixArg(nextPos + 1, nextIndent)
         else LeadingInfix.No
 
+      // a deeper line that has ended must not hide an indent after it
+      def regionsAfterEol = dropRegionLine(nextIndent + 1, sepRegionsOrig)
+
       def getInfixLFIfNeeded(regions: List[SepRegion]) = {
         def getInfixLF(invalid: Option[String]) = Right {
           val lf = tokens(indentPos)
           val out = InfixLF(lf.input, lf.dialect, lf.start, lf.end, invalid)
-          eolRefFor(sepRegionsOrig, out, indentPos)
+          eolRefFor(regionsAfterEol, out, indentPos)
         }
         isLeadingInfix(regions) match {
           case LeadingInfix.Yes => getInfixLF(None)
@@ -1408,10 +1411,10 @@ private[meta] final class ScannerTokens(
               )
             }
 
-          def onlyWithoutLF() = sepRegionsOrig match {
-            case (ri: SepRegionIndented) :: _ if ri.indent < nextIndent =>
-              Left(RegionLine(nextIndent) :: sepRegionsOrig)
-            case _ => null
+          def onlyWithoutLF() = regionsAfterEol match {
+            case rs @ (ri: SepRegionIndented) :: _ if ri.indent < nextIndent =>
+              Left(RegionLine(nextIndent) :: rs)
+            case rs => Left(rs)
           }
 
           @tailrec

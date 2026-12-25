@@ -2229,7 +2229,19 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  class C:
          |    def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    val layout =
+      """|trait T { self: A with B => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", Type.With(pname("A"), pname("B"))),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
   }
 
   test("self type on two lines, `with` at the end of the first, class with an indented body") {
@@ -2240,7 +2252,19 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  class C:
          |    def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    val layout =
+      """|trait T { self: A with B => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", Type.With(pname("A"), pname("B"))),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
   }
 
   test("self type on two lines, definition with an indented body") {
@@ -2304,7 +2328,19 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  new C:
          |    def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    val layout =
+      """|trait T { self: A with B => new C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", Type.With(pname("A"), pname("B"))),
+        Term.NewAnonymous(tpl(List(init("C")), Defn.Def(Nil, tname("f"), Nil, None, int(1)) :: Nil)),
+      ),
+    ))
   }
 
   test("self type on two lines, `&` at the end of the first, class with an indented body") {
@@ -2315,7 +2351,19 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  class C:
          |    def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    val layout =
+      """|trait T { self: A & B => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", pinfix(pname("A"), "&", pname("B"))),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
   }
 
   test("self type on two lines, `&` at the start of the second, class with an indented body") {
@@ -2350,7 +2398,19 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    def f = 1
          |}
          |""".stripMargin
-    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    val layout =
+      """|trait T { self: A & B => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", pinfix(pname("A"), "&", pname("B"))),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
   }
 
   test("anonymous self type, type on the next line, class with an indented body") {
@@ -2361,7 +2421,19 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  class C:
          |    def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    val layout =
+      """|trait T { _: A => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("_", pname("A")),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
   }
 
   test("self type on two lines, extension with two methods") {
@@ -2375,8 +2447,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|trait T { self: A with B =>
-         |  extension (c: C) def f = 1
-         |  def g = 2
+         |  extension (c: C) {
+         |    def f = 1
+         |    def g = 2
+         |  }
          |}
          |""".stripMargin
     runTestAssert[Stat](code, layout)(Defn.Trait(
@@ -2389,9 +2463,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
         Defn.ExtensionGroup(
           Nil,
           List(List(tparam("c", "C"))),
-          Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+          blk(
+            Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+            Defn.Def(Nil, tname("g"), Nil, None, int(2)),
+          ),
         ),
-        Defn.Def(Nil, tname("g"), Nil, None, int(2)),
       ),
     ))
   }
@@ -2407,8 +2483,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|trait T { self: A with B =>
-         |  if (c) a
-         |  b
+         |  if (c) {
+         |    a
+         |    b
+         |  }
          |}
          |""".stripMargin
     runTestAssert[Stat](code, layout)(Defn.Trait(
@@ -2416,7 +2494,7 @@ class SignificantIndentationSuite extends BaseDottySuite {
       pname("T"),
       Nil,
       ctor,
-      tpl(self("self", Type.With(pname("A"), pname("B"))), tif(tname("c"), tname("a")), tname("b")),
+      tpl(self("self", Type.With(pname("A"), pname("B"))), tif(tname("c"), blk(tname("a"), tname("b")))),
     ))
   }
 
@@ -2428,7 +2506,19 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  class C:
          |    def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    val layout =
+      """|trait T { self: A => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", pname("A")),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
   }
 
   test("self type of `this` on two lines, class with an indented body") {
@@ -2439,7 +2529,19 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  class C:
          |    def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    val layout =
+      """|trait T { this: A with B => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self(Name.This(), Type.With(pname("A"), pname("B"))),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
   }
 
   test("self type on two lines, lambda in parentheses with a block") {
@@ -2452,9 +2554,14 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    g(x))
          |""".stripMargin
     val layout =
-      """|trait T { self: A with B => xs.map(x => f(x) g x) }
+      """|trait T { self: A with B =>
+         |  xs.map(x => {
+         |    f(x)
+         |    g(x)
+         |  })
+         |}
          |""".stripMargin
-    val body = tinfix(tapply(tname("f"), tname("x")), tname("g"), tname("x"))
+    val body = blk(tapply(tname("f"), tname("x")), tapply(tname("g"), tname("x")))
     val stat = tapply(tselect("xs", "map"), tfunc(tparam("x"))(body))
     runTestAssert[Stat](code, layout)(
       Defn
@@ -2470,7 +2577,17 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    .bar:
          |      1
          |""".stripMargin
-    runTestError[Stat](code, "expected fewer-braces method body")
+    val layout =
+      """|object O {
+         |  val a = xs.foo.bar {
+         |    1
+         |  }
+         |}
+         |""".stripMargin
+    val rhs = tapply(tselect(tname("xs"), tname("foo"), tname("bar")), blk(int(1)))
+    runTestAssert[Stat](code, layout)(
+      Defn.Object(Nil, tname("O"), tpl(Defn.Val(Nil, List(patvar("a")), None, rhs))),
+    )
   }
 
   test("select chain, a less indented line, colon at line end, lambda, select at the column of the colon's line") {
@@ -2485,12 +2602,12 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|object O {
          |  val a = xs.foo.bar {
-         |    x => x.baz
-         |  }
+         |    x => x
+         |  }.baz
          |}
          |""".stripMargin
-    val arg = blk(tfunc(tparam("x"))(tselect(tname("x"), tname("baz"))))
-    val rhs = tapply(tselect(tname("xs"), tname("foo"), tname("bar")), arg)
+    val arg = blk(tfunc(tparam("x"))(tname("x")))
+    val rhs = tselect(tapply(tselect(tname("xs"), tname("foo"), tname("bar")), arg), tname("baz"))
     runTestAssert[Stat](code, layout)(
       Defn.Object(Nil, tname("O"), tpl(Defn.Val(Nil, List(patvar("a")), None, rhs))),
     )
@@ -2506,9 +2623,14 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |      g(x))
          |""".stripMargin
     val layout =
-      """|object O { val a = xs.foo.bar(x => f(x) g x) }
+      """|object O {
+         |  val a = xs.foo.bar(x => {
+         |    f(x)
+         |    g(x)
+         |  })
+         |}
          |""".stripMargin
-    val body = tinfix(tapply(tname("f"), tname("x")), tname("g"), tname("x"))
+    val body = blk(tapply(tname("f"), tname("x")), tapply(tname("g"), tname("x")))
     val arg = tfunc(tparam("x"))(body)
     val rhs = tapply(tselect(tname("xs"), tname("foo"), tname("bar")), arg)
     runTestAssert[Stat](code, layout)(
@@ -2524,7 +2646,17 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |    ++ ys.map:
          |      f
          |""".stripMargin
-    runTestError[Stat](code, "expected fewer-braces method body")
+    val layout =
+      """|object O {
+         |  val a = xs.foo ++ ys.map {
+         |    f
+         |  }
+         |}
+         |""".stripMargin
+    val rhs = tinfix(tselect("xs", "foo"), "++", tapply(tselect("ys", "map"), blk(tname("f"))))
+    runTestAssert[Stat](code, layout)(
+      Defn.Object(Nil, tname("O"), tpl(Defn.Val(Nil, List(patvar("a")), None, rhs))),
+    )
   }
 
   test("select chain, a less indented line, lambda in braces with a block") {
@@ -2562,7 +2694,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |      ???
          |      c()
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    val body = blk(tname("???"), tapply(tname("c")))
+    val assign = Term.Assign(tselect("a", "foo", "b"), body)
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(assign)))
   }
 
   test("#3210") {
