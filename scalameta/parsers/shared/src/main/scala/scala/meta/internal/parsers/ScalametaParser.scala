@@ -5260,7 +5260,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   }
 
   val topStat: PartialFunction[Token, Stat] = {
-    case t: Ellipsis => ellipsis[Stat](t, 1)
+    case t: Ellipsis if !isStatDefIntro(currIndex) => ellipsis[Stat](t, 1)
     case t: Unquote if statDelimOrSeqEnd(peekToken) => unquote[Stat](t)
     case _: KwPackage => packageOrPackageObjectDef(topStat)
     case _: KwImport => importStmt()

@@ -249,7 +249,7 @@ private[meta] final class ScannerTokens(
   @tailrec
   final def isTemplateIntro(index: Int, isLocal: Boolean = false): Boolean = tokens(index) match {
     case _: At | _: TmplBegKeyword => true
-    case _: Unquote => isTemplateIntro(nextNonTriviaAt(index), isLocal)
+    case _: Unquote | _: Ellipsis => isTemplateIntro(nextNonTriviaAt(index), isLocal)
     case _: KwCase => isCaseDefnIntro(index, isLocal)
     case _ => isModifier(index, isLocal)
   }
