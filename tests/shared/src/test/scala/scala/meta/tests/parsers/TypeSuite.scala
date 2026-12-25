@@ -43,6 +43,38 @@ class TypeSuite extends ParseSuite {
 
   test("T @foo")(assertTpe("T @foo")(Type.Annotate("T", Mod.Annot(init("foo")) :: Nil)))
 
+  test("T @foo(a)(b)")(runTestAssert[Type]("T @foo(a)(b)")(
+    Type.Annotate("T", List(Mod.Annot(init("foo", List(tname("a")), List(tname("b")))))),
+  ))
+
+  test("T @foo(a)()")(runTestError[Type](
+    "T @foo(a)()",
+    """|<input>:1: error: `end of file` expected but `(` found
+       |T @foo(a)()
+       |         ^""".stripMargin,
+  ))
+
+  test("T @foo(a: B)")(runTestError[Type](
+    "T @foo(a: B)",
+    """|<input>:1: error: `end of file` expected but `(` found
+       |T @foo(a: B)
+       |      ^""".stripMargin,
+  ))
+
+  test("T @foo(implicit a => b)")(runTestError[Type](
+    "T @foo(implicit a => b)",
+    """|<input>:1: error: `end of file` expected but `(` found
+       |T @foo(implicit a => b)
+       |      ^""".stripMargin,
+  ))
+
+  test("T @foo(a)() @bar(b: C)")(runTestError[Type](
+    "T @foo(a)() @bar(b: C)",
+    """|<input>:1: error: `end of file` expected but `(` found
+       |T @foo(a)() @bar(b: C)
+       |         ^""".stripMargin,
+  ))
+
   test("A with B")(assertTpe("A with B")(Type.With("A", "B")))
 
   test("A & B is not a special type")(assertTpe("A & B")(pinfix("A", "&", "B")))
