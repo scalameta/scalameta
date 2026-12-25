@@ -12539,7 +12539,7 @@ class CommentSuite extends BaseDottySuite {
       code,
       """|def f[A: F[X] as /* c */ m]: Int
          |""".stripMargin,
-    )("end Type.Name: /* c */")
+    )("beg Type.Name: /* c */")
   }
 
   test("context bound with a name: MLC before as") {
@@ -12559,9 +12559,9 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|def f[A: B as m]: Int
+      """|def f[A: B as /* c */ m]: Int
          |""".stripMargin,
-    )()
+    )("beg Type.Name: /* c */")
   }
 
 }

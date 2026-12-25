@@ -1820,6 +1820,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       @tailrec
       def loop(rhs: Typ): Typ = (currToken match {
         case lf: InfixLF => getLeadingInfix[Type.Name, Typ](lf)(getNextRhs(rhs))
+        case op: Ident if (typeLoc eq TypeLocation.ContextBound) && soft.KwAs(op) => null
         case _: Unquote | InfixTypeIdent() => getNextRhs(rhs)(typeName())
         case _ => null
       }) match {
@@ -4193,17 +4194,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   def contextBoundOrAlias(allowAlias: Boolean) = currToken match {
     case t: Ellipsis => ellipsis[Type](t, 1)
-    case _ => typ() match {
-        case tpe @ Type.ApplyInfix(nm @ (_: Type.Name | _: Type.Quasi), Type.Name("as"), alias)
-            if allowAlias =>
-          val aliasName = alias match {
-            case alias: Type.Name => alias
-            case alias: Quasi => alias.become[Type.Name]
-            case _ => null
-          }
-          if (null eq aliasName) tpe else copyPos(tpe)(Type.BoundsAlias(aliasName, nm))
-        case tpe => tpe
-      }
+    case _ =>
+      val startPos = currIndex
+      val tpe = typ(typeLoc = if (allowAlias) TypeLocation.ContextBound else TypeLocation.Other)
+      if (allowAlias && acceptIf(soft.KwAs)) {
+        markNoTreeEnd(prevIndex) // `as`: the comments after it lead the name
+        autoEndPos(startPos)(Type.BoundsAlias(typeName(), tpe))
+      } else tpe
   }
 
   def quasiquoteTypeParam(): Type.Param = entrypointTypeParam()
@@ -5672,6 +5669,7 @@ object ScalametaParser {
     case object Other extends TypeLocation
     case object MatchCase extends TypeLocation
     case object GivenSig extends TypeLocation
+    case object ContextBound extends TypeLocation
   }
 
   // Encapsulates state and behavior of parsing infix syntax.

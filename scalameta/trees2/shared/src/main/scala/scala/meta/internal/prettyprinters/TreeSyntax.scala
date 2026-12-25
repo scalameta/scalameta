@@ -1451,7 +1451,7 @@ object TreeSyntax {
           def render = s(p(sg, t.lhs), infixRest(t, sg))
         }
       else {
-        val needParens = parensNeeded(opBlank)
+        val needParens = parensNeeded(opBlank) || endsContextBoundAtOp(t)
         val owned = ownParens(t, t.lhs, needParens)
         new M(if (needParens) enclosed else sg) {
           def render = {
@@ -1461,6 +1461,26 @@ object TreeSyntax {
           }
         }
       }
+    }
+
+    /** whether the operator `as` of a bare `t` would end the type of a context bound */
+    private def endsContextBoundAtOp(t: Member.Infix): Boolean =
+      dialect.allowImprovedTypeClassesSyntax &&
+        (t match {
+          case Type.ApplyInfix(_, Type.Name("as"), _) => startsContextBound(t)
+          case _ => false
+        })
+
+    /** whether the text of a context bound starts with `t`, outside any delimiters */
+    @tailrec
+    private def startsContextBound(t: Tree): Boolean = t.parentOrNull match {
+      case p: Type.Bounds => p.context.contains(t)
+      case _: Type.BoundsAlias => true
+      case p: Type.ApplyInfix => (p.lhs eq t) && startsContextBound(p)
+      case p: Type.ParamFunctionType => (p.paramClause eq t) && startsContextBound(p)
+      case p: Type.FuncParamClause => p.values.lengthCompare(1) == 0 && startsContextBound(p)
+      case p @ (_: Type.Match | _: Type.AnonymousLambda | _: Type.Capturing) => startsContextBound(p)
+      case _ => false
     }
 
     /** whether `_` in place of `t` could be read as a `Type.PatWildcard` */
