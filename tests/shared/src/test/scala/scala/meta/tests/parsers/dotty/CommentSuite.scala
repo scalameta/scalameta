@@ -11188,19 +11188,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  if (a) if (b) c
+         |  if (a) (if (b) c
          |    else if (d) x // c
+         |  )
          |  else e
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.Name: // c"),
-      twice =
-        """|object O {
-           |  if (a) if (b) c
-           |    else if (d) x // c
-           |    else e
-           |}
-           |""".stripMargin,
     )("end Term.If, Term.If, Term.Name: // c")
   }
 
@@ -11214,17 +11207,12 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  if (a) b = if (c) d // c
+         |  if (a) {
+         |    b = if (c) d // c
+         |  }
          |  else e
          |}
          |""".stripMargin,
-      reprinted = Seq("end Term.Name: // c"),
-      twice =
-        """|object O {
-           |  if (a) b = if (c) d // c
-           |    else e
-           |}
-           |""".stripMargin,
     )("end Term.Assign, Term.If, Term.Name: // c")
   }
 
@@ -11240,9 +11228,9 @@ class CommentSuite extends BaseDottySuite {
     checkComments(
       code,
       """|object O {
-         |  if (a)
-         |    // c
-         |    while (b) if (c) d
+         |  if (a) (
+         |  // c
+         |  while (b) if (c) d)
          |  else e
          |}
          |""".stripMargin,

@@ -274,6 +274,15 @@ object TreeSyntax {
       case _ => null
     }
 
+    /** True if `cond` is true for `t`, or for any of the bodies that it ends in. */
+    @tailrec
+    private def existsAtEnd(t: Tree)(cond: Tree => Boolean): Boolean =
+      (t ne null) && (cond(t) || existsAtEnd(lastBody(t))(cond))
+
+    /** True if parens around the tree would make it a named tuple. */
+    private def mustUseBracesNotParens(t: Tree): Boolean = dialect.allowNamedTuples &&
+      t.is[Term.Assign]
+
     private val isIfWithoutElse: Tree => Boolean = {
       case t: Term.If => !guessHasElsep(t)
       case _ => false
@@ -473,8 +482,10 @@ object TreeSyntax {
       case t: Term.If => new M(Expr1) {
           def render = {
             val hasElsep = guessHasElsep(t)
-            val needParens = hasElsep && isIfWithoutElse(t.thenp)
-            val showThen = p(Expr, t.thenp, force = needParens)
+            val needParens = hasElsep && existsAtEnd(t.thenp)(isIfWithoutElse)
+            val showThen =
+              if (needParens && mustUseBracesNotParens(t.thenp)) s("{", i(t.thenp), n("}"))
+              else p(Expr, t.thenp, force = needParens)
             val showElse = if (!hasElsep) s() else beforeKeyword(t.elsep, "else", p(Expr, t.elsep))
             breakBeforeKeywords(t, printMods(t), kw("if"), " (", t.cond, ") ", showThen)(showElse)
           }
@@ -497,7 +508,10 @@ object TreeSyntax {
       case t: Term.TryClause => new M(Expr1) {
           def render = {
             val showExpr = p(Expr, t.expr)
-            val showCatch = t.catchClause.fold(s())(x => beforeKeyword(x, "catch", p(Expr, x)))
+            val showCatch = t.catchClause.fold(s()) { x =>
+              val needParens = t.finallyp.isDefined && existsAtEnd(x)(isTryWithoutFinally)
+              beforeKeyword(x, "catch", p(Expr, x, force = needParens))
+            }
             val showFinally = t.finallyp.fold(s())(beforeKeyword(_, "finally"))
             val notBareTry = !showCatch.isEmpty || !showFinally.isEmpty
             def isOpenTry = if (showCatch.isEmpty) isTryWithoutFinally else isBareTry
@@ -506,9 +520,12 @@ object TreeSyntax {
               case e // need parens for comments
                   if comments && notBareTry && e.begComment.hasBreakBeforeOrAfter &&
                     hasDetachedEndComment(e) => true
-              case e => notBareTry && isOpenTry(e)
+              case e => notBareTry && existsAtEnd(e)(isOpenTry)
             }
-            val showTry = if (needParensAroundExpr) s("(", i(showExpr), n(")")) else showExpr
+            val showTry =
+              if (!needParensAroundExpr) showExpr
+              else if (mustUseBracesNotParens(t.expr)) s("{", i(showExpr), n("}"))
+              else s("(", i(showExpr), n(")"))
             breakBeforeKeywords(t, kw("try"), " ", showTry)(showCatch, showFinally)
           }
         }
