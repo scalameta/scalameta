@@ -895,4 +895,258 @@ class InfixSuite extends BaseDottySuite {
     runTestError[Stat](code, error)
   }
 
+  test("symbolic name as the body of an assignment, next statement less indented") {
+    val code =
+      """|object O:
+         |  a.b =
+         |    ???
+         |  c()
+         |""".stripMargin
+    val assign = Term.Assign(tselect("a", "b"), tname("???"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(assign, tapply(tname("c")))))
+  }
+
+  test("symbolic name as the first statement of the body of an assignment") {
+    val code =
+      """|object O:
+         |  a.b =
+         |    ???
+         |    c()
+         |""".stripMargin
+    val assign = Term.Assign(tselect("a", "b"), blk(tname("???"), tapply(tname("c"))))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(assign)))
+  }
+
+  test("symbolic name as the body of an assignment on two lines, next statement less indented") {
+    val code =
+      """|object O:
+         |  a
+         |      .b =
+         |    ???
+         |  c()
+         |""".stripMargin
+    val assign = Term.Assign(tselect("a", "b"), tname("???"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(assign, tapply(tname("c")))))
+  }
+
+  test("symbolic name as the first statement of the body of an assignment on two lines") {
+    val code =
+      """|object O:
+         |  a
+         |      .b =
+         |    ???
+         |    c()
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name as the first statement of a lambda body, after a method name on a more indented line") {
+    val code =
+      """|object O:
+         |  a
+         |      .map: x =>
+         |    ???
+         |    c()
+         |""".stripMargin
+    runTestError[Stat](code, "`;` expected but `=>` found")
+  }
+
+  test("symbolic name after `else`, at the same indentation") {
+    val code =
+      """|object O:
+         |  if a then b
+         |  else
+         |  ???
+         |  c()
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name after a dot at the end of a line") {
+    val code =
+      """|object O:
+         |  a.
+         |    ??? (b)
+         |  c()
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
+  test("symbolic name on a new line after the arrow of a case on the line of `catch`") {
+    val code =
+      """|object O:
+         |  try a
+         |  catch case e =>
+         |    ???
+         |  c()
+         |""".stripMargin
+    runTestError[Stat](code, "`outdent` expected but `identifier` found")
+  }
+
+  test("symbolic name as the last line of a case on the line of `catch`, after a condition") {
+    val code =
+      """|object O:
+         |  try a
+         |  catch case e =>
+         |    if (p)
+         |      ???
+         |  c()
+         |""".stripMargin
+    runTestError[Stat](code, "`outdent` expected but `identifier` found")
+  }
+
+  test("symbolic name as the last line of a case on the line of `catch`, after an operator") {
+    val code =
+      """|object O:
+         |  try a
+         |  catch case e =>
+         |    b ||
+         |      ???
+         |  c()
+         |""".stripMargin
+    runTestError[Stat](code, "`outdent` expected but `identifier` found")
+  }
+
+  test("symbolic name as the last line of a case on the line of `catch`, after another statement") {
+    val code =
+      """|object O:
+         |  try a
+         |  catch case e =>
+         |    log(e)
+         |    ???
+         |  c()
+         |""".stripMargin
+    runTestError[Stat](code, "`outdent` expected but `identifier` found")
+  }
+
+  test("symbolic name as the last line of a case on the line of `catch`, after a condition on that line") {
+    val code =
+      """|object O:
+         |  try a
+         |  catch case e => if (p)
+         |      ???
+         |  c()
+         |""".stripMargin
+    val cond = Term.If(tname("p"), tname("???"), Lit.Unit(), Nil)
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, blk(cond, tapply("c")))))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
+  }
+
+  test("symbolic name as the last line of a case on the line of `catch`, after an operator on that line") {
+    val code =
+      """|object O:
+         |  try a
+         |  catch case e => b ||
+         |      ???
+         |  c()
+         |""".stripMargin
+    val infix = tinfix(tname("b"), "||", tname("???"))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, blk(infix, tapply("c")))))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
+  }
+
+  test("operators at the ends of the lines of a case on the line of `catch`") {
+    val code =
+      """|object O:
+         |  try a
+         |  catch case e => a ||
+         |      b ||
+         |      d
+         |  c()
+         |""".stripMargin
+    val body = tinfix(tinfix(tname("a"), "||", tname("b")), "||", tname("d"))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, body)))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None), tapply("c"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
+  }
+
+  test(
+    "symbolic name after a condition on the line of `catch`, next statement at the same indentation",
+  ) {
+    val code =
+      """|object O:
+         |  try a
+         |  catch case e => if (p)
+         |      ???
+         |      c()
+         |  d()
+         |""".stripMargin
+    val cond = tif(tname("p"), tname("???"))
+    val body = blk(cond, tapply("c"), tapply("d"))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, body)))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
+  }
+
+  test("symbolic name as the last line of a case on the line of `catch`, before an outer case") {
+    val code =
+      """|object O:
+         |  x match
+         |    case 1 => try a catch case e => b ||
+         |        ???
+         |    case 2 => d
+         |""".stripMargin
+    val infix = tinfix(tname("b"), "||", tname("???"))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, infix)))
+    val attempt = Term.Try(tname("a"), Some(handler), None)
+    val tree = tmatch(tname("x"), Case(int(1), None, attempt), Case(int(2), None, tname("d")))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(tree)))
+  }
+
+  test("operator on a line of its own after a parenthesis in a condition") {
+    val code =
+      """|object O:
+         |  if (a)
+         |    &&
+         |    b then d
+         |  c()
+         |""".stripMargin
+    val cond = Term.If(tinfix(tname("a"), "&&", tname("b")), tname("d"), Lit.Unit(), Nil)
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(cond, tapply("c"))))
+  }
+
+  test("symbolic name on a new line after an end marker") {
+    val code =
+      """|object O:
+         |  if a then
+         |    b
+         |  end if
+         |  ??? (d)
+         |  c()
+         |""".stripMargin
+    val cond = Term.If(tname("a"), tname("b"), Lit.Unit(), Nil)
+    val tree = tpl(cond, Term.EndMarker(tname("if")), tapply("???", "d"), tapply("c"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
+  }
+
+  test("symbolic name on a new line after the arrow of a case with `if` at the end of a line") {
+    val code =
+      """|object O:
+         |  x match
+         |    case a
+         |      if
+         |        b =>
+         |      ???
+         |      c()
+         |""".stripMargin
+    runTestError[Stat](code, "`=>` expected but `outdent` found")
+  }
+
+  test("leading infix operator less indented than a case body that ends in a comment") {
+    val code =
+      """|object O:
+         |  def f =
+         |    try a catch case _ =>
+         |        b // note
+         |      && w
+         |  c()
+         |""".stripMargin
+    val body = tinfix(tnameComments("b")()("// note"), "&&", tname("w"))
+    val handler = Term.CasesBlock(List(Case(Pat.Wildcard(), None, body)))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, Term.Try(tname("a"), Some(handler), None))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(defn, tapply(tname("c")))))
+  }
+
 }

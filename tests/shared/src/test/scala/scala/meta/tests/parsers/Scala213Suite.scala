@@ -95,4 +95,173 @@ class Scala213Suite extends ParseSuite {
     ))
   }
 
+  test("symbolic name on a new line after the arrow of a case") {
+    implicit val Scala213 = dialects.Scala213Source3
+    runAssert(
+      """|x match {
+         |  case 1 =>
+         |    ???
+         |    c()
+         |}
+         |""".stripMargin,
+    )(tmatch(tname("x"), Case(int(1), None, blk(tname("???"), tapply("c")))))
+  }
+
+  test("symbolic name on a new line after an opening brace") {
+    implicit val Scala213 = dialects.Scala213Source3
+    runAssert(
+      """|{
+         |  ???
+         |  c()
+         |}
+         |""".stripMargin,
+    )(blk(tname("???"), tapply("c")))
+  }
+
+  test("backquoted name on a new line after the `=` of a definition") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  def f =
+         |    `a`
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after the `=` of a definition") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  def f =
+         |    ???
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after the arrow of a lambda") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  val f = (x: Int) =>
+         |    ???
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after `else`") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  if (a) b
+         |  else
+         |    ???
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after `yield`") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  for (x <- a) yield
+         |    ???
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after `<-`") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|for {
+         |  x <-
+         |    ???
+         |  y <- b
+         |} yield x
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after `finally`") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  try a
+         |  finally
+         |    ???
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after `do`") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  do
+         |    ???
+         |  while (a)
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after `throw`") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  throw
+         |    ???
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
+  test("symbolic name on a new line after `new`") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  new
+         |    ??? (b)
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
+  test("symbolic name on a new line after `extends`") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  class A extends
+         |    ??? (b)
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
+  test("symbolic name on a new line after a dot") {
+    implicit val Scala213 = dialects.Scala213Source3
+    val code =
+      """|{
+         |  a.
+         |    ??? (b)
+         |  c()
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+  }
+
 }
