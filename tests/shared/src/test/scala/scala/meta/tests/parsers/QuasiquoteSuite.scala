@@ -2354,6 +2354,91 @@ class QuasiquoteSuite extends ParseSuite {
       ))
     }
 
+    test("template, unquote, colon at line end, self type on the next line, class with an indented body") {
+      val code =
+        """|class A:
+           |  $s:
+           |    B =>
+           |  class C:
+           |    def f = 1
+           |""".stripMargin
+      runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    }
+
+    test(
+      "template, unquote, colon at line end, self type on the next line, enum with an indented body",
+    ) {
+      val code =
+        """|class A:
+           |  $s:
+           |    B =>
+           |  enum E:
+           |    case D
+           |""".stripMargin
+      runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+    }
+
+    test("template, unquote, colon at line end, self type on the next line, definition with an indented body") {
+      val code =
+        """|class A:
+           |  $s:
+           |    B =>
+           |  def g =
+           |    b
+           |    c
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
+          Defn.Def(Nil, tname("g"), Nil, None, blk(tname("b"), tname("c"))),
+        ),
+      ))
+    }
+
+    test("template in braces, unquote, colon at line end, self type on the next line, class with an indented body") {
+      val code =
+        """|class A {
+           |  $s:
+           |    B =>
+           |  class C:
+           |    def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
+          Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+        ),
+      ))
+    }
+
+    test("template, unquote, self type on the same line, class with an indented body") {
+      val code =
+        """|class A:
+           |  $s: B =>
+           |  class C:
+           |    def f = 1
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Class(
+        Nil,
+        pname("A"),
+        Nil,
+        ctor,
+        tpl(
+          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
+          Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+        ),
+      ))
+    }
+
     test("template, unquote, colon at line end, infix type on lines that start with its operator") {
       val code =
         """|class A:

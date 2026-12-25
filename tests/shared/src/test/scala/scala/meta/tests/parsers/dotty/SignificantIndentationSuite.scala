@@ -2221,6 +2221,350 @@ class SignificantIndentationSuite extends BaseDottySuite {
     )(tree)
   }
 
+  test("self type on two lines, class with an indented body") {
+    val code =
+      """|trait T:
+         |  self: A
+         |    with B =>
+         |  class C:
+         |    def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+  }
+
+  test("self type on two lines, `with` at the end of the first, class with an indented body") {
+    val code =
+      """|trait T:
+         |  self: A with
+         |    B =>
+         |  class C:
+         |    def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+  }
+
+  test("self type on two lines, definition with an indented body") {
+    val code =
+      """|trait T:
+         |  self: A
+         |    with B =>
+         |  def f =
+         |    a
+         |    b
+         |""".stripMargin
+    val layout =
+      """|trait T { self: A with B =>
+         |  def f = {
+         |    a
+         |    b
+         |  }
+         |}
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", Type.With(pname("A"), pname("B"))),
+        Defn.Def(Nil, tname("f"), Nil, None, blk(tname("a"), tname("b"))),
+      ),
+    ))
+  }
+
+  test("self type on two lines in braces, class with an indented body") {
+    val code =
+      """|trait T {
+         |  self: A
+         |    with B =>
+         |  class C:
+         |    def f = 1
+         |}
+         |""".stripMargin
+    val layout =
+      """|trait T { self: A with B => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", Type.With(pname("A"), pname("B"))),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
+  }
+
+  test("self type on two lines, new with an indented body") {
+    val code =
+      """|trait T:
+         |  self: A
+         |    with B =>
+         |  new C:
+         |    def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+  }
+
+  test("self type on two lines, `&` at the end of the first, class with an indented body") {
+    val code =
+      """|trait T:
+         |  self: A &
+         |    B =>
+         |  class C:
+         |    def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+  }
+
+  test("self type on two lines, `&` at the start of the second, class with an indented body") {
+    val code =
+      """|trait T:
+         |  self: A
+         |    & B =>
+         |  class C:
+         |    def f = 1
+         |""".stripMargin
+    val layout =
+      """|trait T { self: A & B => class C { def f = 1 } }
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", pinfix(pname("A"), "&", pname("B"))),
+        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
+      ),
+    ))
+  }
+
+  test("self type on two lines in braces, `&` at the end of the first, class with an indented body") {
+    val code =
+      """|trait T {
+         |  self: A &
+         |    B =>
+         |  class C:
+         |    def f = 1
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+  }
+
+  test("anonymous self type, type on the next line, class with an indented body") {
+    val code =
+      """|trait T:
+         |  _:
+         |    A =>
+         |  class C:
+         |    def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+  }
+
+  test("self type on two lines, extension with two methods") {
+    val code =
+      """|trait T:
+         |  self: A
+         |    with B =>
+         |  extension (c: C)
+         |    def f = 1
+         |    def g = 2
+         |""".stripMargin
+    val layout =
+      """|trait T { self: A with B =>
+         |  extension (c: C) def f = 1
+         |  def g = 2
+         |}
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(
+        self("self", Type.With(pname("A"), pname("B"))),
+        Defn.ExtensionGroup(
+          Nil,
+          List(List(tparam("c", "C"))),
+          Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+        ),
+        Defn.Def(Nil, tname("g"), Nil, None, int(2)),
+      ),
+    ))
+  }
+
+  test("self type on two lines, `if` with a block") {
+    val code =
+      """|trait T:
+         |  self: A
+         |    with B =>
+         |  if c then
+         |    a
+         |    b
+         |""".stripMargin
+    val layout =
+      """|trait T { self: A with B =>
+         |  if (c) a
+         |  b
+         |}
+         |""".stripMargin
+    runTestAssert[Stat](code, layout)(Defn.Trait(
+      Nil,
+      pname("T"),
+      Nil,
+      ctor,
+      tpl(self("self", Type.With(pname("A"), pname("B"))), tif(tname("c"), tname("a")), tname("b")),
+    ))
+  }
+
+  test("self type, arrow on the next line, class with an indented body") {
+    val code =
+      """|trait T:
+         |  self: A
+         |    =>
+         |  class C:
+         |    def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+  }
+
+  test("self type of `this` on two lines, class with an indented body") {
+    val code =
+      """|trait T:
+         |  this: A
+         |    with B =>
+         |  class C:
+         |    def f = 1
+         |""".stripMargin
+    runTestError[Stat](code, "template body: `indent` expected but `\\n` found")
+  }
+
+  test("self type on two lines, lambda in parentheses with a block") {
+    val code =
+      """|trait T:
+         |  self: A
+         |    with B =>
+         |  xs.map(x =>
+         |    f(x)
+         |    g(x))
+         |""".stripMargin
+    val layout =
+      """|trait T { self: A with B => xs.map(x => f(x) g x) }
+         |""".stripMargin
+    val body = tinfix(tapply(tname("f"), tname("x")), tname("g"), tname("x"))
+    val stat = tapply(tselect("xs", "map"), tfunc(tparam("x"))(body))
+    runTestAssert[Stat](code, layout)(
+      Defn
+        .Trait(Nil, pname("T"), Nil, ctor, tpl(self("self", Type.With(pname("A"), pname("B"))), stat)),
+    )
+  }
+
+  test("select chain, a less indented line, colon at line end") {
+    val code =
+      """|object O:
+         |  val a = xs
+         |        .foo
+         |    .bar:
+         |      1
+         |""".stripMargin
+    runTestError[Stat](code, "expected fewer-braces method body")
+  }
+
+  test("select chain, a less indented line, colon at line end, lambda, select at the column of the colon's line") {
+    val code =
+      """|object O:
+         |  val a = xs
+         |        .foo
+         |    .bar:
+         |      x => x
+         |    .baz
+         |""".stripMargin
+    val layout =
+      """|object O {
+         |  val a = xs.foo.bar {
+         |    x => x.baz
+         |  }
+         |}
+         |""".stripMargin
+    val arg = blk(tfunc(tparam("x"))(tselect(tname("x"), tname("baz"))))
+    val rhs = tapply(tselect(tname("xs"), tname("foo"), tname("bar")), arg)
+    runTestAssert[Stat](code, layout)(
+      Defn.Object(Nil, tname("O"), tpl(Defn.Val(Nil, List(patvar("a")), None, rhs))),
+    )
+  }
+
+  test("select chain, a less indented line, lambda in parentheses with a block") {
+    val code =
+      """|object O:
+         |  val a = xs
+         |        .foo
+         |    .bar(x =>
+         |      f(x)
+         |      g(x))
+         |""".stripMargin
+    val layout =
+      """|object O { val a = xs.foo.bar(x => f(x) g x) }
+         |""".stripMargin
+    val body = tinfix(tapply(tname("f"), tname("x")), tname("g"), tname("x"))
+    val arg = tfunc(tparam("x"))(body)
+    val rhs = tapply(tselect(tname("xs"), tname("foo"), tname("bar")), arg)
+    runTestAssert[Stat](code, layout)(
+      Defn.Object(Nil, tname("O"), tpl(Defn.Val(Nil, List(patvar("a")), None, rhs))),
+    )
+  }
+
+  test("select chain, a less indented leading infix, colon at line end") {
+    val code =
+      """|object O:
+         |  val a = xs
+         |        .foo
+         |    ++ ys.map:
+         |      f
+         |""".stripMargin
+    runTestError[Stat](code, "expected fewer-braces method body")
+  }
+
+  test("select chain, a less indented line, lambda in braces with a block") {
+    val code =
+      """|object O:
+         |  val a = xs
+         |        .foo
+         |    .bar { x =>
+         |      f(x)
+         |      g(x)
+         |    }
+         |""".stripMargin
+    val layout =
+      """|object O {
+         |  val a = xs.foo.bar { x =>
+         |    f(x)
+         |    g(x)
+         |  }
+         |}
+         |""".stripMargin
+    val body = blk(tapply(tname("f"), tname("x")), tapply(tname("g"), tname("x")))
+    val arg = blk(tfunc(tparam("x"))(body))
+    val rhs = tapply(tselect(tname("xs"), tname("foo"), tname("bar")), arg)
+    runTestAssert[Stat](code, layout)(
+      Defn.Object(Nil, tname("O"), tpl(Defn.Val(Nil, List(patvar("a")), None, rhs))),
+    )
+  }
+
+  test("select chain, a less indented line, assignment with a block") {
+    val code =
+      """|object O:
+         |  a
+         |        .foo
+         |    .b =
+         |      ???
+         |      c()
+         |""".stripMargin
+    runTestError[Stat](code, "illegal start of simple expression")
+  }
+
   test("#3210") {
     val code =
       """|a3 match {
