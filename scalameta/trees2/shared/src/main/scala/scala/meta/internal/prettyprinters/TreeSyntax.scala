@@ -780,7 +780,7 @@ object TreeSyntax {
         }
       case t: Type.ParamClause => if (t.isEmpty) s() else delimited(t, "[", t.values, "]")(showTree)
       case t: Type.BoundsAlias => new M(SimpleTyp) {
-          def render = s(t.bounds, " ", "as", " ", t.name)
+          def render = s(pBeforeKeyword(AnyInfixTyp, t.bounds), " ", "as", " ", t.name)
         }
       case t: Type.Param =>
         def isVariant(m: Mod) = m.is[Mod.Variant]
