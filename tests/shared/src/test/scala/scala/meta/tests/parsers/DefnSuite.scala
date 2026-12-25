@@ -21,12 +21,15 @@ class DefnSuite extends ParseSuite {
     Defn.Val(Nil, patvar("x") :: Nil, Some(pname("Int")), int(2)),
   ))
 
-  test("val x: @foo(a: B) = 1")(runTestError[Stat](
-    "val x: @foo(a: B) = 1",
-    """|<input>:1: error: `;` expected but `(` found
-       |val x: @foo(a: B) = 1
-       |           ^""".stripMargin,
-  ))
+  test("val x: @foo(a: B) = 1")(runTestAssert[Stat]("val x: @foo(a: B) = 1")(Defn.Val(
+    Nil,
+    List(patvar("x")),
+    Some(Type.Annotate(
+      Type.AnonymousName(),
+      List(Mod.Annot(init("foo", List(Term.Ascribe(tname("a"), pname("B")))))),
+    )),
+    int(1),
+  )))
 
   test("val `x`: Int = 2")(assertTree(templStat("val `x`: Int = 2"))(
     Defn.Val(Nil, patvar("x") :: Nil, Some(pname("Int")), int(2)),

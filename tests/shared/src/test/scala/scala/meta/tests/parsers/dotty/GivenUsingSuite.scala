@@ -193,21 +193,18 @@ class GivenUsingSuite extends BaseDottySuite {
     )(Defn.Given(Nil, anon, Nil, Nil, tpl(List(init("C")), Nil))),
   )
 
-  test("given-annotated-type")(
-    runTestAssert[Stat]("given x: A @foo(a: B) with {}", "given x: (A @foo)(a: B)")(Defn.Given(
+  test("given-annotated-type")(runTestAssert[Stat]("given x: A @foo(a: B) with {}")(Defn.Given(
+    Nil,
+    tname("x"),
+    Nil,
+    Nil,
+    tpl(
+      List(init(
+        Type.Annotate(pname("A"), List(Mod.Annot(init("foo", List(Term.Ascribe(tname("a"), pname("B"))))))),
+      )),
       Nil,
-      tname("x"),
-      Nil,
-      Nil,
-      tpl(
-        List(init(
-          Type.Annotate(pname("A"), List(Mod.Annot(init("foo")))),
-          List(Term.Ascribe(tname("a"), pname("B"))),
-        )),
-        Nil,
-      ),
-    )),
-  )
+    ),
+  )))
 
   test("given-annotated-type-parens")(runTestAssert[Stat]("given x: (A @foo)(a)")(Defn.Given(
     Nil,
@@ -217,15 +214,12 @@ class GivenUsingSuite extends BaseDottySuite {
     tplNoBody(init(Type.Annotate(pname("A"), List(Mod.Annot(init("foo")))), List(tname("a")))),
   )))
 
-  test("given-annotated-type-empty-parens")(
-    runTestAssert[Stat]("given x: A @foo(a)()", "given x: (A @foo(a))()")(Defn.Given(
-      Nil,
-      tname("x"),
-      Nil,
-      Nil,
-      tplNoBody(init(Type.Annotate(pname("A"), List(Mod.Annot(init("foo", List(tname("a")))))), Nil)),
-    )),
-  )
+  test("given-annotated-type-empty-parens")(runTestAssert[Stat]("given x: A @foo(a)()")(Decl.Given(
+    Nil,
+    tname("x"),
+    Nil,
+    Type.Annotate(pname("A"), List(Mod.Annot(init("foo", List(tname("a")), Nil)))),
+  )))
 
   test("given-empty")(
     runTestAssert[Stat](

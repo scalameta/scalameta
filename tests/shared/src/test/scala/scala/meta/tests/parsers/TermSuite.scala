@@ -157,26 +157,20 @@ class TermSuite extends ParseSuite {
 
   test("1: @foo")(assertTerm("1: @foo")(Annotate(int(1), Mod.Annot(init("foo")) :: Nil)))
 
-  test("1: @foo(a)()")(runTestError[Term](
-    "1: @foo(a)()",
-    """|<input>:1: error: `end of file` expected but `(` found
-       |1: @foo(a)()
-       |          ^""".stripMargin,
+  test("1: @foo(a)()")(runTestAssert[Term]("1: @foo(a)()")(
+    Annotate(int(1), List(Mod.Annot(init("foo", List(tname("a")), Nil)))),
   ))
 
-  test("1: @foo(a: B)")(runTestError[Term](
-    "1: @foo(a: B)",
-    """|<input>:1: error: `end of file` expected but `(` found
-       |1: @foo(a: B)
-       |       ^""".stripMargin,
+  test("1: @foo(a: B)")(runTestAssert[Term]("1: @foo(a: B)")(
+    Annotate(int(1), List(Mod.Annot(init("foo", List(Ascribe(tname("a"), pname("B"))))))),
   ))
 
-  test("new A @foo(a)()")(runTestAssert[Term]("new A @foo(a)()", "new (A @foo(a))()")(New(
-    init(Type.Annotate(pname("A"), List(Mod.Annot(init("foo", List(tname("a")))))), Nil),
+  test("new A @foo(a)()")(runTestAssert[Term]("new A @foo(a)()")(New(
+    init(Type.Annotate(pname("A"), List(Mod.Annot(init("foo", List(tname("a")), Nil))))),
   )))
 
-  test("new A @foo(a: B)")(runTestAssert[Term]("new A @foo(a: B)", "new (A @foo)(a: B)")(New(
-    init(Type.Annotate(pname("A"), List(Mod.Annot(init("foo")))), List(Ascribe(tname("a"), pname("B")))),
+  test("new A @foo(a: B)")(runTestAssert[Term]("new A @foo(a: B)")(New(
+    init(Type.Annotate(pname("A"), List(Mod.Annot(init("foo", List(Ascribe(tname("a"), pname("B")))))))),
   )))
 
   test("new (A @foo)(a)")(runTestAssert[Term]("new (A @foo)(a)")(New(

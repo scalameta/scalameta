@@ -4010,8 +4010,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     loop
   }
 
-  def annots(skipNewLines: Boolean, allowArgss: Boolean = true): List[Mod.Annot] =
-    listBy[Mod.Annot](annotsBuf(_, skipNewLines, allowArgss))
+  def annots(skipNewLines: Boolean): List[Mod.Annot] = listBy[Mod.Annot](annotsBuf(_, skipNewLines))
 
   def annotsBuf[T >: Mod.Annot](
       annots: ListBuffer[T],
