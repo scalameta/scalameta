@@ -3849,10 +3849,9 @@ class QuasiquoteSuite extends ParseSuite {
           pname("A"),
           Nil,
           bounds(cb =
-            List(Type.ApplyInfix(
+            List(Type.BoundsAlias(
+              Type.Name.Quasi(0, tname("c")),
               papply(pname("B"), Type.Quasi(0, tname("C"))),
-              pname("as"),
-              Type.Quasi(0, tname("c")),
             )),
           ),
         )))),

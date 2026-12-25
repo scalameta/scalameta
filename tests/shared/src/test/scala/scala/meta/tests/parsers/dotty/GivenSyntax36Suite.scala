@@ -1083,80 +1083,80 @@ class GivenSyntax36Suite extends BaseDottySuite {
     runTestAssert[Stat](s"def f[A: $cbounds]: Int", layoutOpt)(tree)
   }
 
-  testContextBounds("F[X] as m")(pinfix(papply("F", "X"), "as", "m"))
+  testContextBounds("F[X] as m")(Type.BoundsAlias("m", papply("F", "X")))
 
-  testContextBounds("p.B as m")(pinfix(pselect("p", "B"), "as", "m"))
+  testContextBounds("p.B as m")(Type.BoundsAlias("m", pselect("p", "B")))
 
-  testContextBounds("p.F[X] as m")(pinfix(papply(pselect("p", "F"), "X"), "as", "m"))
+  testContextBounds("p.F[X] as m")(Type.BoundsAlias("m", papply(pselect("p", "F"), "X")))
 
-  testContextBounds("P#Q as m")(pinfix(Type.Project("P", "Q"), "as", "m"))
+  testContextBounds("P#Q as m")(Type.BoundsAlias("m", Type.Project("P", "Q")))
 
-  testContextBounds("x.type as m")(pinfix(Type.Singleton("x"), "as", "m"))
+  testContextBounds("x.type as m")(Type.BoundsAlias("m", Type.Singleton("x")))
 
-  testContextBounds("B & C as m")(pinfix(pinfix("B", "&", "C"), "as", "m"))
+  testContextBounds("B & C as m")(Type.BoundsAlias("m", pinfix("B", "&", "C")))
 
-  testContextBounds("B @c as m")(pinfix(Type.Annotate("B", List(Mod.Annot(init("c")))), "as", "m"))
+  testContextBounds("B @c as m")(Type.BoundsAlias("m", Type.Annotate("B", List(Mod.Annot(init("c"))))))
 
-  testContextBounds("B with C as m")(pinfix(Type.With("B", "C"), "as", "m"))
+  testContextBounds("B with C as m")(Type.BoundsAlias("m", Type.With("B", "C")))
 
   testContextBounds("([X] =>> F[X]) as m")(
-    pinfix(Type.Lambda(List(pparam("X")), papply("F", "X")), "as", "m"),
+    Type.BoundsAlias("m", Type.Lambda(List(pparam("X")), papply("F", "X"))),
   )
 
-  testContextBounds("(X => B) as m")(pinfix(pfunc("X")("B"), "as", "m"))
+  testContextBounds("(X => B) as m")(Type.BoundsAlias("m", pfunc("X")("B")))
 
   testContextBounds("F[*, E] as m")(
-    Type.AnonymousLambda(pinfix(papply("F", Type.AnonymousParam(None), "E"), "as", "m")),
+    Type.BoundsAlias("m", Type.AnonymousLambda(papply("F", Type.AnonymousParam(None), "E"))),
   )
 
   testContextBounds("F[_, E] as m")(
-    Type.AnonymousLambda(pinfix(papply("F", Type.AnonymousParam(None), "E"), "as", "m")),
+    Type.BoundsAlias("m", Type.AnonymousLambda(papply("F", Type.AnonymousParam(None), "E"))),
   )
 
   testContextBounds("X => B as m")(pfunc("X")(pinfix("B", "as", "m")))
 
-  testContextBounds("F[B as C] as m")(pinfix(papply("F", pinfix("B", "as", "C")), "as", "m"))
+  testContextBounds("F[B as C] as m")(Type.BoundsAlias("m", papply("F", pinfix("B", "as", "C"))))
 
   testContextBounds("F[B as C]")(papply("F", pinfix("B", "as", "C")))
 
   testContextBounds("F[X] as m: G[X] as n")(
-    pinfix(papply("F", "X"), "as", "m"),
-    pinfix(papply("G", "X"), "as", "n"),
+    Type.BoundsAlias("m", papply("F", "X")),
+    Type.BoundsAlias("n", papply("G", "X")),
   )
 
   testContextBounds("{F[X] as m, G as n, p.H as o}")(
-    pinfix(papply("F", "X"), "as", "m"),
+    Type.BoundsAlias("m", papply("F", "X")),
     Type.BoundsAlias("n", "G"),
-    pinfix(pselect("p", "H"), "as", "o"),
+    Type.BoundsAlias("o", pselect("p", "H")),
   )
 
-  testContextBounds("{(X => B) as m, G}")(pinfix(pfunc("X")("B"), "as", "m"), "G")
+  testContextBounds("{(X => B) as m, G}")(Type.BoundsAlias("m", pfunc("X")("B")), "G")
 
-  testContextBounds("(B as C) as m", "B as C as m")(pinfix(pinfix("B", "as", "C"), "as", "m"))
+  testContextBounds("(B as C) as m", "(B as C) as m")(Type.BoundsAlias("m", pinfix("B", "as", "C")))
 
-  testContextBounds("(B as C) or D", "B as C or D")(pinfix(pinfix("B", "as", "C"), "or", "D"))
+  testContextBounds("(B as C) or D", "(B as C) or D")(pinfix(pinfix("B", "as", "C"), "or", "D"))
 
-  testContextBounds("(B as C) => D", "B as C => D")(pfunc(pinfix("B", "as", "C"))("D"))
+  testContextBounds("(B as C) => D", "(B as C) => D")(pfunc(pinfix("B", "as", "C"))("D"))
 
   testContextBounds("(B as C, D) => E")(pfunc(pinfix("B", "as", "C"), "D")("E"))
 
   testContextBounds("D or (B as C)")(pinfix("D", "or", pinfix("B", "as", "C")))
 
-  testContextBounds("((B as C) => D) as m", "(B as C => D) as m")(
-    pinfix(pfunc(pinfix("B", "as", "C"))("D"), "as", "m"),
+  testContextBounds("((B as C) => D) as m", "((B as C) => D) as m")(
+    Type.BoundsAlias("m", pfunc(pinfix("B", "as", "C"))("D")),
   )
 
-  testContextBounds("(F[*, E] as C)", "F[*, E] as C")(
+  testContextBounds("(F[*, E] as C)", "(F[*, E] as C)")(
     Type.AnonymousLambda(pinfix(papply("F", Type.AnonymousParam(None), "E"), "as", "C")),
   )
 
-  testContextBounds("B `as` C", "B as C")(Type.BoundsAlias("C", "B"))
+  testContextBounds("B `as` C", "(B as C)")(pinfix("B", "as", "C"))
 
   test("context bound of a capturing function type, with an operator named `as`") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val bound = pcap(purefunc(pinfix("B", "as", "C"))("D"), "x")
     val tree = Decl.Def(Nil, "f", List(pparam("A", bounds(cb = List(bound)))), Nil, "Int")
-    runTestAssert[Stat]("def f[A: (B as C) ->{x} D]: Int", "def f[A: B as C ->{x} D]: Int")(tree)
+    runTestAssert[Stat]("def f[A: (B as C) ->{x} D]: Int", "def f[A: (B as C) ->{x} D]: Int")(tree)
   }
 
   test("context bound of a match type, with an operator named `as`") {
@@ -1166,7 +1166,7 @@ class GivenSyntax36Suite extends BaseDottySuite {
          |}]: Int
          |""".stripMargin
     val layout =
-      """|def f[A: B as C match {
+      """|def f[A: (B as C) match {
          |  case D => E
          |}]: Int
          |""".stripMargin
@@ -1188,7 +1188,7 @@ class GivenSyntax36Suite extends BaseDottySuite {
          |  as m
          |]: Int
          |""".stripMargin
-    val bound = pinfix(papply("F", "X"), "as", "m")
+    val bound = Type.BoundsAlias("m", papply("F", "X"))
     val tree = Decl.Def(Nil, "f", List(pparam("A", bounds(cb = List(bound)))), Nil, "Int")
     runTestAssert[Stat](code, "def f[A: F[X] as m]: Int")(tree)
   }
@@ -1210,26 +1210,26 @@ class GivenSyntax36Suite extends BaseDottySuite {
       Some(pname("B")),
       Stat.Block(List(Defn.Type(Nil, pname("T"), Nil, pname("Int"), noBounds))),
     )
-    val bound = pinfix(refined, "as", "m")
+    val bound = Type.BoundsAlias("m", refined)
     val tree = Decl.Def(Nil, "f", List(pparam("A", bounds(cb = List(bound)))), Nil, "Int")
     runTestAssert[Stat](code)(tree)
   }
 
   test("context bound of an infix type in parens, with an operator named `as`") {
     val tree = Decl
-      .Def(Nil, "f", List(pparam("A", bounds(cb = List(Type.BoundsAlias("C", "B"))))), Nil, "Int")
-    runTestAssert[Stat]("def f[A: (B as C)]: Int", "def f[A: B as C]: Int")(tree)
+      .Def(Nil, "f", List(pparam("A", bounds(cb = List(pinfix("B", "as", "C"))))), Nil, "Int")
+    runTestAssert[Stat]("def f[A: (B as C)]: Int", "def f[A: (B as C)]: Int")(tree)
   }
 
   test("context bound of an infix type in parens, with an operator named `as`, applied type") {
     val bound = pinfix(papply("F", "X"), "as", "C")
     val tree = Decl.Def(Nil, "f", List(pparam("A", bounds(cb = List(bound)))), Nil, "Int")
-    runTestAssert[Stat]("def f[A: (F[X] as C)]: Int", "def f[A: F[X] as C]: Int")(tree)
+    runTestAssert[Stat]("def f[A: (F[X] as C)]: Int", "def f[A: (F[X] as C)]: Int")(tree)
   }
 
   test("abstract type with a named context bound of an applied type")(
     runTestAssert[Stat]("type T: F[X] as m")(
-      Decl.Type(Nil, pname("T"), Nil, bounds(cb = List(pinfix(papply("F", "X"), "as", "m")))),
+      Decl.Type(Nil, pname("T"), Nil, bounds(cb = List(Type.BoundsAlias("m", papply("F", "X"))))),
     ),
   )
 
@@ -1239,7 +1239,7 @@ class GivenSyntax36Suite extends BaseDottySuite {
         Nil,
         anon,
         List(Member.ParamClauseGroup(
-          List(pparam("A", bounds(cb = List(pinfix(papply("F", "X"), "as", "m"))))),
+          List(pparam("A", bounds(cb = List(Type.BoundsAlias("m", papply("F", "X")))))),
           Nil,
         )),
         papply("G", "A"),
