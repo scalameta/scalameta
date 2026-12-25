@@ -7458,12 +7458,12 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   test("new, annotated type in parentheses, arguments") {
     val tree = templStat("new (A @foo)(a)")
-    assertNoDiff(tree.reprint, "new A @foo(a)")
+    assertNoDiff(tree.reprint, "new (A @foo)(a)")
   }
 
   test("new, annotated type with arguments in parentheses, no arguments") {
     val tree = templStat("new (A @foo(a))()")
-    assertNoDiff(tree.reprint, "new A @foo(a)()")
+    assertNoDiff(tree.reprint, "new (A @foo(a))()")
   }
 
   test("new, annotated type in parentheses, without arguments") {
@@ -7473,13 +7473,13 @@ class TreeSyntaxSuite extends scala.meta.tests.parsers.ParseSuite {
 
   test("parent, annotated type in parentheses, arguments") {
     val tree = templStat("class A extends (B @foo)(a)")
-    assertNoDiff(tree.reprint, "class A extends B @foo(a)")
+    assertNoDiff(tree.reprint, "class A extends (B @foo)(a)")
   }
 
   test("given, annotated type in parentheses, arguments") {
     implicit val dialect: Dialect = dialects.Scala3
     val tree = templStat("given x: (A @foo)(a)")
-    assertNoDiff(tree.reprint, "given x: A @foo(a)")
+    assertNoDiff(tree.reprint, "given x: (A @foo)(a)")
   }
 
 }

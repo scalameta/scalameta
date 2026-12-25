@@ -951,7 +951,8 @@ object TreeSyntax {
         val tpe = t.tpe match {
           case tpe @ Type.Singleton(ref @ Term.This(_: Name.Anonymous)) =>
             withComments(tpe)(p(RefineTyp, ref))
-          case tpe => p(RefineTyp, tpe)
+          // without parentheses, an annotation at the end of the type would take the arguments
+          case tpe => p(if (t.argClauses.isEmpty) RefineTyp else SimpleTyp, tpe)
         }
         s(tpe, t.argClauses)
 
