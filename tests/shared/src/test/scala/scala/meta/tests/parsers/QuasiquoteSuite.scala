@@ -2506,6 +2506,222 @@ class QuasiquoteSuite extends ParseSuite {
       )))
     }
 
+    test("refinement, unquote as a statement") {
+      val code = "type T = A { $a }"
+      runTestError[Stat](code, "illegal start of declaration")
+    }
+
+    test("refinement, unquotes as statements") {
+      val code = "type T = A { $a; $b }"
+      runTestError[Stat](code, "illegal start of declaration")
+    }
+
+    test("refinement, unquote, declaration on the next line") {
+      val code =
+        """|type T = A {
+           |  $a
+           |  def f: Int
+           |}
+           |""".stripMargin
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("refinement, unquote after a declaration") {
+      val code =
+        """|type T = A {
+           |  def f: Int
+           |  $a
+           |}
+           |""".stripMargin
+      runTestError[Stat](code, "illegal start of declaration")
+    }
+
+    test("refinement without a parent, unquote as a statement") {
+      val code = "type T = { $a }"
+      runTestError[Stat](code, "illegal start of declaration")
+    }
+
+    test("indented refinement, unquote, declaration on the next line") {
+      val code =
+        """|type T = A:
+           |  $a
+           |  def f: Int
+           |""".stripMargin
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("indented refinement of an unquote, unquote, declaration on the next line") {
+      val code =
+        """|type T = $A:
+           |  $a
+           |  def f: Int
+           |""".stripMargin
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("indented refinement, unquote, definition after the type") {
+      val code =
+        """|{
+           |  type T = A:
+           |    $a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("refinement of a declared type, unquote as a statement") {
+      val code = "def f: A { $a }"
+      runTestError[Stat](code, "illegal start of declaration")
+    }
+
+    test("refinement in a context bound with a name, unquote as a statement") {
+      val code = "def f[A: B { $a } as c]: Int"
+      runTestError[Stat](code, "illegal start of declaration")
+    }
+
+    test("refinement, ellipsis, declaration on the next line") {
+      val code =
+        """|type T = A {
+           |  ..$a
+           |  def f: Int
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(Defn.Type(
+        Nil,
+        pname("T"),
+        Nil,
+        Type.Refine(
+          Some(pname("A")),
+          Stat.Block(List(
+            Stat.Quasi(1, Stat.Quasi(0, tname("a"))),
+            Decl.Def(Nil, tname("f"), Nil, pname("Int")),
+          )),
+        ),
+        noBounds,
+      ))
+    }
+
+    test("refinement, unquote before a declaration on the same line") {
+      val code = "type T = A { $m def f: Int }"
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("refinement, member of an unquote") {
+      val code = "type T = A { $a.b }"
+      runTestError[Stat](code, "illegal start of declaration")
+    }
+
+    test("refinement, ellipsis before a declaration on the same line") {
+      val code = "type T = A { ..$m def f: Int }"
+      runTestError[Stat](code, "`;` expected but `def` found")
+    }
+
+    test("given, unquote with a block as a using argument") {
+      val code = "given Foo[T](using $a { $b })"
+      val arg = tapply(Term.Quasi(0, tname("a")), blk(Stat.Quasi(0, tname("b"))))
+      val inits = List(init(papply("Foo", "T"), Term.ArgClause(List(arg), Some(Mod.Using()))))
+      assertTree(stat(code))(Defn.Given(Nil, anon, Nil, Template(None, inits, tplBody(), Nil)))
+    }
+
+    test("given, refinement of an unquote as a using parameter") {
+      val code = "given Foo[T](using $a { $b }): B = 1"
+      runTestError[Stat](code, "`;` expected but `:` found")
+    }
+
+    test("refinement after with, unquote, declaration on the next line") {
+      val code =
+        """|type T = A with
+           |  $a
+           |  def f: Int
+           |""".stripMargin
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("compound type, unquote on the next line, definition after the type") {
+      val code =
+        """|{
+           |  type T = A with
+           |    $b
+           |  def f = 1
+           |}
+           |""".stripMargin
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("compound type, unquotes on the next lines, definition after the type") {
+      val code =
+        """|{
+           |  type T = A with
+           |    $b with
+           |    $c
+           |  def f = 1
+           |}
+           |""".stripMargin
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("compound type, two unquotes on the next lines, definition after the type") {
+      val code =
+        """|{
+           |  type T = A with
+           |    $a
+           |    $b
+           |  def f = 1
+           |}
+           |""".stripMargin
+      runTestError[Stat](code, "expected start of definition")
+    }
+
+    test("compound type in a match type, unquote on the next line, case after the type") {
+      val code =
+        """|type T = X match
+           |  case A => B with
+           |    $c
+           |  case D => E
+           |""".stripMargin
+      runTestError[Stat](code, "illegal start of declaration")
+    }
+
+    test("refinement after with, ellipsis, definition after the type") {
+      val code =
+        """|{
+           |  type T = A with
+           |    ..$a
+           |  def f = 1
+           |}
+           |""".stripMargin
+      val refine = Type.Refine(Some(pname("A")), Stat.Block.Quasi(0, Stat.Block.Quasi(0, tname("a"))))
+      assertTree(stat(code))(blk(
+        Defn.Type(Nil, pname("T"), Nil, refine, noBounds),
+        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+      ))
+    }
+
+    test("compound type, unquote on the next line") {
+      val code =
+        """|type T = A with
+           |  $b
+           |""".stripMargin
+      assertTree(
+        stat(code),
+      )(Defn.Type(Nil, pname("T"), Nil, Type.With(pname("A"), Type.Quasi(0, tname("b"))), noBounds))
+    }
+
+    test("given, unquote as its body, definition after it") {
+      val code =
+        """|{
+           |  given A with
+           |    $b
+           |  def f = 1
+           |}
+           |""".stripMargin
+      assertTree(stat(code))(blk(
+        Defn.Given(Nil, anon, Nil, tpl(List(init(pname("A"))), List(Stat.Quasi(0, tname("b"))))),
+        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
+      ))
+    }
+
     test("package, unquotes") {
       val code = "package p { $a; $b }"
       assertTree(
@@ -4156,6 +4372,11 @@ class QuasiquoteSuite extends ParseSuite {
           blk(),
         ),
       ))
+    }
+
+    test("2.13: existential type, unquote as a statement") {
+      val code = "type T = A forSome { $a }"
+      runTestError[Stat](code, "illegal start of declaration")
     }
 
     test("2.13: template, unquote, block on the next line") {
