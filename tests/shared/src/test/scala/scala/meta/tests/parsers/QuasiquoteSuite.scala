@@ -3509,7 +3509,9 @@ class QuasiquoteSuite extends ParseSuite {
         Nil,
         ctor,
         tpl(
-          List(init(Type.Annotate(pname("B"), List(Mod.Annot.Quasi(0, tname("a")))), List(int(1)))),
+          List(
+            init(Type.Annotate(pname("B"), List(Mod.Annot(init(Type.Quasi(0, tname("a")), List(int(1))))))),
+          ),
           Nil,
         ),
       ))
@@ -3652,20 +3654,17 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("annotation of a type, unquote, arguments") {
       val code = "a: B @$c(d)"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `(` found
-           |a: B @$c(d)
-           |        ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(stat(code))(Term.Ascribe(
+        tname("a"),
+        Type.Annotate(pname("B"), List(Mod.Annot(init(Type.Quasi(0, tname("c")), List(tname("d")))))),
+      ))
     }
 
     test("annotation of a term, unquote, arguments") {
       val code = "a: @$b(c)"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `;` expected but `(` found
-           |a: @$b(c)
-           |      ^""".stripMargin.lf2nl,
-      )(stat(code))
+      assertTree(
+        stat(code),
+      )(Term.Annotate(tname("a"), List(Mod.Annot(init(Type.Quasi(0, tname("b")), List(tname("c")))))))
     }
 
     test("annotations of a new type, ellipsis, arguments") {
@@ -3678,11 +3677,7 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("annotation as a modifier, unquote, arguments") {
       val code = "@$a(b)"
-      interceptMessage[ParseException](
-        """|<input>:1: error: `end of file` expected but `(` found
-           |@$a(b)
-           |   ^""".stripMargin.lf2nl,
-      )(parseMod(code))
+      assertTree(parseMod(code))(Mod.Annot(init(Type.Quasi(0, tname("a")), List(tname("b")))))
     }
 
     test("annotation of a type, unquote as a type constructor") {

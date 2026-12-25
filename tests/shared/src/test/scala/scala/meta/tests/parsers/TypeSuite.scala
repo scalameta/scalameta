@@ -47,33 +47,26 @@ class TypeSuite extends ParseSuite {
     Type.Annotate("T", List(Mod.Annot(init("foo", List(tname("a")), List(tname("b")))))),
   ))
 
-  test("T @foo(a)()")(runTestError[Type](
-    "T @foo(a)()",
-    """|<input>:1: error: `end of file` expected but `(` found
-       |T @foo(a)()
-       |         ^""".stripMargin,
+  test("T @foo(a)()")(runTestAssert[Type]("T @foo(a)()")(
+    Type.Annotate("T", List(Mod.Annot(init("foo", List(tname("a")), Nil)))),
   ))
 
-  test("T @foo(a: B)")(runTestError[Type](
-    "T @foo(a: B)",
-    """|<input>:1: error: `end of file` expected but `(` found
-       |T @foo(a: B)
-       |      ^""".stripMargin,
+  test("T @foo(a: B)")(runTestAssert[Type]("T @foo(a: B)")(
+    Type.Annotate("T", List(Mod.Annot(init("foo", List(Term.Ascribe(tname("a"), pname("B"))))))),
   ))
 
-  test("T @foo(implicit a => b)")(runTestError[Type](
-    "T @foo(implicit a => b)",
-    """|<input>:1: error: `end of file` expected but `(` found
-       |T @foo(implicit a => b)
-       |      ^""".stripMargin,
-  ))
+  test("T @foo(implicit a => b)")(runTestAssert[Type]("T @foo(implicit a => b)")(Type.Annotate(
+    "T",
+    List(Mod.Annot(init("foo", List(Term.Function(List(tparam(List(Mod.Implicit()), "a")), tname("b")))))),
+  )))
 
-  test("T @foo(a)() @bar(b: C)")(runTestError[Type](
-    "T @foo(a)() @bar(b: C)",
-    """|<input>:1: error: `end of file` expected but `(` found
-       |T @foo(a)() @bar(b: C)
-       |         ^""".stripMargin,
-  ))
+  test("T @foo(a)() @bar(b: C)")(runTestAssert[Type]("T @foo(a)() @bar(b: C)")(Type.Annotate(
+    "T",
+    List(
+      Mod.Annot(init("foo", List(tname("a")), Nil)),
+      Mod.Annot(init("bar", List(Term.Ascribe(tname("b"), pname("C"))))),
+    ),
+  )))
 
   test("A with B")(assertTpe("A with B")(Type.With("A", "B")))
 

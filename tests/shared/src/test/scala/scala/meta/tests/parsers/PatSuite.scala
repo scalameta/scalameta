@@ -29,12 +29,10 @@ class PatSuite extends ParseSuite {
 
   test("a: Int")(assertPat("a: Int")(Typed(Var(tname("a")), pname("Int"))))
 
-  test("a: T @foo(b: C)")(runTestError[Pat](
-    "a: T @foo(b: C)",
-    """|<input>:1: error: `end of file` expected but `(` found
-       |a: T @foo(b: C)
-       |         ^""".stripMargin,
-  ))
+  test("a: T @foo(b: C)")(runTestAssert[Pat]("a: T @foo(b: C)")(Typed(
+    Var(tname("a")),
+    Type.Annotate(pname("T"), List(Mod.Annot(init("foo", List(Term.Ascribe(tname("b"), pname("C"))))))),
+  )))
 
   test("_: Int")(assertPat("_: Int")(Typed(patwildcard, pname("Int"))))
 
