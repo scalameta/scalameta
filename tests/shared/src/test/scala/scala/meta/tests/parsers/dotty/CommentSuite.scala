@@ -11177,6 +11177,78 @@ class CommentSuite extends BaseDottySuite {
     )("beg Case: /* c */")
   }
 
+  test("if: ASLC at the end of a nested else if, as thenp") {
+    val code =
+      """|object O:
+         |  if a then
+         |    if b then c
+         |    else if d then x // c
+         |  else e
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) if (b) c
+         |    else if (d) x // c
+         |  else e
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.Name: // c"),
+      twice =
+        """|object O {
+           |  if (a) if (b) c
+           |    else if (d) x // c
+           |    else e
+           |}
+           |""".stripMargin,
+    )("end Term.If, Term.If, Term.Name: // c")
+  }
+
+  test("if: ASLC at the end of an assignment that ends in an if, as thenp") {
+    val code =
+      """|object O:
+         |  if a then
+         |    b = if c then d // c
+         |  else e
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a) b = if (c) d // c
+         |  else e
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Term.Name: // c"),
+      twice =
+        """|object O {
+           |  if (a) b = if (c) d // c
+           |    else e
+           |}
+           |""".stripMargin,
+    )("end Term.Assign, Term.If, Term.Name: // c")
+  }
+
+  test("if: DSLC before a while that ends in an if, as thenp") {
+    val code =
+      """|object O {
+         |  if (a)
+         |    // c
+         |    (while (b) if (c) d)
+         |  else e
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  if (a)
+         |    // c
+         |    while (b) if (c) d
+         |  else e
+         |}
+         |""".stripMargin,
+    )("beg Term.While: // c")
+  }
+
   test("if: inline match with MLC before its first case, as thenp") {
     val code =
       """|object O {
