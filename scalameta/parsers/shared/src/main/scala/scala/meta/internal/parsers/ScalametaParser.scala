@@ -1847,7 +1847,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
          */
         case `previousType` =>
           if (acceptOpt[KwWith]) {
-            val rhs = annotType()
+            val rhs = maybeIndented(annotType())
             val t = autoEndPos(startPos)(Type.With(previousType, rhs))
             gatherWithTypes(t)
           } else previousType
@@ -5166,10 +5166,15 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     def maybeRefineIndented(startPos: => Int) =
       if (!tryAhead[Indentation.Indent]) innerType
       else refineWith(innerType, startPos, indented(refineStatSeq()))
+    // the scanner looks for a definition past the unquotes, so it can find one outside the region
+    def isTypeIndented = peek[Indentation.Indent] && ahead {
+      doWhile(next())(at[Unquote, StatDelim])
+      at[Indentation.Outdent]
+    }
     currToken match {
       case _ if !dialect.allowSignificantIndentation => refinementInBraces(innerType, -1)
       case _: Colon => maybeRefineIndented(prevIndex)
-      case _: KwWith => maybeRefineIndented(AfterPrevPos.begIndex)
+      case _: KwWith => if (isTypeIndented) innerType else maybeRefineIndented(AfterPrevPos.begIndex)
       case _ => refinementInBraces(innerType, in.previousIndentation + 1)
     }
   }
@@ -5292,6 +5297,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     def cond(tok: Token): Boolean = !StatSeqEnd(tok) && {
       def fail(err: String) = syntaxError(err, at = tok)
       if (tok.is[Ellipsis]) stats += ellipsis[Stat](tok.asInstanceOf[Ellipsis], 1)
+      else if (tok.is[Unquote] && statDelimOrSeqEnd(peekToken)) stats += unquote[Stat](tok)
       else if (isDclIntro(currIndex)) stats += defOrDclOrSecondaryCtor(Nil)
       else if (ReturnTypeContext.isInside()) fail(
         "illegal start of declaration (possible cause: missing `=' in front of current method body)",

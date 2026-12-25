@@ -951,6 +951,19 @@ class SuccessSuite extends TreeSuiteBase {
     ))
   }
 
+  test("1 t\"tpe { stat }\"") {
+    val t"$tpe { $stat }" = t"X { val a: A }"
+    assertTree(tpe)(Some(pname("X")))
+    assertTree(stat)(Decl.Val(Nil, List(patvar("a")), pname("A")))
+  }
+
+  test("2 t\"tpe { stat }\"") {
+    val stat = q"val a: A"
+    assertTree(t"A { $stat }")(
+      Type.Refine(Some(pname("A")), List(Decl.Val(Nil, List(patvar("a")), pname("A")))),
+    )
+  }
+
   test("1 t\"tpe forSome { ..stats }\"") {
     val t"$tpe forSome { ..$stats }" = t"X forSome { val a: A; val b: B }"
     assertTree(tpe)(pname("X"))
