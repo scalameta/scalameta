@@ -2796,22 +2796,50 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("package, ellipsis as a modifier") {
       val code = "package p { ..$m class A }"
-      runTestError(code, "`;` expected but `class` found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(
+          Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
+        )),
+      ))
     }
 
     test("package, ellipsis as a modifier of a definition") {
       val code = "package p { ..$m def f = 1 }"
-      runTestError(code, "`;` expected but `def` found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(
+          Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), tname("f"), Nil, None, int(1)),
+        )),
+      ))
     }
 
     test("package, ellipsis before a modifier of a definition") {
       val code = "package p { ..$m private def f = 1 }"
-      runTestError(code, "`;` expected but `private` found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(Defn.Def(
+          List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))), Mod.Private(anon)),
+          tname("f"),
+          Nil,
+          None,
+          int(1),
+        ))),
+      ))
     }
 
     test("package, annotation ellipsis") {
       val code = "package p { ..@$a class A }"
-      runTestError(code, "$, ( or { expected but @ found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(Defn.Class(
+          List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
+          pname("A"),
+          Nil,
+          ctor,
+          tplNoBody(),
+        ))),
+      ))
     }
 
     test("package, annotation ellipsis, definition on the next line") {
@@ -2821,7 +2849,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      runTestError(code, "$, ( or { expected but @ found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(Defn.Def(
+          List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
+          tname("f"),
+          Nil,
+          None,
+          int(1),
+        ))),
+      ))
     }
 
     test("package, ellipsis") {
@@ -2852,7 +2889,13 @@ class QuasiquoteSuite extends ParseSuite {
            |  ..$m class A
            |}
            |""".stripMargin
-      runTestError(code, "`;` expected but `class` found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(
+          Stat.Quasi(1, Stat.Quasi(0, tname("a"))),
+          Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
+        )),
+      ))
     }
 
     test("package, ellipsis, definition on the next line") {
@@ -2875,12 +2918,19 @@ class QuasiquoteSuite extends ParseSuite {
         """|package p
            |..$m class A
            |""".stripMargin
-      runTestError[Source](code, "`;` expected but `class` found")
+      assertTree(source(code))(Source(List(Pkg(
+        tname("p"),
+        Pkg.Body(List(
+          Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
+        )),
+      ))))
     }
 
     test("source, ellipsis as a modifier") {
       val code = "..$m class A"
-      runTestError[Source](code, "`;` expected but `class` found")
+      assertTree(source(code))(Source(List(
+        Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
+      )))
     }
 
     test("given alias, unquote") {
@@ -4515,12 +4565,26 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("2.13: package, ellipsis as a modifier") {
       val code = "package p { ..$m class A }"
-      runTestError(code, "`;` expected but `class` found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(
+          Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
+        )),
+      ))
     }
 
     test("2.13: package, ellipsis before a modifier") {
       val code = "package p { ..$m private class A }"
-      runTestError(code, "`;` expected but `private` found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(Defn.Class(
+          List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))), Mod.Private(anon)),
+          pname("A"),
+          Nil,
+          ctor,
+          tplNoBody(),
+        ))),
+      ))
     }
 
     test("2.13: package, annotation ellipsis, class on the next line") {
@@ -4530,7 +4594,16 @@ class QuasiquoteSuite extends ParseSuite {
            |  class A
            |}
            |""".stripMargin
-      runTestError(code, "$, ( or { expected but @ found")(stat(_), implicitly)
+      assertTree(stat(code))(Pkg(
+        tname("p"),
+        Pkg.Body(List(Defn.Class(
+          List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
+          pname("A"),
+          Nil,
+          ctor,
+          tplNoBody(),
+        ))),
+      ))
     }
 
     test("2.13: template, unquote, block on the next line") {
