@@ -254,7 +254,7 @@ object TreeSyntax {
       // a brace after `new`, on the next line, opens its template body in every dialect
       case _: Term.New => !dialect.allowSignificantIndentation || delim == '{'
       case _: Term.Ref | _: Member.Apply | _: Term.Ascribe | _: Term.Tuple | _: Term.Interpolate |
-          _: Term.Xml | _: Lit => !dialect.allowSignificantIndentation
+          _: Term.Xml | _: Term.Placeholder | _: Lit => !dialect.allowSignificantIndentation
       // if lambda prints in parentheses, without a blank a next `{` would read as an argument
       case _: Term.FunctionLike => !dialect.allowSignificantIndentation
       case t: Stat.WithTemplate => t.templ.self.isEmpty && t.templ.stats.isEmpty
@@ -266,6 +266,7 @@ object TreeSyntax {
     private def lastBody(t: Tree): Tree = t match {
       case _: Term.Do => null
       case t: Tree.WithBody => t.body
+      case t: Term.AnonymousFunction => t.body
       case t: Term.Return => t.expr
       case t: Term.Throw => t.expr
       case t: Term.If => if (guessHasElsep(t)) t.elsep else t.thenp
