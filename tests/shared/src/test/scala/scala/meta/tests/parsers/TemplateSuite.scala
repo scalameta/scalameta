@@ -77,6 +77,20 @@ class TemplateSuite extends ParseSuite {
     Class(Nil, pname("A"), Nil, EmptyCtor(), tplNoBody(init("B"))),
   ))
 
+  test("class A extends B @foo(a)()")(
+    runTestAssert[Stat]("class A extends B @foo(a)()", "class A extends (B @foo(a))()")(Class(
+      Nil,
+      pname("A"),
+      Nil,
+      EmptyCtor(),
+      tplNoBody(init(Type.Annotate(pname("B"), List(Mod.Annot(init("foo", List(tname("a")))))), Nil)),
+    )),
+  )
+
+  test("class A @foo(a)()")(runTestAssert[Stat]("class A @foo(a)()", "class A @foo(a) ()")(
+    Class(Nil, pname("A"), Nil, ctorp(Mod.Annot(init("foo", List(tname("a")))))(), tplNoBody()),
+  ))
+
   test("class A extends { val x: Int } with B")(
     assertTree(templStat("class A extends { val x: Int = 2 } with B"))(Class(
       Nil,
