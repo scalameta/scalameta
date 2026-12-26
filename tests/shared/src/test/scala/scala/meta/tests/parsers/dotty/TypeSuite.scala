@@ -367,17 +367,17 @@ class TypeSuite extends BaseDottySuite {
 
   test("type lambda in parens: infix lhs, right-associative") {
     val tree = pinfix(anonInfix("*:"), "*:", "B")
-    parseAndCheckTree[Type]("(A *: *) *: B", "A *: * *: B")(tree)
+    runTestAssert[Type]("(A *: *) *: B")(tree)
   }
 
   test("type lambda in parens: infix rhs, right-associative") {
     val tree = pinfix("B", "*:", anonInfix("*:"))
-    parseAndCheckTree[Type]("B *: (A *: *)", "B *: A *: *")(tree)
+    runTestAssert[Type]("B *: (A *: *)")(tree)
   }
 
   test("type lambda in parens: infix lhs, higher precedence") {
     val tree = pinfix(anonInfix("&"), "|", "B")
-    parseAndCheckTree[Type]("(A & *) | B", "A & * | B")(tree)
+    runTestAssert[Type]("(A & *) | B")(tree)
   }
 
   test("type lambda in parens: infix lhs, lower precedence") {
@@ -387,17 +387,17 @@ class TypeSuite extends BaseDottySuite {
 
   test("type lambda in parens: infix rhs, higher precedence") {
     val tree = pinfix("B", "|", anonInfix("&"))
-    parseAndCheckTree[Type]("B | (A & *)", "B | A & *")(tree)
+    runTestAssert[Type]("B | (A & *)")(tree)
   }
 
   test("type lambda in parens: infix lhs, type arguments") {
     val tree = pinfix(anonApply, "&", "B")
-    parseAndCheckTree[Type]("(F[*]) & B", "F[*] & B")(tree)
+    runTestAssert[Type]("(F[*]) & B")(tree)
   }
 
   test("type lambda in parens: infix rhs, type arguments") {
     val tree = pinfix("A", "~>", anonApply)
-    parseAndCheckTree[Type]("A ~> (F[*])", "A ~> F[*]")(tree)
+    runTestAssert[Type]("A ~> (F[*])")(tree)
   }
 
   test("type lambda in parens: infix lhs, function") {
@@ -407,27 +407,27 @@ class TypeSuite extends BaseDottySuite {
 
   test("type lambda in parens: with lhs") {
     val tree = With(anonApply, "B")
-    parseAndCheckTree[Type]("(F[*]) with B", "F[*] with B")(tree)
+    runTestAssert[Type]("(F[*]) with B")(tree)
   }
 
   test("type lambda in parens: with rhs") {
     val tree = With("A", anonApply)
-    parseAndCheckTree[Type]("A with (F[*])", "A with F[*]")(tree)
+    runTestAssert[Type]("A with (F[*])")(tree)
   }
 
   test("type lambda in parens: apply") {
     val tree = papply(anonApply, "A")
-    parseAndCheckTree[Type]("(F[*])[A]", "F[*][A]")(tree)
+    runTestAssert[Type]("(F[*])[A]")(tree)
   }
 
   test("type lambda in parens: project") {
     val tree = Project(anonApply, pname("T"))
-    parseAndCheckTree[Type]("(F[*])#T", "F[*]#T")(tree)
+    runTestAssert[Type]("(F[*])#T")(tree)
   }
 
   test("type lambda in parens: annotate") {
     val tree = Annotate(anonApply, List(Mod.Annot(init("a"))))
-    parseAndCheckTree[Type]("(F[*]) @a", "F[*] @a")(tree)
+    runTestAssert[Type]("(F[*]) @a")(tree)
   }
 
   test("type lambda in parens: function parameter") {
@@ -437,7 +437,7 @@ class TypeSuite extends BaseDottySuite {
 
   test("type lambda in parens: function") {
     val tree = anonFunc
-    parseAndCheckTree[Type]("(A => *)", "A => *")(tree)
+    runTestAssert[Type]("(A => *)")(tree)
   }
 
   test("type lambda in parens: type argument") {
@@ -447,38 +447,38 @@ class TypeSuite extends BaseDottySuite {
 
   test("type lambda in parens: type argument, function") {
     val tree = papply("G", anonFunc)
-    parseAndCheckTree[Type]("G[(A => *)]", "G[A => *]")(tree)
+    runTestAssert[Type]("G[(A => *)]")(tree)
   }
 
   test("type lambda in parens: function result, function") {
     val tree = pfunc("B")(anonFunc)
-    parseAndCheckTree[Type]("B => (A => *)", "B => A => *")(tree)
+    runTestAssert[Type]("B => (A => *)")(tree)
   }
 
   test("type lambda in parens: refinement") {
     val layout =
-      """|F[*] {
+      """|(F[*]) {
          |  type T
          |}
          |""".stripMargin
     val tree = Refine(Some(anonApply), List(Decl.Type(Nil, pname("T"), Nil, noBounds)))
-    parseAndCheckTree[Type]("(F[*]) { type T }", layout)(tree)
+    runTestAssert[Type]("(F[*]) { type T }", layout)(tree)
   }
 
   test("type lambda in parens: infix, with `_` as a placeholder") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val tree = pinfix(anonInfix("*:"), "*:", "B")
-    parseAndCheckTree[Type]("(A *: _) *: B", "A *: _ *: B")(tree)
+    runTestAssert[Type]("(A *: _) *: B")(tree)
   }
 
   test("type lambda in parens: typed pattern") {
     val tree = Pat.Typed(patvar("x"), anonApply)
-    parseAndCheckTree[Pat]("x: (F[*])", "x: F[*]")(tree)
+    runTestAssert[Pat]("x: (F[*])")(tree)
   }
 
   test("type lambda in parens: tuple element, function") {
     val tree = papply("G", Tuple(List(anonFunc, pname("B"))))
-    parseAndCheckTree[Type]("G[((A => *), B)]", "G[(A => *, B)]")(tree)
+    runTestAssert[Type]("G[((A => *), B)]")(tree)
   }
 
   test("F[`*`]") {

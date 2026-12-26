@@ -529,7 +529,8 @@ object TreeSyntax {
             breakBeforeKeywords(t, kw("try"), " ", showTry)(showCatch, showFinally)
           }
         }
-      case t: Term.AnonymousFunction => s(t.body)
+      case t: Term.AnonymousFunction =>
+        if (t.parent.is[Term.Repeated]) s(t.body) else m(Expr, s(t.body))
       case t: Term.FunctionTerm => new M(Expr) {
           def render = {
             val arrow = t match {
@@ -710,7 +711,9 @@ object TreeSyntax {
             s(pBeforeKeyword(AnyInfixTyp, t.tpe), " ", kw("match"), " ", cases)
           }
         }
-      case t: Type.AnonymousLambda => s(t.tpe)
+      case t: Type.AnonymousLambda =>
+        if (t.tpe.is[Type.FunctionLikeType]) m(SimpleTyp, s("(", t.tpe, ")"))
+        else m(AnyInfixTyp, s(t.tpe))
       case t: Type.AnonymousParam => new M(SimpleTyp) {
           def render = {
             val useStar = dialect.allowStarAsTypePlaceholder &&
@@ -1898,7 +1901,7 @@ object TreeSyntax {
 
   @tailrec
   private def nlEndsStatIn(t: Tree, p: Tree): Boolean = p match {
-    // we print only a lambda's body, and may drop the parens of an infix's argument
+    // we may drop the parens of a lambda, and of an infix's argument
     case _: Member.Infix | _: Term.AnonymousFunction | _: Type.AnonymousLambda => p.parent match {
         case Some(pp) => nlEndsStatIn(p, pp)
         case _ => true

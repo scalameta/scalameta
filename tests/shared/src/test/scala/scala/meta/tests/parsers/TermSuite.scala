@@ -1341,42 +1341,42 @@ class TermSuite extends ParseSuite {
 
   test("anonymous-function-parens-select") {
     val tree = tselect(anonFoo, "bar")
-    parseAndCheckTree[Term]("(_.foo).bar", "_.foo.bar")(tree)
+    runTestAssert[Term]("(_.foo).bar")(tree)
   }
 
   test("anonymous-function-parens-select-apply") {
     val tree = tapply(tselect(anonApply, "andThen"), tname("g"))
-    parseAndCheckTree[Term]("(f(_)).andThen(g)", "f(_).andThen(g)")(tree)
+    runTestAssert[Term]("(f(_)).andThen(g)")(tree)
   }
 
   test("anonymous-function-parens-apply") {
     val tree = tapply(anonFoo, tname("a"))
-    parseAndCheckTree[Term]("(_.foo)(a)", "_.foo(a)")(tree)
+    runTestAssert[Term]("(_.foo)(a)")(tree)
   }
 
   test("anonymous-function-parens-postfix-select") {
     val tree = tpostfix(anonApply, "bar")
-    parseAndCheckTree[Term]("(f(_)) bar", "f(_) bar")(tree)
+    runTestAssert[Term]("(f(_)) bar")(tree)
   }
 
   test("anonymous-function-parens-eta") {
     val tree = Eta(anonApply)
-    parseAndCheckTree[Term]("(f(_)) _", "f(_) _")(tree)
+    runTestAssert[Term]("(f(_)) _")(tree)
   }
 
   test("anonymous-function-parens-prefix") {
     val tree = unary("!", anonFoo)
-    parseAndCheckTree[Term]("!(_.foo)", "!_.foo")(tree)
+    runTestAssert[Term]("!(_.foo)")(tree)
   }
 
   test("anonymous-function-parens-infix-lhs") {
     val tree = tinfix(anonFoo, "+", tname("a"))
-    parseAndCheckTree[Term]("(_.foo) + a", "_.foo + a")(tree)
+    runTestAssert[Term]("(_.foo) + a")(tree)
   }
 
   test("anonymous-function-parens-infix-lhs-higher-precedence") {
     val tree = tinfix(anonInfix("*"), "+", tname("b"))
-    parseAndCheckTree[Term]("(_ * a) + b", "_ * a + b")(tree)
+    runTestAssert[Term]("(_ * a) + b")(tree)
   }
 
   test("anonymous-function-parens-infix-lhs-lower-precedence") {
@@ -1386,7 +1386,7 @@ class TermSuite extends ParseSuite {
 
   test("anonymous-function-parens-infix-lhs-right-assoc") {
     val tree = tinfix(anonInfix("::"), "::", tname("b"))
-    parseAndCheckTree[Term]("(_ :: a) :: b", "_ :: a :: b")(tree)
+    runTestAssert[Term]("(_ :: a) :: b")(tree)
   }
 
   test("anonymous-function-parens-infix-rhs") {
@@ -1396,12 +1396,12 @@ class TermSuite extends ParseSuite {
 
   test("anonymous-function-parens-ascribe") {
     val tree = Ascribe(anonInfix("+"), pname("A"))
-    parseAndCheckTree[Term]("(_ + a): A", "_ + a: A")(tree)
+    runTestAssert[Term]("(_ + a): A")(tree)
   }
 
   test("anonymous-function-parens-annotate") {
     val tree = Annotate(anonInfix("+"), Mod.Annot(init("b")) :: Nil)
-    parseAndCheckTree[Term]("(_ + a): @b", "_ + a: @b")(tree)
+    runTestAssert[Term]("(_ + a): @b")(tree)
   }
 
   test("anonymous-function-parens-vararg") {
@@ -1422,28 +1422,28 @@ class TermSuite extends ParseSuite {
   test("anonymous-function-parens-match") {
     val code = "(_ + a) match { case b => c }"
     val layout =
-      """|_ + a match {
+      """|(_ + a) match {
          |  case b => c
          |}
          |""".stripMargin
     val tree = tmatch(anonInfix("+"), Case(patvar("b"), None, tname("c")))
-    parseAndCheckTree[Term](code, layout)(tree)
+    runTestAssert[Term](code, layout)(tree)
   }
 
   test("anonymous-function-parens-block-arg") {
     val code = "(_.foo) { a }"
     val layout =
-      """|_.foo {
+      """|(_.foo) {
          |  a
          |}
          |""".stripMargin
     val tree = tapply(anonFoo, blk(tname("a")))
-    parseAndCheckTree[Term](code, layout)(tree)
+    runTestAssert[Term](code, layout)(tree)
   }
 
   test("anonymous-function-parens-new") {
     val tree = tselect(AnonymousFunction(New(init("A", List(Placeholder())))), "bar")
-    parseAndCheckTree[Term]("(new A(_)).bar", "new A(_).bar")(tree)
+    runTestAssert[Term]("(new A(_)).bar")(tree)
   }
 
   test("anonymous-function-parens-blank-line-after-comment") {
@@ -1453,9 +1453,9 @@ class TermSuite extends ParseSuite {
          |  a).bar
          |""".stripMargin
     val layout =
-      """|(_ + // c
+      """|((_ + // c
          |
-         |  a).bar
+         |  a)).bar
          |""".stripMargin
     assertNoDiff(term(code).reprint, layout)
     assertNoDiff(term(layout).reprint, layout)
