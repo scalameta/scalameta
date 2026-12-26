@@ -1867,6 +1867,26 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       if (annots.isEmpty) t else autoEndPos(startPos)(Type.Annotate(t, annots))
     }
 
+    private def bound[T: ClassTag]: Option[Type] = if (acceptOpt[T]) Some(typ()) else None
+
+    def typeBounds(): Type.Bounds = autoPos {
+      val loBound = bound[Supertype]
+      val hiBound = bound[Subtype]
+      val vbounds = listBy[Type](buf =>
+        while (acceptOpt[Viewbound]) buf += contextBoundOrAlias(allowAlias = false),
+      )
+      val cbounds =
+        if (acceptOpt[Colon]) listBy[Type] { buf =>
+          def addContextBounds[T: ClassTag]: Unit = doWhile(
+            buf += contextBoundOrAlias(allowAlias = dialect.allowImprovedTypeClassesSyntax),
+          )(acceptOpt[T])
+          if (acceptOpt[LeftBrace]) inBracesAfterOpen(addContextBounds[Comma])
+          else addContextBounds[Colon]
+        }
+        else Nil
+      Type.Bounds(lo = loBound, hi = hiBound, context = cbounds, view = vbounds)
+    }
+
     def simpleType(typeLoc: TypeLocation = TypeLocation.Other): Type = {
       val startPos = currIndex
       def wildcardType(): Type = {
@@ -3823,6 +3843,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   def startModType() = outPattern.annotType()
   def exprTypeArgs() = outPattern.typeArgsInBrackets()
   def exprSimpleType() = outPattern.simpleType()
+  def typeBounds() = outPattern.typeBounds()
 
   /** Default entry points into some pattern contexts. */
   def pattern(): Pat = noSeq.pattern()
@@ -4186,7 +4207,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           case q: Quasi if endTparamQuasi => q.become[Type.Param]
           case _ =>
             val tparams = typeParamClauseOpt()
-            val bounds = typeBoundsWithOptViewBounds()
+            val bounds = typeBounds()
             Type.Param(mods, name, tparams, bounds)
         }
     }
@@ -4206,27 +4227,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   def quasiquoteTypeParam(): Type.Param = entrypointTypeParam()
 
   def entrypointTypeParam(): Type.Param = typeParam()
-
-  def typeBounds() = typeBoundsWithOptViewBounds()
-
-  private def typeBoundsWithOptViewBounds() = autoPos {
-    val loBound = bound[Supertype]
-    val hiBound = bound[Subtype]
-    val vbounds =
-      listBy[Type](buf => while (acceptOpt[Viewbound]) buf += contextBoundOrAlias(allowAlias = false))
-    val cbounds =
-      if (acceptOpt[Colon]) listBy[Type] { buf =>
-        def addContextBounds[T: ClassTag]: Unit = doWhile(
-          buf += contextBoundOrAlias(allowAlias = dialect.allowImprovedTypeClassesSyntax),
-        )(acceptOpt[T])
-        if (acceptOpt[LeftBrace]) inBracesAfterOpen(addContextBounds[Comma])
-        else addContextBounds[Colon]
-      }
-      else Nil
-    Type.Bounds(lo = loBound, hi = hiBound, context = cbounds, view = vbounds)
-  }
-
-  def bound[T: ClassTag]: Option[Type] = if (acceptOpt[T]) Some(typ()) else None
 
   /* -------- DEFS ------------------------------------------- */
 
