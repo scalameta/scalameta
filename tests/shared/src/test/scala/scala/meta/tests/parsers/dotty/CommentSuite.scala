@@ -5935,6 +5935,58 @@ class CommentSuite extends BaseDottySuite {
     )("end Term.ParamClause: /* c1 */")
   }
 
+  test("given: MLC before and after a type argument") {
+    val code =
+      """|object O {
+         |  given A[/* c1 */ B /* c2 */] = 1
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O { given A[ /* c1 */ B /* c2 */ ] = 1 }
+         |""".stripMargin,
+    )("beg Type.Name: /* c1 */", "end Type.Name: /* c2 */")
+  }
+
+  test("given: MLC around a type in parens") {
+    val code =
+      """|object O {
+         |  given x: /* c1 */ (/* c2 */ A & B /* c3 */) /* c4 */ = 1
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O { given x: ( /* c2 */ A & B /* c3 */ ) = 1 }
+         |""".stripMargin,
+    )("beg Type.ApplyInfix, Type.Name: /* c2 */", "end Type.ApplyInfix, Type.Name: /* c3 */")
+  }
+
+  test("given: MLC before a parent in parens") {
+    val code =
+      """|object O {
+         |  given n: /* c */ (A) with { def f = 1 }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O { given n: A with { def f = 1 } }
+         |""".stripMargin,
+    )()
+  }
+
+  test("given: MLC around the operands of an infix type") {
+    val code =
+      """|object O {
+         |  given A[B] /* c1 */ & /* c2 */ C = 1
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O { given (A[B] /* c1 */ & /* c2 */ C) = 1 }
+         |""".stripMargin,
+    )("end Type.Apply, Type.ArgClause: /* c1 */", "end Type.Name: /* c2 */")
+  }
+
   test("import: given, MLC, type") {
     val code =
       """|object O {

@@ -1316,6 +1316,38 @@ $unquoted */ def g = 1""",
     assertTree(x)(q"X")
   }
 
+  test("an anonymous given with unquoted parameter clauses") {
+    import dialects.Scala3
+    val tree = q"given (using a: A): T = 1"
+    val clause = tpc(Mod.Using(), tparam(List(Mod.Using()), "a", pname("A")))
+    val clauses = List(clause)
+    assertTree(q"given (...$clauses): T = 1")(tree)
+    assertTree(q"given (..$clause): T = 1")(tree)
+  }
+
+  test("a given with unquoted type parameters and parameter clauses") {
+    import dialects.Scala3
+    val tree = q"given n[X](using a: A): T = 1"
+    val clauses = List(tpc(Mod.Using(), tparam(List(Mod.Using()), "a", pname("A"))))
+    assertTree(q"given n[..${List(pparam("X"))}](...$clauses): T = 1")(tree)
+  }
+
+  test("a given with unquoted arguments of its parent") {
+    import dialects.Scala3
+    val tree = q"given C(a, b) with {}"
+    val args = List(tname("a"), tname("b"))
+    val argss = List(Term.ArgClause(args))
+    assertTree(q"given C(...$argss) with {}")(tree)
+    assertTree(q"given C(..$args) with {}")(tree)
+  }
+
+  test("an anonymous given with an unquoted tuple type") {
+    import dialects.Scala3
+    val tree = q"given (A, B) = 1"
+    val types = List(pname("A"), pname("B"))
+    assertTree(q"given (..$types) = 1")(tree)
+  }
+
   test("a given with an unquoted name") {
     import dialects.Scala3
     val tree = q"given g: T = 1"
