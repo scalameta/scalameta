@@ -1335,6 +1335,132 @@ class TermSuite extends ParseSuite {
     runTestAssert[Term](code, "(-(_ op b)) toString")(tree)
   }
 
+  private val anonFoo = AnonymousFunction(tselect(Placeholder(), "foo"))
+  private val anonApply = AnonymousFunction(tapply(tname("f"), Placeholder()))
+  private def anonInfix(op: String) = AnonymousFunction(tinfix(Placeholder(), op, tname("a")))
+
+  test("anonymous-function-parens-select") {
+    val tree = tselect(anonFoo, "bar")
+    parseAndCheckTree[Term]("(_.foo).bar", "_.foo.bar")(tree)
+  }
+
+  test("anonymous-function-parens-select-apply") {
+    val tree = tapply(tselect(anonApply, "andThen"), tname("g"))
+    parseAndCheckTree[Term]("(f(_)).andThen(g)", "f(_).andThen(g)")(tree)
+  }
+
+  test("anonymous-function-parens-apply") {
+    val tree = tapply(anonFoo, tname("a"))
+    parseAndCheckTree[Term]("(_.foo)(a)", "_.foo(a)")(tree)
+  }
+
+  test("anonymous-function-parens-postfix-select") {
+    val tree = tpostfix(anonApply, "bar")
+    parseAndCheckTree[Term]("(f(_)) bar", "f(_) bar")(tree)
+  }
+
+  test("anonymous-function-parens-eta") {
+    val tree = Eta(anonApply)
+    parseAndCheckTree[Term]("(f(_)) _", "f(_) _")(tree)
+  }
+
+  test("anonymous-function-parens-prefix") {
+    val tree = unary("!", anonFoo)
+    parseAndCheckTree[Term]("!(_.foo)", "!_.foo")(tree)
+  }
+
+  test("anonymous-function-parens-infix-lhs") {
+    val tree = tinfix(anonFoo, "+", tname("a"))
+    parseAndCheckTree[Term]("(_.foo) + a", "_.foo + a")(tree)
+  }
+
+  test("anonymous-function-parens-infix-lhs-higher-precedence") {
+    val tree = tinfix(anonInfix("*"), "+", tname("b"))
+    parseAndCheckTree[Term]("(_ * a) + b", "_ * a + b")(tree)
+  }
+
+  test("anonymous-function-parens-infix-lhs-lower-precedence") {
+    val tree = tinfix(anonInfix("+"), "*", tname("b"))
+    runTestAssert[Term]("(_ + a) * b")(tree)
+  }
+
+  test("anonymous-function-parens-infix-lhs-right-assoc") {
+    val tree = tinfix(anonInfix("::"), "::", tname("b"))
+    parseAndCheckTree[Term]("(_ :: a) :: b", "_ :: a :: b")(tree)
+  }
+
+  test("anonymous-function-parens-infix-rhs") {
+    val tree = tinfix(tname("a"), "::", anonFoo)
+    runTestAssert[Term]("a :: (_.foo)")(tree)
+  }
+
+  test("anonymous-function-parens-ascribe") {
+    val tree = Ascribe(anonInfix("+"), pname("A"))
+    parseAndCheckTree[Term]("(_ + a): A", "_ + a: A")(tree)
+  }
+
+  test("anonymous-function-parens-annotate") {
+    val tree = Annotate(anonInfix("+"), Mod.Annot(init("b")) :: Nil)
+    parseAndCheckTree[Term]("(_ + a): @b", "_ + a: @b")(tree)
+  }
+
+  test("anonymous-function-parens-vararg") {
+    val tree = tapply(tname("f"), Repeated(anonFoo))
+    runTestAssert[Term]("f((_.foo): _*)", "f(_.foo: _*)")(tree)
+  }
+
+  test("anonymous-function-parens-arg") {
+    val tree = tapply(tname("f"), anonFoo)
+    runTestAssert[Term]("f((_.foo))", "f(_.foo)")(tree)
+  }
+
+  test("anonymous-function-parens-assign-rhs") {
+    val tree = Assign(tname("a"), anonFoo)
+    runTestAssert[Term]("a = (_.foo)", "a = _.foo")(tree)
+  }
+
+  test("anonymous-function-parens-match") {
+    val code = "(_ + a) match { case b => c }"
+    val layout =
+      """|_ + a match {
+         |  case b => c
+         |}
+         |""".stripMargin
+    val tree = tmatch(anonInfix("+"), Case(patvar("b"), None, tname("c")))
+    parseAndCheckTree[Term](code, layout)(tree)
+  }
+
+  test("anonymous-function-parens-block-arg") {
+    val code = "(_.foo) { a }"
+    val layout =
+      """|_.foo {
+         |  a
+         |}
+         |""".stripMargin
+    val tree = tapply(anonFoo, blk(tname("a")))
+    parseAndCheckTree[Term](code, layout)(tree)
+  }
+
+  test("anonymous-function-parens-new") {
+    val tree = tselect(AnonymousFunction(New(init("A", List(Placeholder())))), "bar")
+    parseAndCheckTree[Term]("(new A(_)).bar", "new A(_).bar")(tree)
+  }
+
+  test("anonymous-function-parens-blank-line-after-comment") {
+    val code =
+      """|(_ + // c
+         |
+         |  a).bar
+         |""".stripMargin
+    val layout =
+      """|(_ + // c
+         |
+         |  a).bar
+         |""".stripMargin
+    assertNoDiff(term(code).reprint, layout)
+    assertNoDiff(term(layout).reprint, layout)
+  }
+
   test("anonymous-function-lambda-placeholder-param") {
     val code = "(_: Int) => 1"
     val tree = tfunc(tparam("_", "Int"))(int(1))

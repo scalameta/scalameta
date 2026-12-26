@@ -360,6 +360,127 @@ class TypeSuite extends BaseDottySuite {
     ))
   }
 
+  private val anonParam = AnonymousParam(None)
+  private val anonApply = AnonymousLambda(papply("F", anonParam))
+  private val anonFunc = AnonymousLambda(pfunc("A")(anonParam))
+  private def anonInfix(op: String) = AnonymousLambda(pinfix("A", op, anonParam))
+
+  test("type lambda in parens: infix lhs, right-associative") {
+    val tree = pinfix(anonInfix("*:"), "*:", "B")
+    parseAndCheckTree[Type]("(A *: *) *: B", "A *: * *: B")(tree)
+  }
+
+  test("type lambda in parens: infix rhs, right-associative") {
+    val tree = pinfix("B", "*:", anonInfix("*:"))
+    parseAndCheckTree[Type]("B *: (A *: *)", "B *: A *: *")(tree)
+  }
+
+  test("type lambda in parens: infix lhs, higher precedence") {
+    val tree = pinfix(anonInfix("&"), "|", "B")
+    parseAndCheckTree[Type]("(A & *) | B", "A & * | B")(tree)
+  }
+
+  test("type lambda in parens: infix lhs, lower precedence") {
+    val tree = pinfix(anonInfix("|"), "&", "B")
+    runTestAssert[Type]("(A | *) & B")(tree)
+  }
+
+  test("type lambda in parens: infix rhs, higher precedence") {
+    val tree = pinfix("B", "|", anonInfix("&"))
+    parseAndCheckTree[Type]("B | (A & *)", "B | A & *")(tree)
+  }
+
+  test("type lambda in parens: infix lhs, type arguments") {
+    val tree = pinfix(anonApply, "&", "B")
+    parseAndCheckTree[Type]("(F[*]) & B", "F[*] & B")(tree)
+  }
+
+  test("type lambda in parens: infix rhs, type arguments") {
+    val tree = pinfix("A", "~>", anonApply)
+    parseAndCheckTree[Type]("A ~> (F[*])", "A ~> F[*]")(tree)
+  }
+
+  test("type lambda in parens: infix lhs, function") {
+    val tree = pinfix(anonFunc, "&", "B")
+    runTestAssert[Type]("(A => *) & B")(tree)
+  }
+
+  test("type lambda in parens: with lhs") {
+    val tree = With(anonApply, "B")
+    parseAndCheckTree[Type]("(F[*]) with B", "F[*] with B")(tree)
+  }
+
+  test("type lambda in parens: with rhs") {
+    val tree = With("A", anonApply)
+    parseAndCheckTree[Type]("A with (F[*])", "A with F[*]")(tree)
+  }
+
+  test("type lambda in parens: apply") {
+    val tree = papply(anonApply, "A")
+    parseAndCheckTree[Type]("(F[*])[A]", "F[*][A]")(tree)
+  }
+
+  test("type lambda in parens: project") {
+    val tree = Project(anonApply, pname("T"))
+    parseAndCheckTree[Type]("(F[*])#T", "F[*]#T")(tree)
+  }
+
+  test("type lambda in parens: annotate") {
+    val tree = Annotate(anonApply, List(Mod.Annot(init("a"))))
+    parseAndCheckTree[Type]("(F[*]) @a", "F[*] @a")(tree)
+  }
+
+  test("type lambda in parens: function parameter") {
+    val tree = pfunc(anonApply)("B")
+    runTestAssert[Type]("(F[*]) => B", "F[*] => B")(tree)
+  }
+
+  test("type lambda in parens: function") {
+    val tree = anonFunc
+    parseAndCheckTree[Type]("(A => *)", "A => *")(tree)
+  }
+
+  test("type lambda in parens: type argument") {
+    val tree = papply("G", anonApply)
+    runTestAssert[Type]("G[(F[*])]", "G[F[*]]")(tree)
+  }
+
+  test("type lambda in parens: type argument, function") {
+    val tree = papply("G", anonFunc)
+    parseAndCheckTree[Type]("G[(A => *)]", "G[A => *]")(tree)
+  }
+
+  test("type lambda in parens: function result, function") {
+    val tree = pfunc("B")(anonFunc)
+    parseAndCheckTree[Type]("B => (A => *)", "B => A => *")(tree)
+  }
+
+  test("type lambda in parens: refinement") {
+    val layout =
+      """|F[*] {
+         |  type T
+         |}
+         |""".stripMargin
+    val tree = Refine(Some(anonApply), List(Decl.Type(Nil, pname("T"), Nil, noBounds)))
+    parseAndCheckTree[Type]("(F[*]) { type T }", layout)(tree)
+  }
+
+  test("type lambda in parens: infix, with `_` as a placeholder") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val tree = pinfix(anonInfix("*:"), "*:", "B")
+    parseAndCheckTree[Type]("(A *: _) *: B", "A *: _ *: B")(tree)
+  }
+
+  test("type lambda in parens: typed pattern") {
+    val tree = Pat.Typed(patvar("x"), anonApply)
+    parseAndCheckTree[Pat]("x: (F[*])", "x: F[*]")(tree)
+  }
+
+  test("type lambda in parens: tuple element, function") {
+    val tree = papply("G", Tuple(List(anonFunc, pname("B"))))
+    parseAndCheckTree[Type]("G[((A => *), B)]", "G[(A => *, B)]")(tree)
+  }
+
   test("F[`*`]") {
     // will be deprecated in later versions
     implicit val dialect: Dialect = dialects.Scala31
