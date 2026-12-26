@@ -6428,6 +6428,128 @@ class CommentSuite extends ParseSuite {
     )
   }
 
+  test("type args: wildcard, DSLC after the comma, blank line, next arg") {
+    val code =
+      """|object O {
+         |  type T = Map[
+         |    _,
+         |    // c
+         |
+         |    B
+         |  ]
+         |}
+         |""".stripMargin
+    checkComments(code)("beg Type.Name: // c")
+  }
+
+  test("type args: wildcard, DSLC after the comma, next arg") {
+    val code =
+      """|object O {
+         |  type T = Map[
+         |    _,
+         |    // c
+         |    B
+         |  ]
+         |}
+         |""".stripMargin
+    checkComments(code)("beg Type.Name: // c")
+  }
+
+  test("type args: wildcard, ASLC after the comma") {
+    val code =
+      """|object O {
+         |  type T = Map[
+         |    _, // c
+         |    B
+         |  ]
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  type T = Map[
+         |    _, // c
+         |    // c
+         |    B
+         |  ]
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Type.Wildcard: // c", "beg Type.Name: // c\n    // c"),
+      twice =
+        """|object O {
+           |  type T = Map[
+           |    _, // c
+           |    // c
+           |    // c
+           |    B
+           |  ]
+           |}
+           |""".stripMargin,
+    )("end Type.Wildcard: // c", "beg Type.Name: // c")
+  }
+
+  test("typed pattern: wildcard, ASLC after the comma") {
+    val code =
+      """|object O {
+         |  x match {
+         |    case y: Map[
+         |      _, // c
+         |      B
+         |    ] => 1
+         |  }
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  x match {
+         |    case y: Map[
+         |      _, // c
+         |      // c
+         |      B
+         |    ] => 1
+         |  }
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Type.Wildcard: // c", "beg Type.Name: // c\n      // c"),
+      twice =
+        """|object O {
+           |  x match {
+           |    case y: Map[
+           |      _, // c
+           |      // c
+           |      // c
+           |      B
+           |    ] => 1
+           |  }
+           |}
+           |""".stripMargin,
+    )("end Type.Wildcard: // c", "beg Type.Name: // c")
+  }
+
+  test("type args: wildcard, an indented DSLC after the comma") {
+    val code =
+      """|object O {
+         |  type T = Map[
+         |    _,
+         |      // c
+         |    B
+         |  ]
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O {
+         |  type T = Map[
+         |    _,
+         |    // c
+         |    B
+         |  ]
+         |}
+         |""".stripMargin,
+    )("beg Type.Name: // c")
+  }
+
   test("for: ASLC after an enumerator") {
     val code =
       """|for {
@@ -10591,6 +10713,19 @@ class CommentSuite extends ParseSuite {
     checkComments(
       code,
       """|object O { type T = A[_ /* c1 */ <: B] }
+         |""".stripMargin,
+    )("beg Type.Bounds: /* c1 */")
+  }
+
+  test("existential: wildcard, MLC, lower bound") {
+    val code =
+      """|object O {
+         |  type T = A[_ /* c1 */ >: B]
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|object O { type T = A[_ /* c1 */ >: B] }
          |""".stripMargin,
     )("beg Type.Bounds: /* c1 */")
   }
