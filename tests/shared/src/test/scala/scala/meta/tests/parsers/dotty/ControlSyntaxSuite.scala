@@ -4050,7 +4050,7 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|if (a) (_, 1)
          |else (_, 2)""".stripMargin
     def tuple(n: Int) = Term.Tuple(List(Term.Placeholder(), lit(n)))
-    val thenp = tuple(1)
+    val thenp = Term.AnonymousFunction(tuple(1))
     val tree = Term.If("a", thenp, Term.AnonymousFunction(tuple(2)), Nil)
     runTestAssert[Stat](code, layout)(tree)
   }
@@ -4061,7 +4061,7 @@ class ControlSyntaxSuite extends BaseDottySuite {
       """|if (a) (_: Int) + 1
          |else b""".stripMargin
     val infix = tinfix(Term.Ascribe(Term.Placeholder(), "Int"), "+", lit(1))
-    val thenp = infix
+    val thenp = Term.AnonymousFunction(infix)
     val tree = Term.If("a", thenp, "b", Nil)
     runTestAssert[Stat](code, layout)(tree)
   }

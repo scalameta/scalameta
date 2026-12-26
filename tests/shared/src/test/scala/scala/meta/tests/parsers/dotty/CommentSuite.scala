@@ -275,7 +275,7 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     val args = List(Term.Placeholder(), lit(1))
     val tuple = Term.Tuple.newBuilder(args).begComment(Seq("/* c */")).result()
-    val thenp = tuple
+    val thenp = Term.AnonymousFunction.newBuilder(tuple).begComment(tuple.begComment).result()
     val tree = Term.If(tname("a"), thenp, tname("b"))
     runTestAssert[Stat](code, layout)(tree)
   }
