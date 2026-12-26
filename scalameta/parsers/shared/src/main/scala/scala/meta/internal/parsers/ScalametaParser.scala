@@ -23,7 +23,7 @@ import scala.collection.mutable
 import scala.collection.mutable.ListBuffer
 import scala.language.implicitConversions
 import scala.reflect.{ClassTag, classTag}
-import scala.util.{Success, Try}
+import scala.util.Try
 
 final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect: Dialect)(implicit
     options: ParserOptions,
@@ -42,7 +42,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   private object TypeBracketsContext extends NestedContext
   private object PatternTypeContext extends NestedContext
   private object ExtensionSigContext extends NestedContext
-  private object GivenSigContext extends NestedContext
   private object TemplateOwnerContext extends NestedContextWithOwner[TemplateOwner](OwnedByObject)
 
   /* ------------- PARSER ENTRY POINTS -------------------------------------------- */
@@ -1521,7 +1520,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       // NOTE: This is a really hardcore disambiguation caused by introduction of Type.Method.
       // We need to accept `(T, U) => W`, `(x: T): x.U` and also support unquoting.
       var hasImplicits = false
-      val allowFunctionType = typeLoc ne TypeLocation.MatchCase
+      val allowFunctionType =
+        (typeLoc ne TypeLocation.MatchCase) && (typeLoc ne TypeLocation.GivenSig)
 
       def modOrType(modsBuf: mutable.Builder[Mod, List[Mod]]): Type = currToken match {
         case _: KwImplicit if !hasImplicits && allowFunctionType =>
@@ -1567,7 +1567,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           syntaxError("can't mix function type and dependent function type syntaxes", at = currToken)
         if (hasParams && !dialect.allowDependentFunctionTypes)
           syntaxError("dependent function types are not supported", at = currToken)
-        if (!hasTypes && !hasImplicits && at[LeftParen]) {
+        if (allowFunctionType && !hasTypes && !hasImplicits && at[LeftParen]) {
           val message = "can't have multiple parameter lists in function types"
           syntaxError(message, at = currToken)
         }
@@ -1583,7 +1583,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       if (res ne null) res
       else {
         val simple = simpleTypeRest(makeTuple(ts), openParenPos)
-        val compound = compoundTypeRest(annotTypeRest(simple, openParenPos), openParenPos)
+        val compound = compoundTypeRest(annotTypeRest(simple, openParenPos), openParenPos, typeLoc)
         infixTypeRest(compound, typeLoc) match {
           case `compound` => compound
           case t => autoEndPos(openParenPos)(t)
@@ -1847,12 +1847,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       refinement(innerType = null) match {
         case null =>
           val startPos = currIndex
-          val annot = annotType(startPos, typeLoc)
-          if (typeLoc eq TypeLocation.GivenSig) annot else compoundTypeRest(annot, startPos)
+          compoundTypeRest(annotType(startPos, typeLoc), startPos, typeLoc)
         case x => x
       }
 
-    def compoundTypeRest(tpe: Type, startPos: Int): Type = {
+    def compoundTypeRest(tpe: Type, startPos: Int, typeLoc: TypeLocation): Type = {
       @tailrec
       def gatherWithTypes(previousType: Type): Type = refinement(previousType) match {
         /* Indentation means a refinement and we cannot join
@@ -1867,7 +1866,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case t => t
       }
 
-      gatherWithTypes(tpe)
+      if (typeLoc eq TypeLocation.GivenSig) tpe else gatherWithTypes(tpe)
     }
 
     def annotType(): Type = annotType(currIndex, TypeLocation.Other)
@@ -3850,7 +3849,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   def typeIndentedOpt() = outPattern.typeIndentedOpt()
   def quasiquoteType() = outPattern.quasiquoteType()
   def entrypointType() = outPattern.entrypointType()
-  def startInfixType(typeLoc: TypeLocation = TypeLocation.Other) = outPattern.infixType(typeLoc)
+  def startInfixType() = outPattern.infixType(TypeLocation.Other)
+  private def givenType() = outPattern.infixTypeOrTuple(TypeLocation.GivenSig)
   def startModType() = outPattern.annotType()
   def exprTypeArgs() = outPattern.typeArgsInBrackets()
   def exprSimpleType() = outPattern.simpleType()
@@ -4447,16 +4447,8 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
     val newSyntaxOK = dialect.allowImprovedTypeClassesSyntax
     val usedNewSyntax = newSyntaxOK && !prev[Colon]
-    val initPos =
-      if (sig.declPos >= 0) sig.declPos
-      else if (sig.declType eq null) currIndex
-      else sig.declType.begIndex
-    val decltype =
-      if (sig.declType ne null) sig.declType
-      else refinement(null) match {
-        case null => startModType()
-        case x => x
-      }
+    val initPos = if (sig.declType eq null) currIndex else sig.declPos
+    val decltype = if (sig.declType eq null) givenType() else sig.declType
 
     def getDefnGiven() = TemplateOwnerContext.within(OwnedByGiven) {
       val headInit =
@@ -4497,36 +4489,25 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
    *
    * This will fail because type params cannot have `.`
    */
-  private def givenSig(): GivenSig = tryParse {
-    GivenSigContext.within {
-      val token = currToken
-      def newSyntax = dialect.allowImprovedTypeClassesSyntax
-      if (token.isAny[Ident, Unquote]) { // possibly named typeclass
-        val identPos = currIndex
-        def name = termName(identPos, token)
-        def anon = anonNameAt(identPos)
-        if (tryAhead[Colon])
-          if (!tryAheadNot[Indentation.Indent]) null
-          else if (newSyntax) givenSigAfterColon(name)
-          else GivenSig(name)
-        else if (tryAhead[LeftBracket]) givenSigOnBracket(name)
-        else if (tryAhead[LeftParen]) givenSigOnParen(name) // only with old syntax
-        else if (tryAhead[EOL])
-          if (tryAhead[LeftBracket]) givenSigOnBracket(name)
-          else if (tryAhead[LeftParen]) givenSigOnParen(name) // only with old syntax
-          else null
-        else if (newSyntax)
-          if (!tryAhead[RightArrow]) givenSigOther(anon) // only with old syntax
-          else givenSigOnArrow(anon, nameAsType(name))
-        else null
-      } else // anonymous typeclass or start of decltype
-      if (isAfterOptNewLine[LeftBracket]) givenSigOnBracket(anonName())
-      else if (isAfterOptNewLine[LeftParen]) tryOr(givenSigOnParen(anonName()))(null)
-      else null
+  private def givenSig(): GivenSig = {
+    val sig = tryParseTry(givenSigOnColon()) match {
+      case null => GivenSig(anonName())
+      case x => x
     }
-  } match {
-    case null => GivenSig(anonName())
-    case x => x
+    if (sig.pcg.nonEmpty || !dialect.allowImprovedTypeClassesSyntax) sig
+    else givenSigAfterArrow(sig.name, emptyTypeParams, new ListBuffer)(new ListBuffer)
+  }
+
+  /** Reads `OldGivenSig`, or `id ':'` of `GivenDef`; returns null if no such colon follows. */
+  private def givenSigOnColon(): GivenSig = {
+    val isNamed = at[Ident, Unquote]
+    val name = if (isNamed) termName() else anonName()
+    // an unquote can hold a `using` parameter; an ellipsis can hold `using` clauses
+    val mightBeClause = !isAfterOptNewLine[LeftParen] || peek[Ellipsis, Unquote] ||
+      soft.KwUsing(peekToken)
+    val pcg = if (mightBeClause) memberParamClauseGroup(isFirst = true) else null
+    if ((isNamed || (pcg ne null)) && givenOldSyntaxColon()) GivenSig(name, Option(pcg).toList)
+    else null
   }
 
   private def givenOldSyntaxColon(): Boolean = at[Colon] && tryAheadNot[Indentation.Indent]
@@ -4534,78 +4515,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   private def givenTypeParamClause(): Type.ParamClause = typeParamClauseOnBracket()
 
   private def givenTermParamClause(): Term.ParamClause = termParamClauseOnParen()
-
-  private def givenSigOnBracket(name: Name): GivenSig = Try(memberParamClauseGroupOnBracket()) match {
-    case Success(pcg) =>
-      if (givenOldSyntaxColon()) GivenSig(name, pcg :: Nil)
-      else if (pcg.paramClauses.nonEmpty) null // too hard to convert to init, re-parse
-      else if (!name.isAnonymous) {
-        val tpeInit = convertNameTypeParamClauseToType(nameAsType(name), pcg.tparamClause)
-        val tpe = outPattern.infixTypeRest(tpeInit, TypeLocation.GivenSig)
-        val anon = anonNameAt(name)
-        if (dialect.allowImprovedTypeClassesSyntax && acceptOpt[RightArrow])
-          givenSigAfterArrow(anon, convertTypeToTermParamClause(tpe))
-        // re-parse as a type, where `?` is a wildcard
-        else if ((tpe eq tpeInit) && name.is[Quasi]) null
-        else GivenSig(anon, declType = tpe)
-      } else if (dialect.allowImprovedTypeClassesSyntax && acceptOpt[RightArrow])
-        givenSigAfterArrow(name, pcg.tparamClause)
-      else null
-    case _ => null
-  }
-
-  private def givenSigOnParen(name: Name): GivenSig = {
-    // under the new syntax, this is possible only with anonymous name
-    val useNewSyntax = dialect.allowImprovedTypeClassesSyntax && name.isAnonymous
-    if (!useNewSyntax && !soft.KwUsing(peekToken)) null
-    else {
-      val pcg = memberParamClauseGroupOnParen()
-      if (givenOldSyntaxColon()) GivenSig(name, pcg :: Nil)
-      else pcg.paramClauses match {
-        case Seq(pc) if useNewSyntax && acceptOpt[RightArrow] =>
-          givenSigAfterArrow(name, pcg.tparamClause, pc)
-        case _ => null // too hard to convert to init, re-parse
-      }
-    }
-  }
-
-  private def givenSigAfterColon(name: Name): GivenSig =
-    if (isAfterOptNewLine[LeftParen]) {
-      val pc = givenTermParamClause()
-      if (acceptOpt[RightArrow]) givenSigAfterArrow(name, pc)
-      else GivenSig(name, declType = convertTermParamClauseToType(pc))
-    } else if (isAfterOptNewLine[LeftBracket]) {
-      val tpc = givenTypeParamClause()
-      accept[RightArrow]
-      givenSigAfterArrow(name, tpc)
-    } else givenSigOther(name)
-
-  // with old syntax deprecated, fold into `givenSigAfterColon`
-  private def givenSigOther(name: => Name): GivenSig = {
-    val startPos = currIndex
-    val tpe = startInfixType(TypeLocation.GivenSig)
-    if (at[RightArrow]) givenSigOnArrow(name, tpe)
-    else GivenSig(name, declType = tpe, declPos = startPos)
-  }
-
-  private def givenSigOnArrow(name: Name, tpe: Type): GivenSig = {
-    next()
-    givenSigAfterArrow(name, convertTypeToTermParamClause(tpe))
-  }
-
-  private def givenSigAfterArrow(name: Name, pc: Term.ParamClause): GivenSig =
-    givenSigAfterArrow(name, atPosEmpty(pc)(emptyTypeParamsRaw), pc)
-
-  private def givenSigAfterArrow(
-      name: Name,
-      tpc: Type.ParamClause,
-      pc: Term.ParamClause = null,
-  ): GivenSig = {
-    val pcbuf = new ListBuffer[Term.ParamClause]
-    if (pc ne null) pcbuf += pc
-    implicit val pcgbuf = new ListBuffer[Member.ParamClauseGroup]
-    givenSigAfterArrow(name, tpc, pcbuf)
-  }
 
   @tailrec
   private def givenSigAfterArrow(
@@ -4619,18 +4528,15 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       if (ok) pcgbuf += atPos(tpc, arrowPos)(Member.ParamClauseGroup(tpc, pcbuf.toList))
       pcbuf.clear()
     }
-    if (pcbuf.nonEmpty && !pcbuf.last.nonEmpty) { // empty clause ends `GivenConditional`
-      flushPcBuf()
-      GivenSig(name, pcgbuf.toList)
-    } else if (isAfterOptNewLine[LeftParen]) {
-      val pc = givenTermParamClause()
-      if (acceptOpt[RightArrow]) {
-        pcbuf += pc
-        givenSigAfterArrow(name, tpc, pcbuf)
-      } else {
-        flushPcBuf()
-        GivenSig(name, pcgbuf.toList, convertTermParamClauseToType(pc))
+    val pc =
+      if (isAfterOptNewLine[LeftParen]) tryParseTry {
+        val pc = givenTermParamClause()
+        if (acceptOpt[RightArrow]) pc else null
       }
+      else null
+    if (pc ne null) {
+      pcbuf += pc
+      givenSigAfterArrow(name, tpc, pcbuf)
     } else if (isAfterOptNewLine[LeftBracket]) {
       flushPcBuf()
       val tpc = givenTypeParamClause()
@@ -4638,7 +4544,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       givenSigAfterArrow(name, tpc, pcbuf)
     } else {
       val startPos = currIndex
-      val tpe = startInfixType(TypeLocation.GivenSig)
+      val tpe = givenType()
       if (acceptOpt[RightArrow]) {
         pcbuf += convertTypeToTermParamClause(tpe)
         givenSigAfterArrow(name, tpc, pcbuf)
@@ -4649,22 +4555,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     }
   }
 
-  private def convertTypeParamToType(param: Type.Param): Type = param.becomeOr[Type] { x =>
-    val tpe = convertNameTypeParamClauseToType(nameAsType(x.name), param.tparamClause)
-    // the type replaces the parameter, so it takes the comments the parameter held
-    if (tpe.begComment.isEmpty) tpe.privateSetBegComment(x.begComment)
-    if (tpe.endComment.isEmpty) tpe.privateSetEndComment(x.endComment)
-    tpe
-  }
-
-  private def convertNameTypeParamClauseToType(name: Type, tpc: Type.ParamClause) = tpc match {
-    case q: Quasi => atPos(name, q)(Type.Apply(name, q.become[Type.ArgClause]))
-    case x if x.nonEmpty =>
-      val args = x.values.map(tp => convertTypeParamToType(tp))
-      atPos(name, x)(Type.Apply(name, copyPos(x)(Type.ArgClause(args))))
-    case _ => name
-  }
-
   private def convertTermParamToType(param: Term.Param): Type = param.becomeOr[Type] { x =>
     def name = nameAsType(x.name)
     x.decltpe.fold[Type](name)(tpe =>
@@ -4672,14 +4562,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       else copyPos(x)(Type.TypedParam(nameAsTypeName(x.name), tpe, x.mods)),
     )
   }
-
-  private def convertTermParamClauseToType(pc: Term.ParamClause) = pc.becomeOr[Type](x =>
-    x.values.map(convertTermParamToType) match {
-      case Nil => copyPos(x)(Lit.Unit())
-      case v :: Nil if !keepTupleType(v) => v
-      case vs => copyPos(x)(Type.Tuple(vs))
-    },
-  )
 
   private def convertTypeToTermParamClause(tpe: Type) = copyPos(tpe)(
     Term.ParamClause(copyPos(tpe)(Term.Param(Nil, anonNameAt(tpe), Some(tpe), None)) :: Nil),

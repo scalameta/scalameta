@@ -5956,9 +5956,16 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { given x: ( /* c2 */ A & B /* c3 */ ) = 1 }
+      """|object O { given x: ( /* c1 */ /* c2 */ A & B /* c3 */ /* c4 */ ) = 1 }
          |""".stripMargin,
-    )("beg Type.ApplyInfix, Type.Name: /* c2 */", "end Type.ApplyInfix, Type.Name: /* c3 */")
+      reprinted = Seq(
+        "beg Type.ApplyInfix, Type.Name: /* c1 */ /* c2 */",
+        "end Type.ApplyInfix, Type.Name: /* c3 */ /* c4 */",
+      ),
+    )(
+      "beg Type.ApplyInfix, Type.Name: /* c1 */ (/* c2 */",
+      "end Type.ApplyInfix, Type.Name: /* c3 */) /* c4 */",
+    )
   }
 
   test("given: MLC before a parent in parens") {
@@ -5969,9 +5976,9 @@ class CommentSuite extends BaseDottySuite {
          |""".stripMargin
     checkComments(
       code,
-      """|object O { given n: A with { def f = 1 } }
+      """|object O { given n: /* c */ A with { def f = 1 } }
          |""".stripMargin,
-    )()
+    )("beg Template, Init, Type.Name: /* c */")
   }
 
   test("given: MLC around the operands of an infix type") {
