@@ -1113,9 +1113,7 @@ private[meta] final class ScannerTokens(
       }
 
       lazy val canBeLeadingInfix =
-        if (!multiEOL && eolPos >= 0 && dialect.allowInfixOperatorAfterNL &&
-          next.isSymbolicInfixOperator) isLeadingInfixArg(nextPos + 1, nextIndent)
-        else LeadingInfix.No
+        if (!multiEOL && eolPos >= 0) getLeadingInfix(nextPos, nextIndent) else LeadingInfix.No
 
       // a deeper line that has ended must not hide an indent after it
       def regionsAfterEol = dropRegionLine(nextIndent + 1, sepRegionsOrig)
@@ -1531,11 +1529,8 @@ private[meta] final class ScannerTokens(
         tokens(start).isSymbolicInfixOperator && tokens(start + 1).is[Whitespace] ||
         isPrefixOp(start) || isEndMarkerIntro(start)
       case _: Dot | _: Hash => false
-      // the body starts after the header of a control statement
-      case _: RightParen => !isControlHeaderEnd(beforePos) || isPrefixOp(start)
-      case _: RightBrace => !isForHeaderEnd(beforePos) || isPrefixOp(start)
       case _: CloseDelim | _: Literal | _: Underscore | _: KwThis | _: Interpolation.End |
-          _: Xml.End => true
+          _: Xml.End => isPrefixOp(start) || canEndExpr(beforePos)
       case _ => isPrefixOp(start)
     }
     @tailrec
@@ -1546,16 +1541,14 @@ private[meta] final class ScannerTokens(
     if (start == pos) firstOp else iter(start, firstOp)
   }
 
-  /** Returns true if the `)` at `pos` ends the header of an `if`, a `while` or a `for` */
-  private def isControlHeaderEnd(pos: Int): Boolean = {
-    val open = findOpenDelim(pos)
-    open > 0 && prevNonTrivia(open).isAny[KwIf, KwWhile, KwFor]
-  }
-
-  /** Returns true if the `}` at `pos` ends the enumerators of a `for` */
-  private def isForHeaderEnd(pos: Int): Boolean = {
-    val open = findOpenDelim(pos)
-    open > 0 && prevNonTrivia(open).is[KwFor]
+  private def canEndExpr(pos: Int): Boolean = tokens(pos) match {
+    case _: RightParen => // not after cond of `if/while` or `for` enums
+      val open = findOpenDelim(pos)
+      open <= 0 || !prevNonTrivia(open).isAny[KwIf, KwWhile, KwFor]
+    case _: RightBrace => // not after `for` enums
+      val open = findOpenDelim(pos)
+      open <= 0 || !prevNonTrivia(open).is[KwFor]
+    case t => canEndStat(t) && !isInfixOp(pos)
   }
 
   /** Returns true if `cond` continues past `)` to the token at `pos`, as dotty's `toBeContinued` */
@@ -1785,6 +1778,12 @@ private[meta] final class ScannerTokens(
     }
     iter(pos, 0)
   }
+
+  /** Returns the kind of leading infix operator that starts a line at `pos`, if any */
+  private def getLeadingInfix(pos: Int, indent: Int): LeadingInfix =
+    if (dialect.allowInfixOperatorAfterNL && tokens(pos).isSymbolicInfixOperator)
+      isLeadingInfixArg(pos + 1, indent)
+    else LeadingInfix.No
 
   private def isLeadingInfixArg(afterOpPos: Int, nextIndent: Int) = {
     // we don't check for pos to be within bounds since we would exit on EOF first
