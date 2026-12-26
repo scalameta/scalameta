@@ -12818,7 +12818,6 @@ class NestedConditionSuite extends BaseDottySuite {
          |Indentation.Indent [36..36)
          |Ident(z) [45..46)
          |Semicolon [46..47)
-         |InfixLF [47..48)
          |Ident(+) [54..55)
          |Ident(w) [56..57)
          |Indentation.Outdent [57..57)
