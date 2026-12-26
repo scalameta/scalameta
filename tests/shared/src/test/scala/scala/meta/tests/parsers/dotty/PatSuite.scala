@@ -56,6 +56,30 @@ class PatSuite extends ParseSuite {
     assertPat("_: F[? <: G[_]]")(expected(lambda))(dialects.Scala3Future, implicitly)
   }
 
+  test("x: (A, *)") {
+    val tree = Typed(patvar("x"), Type.Tuple(List(pname("A"), Type.AnonymousParam(None))))
+    runTestAssert[Pat]("x: (A, *)")(tree)
+  }
+
+  test("x: ((A, _), B)") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val lhs = Type.Tuple(List(pname("A"), Type.AnonymousParam(None)))
+    val tree = Typed(patvar("x"), Type.Tuple(List(lhs, pname("B"))))
+    runTestAssert[Pat]("x: ((A, _), B)")(tree)
+  }
+
+  test("x: G[(A, B) & F[*]]") {
+    val lhs = Type.Tuple(List(pname("A"), pname("B")))
+    val arg = pinfix(lhs, "&", papply("F", Type.AnonymousParam(None)))
+    runTestAssert[Pat]("x: G[(A, B) & F[*]]")(Typed(patvar("x"), papply("G", arg)))
+  }
+
+  test("G[(A) & F[*]]()") {
+    val arg = pinfix("A", "&", papply("F", Type.AnonymousParam(None)))
+    val tree = Extract(tapplytype(tname("G"), arg), Nil)
+    runTestAssert[Pat]("G[(A) & F[*]]()", "G[A & F[*]]()")(tree)
+  }
+
   test("patTyp: t Map u")(assertPatTyp("t Map u")(pinfix("t", "Map", pname("u"))))
 
   test("patTyp: t & u | v")(

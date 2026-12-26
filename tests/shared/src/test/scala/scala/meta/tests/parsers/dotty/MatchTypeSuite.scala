@@ -323,6 +323,7 @@ class MatchTypeSuite extends BaseDottySuite {
   }
 
   private val placeholder = Type.AnonymousParam(None)
+  private val tupleAB = Type.Tuple(List(pname("A"), pname("B")))
 
   private def namedTuple(b: Type) = Type
     .Tuple(List(Type.TypedParam("a", "A", Nil), Type.TypedParam("b", b, Nil)))
@@ -453,6 +454,22 @@ class MatchTypeSuite extends BaseDottySuite {
     "Foo[*]" -> Type.AnonymousLambda(papply("Foo", placeholder)),
     "Foo[*]" -> Type.AnonymousLambda(papply("Foo", placeholder)),
   )
+
+  testCasePattern("(A, B) & Foo[*]")(
+    "(A, B) & Foo[*]" -> pinfix(tupleAB, "&", papply("Foo", placeholder)),
+    "(A, B) & Foo[*]" -> pinfix(tupleAB, "&", papply("Foo", placeholder)),
+  )
+
+  test("scrutinee of a match type that starts with a tuple") {
+    val code =
+      """|type M = (A, B) & Foo[*] match {
+         |  case C => Int
+         |}
+         |""".stripMargin
+    val scrutinee = pinfix(tupleAB, "&", papply("Foo", placeholder))
+    val tpe = Type.Match(scrutinee, List(TypeCase("C", "Int")))
+    runTestAssert[Stat](code)(Defn.Type(Nil, pname("M"), Nil, tpe, noBounds))
+  }
 
   test("wildcard with bounds in a tuple as a case pattern") {
     val code =
