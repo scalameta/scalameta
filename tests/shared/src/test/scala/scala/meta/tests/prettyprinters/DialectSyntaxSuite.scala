@@ -239,6 +239,25 @@ class DialectSyntaxSuite extends TreeSuiteBase {
     dialects.Scala3Future -> "List[?]",
   )
 
+  checkReprint(
+    "type wildcard in a case pattern fallback",
+    Type.Match(
+      pname("X"),
+      List(TypeCase(pinfix("A", "*:", pwildcard), "Int"), TypeCase(pwildcard, "Int")),
+    ),
+  )(
+    dialects.Scala3 ->
+      """|X match {
+         |  case A *: ? => Int
+         |  case ? => Int
+         |}""".stripMargin,
+    dialects.Scala3Future ->
+      """|X match {
+         |  case A *: ? => Int
+         |  case ? => Int
+         |}""".stripMargin,
+  )
+
   checkReprint("anonymous type param fallback", Type.AnonymousParam(None))(dialects.Scala3 -> "*")
   checkReprint("double literal without origin text", dbl("1"))(dialects.Scala213 -> "1.0")
   checkReprint("negative double literal without origin text", dbl("-1"))(dialects.Scala213 -> "-1.0")
