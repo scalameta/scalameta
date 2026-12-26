@@ -267,6 +267,19 @@ class CommentSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  test("if: block comment after cond, body with a placeholder in a tuple") {
+    val code = "if (a) /* c */ (_, 1) else b"
+    val layout =
+      """|if (a) /* c */ (_, 1)
+         |else b
+         |""".stripMargin
+    val args = List(Term.Placeholder(), lit(1))
+    val tuple = Term.Tuple.newBuilder(args).begComment(Seq("/* c */")).result()
+    val thenp = tuple
+    val tree = Term.If(tname("a"), thenp, tname("b"))
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
   test("if: comment after cond, body on the next line") {
     val code =
       """|if (a) // c

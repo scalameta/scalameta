@@ -4044,4 +4044,26 @@ class ControlSyntaxSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  test("if with a placeholder in a tuple, in parentheses after the condition") {
+    val code = "if (a) (_, 1) else (_, 2)"
+    val layout =
+      """|if (a) (_, 1)
+         |else (_, 2)""".stripMargin
+    def tuple(n: Int) = Term.Tuple(List(Term.Placeholder(), lit(n)))
+    val thenp = tuple(1)
+    val tree = Term.If("a", thenp, Term.AnonymousFunction(tuple(2)), Nil)
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
+  test("if with a placeholder in an infix, in parentheses after the condition") {
+    val code = "if (a) (_: Int) + 1 else b"
+    val layout =
+      """|if (a) (_: Int) + 1
+         |else b""".stripMargin
+    val infix = tinfix(Term.Ascribe(Term.Placeholder(), "Int"), "+", lit(1))
+    val thenp = infix
+    val tree = Term.If("a", thenp, "b", Nil)
+    runTestAssert[Stat](code, layout)(tree)
+  }
+
 }

@@ -1461,6 +1461,67 @@ class TermSuite extends ParseSuite {
     assertNoDiff(term(layout).reprint, layout)
   }
 
+  test("anonymous-function-tuple-select") {
+    val tree = Tuple(List(tselect(Placeholder(), "foo"), int(1)))
+    runTestAssert[Term]("(_.foo, 1)")(tree)
+  }
+
+  test("anonymous-function-tuple-select-comment") {
+    val layout = "(_.foo /* c */ , 1)"
+    assertNoDiff(term("(_.foo /* c */, 1)").reprint, layout)
+    assertNoDiff(term(layout).reprint, layout)
+  }
+
+  test("anonymous-function-tuple-select-parens") {
+    val tree = Tuple(List(anonFoo, int(1)))
+    parseAndCheckTree[Term]("((_.foo), 1)", "(_.foo, 1)")(tree)
+  }
+
+  test("anonymous-function-tuple-infix-apply") {
+    val tree = Tuple(List(tinfix(Placeholder(), "+", tname("a")), tapply(tname("f"), Placeholder())))
+    runTestAssert[Term]("(_ + a, f(_))")(tree)
+  }
+
+  test("anonymous-function-tuple-select-placeholder") {
+    val tree = AnonymousFunction(Tuple(List(tselect(Placeholder(), "foo"), Placeholder())))
+    runTestAssert[Term]("(_.foo, _)")(tree)
+  }
+
+  test("anonymous-function-tuple-placeholder") {
+    val tree = AnonymousFunction(Tuple(List(Placeholder(), int(1))))
+    runTestAssert[Term]("(_, 1)")(tree)
+  }
+
+  test("anonymous-function-tuple-placeholder-typed") {
+    val tree = AnonymousFunction(Tuple(List(tname("a"), Ascribe(Placeholder(), pname("A")))))
+    runTestAssert[Term]("(a, _: A)")(tree)
+  }
+
+  test("anonymous-function-tuple-nested") {
+    val tree = Tuple(List(Tuple(List(Placeholder(), int(1))), int(2)))
+    runTestAssert[Term]("((_, 1), 2)")(tree)
+  }
+
+  test("anonymous-function-infix-args-select") {
+    val tree = AnonymousFunction(tinfix(tname("a"), "op", tselect(Placeholder(), "foo"), int(1)))
+    runTestAssert[Term]("a op (_.foo, 1)")(tree)
+  }
+
+  test("anonymous-function-infix-args-select-parens") {
+    val tree = tinfix(tname("a"), "op", anonFoo, int(1))
+    parseAndCheckTree[Term]("a op ((_.foo), 1)", "a op (_.foo, 1)")(tree)
+  }
+
+  test("anonymous-function-infix-args-placeholder") {
+    val tree = AnonymousFunction(tinfix(tname("a"), "op", Placeholder(), int(1)))
+    runTestAssert[Term]("a op (_, 1)")(tree)
+  }
+
+  test("anonymous-function-infix-args-vararg") {
+    val tree = AnonymousFunction(tinfix(tname("a"), "op", int(1), Repeated(Placeholder())))
+    runTestAssert[Term]("a op (1, _: _*)")(tree)
+  }
+
   test("anonymous-function-lambda-placeholder-param") {
     val code = "(_: Int) => 1"
     val tree = tfunc(tparam("_", "Int"))(int(1))
