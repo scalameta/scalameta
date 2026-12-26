@@ -4391,7 +4391,7 @@ class CommentSuite extends BaseDottySuite {
          |  B
          |]
          |""".stripMargin
-    checkComments(code)("beg Type.Name: // c")
+    checkComments(code)("end Type.Wildcard: // c")
   }
 
   test("type args: wildcard, DSLC after the comma, next arg") {
@@ -4412,24 +4412,7 @@ class CommentSuite extends BaseDottySuite {
          |  B
          |]
          |""".stripMargin
-    checkComments(
-      code,
-      """|type T = Map[
-         |  ?, // c
-         |  // c
-         |  B
-         |]
-         |""".stripMargin,
-      reprinted = Seq("end Type.Wildcard: // c", "beg Type.Name: // c\n  // c"),
-      twice =
-        """|type T = Map[
-           |  ?, // c
-           |  // c
-           |  // c
-           |  B
-           |]
-           |""".stripMargin,
-    )("end Type.Wildcard: // c", "beg Type.Name: // c")
+    checkComments(code)("end Type.Wildcard: // c")
   }
 
   test("type args: wildcard, an indented DSLC after the comma") {
@@ -4448,7 +4431,8 @@ class CommentSuite extends BaseDottySuite {
          |  B
          |]
          |""".stripMargin,
-    )("beg Type.Name: // c")
+      reprinted = Seq("beg Type.Name: // c"),
+    )("end Type.Wildcard: // c")
   }
 
   test("match type: wildcard in a tuple as a case pattern, ASLC after the comma") {
@@ -4460,28 +4444,7 @@ class CommentSuite extends BaseDottySuite {
          |  ) => Int
          |}
          |""".stripMargin
-    checkComments(
-      code,
-      """|type M[X] = X match {
-         |  case (
-         |    _, // c
-         |    // c
-         |    B
-         |  ) => Int
-         |}
-         |""".stripMargin,
-      reprinted = Seq("end Type.Wildcard: // c", "beg Type.Name: // c\n    // c"),
-      twice =
-        """|type M[X] = X match {
-           |  case (
-           |    _, // c
-           |    // c
-           |    // c
-           |    B
-           |  ) => Int
-           |}
-           |""".stripMargin,
-    )("end Type.Wildcard: // c", "beg Type.Name: // c")
+    checkComments(code)("end Type.Wildcard: // c")
   }
 
   test("match type: wildcard after an operator as a case pattern, ASLC, arrow on the next line") {
@@ -4491,24 +4454,7 @@ class CommentSuite extends BaseDottySuite {
          |    => Int
          |}
          |""".stripMargin
-    checkComments(
-      code,
-      """|type M[X] = X match {
-         |  case A *: _ // c
-         |    => // c
-         |    Int
-         |}
-         |""".stripMargin,
-      reprinted = Seq("end Type.ApplyInfix, Type.Wildcard: // c", "beg Type.Name: // c\n    => // c"),
-      twice =
-        """|type M[X] = X match {
-           |  case A *: _ // c
-           |    => // c
-           |    // c
-           |    Int
-           |}
-           |""".stripMargin,
-    )("end Type.ApplyInfix, Type.Wildcard: // c", "beg Type.Name: // c")
+    checkComments(code)("end Type.ApplyInfix, Type.Wildcard: // c")
   }
 
   test("match type: wildcard as a case pattern, ASLC, arrow on the next line") {
