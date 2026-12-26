@@ -127,7 +127,7 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    runAssert(code)(blk(Defn.Def(Nil, tname("f"), Nil, None, tname("a")), tapply("c")))
   }
 
   test("symbolic name on a new line after the `=` of a definition") {
@@ -139,7 +139,7 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    runAssert(code)(blk(Defn.Def(Nil, tname("f"), Nil, None, tname("???")), tapply("c")))
   }
 
   test("symbolic name on a new line after the arrow of a lambda") {
@@ -151,7 +151,8 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    val func = tfunc(tparam("x", "Int"))(tname("???"))
+    runAssert(code)(blk(Defn.Val(Nil, List(patvar("f")), None, func), tapply("c")))
   }
 
   test("symbolic name on a new line after `else`") {
@@ -164,7 +165,7 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    runAssert(code)(blk(tif(tname("a"), tname("b"), tname("???")), tapply("c")))
   }
 
   test("symbolic name on a new line after `yield`") {
@@ -176,7 +177,8 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    val enums = List(Enumerator.Generator(patvar("x"), tname("a")))
+    runAssert(code)(blk(Term.ForYield(enums, tname("???")), tapply("c")))
   }
 
   test("symbolic name on a new line after `<-`") {
@@ -188,7 +190,11 @@ class Scala213Suite extends ParseSuite {
          |  y <- b
          |} yield x
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    val enums = List(
+      Enumerator.Generator(patvar("x"), tname("???")),
+      Enumerator.Generator(patvar("y"), tname("b")),
+    )
+    runAssert(code)(Term.ForYield(enums, tname("x")))
   }
 
   test("symbolic name on a new line after `finally`") {
@@ -201,7 +207,7 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    runAssert(code)(blk(Term.Try(tname("a"), Nil, Some(tname("???"))), tapply("c")))
   }
 
   test("symbolic name on a new line after `do`") {
@@ -213,7 +219,7 @@ class Scala213Suite extends ParseSuite {
          |  while (a)
          |}
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    runAssert(code)(blk(Term.Do(tname("???"), tname("a"))))
   }
 
   test("symbolic name on a new line after `throw`") {
@@ -225,7 +231,7 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    runAssert(code)(blk(Term.Throw(tname("???")), tapply("c")))
   }
 
   test("symbolic name on a new line after `new`") {
@@ -237,7 +243,7 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    runAssert(code)(blk(Term.New(init("???", List(tname("b")))), tapply("c")))
   }
 
   test("symbolic name on a new line after `extends`") {
@@ -249,7 +255,8 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    val template = tplNoBody(init("???", List(tname("b"))))
+    runAssert(code)(blk(Defn.Class(Nil, pname("A"), Nil, EmptyCtor(), template), tapply("c")))
   }
 
   test("symbolic name on a new line after a dot") {
@@ -261,7 +268,7 @@ class Scala213Suite extends ParseSuite {
          |  c()
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    runAssert(code)(blk(tapply(tselect("a", "???"), "b"), tapply("c")))
   }
 
 }

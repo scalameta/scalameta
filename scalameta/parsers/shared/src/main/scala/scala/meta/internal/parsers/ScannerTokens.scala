@@ -1108,7 +1108,8 @@ private[meta] final class ScannerTokens(
 
       // https://dotty.epfl.ch/docs/reference/changed-features/operators.html#syntax-change-1
       def isLeadingInfix(regions: List[SepRegion]) = regions match {
-        case Nil | (_: CanProduceLF) :: _ => canBeLeadingInfix
+        case Nil | (_: CanProduceLF) :: _
+            if canEndStat(prev) || prevToken.is[Indentation.Outdent] => canBeLeadingInfix
         case _ => LeadingInfix.No
       }
 
@@ -1263,7 +1264,8 @@ private[meta] final class ScannerTokens(
              * where the enclosing statement ends */
             case (rc: RegionCaseBody) :: (r: RegionCatchSameLine) :: rs
                 if !next.is[KwCase] && canEndStat(prev) && canProduceLF(rs) =>
-              val infix = isInfixOp(prevPos)
+              // if a nested region has ended, so has the expression in it
+              val infix = (sepRegions eq dropRegionLine(sepRegionsOrig)) && isInfixOp(prevPos)
               // the expression continues, unless a one-line lambda around the handler ends here
               if (nextIndent >= r.indent &&
                 (infix || next.isAny[Dot, KwMatch] || nextIndent > r.indent && next.is[OpenDelim] ||
@@ -1526,8 +1528,7 @@ private[meta] final class ScannerTokens(
     }) start = beforePos
     val firstOp = tokens.getOrNull(beforePos) match {
       case null | _: AtEOL | _: BOF => // a leading infix operator, or a prefix one
-        tokens(start).isSymbolicInfixOperator && tokens(start + 1).is[Whitespace] ||
-        isPrefixOp(start) || isEndMarkerIntro(start)
+        isPrefixOp(start) || isLeadingInfixOp(start, countIndent(start)) || isEndMarkerIntro(start)
       case _: Dot | _: Hash => false
       case _: CloseDelim | _: Literal | _: Underscore | _: KwThis | _: Interpolation.End |
           _: Xml.End => isPrefixOp(start) || canEndExpr(beforePos)
@@ -1738,8 +1739,7 @@ private[meta] final class ScannerTokens(
             lineIndent >= casesIndent && {
               tok.is[Dot] ||
               // as in `getOutdentOnIndent`, a leading infix deeper than the guard stays in the region
-              tok.isSymbolicInfixOperator &&
-              (isLeadingInfixArg(linePos + 1, lineIndent) eq LeadingInfix.Yes) && {
+              isLeadingInfixOp(linePos, lineIndent) && {
                 val guard = regions.head
                 (if (guard.indent < 0) lineIndent == casesIndent else lineIndent <= guard.indent) ||
                 guardContinuesAfterIndent(linePos, indent, regions)
@@ -1784,6 +1784,10 @@ private[meta] final class ScannerTokens(
     if (dialect.allowInfixOperatorAfterNL && tokens(pos).isSymbolicInfixOperator)
       isLeadingInfixArg(pos + 1, indent)
     else LeadingInfix.No
+
+  /** Returns true if the first token of a line, at `pos`, is an infix operator with an argument */
+  private def isLeadingInfixOp(pos: Int, indent: Int): Boolean =
+    (getLeadingInfix(pos, indent) eq LeadingInfix.Yes) && canEndExpr(prevNonTriviaAt(pos))
 
   private def isLeadingInfixArg(afterOpPos: Int, nextIndent: Int) = {
     // we don't check for pos to be within bounds since we would exit on EOF first

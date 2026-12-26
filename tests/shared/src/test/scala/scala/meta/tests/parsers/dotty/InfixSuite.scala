@@ -937,7 +937,8 @@ class InfixSuite extends BaseDottySuite {
          |    ???
          |    c()
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    val assign = Term.Assign(tselect("a", "b"), blk(tname("???"), tapply("c")))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(assign)))
   }
 
   test("symbolic name as the first statement of a lambda body, after a method name on a more indented line") {
@@ -948,7 +949,9 @@ class InfixSuite extends BaseDottySuite {
          |    ???
          |    c()
          |""".stripMargin
-    runTestError[Stat](code, "`;` expected but `=>` found")
+    val func = tfunc(tparam("x"))(blk(tname("???"), tapply("c")))
+    val call = tapply(tselect("a", "map"), blk(func))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(call)))
   }
 
   test("symbolic name after `else`, at the same indentation") {
@@ -959,7 +962,8 @@ class InfixSuite extends BaseDottySuite {
          |  ???
          |  c()
          |""".stripMargin
-    runTestError[Stat](code, "illegal start of simple expression")
+    val cond = tif(tname("a"), tname("b"), tname("???"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(cond, tapply("c"))))
   }
 
   test("symbolic name after a dot at the end of a line") {
@@ -969,7 +973,8 @@ class InfixSuite extends BaseDottySuite {
          |    ??? (b)
          |  c()
          |""".stripMargin
-    runTestError[Stat](code, "`identifier` expected but `\\n` found")
+    val call = tapply(tselect("a", "???"), "b")
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tpl(call, tapply("c"))))
   }
 
   test("symbolic name on a new line after the arrow of a case on the line of `catch`") {
@@ -980,7 +985,9 @@ class InfixSuite extends BaseDottySuite {
          |    ???
          |  c()
          |""".stripMargin
-    runTestError[Stat](code, "`outdent` expected but `identifier` found")
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, tname("???"))))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None), tapply("c"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
   }
 
   test("symbolic name as the last line of a case on the line of `catch`, after a condition") {
@@ -992,7 +999,9 @@ class InfixSuite extends BaseDottySuite {
          |      ???
          |  c()
          |""".stripMargin
-    runTestError[Stat](code, "`outdent` expected but `identifier` found")
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, tif(tname("p"), tname("???")))))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None), tapply("c"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
   }
 
   test("symbolic name as the last line of a case on the line of `catch`, after an operator") {
@@ -1004,7 +1013,10 @@ class InfixSuite extends BaseDottySuite {
          |      ???
          |  c()
          |""".stripMargin
-    runTestError[Stat](code, "`outdent` expected but `identifier` found")
+    val infix = tinfix(tname("b"), "||", tname("???"))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, infix)))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None), tapply("c"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
   }
 
   test("symbolic name as the last line of a case on the line of `catch`, after another statement") {
@@ -1016,7 +1028,10 @@ class InfixSuite extends BaseDottySuite {
          |    ???
          |  c()
          |""".stripMargin
-    runTestError[Stat](code, "`outdent` expected but `identifier` found")
+    val body = blk(tapply("log", "e"), tname("???"))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, body)))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None), tapply("c"))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
   }
 
   test("symbolic name as the last line of a case on the line of `catch`, after a condition on that line") {
@@ -1028,8 +1043,8 @@ class InfixSuite extends BaseDottySuite {
          |  c()
          |""".stripMargin
     val cond = Term.If(tname("p"), tname("???"), Lit.Unit(), Nil)
-    val handler = Term.CasesBlock(List(Case(patvar("e"), None, blk(cond, tapply("c")))))
-    val tree = tpl(Term.Try(tname("a"), Some(handler), None))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, cond)))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None), tapply("c"))
     assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
   }
 
@@ -1042,8 +1057,8 @@ class InfixSuite extends BaseDottySuite {
          |  c()
          |""".stripMargin
     val infix = tinfix(tname("b"), "||", tname("???"))
-    val handler = Term.CasesBlock(List(Case(patvar("e"), None, blk(infix, tapply("c")))))
-    val tree = tpl(Term.Try(tname("a"), Some(handler), None))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, infix)))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None), tapply("c"))
     assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
   }
 
@@ -1074,9 +1089,8 @@ class InfixSuite extends BaseDottySuite {
          |  d()
          |""".stripMargin
     val cond = tif(tname("p"), tname("???"))
-    val body = blk(cond, tapply("c"), tapply("d"))
-    val handler = Term.CasesBlock(List(Case(patvar("e"), None, body)))
-    val tree = tpl(Term.Try(tname("a"), Some(handler), None))
+    val handler = Term.CasesBlock(List(Case(patvar("e"), None, cond)))
+    val tree = tpl(Term.Try(tname("a"), Some(handler), None), tapply("c"), tapply("d"))
     assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
   }
 
@@ -1131,7 +1145,9 @@ class InfixSuite extends BaseDottySuite {
          |      ???
          |      c()
          |""".stripMargin
-    runTestError[Stat](code, "`=>` expected but `outdent` found")
+    val body = blk(tname("???"), tapply("c"))
+    val tree = tpl(tmatch(tname("x"), Case(patvar("a"), Some(tname("b")), body)))
+    assertTree(parseStat(code))(Defn.Object(Nil, tname("O"), tree))
   }
 
   test("leading infix operator less indented than a case body that ends in a comment") {
