@@ -752,4 +752,45 @@ class GivenUsingSuite extends BaseDottySuite {
     runTestAssert[Stat](code, layout)(tree)
   }
 
+  private def alias(tpe: Type) = Defn.GivenAlias(Nil, anon, Nil, tpe, int(1))
+
+  test("given a type with a bounded wildcard") {
+    val code = "given A[? <: B] = 1"
+    val layout = "given A[`?`] = 1"
+    runTestAssert[Stat](code, layout)(alias(papply("A", pname("?"))))
+  }
+
+  test("given a type projection") {
+    val code = "given A[B]#C = 1"
+    runTestError[Stat](code, "abstract givens cannot be anonymous")
+  }
+
+  test("given an annotated type") {
+    val code = "given A[B] @a = 1"
+    runTestError[Stat](code, "abstract givens cannot be anonymous")
+  }
+
+  test("given a type with two argument clauses") {
+    val code = "given A[B][C] = 1"
+    runTestError[Stat](code, "abstract givens cannot be anonymous")
+  }
+
+  test("given an infix type") {
+    val code = "given A[B] & C = 1"
+    val layout = "given (A[B] & C) = 1"
+    runTestAssert[Stat](code, layout)(alias(pinfix(papply("A", "B"), "&", pname("C"))))
+  }
+
+  test("named given a type projection of a tuple") {
+    val code = "given n: (A, B)#C = 1"
+    val tpe = Type.Project(Type.Tuple(List(pname("A"), pname("B"))), pname("C"))
+    runTestAssert[Stat](code, code)(Defn.GivenAlias(Nil, tname("n"), Nil, tpe, int(1)))
+  }
+
+  test("named given a type with a star") {
+    val code = "given n: A[*] = 1"
+    val tpe = papply("A", Type.AnonymousParam(None))
+    runTestAssert[Stat](code, code)(Defn.GivenAlias(Nil, tname("n"), Nil, tpe, int(1)))
+  }
+
 }

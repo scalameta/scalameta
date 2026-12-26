@@ -3014,6 +3014,74 @@ class QuasiquoteSuite extends ParseSuite {
       ))
     }
 
+    test("given with a name, ellipsis as its parameter clauses") {
+      val code = "given $n(...$pss): T = 1"
+      runTestError[Stat](code, "`;` expected but `:` found")
+    }
+
+    test("given with a name, ellipsis as its parameter clause") {
+      val code = "given $n(..$ps): T = 1"
+      runTestError[Stat](code, "`;` expected but `:` found")
+    }
+
+    test("given, ellipsis in parentheses as a type") {
+      val code = "given (..$ts) = 1"
+      val tpe = Type.Tuple(List(Type.Quasi(1, Type.Quasi(0, tname("ts")))))
+      assertTree(stat(code))(Defn.GivenAlias(Nil, anon, Nil, tpe, int(1)))
+    }
+
+    test("given, ellipsis in parentheses as a condition") {
+      val code = "given (..$ps) => T = 1"
+      runTestError[Stat](code, "`;` expected but `=>` found")
+    }
+
+    test("given, unquote in parentheses as a parent with an argument") {
+      val code = "given ($t)(a) with {}"
+      val parent = init(Type.Quasi(0, tname("t")), List(tname("a")))
+      assertTree(stat(code))(Defn.Given(Nil, anon, Nil, tplNoBody(parent)))
+    }
+
+    test("given with a name, unquote in parentheses as a parent with an argument") {
+      val code = "given n: ($t)(a) with {}"
+      val parent = init(Type.Quasi(0, tname("t")), List(tname("a")))
+      assertTree(stat(code))(Defn.Given(Nil, tname("n"), Nil, tplNoBody(parent)))
+    }
+
+    test("given, unquote in parentheses before a colon") {
+      val code = "given ($p): T = 1"
+      val clause = tpc(Term.Param.Quasi(0, tname("p")))
+      assertTree(stat(code))(Defn.GivenAlias(Nil, anon, List(pcg(clause)), pname("T"), int(1)))
+    }
+
+    test("given with a name, unquote in parentheses before a colon") {
+      val code = "given $n($p): T = 1"
+      runTestError[Stat](code, "`;` expected but `:` found")
+    }
+
+    test("given, unquote in parentheses before a colon, Scala35") {
+      implicit val dialect: Dialect = dialects.Scala35.unquoteTerm(multiline = true)
+      val code = "given ($p): T = 1"
+      runTestError[Stat](code, "abstract givens cannot be anonymous")
+    }
+
+    test("given with a name, unquote in parentheses before a colon, Scala35") {
+      implicit val dialect: Dialect = dialects.Scala35.unquoteTerm(multiline = true)
+      val code = "given $n($p): T = 1"
+      runTestError[Stat](code, "`;` expected but `:` found")
+    }
+
+    test("given, unquote as the argument of a parent") {
+      val code = "given C($a) with {}"
+      val parent = init(pname("C"), List(Term.Quasi(0, tname("a"))))
+      assertTree(stat(code))(Defn.Given(Nil, anon, Nil, tplNoBody(parent)))
+    }
+
+    test("given, unquotes as a parent and its argument") {
+      val code = "given $t($a) with {}"
+      val parent = init(Type.Quasi(0, tname("t")), List(Term.Quasi(0, tname("a"))))
+      assertTree(stat(code))(Defn.Given(Nil, anon, Nil, tplNoBody(parent)))
+    }
+
     test("given, unquote in parentheses as a condition") {
       val code = "given ($a) => C = 1"
       assertTree(stat(code))(
