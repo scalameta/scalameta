@@ -725,7 +725,7 @@ object TreeSyntax {
              * `_` instead `?` unless specifically used.
              */
             def questionMarkNeeded = t.origin.tokensOpt
-              .fold(isInTypeCasePat(t))(!_.headOption.is[Token.Underscore])
+              .fold(isTypeCasePat(t))(!_.headOption.is[Token.Underscore])
             val useQM = dialect.allowQuestionMarkAsTypeWildcard &&
               (dialect.allowUnderscoreAsTypePlaceholder || questionMarkNeeded)
             s(kw(if (useQM) "?" else "_"), spn(t.bounds))
@@ -1484,9 +1484,7 @@ object TreeSyntax {
     }
 
     /** whether `_` in place of `t` could be read as a `Type.PatWildcard` */
-    @tailrec
-    private def isInTypeCasePat(t: Tree): Boolean = t.parentOrNull match {
-      case p @ (_: Type.ApplyInfix | _: Type.AnonymousLambda) => isInTypeCasePat(p)
+    private def isTypeCasePat(t: Tree): Boolean = t.parentOrNull match {
       case p: TypeCase => p.pat eq t
       case _ => false
     }

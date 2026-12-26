@@ -180,7 +180,7 @@ class MatchTypeSuite extends BaseDottySuite {
       assertLayout = Some(
         """|object match_types {
            |  type Combine[L, R] = L match {
-           |    case Foo[_] => L
+           |    case Foo[?] => L
            |    case Bar[?] => L
            |    case _ => R
            |    case ? => L
@@ -198,7 +198,7 @@ class MatchTypeSuite extends BaseDottySuite {
         Type.Match(
           pname("L"),
           List(
-            TypeCase(Type.AnonymousLambda(papply("Foo", Type.AnonymousParam(None))), pname("L")),
+            TypeCase(papply("Foo", pwildcard), pname("L")),
             TypeCase(papply("Bar", pwildcard), pname("L")),
             TypeCase(Type.PatWildcard(), pname("R")),
             TypeCase(pwildcard, pname("L")),
@@ -264,10 +264,10 @@ class MatchTypeSuite extends BaseDottySuite {
     val tpe = Type.Match(
       pname("X"),
       List(
-        TypeCase(pinfix("A", "*:", Type.PatWildcard()), "Int"),
+        TypeCase(pinfix("A", "*:", pwildcard), "Int"),
         TypeCase(pinfix("A", "*:", pwildcard), "Int"),
         TypeCase(pinfix(pwildcard, "*:", "A"), "Int"),
-        TypeCase(pinfix(ab, "*:", Type.PatWildcard()), "Int"),
+        TypeCase(pinfix(ab, "*:", pwildcard), "Int"),
         TypeCase(pinfix(ab, "*:", pwildcard), "Int"),
       ),
     )
@@ -282,11 +282,16 @@ class MatchTypeSuite extends BaseDottySuite {
          |  case (A, B) *: _ => Int
          |}
          |""".stripMargin
+    val layout =
+      """|type M[X] = X match {
+         |  case (A, B) *: ? => Int
+         |}
+         |""".stripMargin
     val ab = Type.Tuple(List(pname("A"), pname("B")))
-    val cases = List(TypeCase(pinfix(ab, "*:", Type.PatWildcard()), "Int"))
+    val cases = List(TypeCase(pinfix(ab, "*:", pwildcard), "Int"))
     val tpe = Type.Match(pname("X"), cases)
     val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
-    runTestAssert[Stat](code)(tree)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   private def checkCasePattern(pat: String, layout: String, tree: Type)(implicit
@@ -299,7 +304,7 @@ class MatchTypeSuite extends BaseDottySuite {
           |}
           |""".stripMargin
     val tpe = Type.Match(pname("X"), List(TypeCase(tree, "Int")))
-    parseAndCheckTree[Stat](code(pat), code(layout))(
+    runTestAssert[Stat](code(pat), code(layout))(
       Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds),
     )
   }
@@ -324,7 +329,7 @@ class MatchTypeSuite extends BaseDottySuite {
 
   testCasePattern("(A *: _)")(
     "A *: _" -> pinfix("A", "*:", pwildcard),
-    "A *: _" -> Type.AnonymousLambda(pinfix("A", "*:", placeholder)),
+    "A *: ?" -> pinfix("A", "*:", pwildcard),
   )
 
   testCasePattern("(A *: ?)")(
@@ -334,47 +339,47 @@ class MatchTypeSuite extends BaseDottySuite {
 
   testCasePattern("(A *: _) *: B")(
     "(A *: _) *: B" -> pinfix(pinfix("A", "*:", pwildcard), "*:", "B"),
-    "A *: _ *: B" -> pinfix(Type.AnonymousLambda(pinfix("A", "*:", placeholder)), "*:", "B"),
+    "(A *: ?) *: B" -> pinfix(pinfix("A", "*:", pwildcard), "*:", "B"),
   )
 
   testCasePattern("A *: (B *: _)")(
     "A *: B *: _" -> pinfix("A", "*:", pinfix("B", "*:", pwildcard)),
-    "A *: B *: _" -> pinfix("A", "*:", Type.AnonymousLambda(pinfix("B", "*:", placeholder))),
+    "A *: B *: ?" -> pinfix("A", "*:", pinfix("B", "*:", pwildcard)),
   )
 
   testCasePattern("(A, _)")(
     "(A, _)" -> Type.Tuple(List(pname("A"), pwildcard)),
-    "(A, _)" -> Type.Tuple(List(pname("A"), placeholder)),
+    "(A, ?)" -> Type.Tuple(List(pname("A"), pwildcard)),
   )
 
   testCasePattern("((A, _), B)")(
     "((A, _), B)" -> Type.Tuple(List(Type.Tuple(List(pname("A"), pwildcard)), pname("B"))),
-    "((A, _), B)" -> Type.Tuple(List(Type.Tuple(List(pname("A"), placeholder)), pname("B"))),
+    "((A, ?), B)" -> Type.Tuple(List(Type.Tuple(List(pname("A"), pwildcard)), pname("B"))),
   )
 
   testCasePattern("(A, B *: _)")(
     "(A, B *: _)" -> Type.Tuple(List(pname("A"), pinfix("B", "*:", pwildcard))),
-    "(A, B *: _)" -> Type.Tuple(List(pname("A"), Type.AnonymousLambda(pinfix("B", "*:", placeholder)))),
+    "(A, B *: ?)" -> Type.Tuple(List(pname("A"), pinfix("B", "*:", pwildcard))),
   )
 
   testCasePattern("A *: (B, _)")(
     "A *: (B, _)" -> pinfix("A", "*:", Type.Tuple(List(pname("B"), pwildcard))),
-    "A *: (B, _)" -> Type.AnonymousLambda(pinfix("A", "*:", Type.Tuple(List(pname("B"), placeholder)))),
+    "A *: (B, ?)" -> pinfix("A", "*:", Type.Tuple(List(pname("B"), pwildcard))),
   )
 
   testCasePattern("(a: A, b: _)")(
     "(a: A, b: _)" -> namedTuple(pwildcard),
-    "(a: A, b: _)" -> namedTuple(placeholder),
+    "(a: A, b: ?)" -> namedTuple(pwildcard),
   )
 
   testCasePattern("(_ => B)")(
     "(_ => B)" -> pfunc(pwildcard)("B"),
-    "(_ => B)" -> pfunc(placeholder)("B"),
+    "(? => B)" -> pfunc(pwildcard)("B"),
   )
 
   testCasePattern("(A => _)")(
     "(A => _)" -> pfunc("A")(pwildcard),
-    "(A => _)" -> Type.AnonymousLambda(pfunc("A")(placeholder)),
+    "(A => ?)" -> pfunc("A")(pwildcard),
   )
 
   testCasePattern("((A, B) => C)")(
@@ -384,7 +389,7 @@ class MatchTypeSuite extends BaseDottySuite {
 
   testCasePattern("((A, B) => _)")(
     "((A, B) => _)" -> pfunc("A", "B")(pwildcard),
-    "((A, B) => _)" -> Type.AnonymousLambda(pfunc("A", "B")(placeholder)),
+    "((A, B) => ?)" -> pfunc("A", "B")(pwildcard),
   )
 
   testCasePattern("A *: ((B, C) => D)")(
@@ -394,58 +399,54 @@ class MatchTypeSuite extends BaseDottySuite {
 
   testCasePattern("A *: (a: A, b: _)")(
     "A *: (a: A, b: _)" -> pinfix("A", "*:", namedTuple(pwildcard)),
-    "A *: (a: A, b: _)" -> pinfix("A", "*:", namedTuple(placeholder)),
+    "A *: (a: A, b: ?)" -> pinfix("A", "*:", namedTuple(pwildcard)),
   )
 
   testCasePattern("(Foo[_], B)")(
     "(Foo[_], B)" -> Type.Tuple(List(papply("Foo", pwildcard), pname("B"))),
-    "(Foo[_], B)" -> Type.Tuple(List(Type.AnonymousLambda(papply("Foo", placeholder)), pname("B"))),
+    "(Foo[?], B)" -> Type.Tuple(List(papply("Foo", pwildcard), pname("B"))),
   )
 
   testCasePattern("_")("_" -> Type.PatWildcard(), "_" -> Type.PatWildcard())
 
   testCasePattern("_ *: _")(
-    "_ *: _" -> pinfix(Type.PatWildcard(), "*:", Type.PatWildcard()),
-    "_ *: _" -> pinfix(Type.PatWildcard(), "*:", Type.PatWildcard()),
+    "_ *: _" -> pinfix(pwildcard, "*:", pwildcard),
+    "? *: ?" -> pinfix(pwildcard, "*:", pwildcard),
   )
 
   testCasePattern("A & _")(
-    "A & _" -> pinfix("A", "&", Type.PatWildcard()),
-    "A & _" -> pinfix("A", "&", Type.PatWildcard()),
+    "A & _" -> pinfix("A", "&", pwildcard),
+    "A & ?" -> pinfix("A", "&", pwildcard),
   )
 
   testCasePattern("OK[_, r]")(
     "OK[_, r]" -> papply("OK", pwildcard, "r"),
-    "OK[_, r]" -> Type.AnonymousLambda(papply("OK", placeholder, "r")),
+    "OK[?, r]" -> papply("OK", pwildcard, "r"),
   )
 
   testCasePattern("Two[Foo[_], _]")(
-    "Two[Foo[_], _]" -> papply("Two", Type.AnonymousLambda(papply("Foo", placeholder)), pwildcard),
-    "Two[Foo[_], _]" ->
-      Type
-        .AnonymousLambda(papply("Two", Type.AnonymousLambda(papply("Foo", placeholder)), placeholder)),
+    "Two[Foo[_], _]" -> papply("Two", papply("Foo", pwildcard), pwildcard),
+    "Two[Foo[?], ?]" -> papply("Two", papply("Foo", pwildcard), pwildcard),
   )
 
   testCasePattern("Foo[_] *: B")(
     "Foo[_] *: B" -> pinfix(papply("Foo", pwildcard), "*:", "B"),
-    "Foo[_] *: B" -> Type.AnonymousLambda(pinfix(papply("Foo", placeholder), "*:", "B")),
+    "Foo[?] *: B" -> pinfix(papply("Foo", pwildcard), "*:", "B"),
   )
 
   testCasePattern("Foo[(A, _)]")(
     "Foo[(A, _)]" -> papply("Foo", Type.Tuple(List(pname("A"), pwildcard))),
-    "Foo[(A, _)]" -> papply("Foo", Type.Tuple(List(pname("A"), placeholder))),
+    "Foo[(A, ?)]" -> papply("Foo", Type.Tuple(List(pname("A"), pwildcard))),
   )
 
   testCasePattern("Foo[A *: _]")(
     "Foo[A *: _]" -> papply("Foo", pinfix("A", "*:", pwildcard)),
-    "Foo[A *: _]" -> papply("Foo", Type.AnonymousLambda(pinfix("A", "*:", placeholder))),
+    "Foo[A *: ?]" -> papply("Foo", pinfix("A", "*:", pwildcard)),
   )
 
   testCasePattern("List[? <: Foo[_]]")(
-    "List[? <: Foo[_]]" ->
-      papply("List", pwildcard(hiBound(Type.AnonymousLambda(papply("Foo", placeholder))))),
-    "List[? <: Foo[_]]" ->
-      papply("List", pwildcard(hiBound(Type.AnonymousLambda(papply("Foo", placeholder))))),
+    "List[? <: Foo[_]]" -> papply("List", pwildcard(hiBound(papply("Foo", pwildcard)))),
+    "List[? <: Foo[?]]" -> papply("List", pwildcard(hiBound(papply("Foo", pwildcard)))),
   )
 
   testCasePattern("Foo[*]")(
@@ -491,7 +492,15 @@ class MatchTypeSuite extends BaseDottySuite {
          |  case (A, _ <: B) => Int
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`)` expected but `<:` found")
+    val layout =
+      """|type M[X] = X match {
+         |  case (A, ? <: B) => Int
+         |}
+         |""".stripMargin
+    val pat = Type.Tuple(List(pname("A"), pwildcard(hiBound("B"))))
+    val tpe = Type.Match(pname("X"), List(TypeCase(pat, "Int")))
+    val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("wildcard in a tuple as a case pattern, in nested type arguments") {
@@ -500,7 +509,7 @@ class MatchTypeSuite extends BaseDottySuite {
          |  case (A, _) => Int
          |}]]
          |""".stripMargin
-    val pat = Type.Tuple(List(pname("A"), placeholder))
+    val pat = Type.Tuple(List(pname("A"), pwildcard))
     val lambda = Type.Lambda(List(pparam("X")), Type.Match(pname("X"), List(TypeCase(pat, "Int"))))
     val tree = Defn.Type(Nil, pname("M"), Nil, papply("F", papply("G", lambda)), noBounds)
     runTestAssert[Stat](code)(tree)
@@ -525,7 +534,15 @@ class MatchTypeSuite extends BaseDottySuite {
          |  case List[_ <: B] => Int
          |}
          |""".stripMargin
-    runTestError[Stat](code, "`]` expected but `<:` found")
+    val layout =
+      """|type M[X] = X match {
+         |  case List[? <: B] => Int
+         |}
+         |""".stripMargin
+    val pat = papply("List", pwildcard(hiBound("B")))
+    val tpe = Type.Match(pname("X"), List(TypeCase(pat, "Int")))
+    val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
+    runTestAssert[Stat](code, layout)(tree)
   }
 
   test("wildcards in the scrutinee and the body of a match type") {
@@ -548,11 +565,11 @@ class MatchTypeSuite extends BaseDottySuite {
          |""".stripMargin
     val layout =
       """|type M = Foo[_] match {
-         |  case Foo[_] => Bar[_]
+         |  case Foo[?] => Bar[_]
          |}
          |""".stripMargin
     def lambda(name: String) = Type.AnonymousLambda(papply(name, placeholder))
-    val cases = List(TypeCase(lambda("Foo"), lambda("Bar")))
+    val cases = List(TypeCase(papply("Foo", pwildcard), lambda("Bar")))
     val tpe = Type.Match(lambda("Foo"), cases)
     runTestAssert[Stat](code, layout)(Defn.Type(Nil, pname("M"), Nil, tpe, noBounds))
   }
