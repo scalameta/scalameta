@@ -2232,16 +2232,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { self: A with B => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", Type.With(pname("A"), pname("B"))),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self("self", Type.With(pname("A"), pname("B"))), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines, `with` at the end of the first, class with an indented body") {
@@ -2255,16 +2249,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { self: A with B => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", Type.With(pname("A"), pname("B"))),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self("self", Type.With(pname("A"), pname("B"))), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines, definition with an indented body") {
@@ -2284,16 +2272,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  }
          |}
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", Type.With(pname("A"), pname("B"))),
-        Defn.Def(Nil, tname("f"), Nil, None, blk(tname("a"), tname("b"))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, blk(tname("a"), tname("b")))
+    val template = tpl(self("self", Type.With(pname("A"), pname("B"))), defn)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines in braces, class with an indented body") {
@@ -2308,16 +2289,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { self: A with B => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", Type.With(pname("A"), pname("B"))),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self("self", Type.With(pname("A"), pname("B"))), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines, new with an indented body") {
@@ -2331,16 +2306,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { self: A with B => new C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", Type.With(pname("A"), pname("B"))),
-        Term.NewAnonymous(tpl(List(init("C")), Defn.Def(Nil, tname("f"), Nil, None, int(1)) :: Nil)),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val newC = Term.NewAnonymous(tpl(List(init("C")), List(defn)))
+    val template = tpl(self("self", Type.With(pname("A"), pname("B"))), newC)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines, `&` at the end of the first, class with an indented body") {
@@ -2354,16 +2323,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { self: A & B => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", pinfix(pname("A"), "&", pname("B"))),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self("self", pinfix(pname("A"), "&", pname("B"))), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines, `&` at the start of the second, class with an indented body") {
@@ -2377,16 +2340,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { self: A & B => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", pinfix(pname("A"), "&", pname("B"))),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self("self", pinfix(pname("A"), "&", pname("B"))), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines in braces, `&` at the end of the first, class with an indented body") {
@@ -2401,16 +2358,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { self: A & B => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", pinfix(pname("A"), "&", pname("B"))),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self("self", pinfix(pname("A"), "&", pname("B"))), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("anonymous self type, type on the next line, class with an indented body") {
@@ -2424,16 +2375,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { _: A => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("_", pname("A")),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self("_", pname("A")), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines, extension with two methods") {
@@ -2453,23 +2398,11 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  }
          |}
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", Type.With(pname("A"), pname("B"))),
-        Defn.ExtensionGroup(
-          Nil,
-          List(List(tparam("c", "C"))),
-          blk(
-            Defn.Def(Nil, tname("f"), Nil, None, int(1)),
-            Defn.Def(Nil, tname("g"), Nil, None, int(2)),
-          ),
-        ),
-      ),
-    ))
+    val f = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val g = Defn.Def(Nil, tname("g"), Nil, None, int(2))
+    val ext = Defn.ExtensionGroup(Nil, List(List(tparam("c", "C"))), blk(f, g))
+    val template = tpl(self("self", Type.With(pname("A"), pname("B"))), ext)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines, `if` with a block") {
@@ -2489,13 +2422,9 @@ class SignificantIndentationSuite extends BaseDottySuite {
          |  }
          |}
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(self("self", Type.With(pname("A"), pname("B"))), tif(tname("c"), blk(tname("a"), tname("b")))),
-    ))
+    val ifStat = tif(tname("c"), blk(tname("a"), tname("b")))
+    val template = tpl(self("self", Type.With(pname("A"), pname("B"))), ifStat)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type, arrow on the next line, class with an indented body") {
@@ -2509,16 +2438,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { self: A => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self("self", pname("A")),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self("self", pname("A")), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type of `this` on two lines, class with an indented body") {
@@ -2532,16 +2455,10 @@ class SignificantIndentationSuite extends BaseDottySuite {
     val layout =
       """|trait T { this: A with B => class C { def f = 1 } }
          |""".stripMargin
-    runTestAssert[Stat](code, layout)(Defn.Trait(
-      Nil,
-      pname("T"),
-      Nil,
-      ctor,
-      tpl(
-        self(Name.This(), Type.With(pname("A"), pname("B"))),
-        Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-      ),
-    ))
+    val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+    val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+    val template = tpl(self(Name.This(), Type.With(pname("A"), pname("B"))), cls)
+    runTestAssert[Stat](code, layout)(Defn.Trait(Nil, pname("T"), Nil, ctor, template))
   }
 
   test("self type on two lines, lambda in parentheses with a block") {
