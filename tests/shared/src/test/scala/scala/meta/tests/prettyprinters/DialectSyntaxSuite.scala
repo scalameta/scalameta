@@ -248,7 +248,7 @@ class DialectSyntaxSuite extends TreeSuiteBase {
   )(
     dialects.Scala3 ->
       """|X match {
-         |  case A *: ? => Int
+         |  case A *: _ => Int
          |  case ? => Int
          |}""".stripMargin,
     dialects.Scala3Future ->

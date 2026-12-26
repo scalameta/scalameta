@@ -4422,7 +4422,24 @@ class CommentSuite extends BaseDottySuite {
          |    => Int
          |}
          |""".stripMargin
-    checkComments(code)("end Type.ApplyInfix, Type.PatWildcard: // c")
+    checkComments(
+      code,
+      """|type M[X] = X match {
+         |  case A *: _ // c
+         |    => // c
+         |    Int
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Type.ApplyInfix, Type.Wildcard: // c", "beg Type.Name: // c\n    => // c"),
+      twice =
+        """|type M[X] = X match {
+           |  case A *: _ // c
+           |    => // c
+           |    // c
+           |    Int
+           |}
+           |""".stripMargin,
+    )("end Type.ApplyInfix, Type.Wildcard: // c", "beg Type.Name: // c")
   }
 
   test("match type: wildcard as a case pattern, ASLC, arrow on the next line") {

@@ -1506,6 +1506,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
    */
   trait PatternContextSensitive {
 
+    /** whether this object parses types in the pattern of a type case */
+    def isInTypeCasePat: Boolean = false
+
     private def tupleInfixType(typeLoc: TypeLocation = TypeLocation.Other): Type = autoPosOpt {
       // NOTE: This is a really hardcore disambiguation caused by introduction of Type.Method.
       // We need to accept `(T, U) => W`, `(x: T): x.U` and also support unquoting.
@@ -1752,9 +1755,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         while (at[KwCase]) {
           allCases += autoPos {
             next()
-            val pat = infixTypeOrTuple(TypeLocation.MatchCase)
+            val pat =
+              if (at[Underscore] && peek[RightArrow]) atCurPosNext(Type.PatWildcard())
+              else inTypeCasePat.infixTypeOrTuple(TypeLocation.MatchCase)
             accept[RightArrow]
-            TypeCase(pat, typeIndentedOpt())
+            TypeCase(pat, outPattern.typeIndentedOpt())
           }
           newLinesOpt()
         },
@@ -1918,9 +1923,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case _: Ident if peek[Dot] => pathSimpleType()
         case _: LeftParen => makeTupleType(startPos, typesInParens())
         case MacroSplicedIdent(term) => Type.Macro(term)
-        case _: Underscore if typeLoc eq TypeLocation.MatchCase =>
-          next()
-          Type.PatWildcard()
+        case _: Underscore if isInTypeCasePat => wildcardType()
         case _: Underscore
             if dialect.allowUnderscoreAsTypePlaceholder ||
               dialect.allowTypeLambdas && !PatternTypeContext.isInside() &&
@@ -3806,6 +3809,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   /** The implementation of the context sensitive methods for parsing outside of patterns. */
   object outPattern extends PatternContextSensitive {}
+
+  /** The implementation for parsing types in the pattern of a type case. */
+  object inTypeCasePat extends PatternContextSensitive {
+    override def isInTypeCasePat: Boolean = true
+  }
 
   /** The implementation for parsing inside of patterns at points where sequences are allowed. */
   object seqOK extends SeqContextSensitive {
