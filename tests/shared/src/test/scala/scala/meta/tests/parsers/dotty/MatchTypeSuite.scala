@@ -289,4 +289,272 @@ class MatchTypeSuite extends BaseDottySuite {
     runTestAssert[Stat](code)(tree)
   }
 
+  private def checkCasePattern(pat: String, layout: String, tree: Type)(implicit
+      loc: munit.Location,
+      dialect: Dialect,
+  ): Unit = {
+    def code(pat: String) =
+      s"""|type M[X] = X match {
+          |  case $pat => Int
+          |}
+          |""".stripMargin
+    val tpe = Type.Match(pname("X"), List(TypeCase(tree, "Int")))
+    parseAndCheckTree[Stat](code(pat), code(layout))(
+      Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds),
+    )
+  }
+
+  /**
+   * @param scala3
+   *   the layout and the tree in `Scala3`
+   * @param future
+   *   the layout and the tree in `Scala3Future`
+   */
+  private def testCasePattern(pat: String)(scala3: (String, Type), future: (String, Type))(implicit
+      loc: munit.Location,
+  ): Unit = test(s"case pattern, $pat") {
+    checkCasePattern(pat, scala3._1, scala3._2)(loc, dialects.Scala3)
+    checkCasePattern(pat, future._1, future._2)(loc, dialects.Scala3Future)
+  }
+
+  private val placeholder = Type.AnonymousParam(None)
+
+  private def namedTuple(b: Type) = Type
+    .Tuple(List(Type.TypedParam("a", "A", Nil), Type.TypedParam("b", b, Nil)))
+
+  testCasePattern("(A *: _)")(
+    "A *: _" -> pinfix("A", "*:", pwildcard),
+    "A *: _" -> Type.AnonymousLambda(pinfix("A", "*:", placeholder)),
+  )
+
+  testCasePattern("(A *: ?)")(
+    "A *: ?" -> pinfix("A", "*:", pwildcard),
+    "A *: ?" -> pinfix("A", "*:", pwildcard),
+  )
+
+  testCasePattern("(A *: _) *: B")(
+    "(A *: _) *: B" -> pinfix(pinfix("A", "*:", pwildcard), "*:", "B"),
+    "A *: _ *: B" -> pinfix(Type.AnonymousLambda(pinfix("A", "*:", placeholder)), "*:", "B"),
+  )
+
+  testCasePattern("A *: (B *: _)")(
+    "A *: B *: _" -> pinfix("A", "*:", pinfix("B", "*:", pwildcard)),
+    "A *: B *: _" -> pinfix("A", "*:", Type.AnonymousLambda(pinfix("B", "*:", placeholder))),
+  )
+
+  testCasePattern("(A, _)")(
+    "(A, _)" -> Type.Tuple(List(pname("A"), pwildcard)),
+    "(A, _)" -> Type.Tuple(List(pname("A"), placeholder)),
+  )
+
+  testCasePattern("((A, _), B)")(
+    "((A, _), B)" -> Type.Tuple(List(Type.Tuple(List(pname("A"), pwildcard)), pname("B"))),
+    "((A, _), B)" -> Type.Tuple(List(Type.Tuple(List(pname("A"), placeholder)), pname("B"))),
+  )
+
+  testCasePattern("(A, B *: _)")(
+    "(A, B *: _)" -> Type.Tuple(List(pname("A"), pinfix("B", "*:", pwildcard))),
+    "(A, B *: _)" -> Type.Tuple(List(pname("A"), Type.AnonymousLambda(pinfix("B", "*:", placeholder)))),
+  )
+
+  testCasePattern("A *: (B, _)")(
+    "A *: (B, _)" -> pinfix("A", "*:", Type.Tuple(List(pname("B"), pwildcard))),
+    "A *: (B, _)" -> Type.AnonymousLambda(pinfix("A", "*:", Type.Tuple(List(pname("B"), placeholder)))),
+  )
+
+  testCasePattern("(a: A, b: _)")(
+    "(a: A, b: _)" -> namedTuple(pwildcard),
+    "(a: A, b: _)" -> namedTuple(placeholder),
+  )
+
+  testCasePattern("(_ => B)")(
+    "(_ => B)" -> pfunc(pwildcard)("B"),
+    "(_ => B)" -> pfunc(placeholder)("B"),
+  )
+
+  testCasePattern("(A => _)")(
+    "(A => _)" -> pfunc("A")(pwildcard),
+    "(A => _)" -> Type.AnonymousLambda(pfunc("A")(placeholder)),
+  )
+
+  testCasePattern("((A, B) => C)")(
+    "((A, B) => C)" -> pfunc("A", "B")("C"),
+    "((A, B) => C)" -> pfunc("A", "B")("C"),
+  )
+
+  testCasePattern("((A, B) => _)")(
+    "((A, B) => _)" -> pfunc("A", "B")(pwildcard),
+    "((A, B) => _)" -> Type.AnonymousLambda(pfunc("A", "B")(placeholder)),
+  )
+
+  testCasePattern("A *: ((B, C) => D)")(
+    "A *: ((B, C) => D)" -> pinfix("A", "*:", pfunc("B", "C")("D")),
+    "A *: ((B, C) => D)" -> pinfix("A", "*:", pfunc("B", "C")("D")),
+  )
+
+  testCasePattern("A *: (a: A, b: _)")(
+    "A *: (a: A, b: _)" -> pinfix("A", "*:", namedTuple(pwildcard)),
+    "A *: (a: A, b: _)" -> pinfix("A", "*:", namedTuple(placeholder)),
+  )
+
+  testCasePattern("(Foo[_], B)")(
+    "(Foo[_], B)" -> Type.Tuple(List(papply("Foo", pwildcard), pname("B"))),
+    "(Foo[_], B)" -> Type.Tuple(List(Type.AnonymousLambda(papply("Foo", placeholder)), pname("B"))),
+  )
+
+  testCasePattern("_")("_" -> Type.PatWildcard(), "_" -> Type.PatWildcard())
+
+  testCasePattern("_ *: _")(
+    "_ *: _" -> pinfix(Type.PatWildcard(), "*:", Type.PatWildcard()),
+    "_ *: _" -> pinfix(Type.PatWildcard(), "*:", Type.PatWildcard()),
+  )
+
+  testCasePattern("A & _")(
+    "A & _" -> pinfix("A", "&", Type.PatWildcard()),
+    "A & _" -> pinfix("A", "&", Type.PatWildcard()),
+  )
+
+  testCasePattern("OK[_, r]")(
+    "OK[_, r]" -> papply("OK", pwildcard, "r"),
+    "OK[_, r]" -> Type.AnonymousLambda(papply("OK", placeholder, "r")),
+  )
+
+  testCasePattern("Two[Foo[_], _]")(
+    "Two[Foo[_], _]" -> papply("Two", Type.AnonymousLambda(papply("Foo", placeholder)), pwildcard),
+    "Two[Foo[_], _]" ->
+      Type
+        .AnonymousLambda(papply("Two", Type.AnonymousLambda(papply("Foo", placeholder)), placeholder)),
+  )
+
+  testCasePattern("Foo[_] *: B")(
+    "Foo[_] *: B" -> pinfix(papply("Foo", pwildcard), "*:", "B"),
+    "Foo[_] *: B" -> Type.AnonymousLambda(pinfix(papply("Foo", placeholder), "*:", "B")),
+  )
+
+  testCasePattern("Foo[(A, _)]")(
+    "Foo[(A, _)]" -> papply("Foo", Type.Tuple(List(pname("A"), pwildcard))),
+    "Foo[(A, _)]" -> papply("Foo", Type.Tuple(List(pname("A"), placeholder))),
+  )
+
+  testCasePattern("Foo[A *: _]")(
+    "Foo[A *: _]" -> papply("Foo", pinfix("A", "*:", pwildcard)),
+    "Foo[A *: _]" -> papply("Foo", Type.AnonymousLambda(pinfix("A", "*:", placeholder))),
+  )
+
+  testCasePattern("List[? <: Foo[_]]")(
+    "List[? <: Foo[_]]" ->
+      papply("List", pwildcard(hiBound(Type.AnonymousLambda(papply("Foo", placeholder))))),
+    "List[? <: Foo[_]]" ->
+      papply("List", pwildcard(hiBound(Type.AnonymousLambda(papply("Foo", placeholder))))),
+  )
+
+  testCasePattern("Foo[*]")(
+    "Foo[*]" -> Type.AnonymousLambda(papply("Foo", placeholder)),
+    "Foo[*]" -> Type.AnonymousLambda(papply("Foo", placeholder)),
+  )
+
+  test("wildcard with bounds in a tuple as a case pattern") {
+    val code =
+      """|type M[X] = X match {
+         |  case (A, _ <: B) => Int
+         |}
+         |""".stripMargin
+    val pat = Type.Tuple(List(pname("A"), pwildcard(hiBound("B"))))
+    val tpe = Type.Match(pname("X"), List(TypeCase(pat, "Int")))
+    val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test("`?` in parens as a case pattern") {
+    val code =
+      """|type M[X] = X match {
+         |  case (A, B *: ?) => Int
+         |  case (? => B) => Int
+         |  case (A => ?) => Int
+         |  case (a: A, b: ?) => Int
+         |}
+         |""".stripMargin
+    val cases = List(
+      TypeCase(Type.Tuple(List(pname("A"), pinfix("B", "*:", pwildcard))), "Int"),
+      TypeCase(pfunc(pwildcard)("B"), "Int"),
+      TypeCase(pfunc("A")(pwildcard), "Int"),
+      TypeCase(namedTuple(pwildcard), "Int"),
+    )
+    val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), Type.Match(pname("X"), cases), noBounds)
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test("wildcard with bounds in a tuple as a case pattern, with `_` as a placeholder") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code =
+      """|type M[X] = X match {
+         |  case (A, _ <: B) => Int
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`)` expected but `<:` found")
+  }
+
+  test("wildcard in a tuple as a case pattern, in nested type arguments") {
+    val code =
+      """|type M = F[G[[X] =>> X match {
+         |  case (A, _) => Int
+         |}]]
+         |""".stripMargin
+    val pat = Type.Tuple(List(pname("A"), placeholder))
+    val lambda = Type.Lambda(List(pparam("X")), Type.Match(pname("X"), List(TypeCase(pat, "Int"))))
+    val tree = Defn.Type(Nil, pname("M"), Nil, papply("F", papply("G", lambda)), noBounds)
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test("wildcard with a bound in type arguments as a case pattern") {
+    val code =
+      """|type M[X] = X match {
+         |  case List[_ <: B] => Int
+         |}
+         |""".stripMargin
+    val pat = papply("List", pwildcard(hiBound("B")))
+    val tpe = Type.Match(pname("X"), List(TypeCase(pat, "Int")))
+    val tree = Defn.Type(Nil, pname("M"), List(pparam("X")), tpe, noBounds)
+    runTestAssert[Stat](code)(tree)
+  }
+
+  test("wildcard with a bound in type arguments as a case pattern, with `_` as a placeholder") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code =
+      """|type M[X] = X match {
+         |  case List[_ <: B] => Int
+         |}
+         |""".stripMargin
+    runTestError[Stat](code, "`]` expected but `<:` found")
+  }
+
+  test("wildcards in the scrutinee and the body of a match type") {
+    val code =
+      """|type M = Foo[_] match {
+         |  case Foo[_] => Bar[_]
+         |}
+         |""".stripMargin
+    val cases = List(TypeCase(papply("Foo", pwildcard), papply("Bar", pwildcard)))
+    val tpe = Type.Match(papply("Foo", pwildcard), cases)
+    runTestAssert[Stat](code)(Defn.Type(Nil, pname("M"), Nil, tpe, noBounds))
+  }
+
+  test("wildcards in the scrutinee and the body of a match type, with `_` as a placeholder") {
+    implicit val dialect: Dialect = dialects.Scala3Future
+    val code =
+      """|type M = Foo[_] match {
+         |  case Foo[_] => Bar[_]
+         |}
+         |""".stripMargin
+    val layout =
+      """|type M = Foo[_] match {
+         |  case Foo[_] => Bar[_]
+         |}
+         |""".stripMargin
+    def lambda(name: String) = Type.AnonymousLambda(papply(name, placeholder))
+    val cases = List(TypeCase(lambda("Foo"), lambda("Bar")))
+    val tpe = Type.Match(lambda("Foo"), cases)
+    runTestAssert[Stat](code, layout)(Defn.Type(Nil, pname("M"), Nil, tpe, noBounds))
+  }
+
 }

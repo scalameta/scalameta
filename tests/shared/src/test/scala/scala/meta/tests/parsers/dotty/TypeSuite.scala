@@ -316,6 +316,12 @@ class TypeSuite extends BaseDottySuite {
     assertTpe("F[? <: hi]")(expected)
   }
 
+  test("F[? <: G[_]]") {
+    val expected = papply("F", pwildcard(hiBound(AnonymousLambda(papply("G", AnonymousParam(None))))))
+    assertTpe("F[? <: G[_]]")(expected)(dialects.Scala3)
+    assertTpe("F[? <: G[_]]")(expected)(dialects.Scala3Future)
+  }
+
   test("F[?]") {
     implicit val dialect: Dialect = dialects.Scala31
     val expected = Apply(TypeName("F"), List(Wildcard(Bounds(None, None))))

@@ -49,6 +49,13 @@ class PatSuite extends ParseSuite {
     assertPat("_: F[*]")(Typed(Wildcard(), papply("F", Type.AnonymousParam(None))))
   }
 
+  test("_: F[? <: G[_]]") {
+    def expected(bound: Type) = Typed(patwildcard, papply("F", pwildcard(hiBound(bound))))
+    assertPat("_: F[? <: G[_]]")(expected(papply("G", pwildcard)))(dialects.Scala3, implicitly)
+    val lambda = Type.AnonymousLambda(papply("G", Type.AnonymousParam(None)))
+    assertPat("_: F[? <: G[_]]")(expected(lambda))(dialects.Scala3Future, implicitly)
+  }
+
   test("patTyp: t Map u")(assertPatTyp("t Map u")(pinfix("t", "Map", pname("u"))))
 
   test("patTyp: t & u | v")(

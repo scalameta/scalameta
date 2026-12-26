@@ -4382,6 +4382,59 @@ class CommentSuite extends BaseDottySuite {
     )
   }
 
+  test("match type: wildcard in a tuple as a case pattern, ASLC after the comma") {
+    val code =
+      """|type M[X] = X match {
+         |  case (
+         |    _, // c
+         |    B
+         |  ) => Int
+         |}
+         |""".stripMargin
+    checkComments(
+      code,
+      """|type M[X] = X match {
+         |  case (
+         |    _, // c
+         |    // c
+         |    B
+         |  ) => Int
+         |}
+         |""".stripMargin,
+      reprinted = Seq("end Type.Wildcard: // c", "beg Type.Name: // c\n    // c"),
+      twice =
+        """|type M[X] = X match {
+           |  case (
+           |    _, // c
+           |    // c
+           |    // c
+           |    B
+           |  ) => Int
+           |}
+           |""".stripMargin,
+    )("end Type.Wildcard: // c", "beg Type.Name: // c")
+  }
+
+  test("match type: wildcard after an operator as a case pattern, ASLC, arrow on the next line") {
+    val code =
+      """|type M[X] = X match {
+         |  case A *: _ // c
+         |    => Int
+         |}
+         |""".stripMargin
+    checkComments(code)("end Type.ApplyInfix, Type.PatWildcard: // c")
+  }
+
+  test("match type: wildcard as a case pattern, ASLC, arrow on the next line") {
+    val code =
+      """|type M[X] = X match {
+         |  case _ // c
+         |    => Int
+         |}
+         |""".stripMargin
+    checkComments(code)("end Type.PatWildcard: // c")
+  }
+
   test("for: ASLC after an enumerator") {
     val code =
       """|for {
