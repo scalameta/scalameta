@@ -4382,6 +4382,75 @@ class CommentSuite extends BaseDottySuite {
     )
   }
 
+  test("type args: wildcard, DSLC after the comma, blank line, next arg") {
+    val code =
+      """|type T = Map[
+         |  ?,
+         |  // c
+         |
+         |  B
+         |]
+         |""".stripMargin
+    checkComments(code)("beg Type.Name: // c")
+  }
+
+  test("type args: wildcard, DSLC after the comma, next arg") {
+    val code =
+      """|type T = Map[
+         |  ?,
+         |  // c
+         |  B
+         |]
+         |""".stripMargin
+    checkComments(code)("beg Type.Name: // c")
+  }
+
+  test("type args: wildcard, ASLC after the comma") {
+    val code =
+      """|type T = Map[
+         |  ?, // c
+         |  B
+         |]
+         |""".stripMargin
+    checkComments(
+      code,
+      """|type T = Map[
+         |  ?, // c
+         |  // c
+         |  B
+         |]
+         |""".stripMargin,
+      reprinted = Seq("end Type.Wildcard: // c", "beg Type.Name: // c\n  // c"),
+      twice =
+        """|type T = Map[
+           |  ?, // c
+           |  // c
+           |  // c
+           |  B
+           |]
+           |""".stripMargin,
+    )("end Type.Wildcard: // c", "beg Type.Name: // c")
+  }
+
+  test("type args: wildcard, an indented DSLC after the comma") {
+    val code =
+      """|type T = Map[
+         |  ?,
+         |    // c
+         |  B
+         |]
+         |""".stripMargin
+    checkComments(
+      code,
+      """|type T = Map[
+         |  ?,
+         |  // c
+         |  B
+         |]
+         |""".stripMargin,
+    )("beg Type.Name: // c")
+  }
+
   test("match type: wildcard in a tuple as a case pattern, ASLC after the comma") {
     val code =
       """|type M[X] = X match {
