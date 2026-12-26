@@ -6439,7 +6439,7 @@ class CommentSuite extends ParseSuite {
          |  ]
          |}
          |""".stripMargin
-    checkComments(code)("beg Type.Name: // c")
+    checkComments(code)("end Type.Wildcard: // c")
   }
 
   test("type args: wildcard, DSLC after the comma, next arg") {
@@ -6464,28 +6464,7 @@ class CommentSuite extends ParseSuite {
          |  ]
          |}
          |""".stripMargin
-    checkComments(
-      code,
-      """|object O {
-         |  type T = Map[
-         |    _, // c
-         |    // c
-         |    B
-         |  ]
-         |}
-         |""".stripMargin,
-      reprinted = Seq("end Type.Wildcard: // c", "beg Type.Name: // c\n    // c"),
-      twice =
-        """|object O {
-           |  type T = Map[
-           |    _, // c
-           |    // c
-           |    // c
-           |    B
-           |  ]
-           |}
-           |""".stripMargin,
-    )("end Type.Wildcard: // c", "beg Type.Name: // c")
+    checkComments(code)("end Type.Wildcard: // c")
   }
 
   test("typed pattern: wildcard, ASLC after the comma") {
@@ -6499,32 +6478,7 @@ class CommentSuite extends ParseSuite {
          |  }
          |}
          |""".stripMargin
-    checkComments(
-      code,
-      """|object O {
-         |  x match {
-         |    case y: Map[
-         |      _, // c
-         |      // c
-         |      B
-         |    ] => 1
-         |  }
-         |}
-         |""".stripMargin,
-      reprinted = Seq("end Type.Wildcard: // c", "beg Type.Name: // c\n      // c"),
-      twice =
-        """|object O {
-           |  x match {
-           |    case y: Map[
-           |      _, // c
-           |      // c
-           |      // c
-           |      B
-           |    ] => 1
-           |  }
-           |}
-           |""".stripMargin,
-    )("end Type.Wildcard: // c", "beg Type.Name: // c")
+    checkComments(code)("end Type.Wildcard: // c")
   }
 
   test("type args: wildcard, an indented DSLC after the comma") {
@@ -6547,7 +6501,8 @@ class CommentSuite extends ParseSuite {
          |  ]
          |}
          |""".stripMargin,
-    )("beg Type.Name: // c")
+      reprinted = Seq("beg Type.Name: // c"),
+    )("end Type.Wildcard: // c")
   }
 
   test("for: ASLC after an enumerator") {

@@ -1895,9 +1895,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     def simpleType(typeLoc: TypeLocation = TypeLocation.Other): Type = {
       val startPos = currIndex
       def wildcardType(): Type = {
-        markNoTreeEnd(currIndex)
+        markNoTreeEnd(startPos) // the comments after it lead the bounds
         next()
-        Type.Wildcard(typeBounds())
+        val bounds = typeBounds()
+        if (prevIndex == startPos) noTreeEnd -= startPos
+        Type.Wildcard(bounds)
       }
       def anonymousParamWithVariant(modOpt: Option[Mod.Variant]): Type = Type
         .AnonymousParam(modOpt.map(v => atPos(startPos)(v)))
