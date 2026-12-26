@@ -3016,12 +3016,12 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("given with a name, ellipsis as its parameter clauses") {
       val code = "given $n(...$pss): T = 1"
-      runTestError[Stat](code, "`;` expected but `:` found")
+      assert(stat(code).is[Defn.GivenAlias])
     }
 
     test("given with a name, ellipsis as its parameter clause") {
       val code = "given $n(..$ps): T = 1"
-      runTestError[Stat](code, "`;` expected but `:` found")
+      assert(stat(code).is[Defn.GivenAlias])
     }
 
     test("given, ellipsis in parentheses as a type") {
@@ -3032,7 +3032,7 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("given, ellipsis in parentheses as a condition") {
       val code = "given (..$ps) => T = 1"
-      runTestError[Stat](code, "`;` expected but `=>` found")
+      assert(stat(code).is[Defn.GivenAlias])
     }
 
     test("given, unquote in parentheses as a parent with an argument") {
@@ -3055,19 +3055,24 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("given with a name, unquote in parentheses before a colon") {
       val code = "given $n($p): T = 1"
-      runTestError[Stat](code, "`;` expected but `:` found")
+      val clause = tpc(Term.Param.Quasi(0, tname("p")))
+      val name = Term.Name.Quasi(0, tname("n"))
+      assertTree(stat(code))(Defn.GivenAlias(Nil, name, List(pcg(clause)), pname("T"), int(1)))
     }
 
     test("given, unquote in parentheses before a colon, Scala35") {
       implicit val dialect: Dialect = dialects.Scala35.unquoteTerm(multiline = true)
       val code = "given ($p): T = 1"
-      runTestError[Stat](code, "abstract givens cannot be anonymous")
+      val clause = tpc(Term.Param.Quasi(0, tname("p")))
+      assertTree(stat(code))(Defn.GivenAlias(Nil, anon, List(pcg(clause)), pname("T"), int(1)))
     }
 
     test("given with a name, unquote in parentheses before a colon, Scala35") {
       implicit val dialect: Dialect = dialects.Scala35.unquoteTerm(multiline = true)
       val code = "given $n($p): T = 1"
-      runTestError[Stat](code, "`;` expected but `:` found")
+      val clause = tpc(Term.Param.Quasi(0, tname("p")))
+      val name = Term.Name.Quasi(0, tname("n"))
+      assertTree(stat(code))(Defn.GivenAlias(Nil, name, List(pcg(clause)), pname("T"), int(1)))
     }
 
     test("given, unquote as the argument of a parent") {

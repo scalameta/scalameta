@@ -1348,6 +1348,44 @@ $unquoted */ def g = 1""",
     assertTree(q"given (..$types) = 1")(tree)
   }
 
+  test("an anonymous given with unquoted parameter clauses, before Scala 3.6") {
+    import dialects.Scala35
+    val tree = q"given (using a: A): T = 1"
+    val clause = tpc(Mod.Using(), tparam(List(Mod.Using()), "a", pname("A")))
+    val clauses = List(clause)
+    assertTree(q"given (...$clauses): T = 1")(tree)
+    assertTree(q"given (..$clause): T = 1")(tree)
+  }
+
+  test("a given with an unquoted name and parameter clauses") {
+    import dialects.Scala3
+    val tree = q"given n(using a: A): T = 1"
+    val name = tname("n")
+    val clause = tpc(Mod.Using(), tparam(List(Mod.Using()), "a", pname("A")))
+    val clauses = List(clause)
+    assertTree(q"given $name(...$clauses): T = 1")(tree)
+    assertTree(q"given $name(..$clause): T = 1")(tree)
+  }
+
+  test("a given with unquoted conditions") {
+    import dialects.Scala3
+    val clause = tpc(tparam("a", pname("A")), tparam("b", pname("B")))
+    val clauses = List(clause)
+    val anonymous = q"given (a: A, b: B) => T = 1"
+    assertTree(q"given (...$clauses) => T = 1")(anonymous)
+    assertTree(q"given (..$clause) => T = 1")(anonymous)
+    val named = q"given n: (a: A, b: B) => T = 1"
+    assertTree(q"given n: (...$clauses) => T = 1")(named)
+    assertTree(q"given n: (..$clause) => T = 1")(named)
+  }
+
+  test("a named given with an unquoted tuple type") {
+    import dialects.Scala3
+    val tree = q"given n: (A, B) = 1"
+    val types = List(pname("A"), pname("B"))
+    assertTree(q"given n: (..$types) = 1")(tree)
+  }
+
   test("a given with an unquoted name") {
     import dialects.Scala3
     val tree = q"given g: T = 1"

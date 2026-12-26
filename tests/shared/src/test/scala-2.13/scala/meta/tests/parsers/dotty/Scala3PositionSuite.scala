@@ -13388,8 +13388,8 @@ class Scala3PositionSuite extends BasePositionSuite {
 
   checkPositions[Stat](
     "given n: (A => B) { def f = 1 }",
-    """|Template A => B) { def f = 1 } [10:A => B) { def f = 1 }:31)
-       |Init A => B) [10:A => B):17)
+    """|Template (A => B) { def f = 1 } [9:(A => B) { def f = 1 }:31)
+       |Init (A => B) [9:(A => B):17)
        |Type.Function A => B [10:A => B:16)
        |Type.FuncParamClause A [10:A:11)
        |Template.Body { def f = 1 } [18:{ def f = 1 }:31)

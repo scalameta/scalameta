@@ -1257,127 +1257,148 @@ class GivenSyntax36Suite extends BaseDottySuite {
 
   test("given a type with a wildcard") {
     val code = "given A[?] = 1"
-    val layout = "given A[`?`] = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, papply("A", pname("?"))))
+    val layout = "given A[?] = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, papply("A", pwildcard)))
   }
 
   test("given a type with a bounded wildcard") {
     val code = "given A[? >: B <: C] = 1"
-    val layout = "given A[`?`] = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, papply("A", pname("?"))))
+    val layout = "given A[? >: B <: C] = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, papply("A", pwildcard(bounds("B", "C")))))
   }
 
   test("given a type with a nested wildcard") {
     val code = "given A[B[? <: C], D] = 1"
-    val layout = "given A[B[`?`], D] = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, papply("A", papply("B", pname("?")), "D")))
+    val layout = "given A[B[? <: C], D] = 1"
+    runTestAssert[Stat](code, layout)(
+      alias(anon, papply("A", papply("B", pwildcard(hiBound("C"))), "D")),
+    )
   }
 
   test("given a type with an underscore") {
     val code = "given A[_] = 1"
-    val layout = "given A[`_`] = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, papply("A", pname("_"))))
+    val layout = "given A[_] = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, papply("A", pwildcard)))
   }
 
   test("given a type with a star") {
     val code = "given A[*] = 1"
-    val layout = "given A[`*`] = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, papply("A", pname("*"))))
+    val layout = "given (A[*]) = 1"
+    runTestAssert[Stat](code, layout)(
+      alias(anon, Type.AnonymousLambda(papply("A", Type.AnonymousParam(None)))),
+    )
   }
 
   test("given an infix type with a wildcard") {
     val code = "given A[?] & B = 1"
-    val layout = "given (A[`?`] & B) = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, pinfix(papply("A", pname("?")), "&", "B")))
+    val layout = "given (A[?] & B) = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, pinfix(papply("A", pwildcard), "&", "B")))
   }
 
   test("given with a condition, a type with a wildcard") {
     val code = "given A[?] => B = 1"
-    val layout = "given (A[`?`]) => B = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, "B", papply("A", pname("?"))))
+    val layout = "given (A[?]) => B = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, "B", papply("A", pwildcard)))
   }
 
   test("given a type with a wildcard, body in braces") {
     val code = "given A[?] { def f = 1 }"
-    val layout = "given A[`?`] { def f = 1 }"
-    val parent = papply("A", pname("?"))
+    val layout = "given A[?] { def f = 1 }"
+    val parent = papply("A", pwildcard)
     val body = Defn.Def(Nil, "f", Nil, None, lit(1))
     runTestAssert[Stat](code, layout)(Defn.Given(Nil, anon, Nil, tpl(List(init(parent)), List(body))))
   }
 
   test("given a type projection") {
     val code = "given A[B]#C = 1"
-    runTestError[Stat](code, "`;` expected but `#` found")
+    runTestAssert[Stat](code)(alias(anon, Type.Project(papply("A", "B"), "C")))
   }
 
   test("given an annotated type") {
     val code = "given A[B] @a = 1"
-    runTestError[Stat](code, "`;` expected but `@` found")
+    runTestAssert[Stat](code)(alias(anon, Type.Annotate(papply("A", "B"), List(Mod.Annot(init("a"))))))
   }
 
   test("given a type with two argument clauses") {
     val code = "given A[B][C] = 1"
-    runTestError[Stat](code, "`;` expected but `[` found")
+    runTestAssert[Stat](code)(alias(anon, papply(papply("A", "B"), "C")))
   }
 
   test("given an infix type, a qualified type as an argument") {
     val code = "given A[b.C] & D = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given (A[b.C] & D) = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, pinfix(papply("A", pselect("b", "C")), "&", "D")))
   }
 
   test("given with a condition, a qualified type as an argument") {
     val code = "given A[b.C] => D = 1"
-    runTestError[Stat](code, "`;` expected but `=>` found")
+    val layout = "given (A[b.C]) => D = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, "D", papply("A", pselect("b", "C"))))
   }
 
   test("given with a condition, a type projection") {
     val code = "given A[B]#C => D = 1"
-    runTestError[Stat](code, "`;` expected but `#` found")
+    val layout = "given (A[B]#C) => D = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, "D", Type.Project(papply("A", "B"), "C")))
   }
 
   test("given an infix type, first operand in parens") {
     val code = "given (A) & B = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given (A & B) = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, pinfix("A", "&", "B")))
   }
 
   test("named given an infix type, first operand in parens") {
     val code = "given n: (A => B) & C = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given n: ((A => B) & C) = 1"
+    runTestAssert[Stat](code, layout)(alias("n", pinfix(pfunc("A")("B"), "&", "C")))
   }
 
   test("given with a type parameter, an infix type, first operand in parens") {
     val code = "given [X] => (A, X) & B = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given [X]: ((A, X) & B) = 1"
+    val pcgs = List(Member.ParamClauseGroup(List(pparam("X")), Nil))
+    val tpe = pinfix(Type.Tuple(List("A", "X")), "&", "B")
+    runTestAssert[Stat](code, layout)(Defn.GivenAlias(Nil, anon, pcgs, tpe, lit(1)))
   }
 
   test("given with a condition, an infix type, first operand in parens") {
     val code = "given (A => B) & C => D = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given ((A => B) & C) => D = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, "D", pinfix(pfunc("A")("B"), "&", "C")))
   }
 
   test("given with two conditions, the second an infix type, first operand in parens") {
     val code = "given A => (B) & C => D = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given (A) => (B & C) => D = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, "D", "A", pinfix("B", "&", "C")))
   }
 
   test("named given a type projection in parens") {
     val code = "given n: (A & B)#C = 1"
-    runTestError[Stat](code, "`;` expected but `#` found")
+    runTestAssert[Stat](code)(alias("n", Type.Project(pinfix("A", "&", "B"), "C")))
   }
 
   test("named given an annotated type in parens") {
     val code = "given n: (A & B) @a = 1"
-    runTestError[Stat](code, "`;` expected but `@` found")
+    runTestAssert[Stat](code)(
+      alias("n", Type.Annotate(pinfix("A", "&", "B"), List(Mod.Annot(init("a"))))),
+    )
   }
 
   test("named given a type lambda in parens with an argument") {
     val code = "given n: ([X] =>> A[X])[B] = 1"
-    runTestError[Stat](code, "`;` expected but `[` found")
+    runTestAssert[Stat](code)(
+      alias("n", papply(Type.Lambda(List(pparam("X")), papply("A", "X")), "B")),
+    )
   }
 
   test("named given an infix type, first operand in parens, body in braces") {
     val code = "given n: (A => B) & C { def f = 1 }"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given n: ((A => B) & C) { def f = 1 }"
+    val parent = pinfix(pfunc("A")("B"), "&", "C")
+    val body = Defn.Def(Nil, "f", Nil, None, lit(1))
+    runTestAssert[Stat](code, layout)(Defn.Given(Nil, "n", Nil, tpl(List(init(parent)), List(body))))
   }
 
   test("named given a type in parens") {
@@ -1406,41 +1427,57 @@ class GivenSyntax36Suite extends BaseDottySuite {
   test("given a type with an underscore as a placeholder") {
     implicit val dialect: Dialect = dialects.Scala3Future
     val code = "given A[_] = 1"
-    val layout = "given A[`_`] = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, papply("A", pname("_"))))
+    val layout = "given (A[_]) = 1"
+    runTestAssert[Stat](code, layout)(
+      alias(anon, Type.AnonymousLambda(papply("A", Type.AnonymousParam(None)))),
+    )
   }
 
   test("given with an empty condition, an infix type") {
     val code = "given () => A & B = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given () => (A & B) = 1"
+    val pcgs = List(Member.ParamClauseGroup(Nil, List(noTpc)))
+    val tpe = pinfix("A", "&", "B")
+    runTestAssert[Stat](code, layout)(Defn.GivenAlias(Nil, anon, pcgs, tpe, lit(1)))
   }
 
   test("given an infix type, first operand a type of this") {
     val code = "given this.T & B = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given (this.T & B) = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, pinfix(pselect(Term.This(anon), "T"), "&", "B")))
   }
 
   test("given with a condition, a refinement") {
     val code = "given { type X = A } => B = 1"
-    runTestError[Stat](code, "`;` expected but `=>` found")
+    val layout =
+      """|given ({
+         |  type X = A
+         |}) => B = 1
+         |""".stripMargin
+    val refinement = Type.Refine(None, List(Defn.Type(Nil, pname("X"), Nil, pname("A"), noBounds)))
+    runTestAssert[Stat](code, layout)(alias(anon, "B", refinement))
   }
 
   test("given with a type parameter and a colon, a type with a star") {
     val code = "given n[X]: A[*] = 1"
     val pcgs = List(Member.ParamClauseGroup(List(pparam("X")), Nil))
-    val tpe = papply("A", Type.AnonymousParam(None))
-    runTestAssert[Stat](code, code)(Defn.GivenAlias(Nil, "n", pcgs, tpe, lit(1)))
+    val tpe = Type.AnonymousLambda(papply("A", Type.AnonymousParam(None)))
+    runTestAssert[Stat](code, "given n[X]: (A[*]) = 1")(Defn.GivenAlias(Nil, "n", pcgs, tpe, lit(1)))
   }
 
   test("given a type with a nested underscore") {
     val code = "given A[B[_]] = 1"
-    val layout = "given A[B[`_`]] = 1"
-    runTestAssert[Stat](code, layout)(alias(anon, papply("A", papply("B", pname("_")))))
+    val layout = "given A[B[_]] = 1"
+    runTestAssert[Stat](code, layout)(
+      alias(anon, papply("A", Type.AnonymousLambda(papply("B", Type.AnonymousParam(None))))),
+    )
   }
 
   test("named given an infix type, first operand a named tuple") {
     val code = "given n: (a: A, b: B) & C = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given n: ((a: A, b: B) & C) = 1"
+    val tuple = Type.Tuple(List(Type.TypedParam("a", "A"), Type.TypedParam("b", "B")))
+    runTestAssert[Stat](code, layout)(alias("n", pinfix(tuple, "&", "C")))
   }
 
   test("given an infix type, first operand in parens, indented body") {
@@ -1448,7 +1485,10 @@ class GivenSyntax36Suite extends BaseDottySuite {
       """|given (A) & B:
          |  def f = 1
          |""".stripMargin
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given (A & B) { def f = 1 }"
+    val parent = pinfix("A", "&", "B")
+    val body = Defn.Def(Nil, "f", Nil, None, lit(1))
+    runTestAssert[Stat](code, layout)(Defn.Given(Nil, anon, Nil, tpl(List(init(parent)), List(body))))
   }
 
   test("named given a type in parens with an argument, body in braces") {
@@ -1474,17 +1514,25 @@ class GivenSyntax36Suite extends BaseDottySuite {
 
   test("given an infix type, first operand a refinement") {
     val code = "given { type X = A } & B = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout =
+      """|given ({
+         |  type X = A
+         |} & B) = 1
+         |""".stripMargin
+    val refinement = Type.Refine(None, List(Defn.Type(Nil, pname("X"), Nil, pname("A"), noBounds)))
+    runTestAssert[Stat](code, layout)(alias(anon, pinfix(refinement, "&", "B")))
   }
 
   test("given with a condition, a type projection of a tuple") {
     val code = "given (A, B)#C => D = 1"
-    runTestError[Stat](code, "`;` expected but `=>` found")
+    val layout = "given ((A, B)#C) => D = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, "D", Type.Project(Type.Tuple(List("A", "B")), "C")))
   }
 
   test("given an infix type, first operand in parens, named as a modifier") {
     val code = "given (inline) & B = 1"
-    runTestError[Stat](code, "`;` expected but `identifier` found")
+    val layout = "given (inline & B) = 1"
+    runTestAssert[Stat](code, layout)(alias(anon, pinfix("inline", "&", "B")))
   }
 
   test("given a parent, a placeholder function in its argument") {
@@ -1496,7 +1544,9 @@ class GivenSyntax36Suite extends BaseDottySuite {
 
   test("given a parent, a call as its using argument") {
     val code = "given C(using f(a)) with {}"
-    runTestError[Stat](code, "`)` expected but `(` found")
+    val layout = "given C(using f(a))"
+    val args = Term.ArgClause(List(tapply("f", "a")), Some(Mod.Using()))
+    runTestAssert[Stat](code, layout)(Defn.Given(Nil, anon, Nil, tpl(List(init("C", args)), Nil)))
   }
 
   test("given a parent, a name as its using argument, indented body") {
