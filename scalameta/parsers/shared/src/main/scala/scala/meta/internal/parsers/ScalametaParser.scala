@@ -227,6 +227,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   private def tryParseOpt[A](bodyFunc: => Option[A]): Option[A] = tryParseIf(bodyFunc)(_.isDefined)
   private def tryParse[A >: Null <: AnyRef](bodyFunc: => A): A = tryParseIf(bodyFunc)(_ ne null)
+  private def tryParseTry[A >: Null <: AnyRef](bodyFunc: => A): A = tryParse(tryOr(bodyFunc)(null))
+
+  private def tryOr[A](bodyFunc: => A)(orElse: A): A = Try(bodyFunc).getOrElse(orElse)
 
   private def tryAhead[A >: Null <: AnyRef](bodyFunc: => A): A = tryParse(next(bodyFunc))
 
@@ -2406,21 +2409,20 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
           case _ => null
         }
         val argsRpPos = prevIndex
-        def longerCond() = tryParse {
+        def longerCond() = tryParseTry {
           val simpleExprWithArgs =
             if (argsOrInitBody eq null) simpleExpr
             else {
               val args = copyPos(argsOrInitBody)(TermInfixContext.toArgClause(argsOrInitBody))
               autoEndPos(startPos)(Term.Apply(simpleExpr, args))
             }
-          Try(exprAfterSimpleInit(simpleExprWithArgs, startPos = startPos, canApply = true)) match {
-            case Success(x) if acceptIfAfterOptNL[T] =>
-              // the parens belong to the arg clause; only the clause holds the comments after them
-              if ((argsOrInitBody ne null) && argsOrInitBody.endTokenIdx <= argsRpPos)
-                getEndCommentsAfterParen(argsOrInitBody, argsRpPos)
-              (x, null)
-            case _ => null
-          }
+          val x = exprAfterSimpleInit(simpleExprWithArgs, startPos = startPos, canApply = true)
+          if (acceptIfAfterOptNL[T]) {
+            // the parens belong to the arg clause; only the clause holds the comments after them
+            if ((argsOrInitBody ne null) && argsOrInitBody.endTokenIdx <= argsRpPos)
+              getEndCommentsAfterParen(argsOrInitBody, argsRpPos)
+            x
+          } else null
         }
         val complexExpr = if (isBody) null else longerCond()
         complexExpr match {
@@ -2438,7 +2440,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
                 null
               }
             }
-          case x => x
+          case x => (x, null)
         }
       }
     }
@@ -2520,7 +2522,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
               def parseInParens() = inParensOnOpen(enumerators())
               if (dialect.allowQuietSyntax)
                 // Dotty retry in case of `for (a,b) <- list1.zip(list2) yield (a, b)`
-                tryParse(Try(parseInParens()).getOrElse(null)) match {
+                tryParseTry(parseInParens()) match {
                   case null => enumerators()
                   case x => x
                 }
@@ -3983,7 +3985,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       case t: Unquote =>
         val unquoteIsMod =
           if (isParams) isParamModifierRun(currIndex, nameColonOK = true) ||
-          !Try(tryParseIf(isNameOrType)(_ => false)).getOrElse(false)
+          !tryOr(tryParseIf(isNameOrType)(_ => false))(false)
           else isDefIntro(currIndex, isLocal)
         if (unquoteIsMod) {
           append(unquote[Mod](t))
@@ -4519,7 +4521,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         else null
       } else // anonymous typeclass or start of decltype
       if (isAfterOptNewLine[LeftBracket]) givenSigOnBracket(anonName())
-      else if (isAfterOptNewLine[LeftParen]) Try(givenSigOnParen(anonName())).getOrElse(null)
+      else if (isAfterOptNewLine[LeftParen]) tryOr(givenSigOnParen(anonName()))(null)
       else null
     }
   } match {
