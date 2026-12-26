@@ -1462,7 +1462,7 @@ class TermSuite extends ParseSuite {
   }
 
   test("anonymous-function-tuple-select") {
-    val tree = Tuple(List(tselect(Placeholder(), "foo"), int(1)))
+    val tree = Tuple(List(anonFoo, int(1)))
     runTestAssert[Term]("(_.foo, 1)")(tree)
   }
 
@@ -1474,16 +1474,16 @@ class TermSuite extends ParseSuite {
 
   test("anonymous-function-tuple-select-parens") {
     val tree = Tuple(List(anonFoo, int(1)))
-    parseAndCheckTree[Term]("((_.foo), 1)", "(_.foo, 1)")(tree)
+    runTestAssert[Term]("((_.foo), 1)", "(_.foo, 1)")(tree)
   }
 
   test("anonymous-function-tuple-infix-apply") {
-    val tree = Tuple(List(tinfix(Placeholder(), "+", tname("a")), tapply(tname("f"), Placeholder())))
+    val tree = Tuple(List(anonInfix("+"), anonApply))
     runTestAssert[Term]("(_ + a, f(_))")(tree)
   }
 
   test("anonymous-function-tuple-select-placeholder") {
-    val tree = AnonymousFunction(Tuple(List(tselect(Placeholder(), "foo"), Placeholder())))
+    val tree = AnonymousFunction(Tuple(List(anonFoo, Placeholder())))
     runTestAssert[Term]("(_.foo, _)")(tree)
   }
 
@@ -1498,18 +1498,18 @@ class TermSuite extends ParseSuite {
   }
 
   test("anonymous-function-tuple-nested") {
-    val tree = Tuple(List(Tuple(List(Placeholder(), int(1))), int(2)))
+    val tree = Tuple(List(AnonymousFunction(Tuple(List(Placeholder(), int(1)))), int(2)))
     runTestAssert[Term]("((_, 1), 2)")(tree)
   }
 
   test("anonymous-function-infix-args-select") {
-    val tree = AnonymousFunction(tinfix(tname("a"), "op", tselect(Placeholder(), "foo"), int(1)))
+    val tree = tinfix(tname("a"), "op", anonFoo, int(1))
     runTestAssert[Term]("a op (_.foo, 1)")(tree)
   }
 
   test("anonymous-function-infix-args-select-parens") {
     val tree = tinfix(tname("a"), "op", anonFoo, int(1))
-    parseAndCheckTree[Term]("a op ((_.foo), 1)", "a op (_.foo, 1)")(tree)
+    runTestAssert[Term]("a op ((_.foo), 1)", "a op (_.foo, 1)")(tree)
   }
 
   test("anonymous-function-infix-args-placeholder") {

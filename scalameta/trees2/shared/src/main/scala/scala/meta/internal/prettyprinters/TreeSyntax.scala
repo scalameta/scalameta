@@ -386,15 +386,19 @@ object TreeSyntax {
 
       case t: Term.ArgClause => t.parent match {
           // an infix argument drops its parentheses unless its kind or its modifier needs them
-          case Some(ai: Term.ApplyInfix)
-              if t.mod.isEmpty &&
-                (t.values match {
-                  case (_: Lit.Unit) :: Nil => false
-                  case (_: Lit | _: Term.Ref | _: Term.Function | _: Term.Apply |
-                      _: Term.Placeholder | _: Term.MatchLike | _: Term.ApplyInfix |
-                      _: Term.MacroLike | _: Term.If) :: Nil => !hasBlankComments(t.values.head)
-                  case _ => false
-                }) => p(new InfixExpr(ai), t.values.head)
+          case Some(ai: Term.ApplyInfix) if (t.values match {
+                case _ if t.mod.isDefined => false
+                case head :: Nil => head match {
+                    case _: Lit.Unit => false
+                    case _: Lit | _: Term.Ref | _: Term.Function | _: Term.Apply |
+                        _: Term.Placeholder | _: Term.MatchLike | _: Term.ApplyInfix |
+                        _: Term.MacroLike | _: Term.If => !hasBlankComments(head)
+                    // more parentheses would bind the placeholder
+                    case x: Term.Tuple => PlaceholderChecks.hasPlaceholder(x, includeArg = false)
+                    case _ => false
+                  }
+                case _ => false
+              }) => p(new InfixExpr(ai), t.values.head)
           case _ if t.isEmpty => nosp(emptyBlock(t, comments, "(", ")"))
           case _ => delimited(t, "(", t.values, ")", o(t.mod, " "), nosplit = true)(showTree)
         }

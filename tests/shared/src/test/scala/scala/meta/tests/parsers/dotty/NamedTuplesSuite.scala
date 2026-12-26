@@ -534,15 +534,15 @@ class NamedTuplesSuite extends BaseDottySuite {
   test("placeholder as a value of a named tuple") {
     implicit val dialect: Dialect = dialects.Scala37
     val args = List(Term.Assign("a", Term.Placeholder()), Term.Assign("b", lit(1)))
-    val tree = Term.Tuple(args)
+    val tree = Term.AnonymousFunction(Term.Tuple(args))
     runTestAssert[Stat]("(a = _, b = 1)")(tree)
   }
 
   test("placeholder as the value of a single-value named tuple") {
     implicit val dialect: Dialect = dialects.Scala37
     val assign = Term.Assign("a", Term.Placeholder())
-    val layout = "a = _"
-    val tree = Term.AnonymousFunction(assign)
+    val layout = "(a = _)"
+    val tree = Term.AnonymousFunction(Term.Tuple(List(assign)))
     runTestAssert[Stat]("(a = _)", layout)(tree)
   }
 
@@ -563,7 +563,7 @@ class NamedTuplesSuite extends BaseDottySuite {
   test("placeholder as the value of a single-value named tuple, infix argument") {
     implicit val dialect: Dialect = dialects.Scala37
     val assign = Term.Assign("a", Term.Placeholder())
-    val tree = tinfix("x", "op", Term.AnonymousFunction(assign))
+    val tree = Term.AnonymousFunction(tinfix("x", "op", Term.Tuple(List(assign))))
     runTestAssert[Stat]("x op (a = _)")(tree)
   }
 
@@ -577,16 +577,16 @@ class NamedTuplesSuite extends BaseDottySuite {
     implicit val dialect: Dialect = dialects.Scala37
     val assign = Term.Assign("x", Term.Placeholder())
     val layout =
-      """|if (a) x = _
+      """|if (a) (x = _)
          |else b""".stripMargin
-    val tree = Term.If("a", Term.AnonymousFunction(assign), "b", Nil)
+    val tree = Term.If("a", Term.AnonymousFunction(Term.Tuple(List(assign))), "b", Nil)
     runTestAssert[Stat]("if (a) (x = _) else b", layout)(tree)
   }
 
   test("placeholder as the value of an assignment in a tuple: scala36") {
     implicit val dialect: Dialect = dialects.Scala36
     val assign = Term.Assign("a", Term.Placeholder())
-    val tree = Term.Tuple(List(assign, lit(1)))
+    val tree = Term.Tuple(List(Term.AnonymousFunction(assign), lit(1)))
     runTestAssert[Stat]("(a = _, 1)")(tree)
   }
 

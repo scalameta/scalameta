@@ -39,7 +39,10 @@ object PlaceholderChecks {
       case t: Term.SelectLike =>
         queue += t.qual
         iter
-      case t: Term.Tuple => t.args.exists(isPlaceholder) || queue.nonEmpty && iter
+      case t: Term.Tuple => t.args.exists {
+          case arg: Term.Assign => isPlaceholder(arg.rhs) // a named tuple
+          case arg => isPlaceholder(arg)
+        } || queue.nonEmpty && iter
       case t: Init => t.argClauses
           .exists(x => !x.isInstanceOf[Quasi] && x.values.exists(isPlaceholder)) ||
         queue.nonEmpty && iter
