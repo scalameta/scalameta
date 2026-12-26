@@ -2362,16 +2362,10 @@ class QuasiquoteSuite extends ParseSuite {
            |  class C:
            |    def f = 1
            |""".stripMargin
-      assertTree(stat(code))(Defn.Class(
-        Nil,
-        pname("A"),
-        Nil,
-        ctor,
-        tpl(
-          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
-          Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-        ),
-      ))
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+      val template = tpl(Self(Name.Quasi(0, tname("s")), Some(pname("B"))), cls)
+      assertTree(stat(code))(Defn.Class(Nil, pname("A"), Nil, ctor, template))
     }
 
     test(
@@ -2384,16 +2378,10 @@ class QuasiquoteSuite extends ParseSuite {
            |  enum E:
            |    case D
            |""".stripMargin
-      assertTree(stat(code))(Defn.Class(
-        Nil,
-        pname("A"),
-        Nil,
-        ctor,
-        tpl(
-          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
-          Defn.Enum(Nil, pname("E"), Nil, ctor, tpl(Defn.EnumCase(Nil, tname("D"), Nil, ctor, Nil))),
-        ),
-      ))
+      val enumCase = Defn.EnumCase(Nil, tname("D"), Nil, ctor, Nil)
+      val defn = Defn.Enum(Nil, pname("E"), Nil, ctor, tpl(enumCase))
+      val template = tpl(Self(Name.Quasi(0, tname("s")), Some(pname("B"))), defn)
+      assertTree(stat(code))(Defn.Class(Nil, pname("A"), Nil, ctor, template))
     }
 
     test("template, unquote, colon at line end, self type on the next line, definition with an indented body") {
@@ -2405,16 +2393,9 @@ class QuasiquoteSuite extends ParseSuite {
            |    b
            |    c
            |""".stripMargin
-      assertTree(stat(code))(Defn.Class(
-        Nil,
-        pname("A"),
-        Nil,
-        ctor,
-        tpl(
-          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
-          Defn.Def(Nil, tname("g"), Nil, None, blk(tname("b"), tname("c"))),
-        ),
-      ))
+      val defn = Defn.Def(Nil, tname("g"), Nil, None, blk(tname("b"), tname("c")))
+      val template = tpl(Self(Name.Quasi(0, tname("s")), Some(pname("B"))), defn)
+      assertTree(stat(code))(Defn.Class(Nil, pname("A"), Nil, ctor, template))
     }
 
     test("template in braces, unquote, colon at line end, self type on the next line, class with an indented body") {
@@ -2426,16 +2407,10 @@ class QuasiquoteSuite extends ParseSuite {
            |    def f = 1
            |}
            |""".stripMargin
-      assertTree(stat(code))(Defn.Class(
-        Nil,
-        pname("A"),
-        Nil,
-        ctor,
-        tpl(
-          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
-          Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-        ),
-      ))
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+      val template = tpl(Self(Name.Quasi(0, tname("s")), Some(pname("B"))), cls)
+      assertTree(stat(code))(Defn.Class(Nil, pname("A"), Nil, ctor, template))
     }
 
     test("template, unquote, self type on the same line, class with an indented body") {
@@ -2445,16 +2420,10 @@ class QuasiquoteSuite extends ParseSuite {
            |  class C:
            |    def f = 1
            |""".stripMargin
-      assertTree(stat(code))(Defn.Class(
-        Nil,
-        pname("A"),
-        Nil,
-        ctor,
-        tpl(
-          Self(Name.Quasi(0, tname("s")), Some(pname("B"))),
-          Defn.Class(Nil, pname("C"), Nil, ctor, tpl(Defn.Def(Nil, tname("f"), Nil, None, int(1)))),
-        ),
-      ))
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      val cls = Defn.Class(Nil, pname("C"), Nil, ctor, tpl(defn))
+      val template = tpl(Self(Name.Quasi(0, tname("s")), Some(pname("B"))), cls)
+      assertTree(stat(code))(Defn.Class(Nil, pname("A"), Nil, ctor, template))
     }
 
     test("template, unquote, colon at line end, infix type on lines that start with its operator") {
@@ -2526,10 +2495,8 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f: Int
            |}
            |""".stripMargin
-      val refine = Type.Refine(
-        Some(pname("A")),
-        stats(Stat.Quasi(0, tname("a")), Decl.Def(Nil, tname("f"), Nil, pname("Int"))),
-      )
+      val decl = Decl.Def(Nil, tname("f"), Nil, pname("Int"))
+      val refine = Type.Refine(Some(pname("A")), stats(Stat.Quasi(0, tname("a")), decl))
       assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
@@ -2540,10 +2507,8 @@ class QuasiquoteSuite extends ParseSuite {
            |  $a
            |}
            |""".stripMargin
-      val refine = Type.Refine(
-        Some(pname("A")),
-        stats(Decl.Def(Nil, tname("f"), Nil, pname("Int")), Stat.Quasi(0, tname("a"))),
-      )
+      val decl = Decl.Def(Nil, tname("f"), Nil, pname("Int"))
+      val refine = Type.Refine(Some(pname("A")), stats(decl, Stat.Quasi(0, tname("a"))))
       assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
@@ -2559,10 +2524,8 @@ class QuasiquoteSuite extends ParseSuite {
            |  $a
            |  def f: Int
            |""".stripMargin
-      val refine = Type.Refine(
-        Some(pname("A")),
-        stats(Stat.Quasi(0, tname("a")), Decl.Def(Nil, tname("f"), Nil, pname("Int"))),
-      )
+      val decl = Decl.Def(Nil, tname("f"), Nil, pname("Int"))
+      val refine = Type.Refine(Some(pname("A")), stats(Stat.Quasi(0, tname("a")), decl))
       assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
@@ -2572,10 +2535,9 @@ class QuasiquoteSuite extends ParseSuite {
            |  $a
            |  def f: Int
            |""".stripMargin
-      val refine = Type.Refine(
-        Some(Type.Quasi(0, tname("A"))),
-        stats(Stat.Quasi(0, tname("a")), Decl.Def(Nil, tname("f"), Nil, pname("Int"))),
-      )
+      val decl = Decl.Def(Nil, tname("f"), Nil, pname("Int"))
+      val parent = Some(Type.Quasi(0, tname("A")))
+      val refine = Type.Refine(parent, stats(Stat.Quasi(0, tname("a")), decl))
       assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
@@ -2588,10 +2550,9 @@ class QuasiquoteSuite extends ParseSuite {
            |}
            |""".stripMargin
       val refine = Type.Refine(Some(pname("A")), stats(Stat.Quasi(0, tname("a"))))
-      assertTree(stat(code))(blk(
-        Defn.Type(Nil, pname("T"), Nil, refine, noBounds),
-        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
-      ))
+      val typeDefn = Defn.Type(Nil, pname("T"), Nil, refine, noBounds)
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      assertTree(stat(code))(blk(typeDefn, defn))
     }
 
     test("refinement of a declared type, unquote as a statement") {
@@ -2615,19 +2576,10 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f: Int
            |}
            |""".stripMargin
-      assertTree(stat(code))(Defn.Type(
-        Nil,
-        pname("T"),
-        Nil,
-        Type.Refine(
-          Some(pname("A")),
-          Stat.Block(List(
-            Stat.Quasi(1, Stat.Quasi(0, tname("a"))),
-            Decl.Def(Nil, tname("f"), Nil, pname("Int")),
-          )),
-        ),
-        noBounds,
-      ))
+      val ellipsis = Stat.Quasi(1, Stat.Quasi(0, tname("a")))
+      val decl = Decl.Def(Nil, tname("f"), Nil, pname("Int"))
+      val refine = Type.Refine(Some(pname("A")), stats(ellipsis, decl))
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
     test("refinement, unquote before a declaration on the same line") {
@@ -2665,10 +2617,8 @@ class QuasiquoteSuite extends ParseSuite {
            |  $a
            |  def f: Int
            |""".stripMargin
-      val refine = Type.Refine(
-        Some(pname("A")),
-        stats(Stat.Quasi(0, tname("a")), Decl.Def(Nil, tname("f"), Nil, pname("Int"))),
-      )
+      val decl = Decl.Def(Nil, tname("f"), Nil, pname("Int"))
+      val refine = Type.Refine(Some(pname("A")), stats(Stat.Quasi(0, tname("a")), decl))
       assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, refine, noBounds))
     }
 
@@ -2681,10 +2631,9 @@ class QuasiquoteSuite extends ParseSuite {
            |}
            |""".stripMargin
       val tpe = Type.With(pname("A"), Type.Quasi(0, tname("b")))
-      assertTree(stat(code))(blk(
-        Defn.Type(Nil, pname("T"), Nil, tpe, noBounds),
-        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
-      ))
+      val typeDefn = Defn.Type(Nil, pname("T"), Nil, tpe, noBounds)
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      assertTree(stat(code))(blk(typeDefn, defn))
     }
 
     test("compound type, unquotes on the next lines, definition after the type") {
@@ -2697,10 +2646,9 @@ class QuasiquoteSuite extends ParseSuite {
            |}
            |""".stripMargin
       val tpe = Type.With(Type.With(pname("A"), Type.Quasi(0, tname("b"))), Type.Quasi(0, tname("c")))
-      assertTree(stat(code))(blk(
-        Defn.Type(Nil, pname("T"), Nil, tpe, noBounds),
-        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
-      ))
+      val typeDefn = Defn.Type(Nil, pname("T"), Nil, tpe, noBounds)
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      assertTree(stat(code))(blk(typeDefn, defn))
     }
 
     test("compound type, two unquotes on the next lines, definition after the type") {
@@ -2736,10 +2684,9 @@ class QuasiquoteSuite extends ParseSuite {
            |}
            |""".stripMargin
       val refine = Type.Refine(Some(pname("A")), Stat.Block.Quasi(0, Stat.Block.Quasi(0, tname("a"))))
-      assertTree(stat(code))(blk(
-        Defn.Type(Nil, pname("T"), Nil, refine, noBounds),
-        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
-      ))
+      val typeDefn = Defn.Type(Nil, pname("T"), Nil, refine, noBounds)
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      assertTree(stat(code))(blk(typeDefn, defn))
     }
 
     test("compound type, unquote on the next line") {
@@ -2747,9 +2694,8 @@ class QuasiquoteSuite extends ParseSuite {
         """|type T = A with
            |  $b
            |""".stripMargin
-      assertTree(
-        stat(code),
-      )(Defn.Type(Nil, pname("T"), Nil, Type.With(pname("A"), Type.Quasi(0, tname("b"))), noBounds))
+      val tpe = Type.With(pname("A"), Type.Quasi(0, tname("b")))
+      assertTree(stat(code))(Defn.Type(Nil, pname("T"), Nil, tpe, noBounds))
     }
 
     test("given, unquote as its body, definition after it") {
@@ -2760,10 +2706,10 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      assertTree(stat(code))(blk(
-        Defn.Given(Nil, anon, Nil, tpl(List(init(pname("A"))), List(Stat.Quasi(0, tname("b"))))),
-        Defn.Def(Nil, tname("f"), Nil, None, int(1)),
-      ))
+      val template = tpl(List(init(pname("A"))), List(Stat.Quasi(0, tname("b"))))
+      val givenDefn = Defn.Given(Nil, anon, Nil, template)
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      assertTree(stat(code))(blk(givenDefn, defn))
     }
 
     test("package, unquotes") {
@@ -2796,50 +2742,30 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("package, ellipsis as a modifier") {
       val code = "package p { ..$m class A }"
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(
-          Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
-        )),
-      ))
+      val mods = List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))))
+      val tree = Pkg(tname("p"), Pkg.Body(List(Defn.Class(mods, pname("A"), Nil, ctor, tplNoBody()))))
+      assertTree(stat(code))(tree)
     }
 
     test("package, ellipsis as a modifier of a definition") {
       val code = "package p { ..$m def f = 1 }"
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(
-          Defn.Def(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), tname("f"), Nil, None, int(1)),
-        )),
-      ))
+      val mods = List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))))
+      val tree = Pkg(tname("p"), Pkg.Body(List(Defn.Def(mods, tname("f"), Nil, None, int(1)))))
+      assertTree(stat(code))(tree)
     }
 
     test("package, ellipsis before a modifier of a definition") {
       val code = "package p { ..$m private def f = 1 }"
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(Defn.Def(
-          List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))), Mod.Private(anon)),
-          tname("f"),
-          Nil,
-          None,
-          int(1),
-        ))),
-      ))
+      val mods = List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))), Mod.Private(anon))
+      val tree = Pkg(tname("p"), Pkg.Body(List(Defn.Def(mods, tname("f"), Nil, None, int(1)))))
+      assertTree(stat(code))(tree)
     }
 
     test("package, annotation ellipsis") {
       val code = "package p { ..@$a class A }"
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(Defn.Class(
-          List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
-          pname("A"),
-          Nil,
-          ctor,
-          tplNoBody(),
-        ))),
-      ))
+      val mods = List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a"))))
+      val tree = Pkg(tname("p"), Pkg.Body(List(Defn.Class(mods, pname("A"), Nil, ctor, tplNoBody()))))
+      assertTree(stat(code))(tree)
     }
 
     test("package, annotation ellipsis, definition on the next line") {
@@ -2849,16 +2775,9 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(Defn.Def(
-          List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
-          tname("f"),
-          Nil,
-          None,
-          int(1),
-        ))),
-      ))
+      val mods = List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a"))))
+      val tree = Pkg(tname("p"), Pkg.Body(List(Defn.Def(mods, tname("f"), Nil, None, int(1)))))
+      assertTree(stat(code))(tree)
     }
 
     test("package, ellipsis") {
@@ -2873,13 +2792,10 @@ class QuasiquoteSuite extends ParseSuite {
            |  class A
            |}
            |""".stripMargin
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(
-          Stat.Quasi(1, Stat.Quasi(0, tname("a"))),
-          Defn.Class(Nil, pname("A"), Nil, ctor, tplNoBody()),
-        )),
-      ))
+      val ellipsis = Stat.Quasi(1, Stat.Quasi(0, tname("a")))
+      val defn = Defn.Class(Nil, pname("A"), Nil, ctor, tplNoBody())
+      val tree = Pkg(tname("p"), Pkg.Body(List(ellipsis, defn)))
+      assertTree(stat(code))(tree)
     }
 
     test("package, ellipsis, ellipsis as a modifier on the next line") {
@@ -2889,13 +2805,11 @@ class QuasiquoteSuite extends ParseSuite {
            |  ..$m class A
            |}
            |""".stripMargin
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(
-          Stat.Quasi(1, Stat.Quasi(0, tname("a"))),
-          Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
-        )),
-      ))
+      val ellipsis = Stat.Quasi(1, Stat.Quasi(0, tname("a")))
+      val mods = List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))))
+      val defn = Defn.Class(mods, pname("A"), Nil, ctor, tplNoBody())
+      val tree = Pkg(tname("p"), Pkg.Body(List(ellipsis, defn)))
+      assertTree(stat(code))(tree)
     }
 
     test("package, ellipsis, definition on the next line") {
@@ -2905,12 +2819,10 @@ class QuasiquoteSuite extends ParseSuite {
            |  def f = 1
            |}
            |""".stripMargin
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(
-          List(Stat.Quasi(1, Stat.Quasi(0, tname("a"))), Defn.Def(Nil, tname("f"), Nil, None, int(1))),
-        ),
-      ))
+      val ellipsis = Stat.Quasi(1, Stat.Quasi(0, tname("a")))
+      val defn = Defn.Def(Nil, tname("f"), Nil, None, int(1))
+      val tree = Pkg(tname("p"), Pkg.Body(List(ellipsis, defn)))
+      assertTree(stat(code))(tree)
     }
 
     test("package without braces, ellipsis as a modifier") {
@@ -2918,19 +2830,17 @@ class QuasiquoteSuite extends ParseSuite {
         """|package p
            |..$m class A
            |""".stripMargin
-      assertTree(source(code))(Source(List(Pkg(
-        tname("p"),
-        Pkg.Body(List(
-          Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
-        )),
-      ))))
+      val mods = List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))))
+      val pkg = Pkg(tname("p"), Pkg.Body(List(Defn.Class(mods, pname("A"), Nil, ctor, tplNoBody()))))
+      val tree = Source(List(pkg))
+      assertTree(source(code))(tree)
     }
 
     test("source, ellipsis as a modifier") {
       val code = "..$m class A"
-      assertTree(source(code))(Source(List(
-        Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
-      )))
+      val mods = List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))))
+      val tree = Source(List(Defn.Class(mods, pname("A"), Nil, ctor, tplNoBody())))
+      assertTree(source(code))(tree)
     }
 
     test("given alias, unquote") {
@@ -4565,26 +4475,16 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("2.13: package, ellipsis as a modifier") {
       val code = "package p { ..$m class A }"
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(
-          Defn.Class(List(Mod.Quasi(1, Mod.Quasi(0, tname("m")))), pname("A"), Nil, ctor, tplNoBody()),
-        )),
-      ))
+      val mods = List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))))
+      val tree = Pkg(tname("p"), Pkg.Body(List(Defn.Class(mods, pname("A"), Nil, ctor, tplNoBody()))))
+      assertTree(stat(code))(tree)
     }
 
     test("2.13: package, ellipsis before a modifier") {
       val code = "package p { ..$m private class A }"
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(Defn.Class(
-          List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))), Mod.Private(anon)),
-          pname("A"),
-          Nil,
-          ctor,
-          tplNoBody(),
-        ))),
-      ))
+      val mods = List(Mod.Quasi(1, Mod.Quasi(0, tname("m"))), Mod.Private(anon))
+      val tree = Pkg(tname("p"), Pkg.Body(List(Defn.Class(mods, pname("A"), Nil, ctor, tplNoBody()))))
+      assertTree(stat(code))(tree)
     }
 
     test("2.13: package, annotation ellipsis, class on the next line") {
@@ -4594,16 +4494,9 @@ class QuasiquoteSuite extends ParseSuite {
            |  class A
            |}
            |""".stripMargin
-      assertTree(stat(code))(Pkg(
-        tname("p"),
-        Pkg.Body(List(Defn.Class(
-          List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a")))),
-          pname("A"),
-          Nil,
-          ctor,
-          tplNoBody(),
-        ))),
-      ))
+      val mods = List(Mod.Annot.Quasi(1, Mod.Annot.Quasi(0, tname("a"))))
+      val tree = Pkg(tname("p"), Pkg.Body(List(Defn.Class(mods, pname("A"), Nil, ctor, tplNoBody()))))
+      assertTree(stat(code))(tree)
     }
 
     test("2.13: template, unquote, block on the next line") {
