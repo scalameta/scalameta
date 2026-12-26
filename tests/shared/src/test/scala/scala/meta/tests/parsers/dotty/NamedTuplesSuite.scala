@@ -531,4 +531,63 @@ class NamedTuplesSuite extends BaseDottySuite {
     runTestAssert[Stat](code)(tree)
   }
 
+  test("placeholder as a value of a named tuple") {
+    implicit val dialect: Dialect = dialects.Scala37
+    val args = List(Term.Assign("a", Term.Placeholder()), Term.Assign("b", lit(1)))
+    val tree = Term.Tuple(args)
+    runTestAssert[Stat]("(a = _, b = 1)")(tree)
+  }
+
+  test("placeholder as the value of a single-value named tuple") {
+    implicit val dialect: Dialect = dialects.Scala37
+    val assign = Term.Assign("a", Term.Placeholder())
+    val layout = "a = _"
+    val tree = Term.AnonymousFunction(assign)
+    runTestAssert[Stat]("(a = _)", layout)(tree)
+  }
+
+  test("placeholder in a value of a named tuple") {
+    implicit val dialect: Dialect = dialects.Scala37
+    val value = Term.AnonymousFunction(tselect(Term.Placeholder(), "foo"))
+    val tree = Term.Tuple(List(Term.Assign("a", value), Term.Assign("b", lit(1))))
+    runTestAssert[Stat]("(a = _.foo, b = 1)")(tree)
+  }
+
+  test("placeholder as a value of a named tuple, infix argument") {
+    implicit val dialect: Dialect = dialects.Scala37
+    val args = List(Term.Assign("a", Term.Placeholder()), Term.Assign("b", lit(1)))
+    val tree = Term.AnonymousFunction(tinfix("x", "op", args*))
+    runTestAssert[Stat]("x op (a = _, b = 1)")(tree)
+  }
+
+  test("placeholder as the value of a single-value named tuple, infix argument") {
+    implicit val dialect: Dialect = dialects.Scala37
+    val assign = Term.Assign("a", Term.Placeholder())
+    val tree = tinfix("x", "op", Term.AnonymousFunction(assign))
+    runTestAssert[Stat]("x op (a = _)")(tree)
+  }
+
+  test("placeholder in the left side of an assignment in parentheses") {
+    implicit val dialect: Dialect = dialects.Scala37
+    val tree = Term.AnonymousFunction(Term.Assign(tselect(Term.Placeholder(), "a"), lit(1)))
+    runTestAssert[Stat]("(_.a = 1)", "_.a = 1")(tree)
+  }
+
+  test("placeholder as the value of a single-value named tuple, after a condition") {
+    implicit val dialect: Dialect = dialects.Scala37
+    val assign = Term.Assign("x", Term.Placeholder())
+    val layout =
+      """|if (a) x = _
+         |else b""".stripMargin
+    val tree = Term.If("a", Term.AnonymousFunction(assign), "b", Nil)
+    runTestAssert[Stat]("if (a) (x = _) else b", layout)(tree)
+  }
+
+  test("placeholder as the value of an assignment in a tuple: scala36") {
+    implicit val dialect: Dialect = dialects.Scala36
+    val assign = Term.Assign("a", Term.Placeholder())
+    val tree = Term.Tuple(List(assign, lit(1)))
+    runTestAssert[Stat]("(a = _, 1)")(tree)
+  }
+
 }
