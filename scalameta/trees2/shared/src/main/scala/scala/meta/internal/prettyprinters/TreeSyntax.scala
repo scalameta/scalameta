@@ -663,8 +663,8 @@ object TreeSyntax {
       case t: Type.ApplyInfix => printInfix(t, new InfixTyp(t), SimpleTyp)
       case t: Type.FuncParamClause => t.values match {
           case arg :: Nil if (arg match {
-                case _: Type.Tuple | _: Type.ByNameType | _: Type.FunctionParamOrArg |
-                    _: Type.ParamFunctionType | _: Type.PolyFunction => false
+                case _: Type.Tuple | _: Type.FunctionLikeType | _: Type.FunctionParamOrArg |
+                    _: Type.PolyFunction => false
                 case _ => true
               }) => p(AnyInfixTyp, arg)
           case args => delimited(t, "(", args, ")")(showTree)
