@@ -792,7 +792,7 @@ object Term {
         head.mods match {
           case (mod: Mod.ParamsType) :: _
               if !mod.is[Mod.Implicit] ||
-                tail.forall(x => isQuasiOr(x, x.mods.exists(_.is[Mod.Implicit]))) => Some(mod)
+                tail.forall(x => isQuasiOr(x)(_.mods.exists(_.is[Mod.Implicit]))) => Some(mod)
           case _ => None
         }
       case _ => None
