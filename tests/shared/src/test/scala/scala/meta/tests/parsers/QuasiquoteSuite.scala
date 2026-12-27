@@ -3058,9 +3058,7 @@ class QuasiquoteSuite extends ParseSuite {
       val name = Term.Name.Quasi(0, tname("n"))
       val clause = Term.ParamClause.Quasi(1, Term.ParamClause.Quasi(0, tname("pss")))
       val tree = Defn.GivenAlias(Nil, name, List(pcg(clause)), pname("T"), int(1))
-      interceptMessage[UnsupportedOperationException]("unsupported splicing position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("given with a name, ellipsis as its parameter clause") {
@@ -3068,9 +3066,7 @@ class QuasiquoteSuite extends ParseSuite {
       val name = Term.Name.Quasi(0, tname("n"))
       val clause = Term.ParamClause.Quasi(0, Term.ParamClause.Quasi(0, tname("ps")))
       val tree = Defn.GivenAlias(Nil, name, List(pcg(clause)), pname("T"), int(1))
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("given, ellipsis in parentheses as a type") {
@@ -3083,9 +3079,7 @@ class QuasiquoteSuite extends ParseSuite {
       val code = "given (..$ps) => T = 1"
       val clause = Term.ParamClause.Quasi(0, Term.ParamClause.Quasi(0, tname("ps")))
       val tree = Defn.GivenAlias(Nil, anon, List(pcg(clause)), pname("T"), int(1))
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("given, unquote in parentheses as a parent with an argument") {
@@ -4437,9 +4431,7 @@ class QuasiquoteSuite extends ParseSuite {
       val code = "given (...$pss): T = 1"
       val clause = Term.ParamClause.Quasi(1, Term.ParamClause.Quasi(0, tname("pss")))
       val tree = Defn.GivenAlias(Nil, anon, List(pcg(clause)), pname("T"), int(1))
-      interceptMessage[UnsupportedOperationException]("unsupported splicing position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("def, ellipsis as its parameter clause groups") {
@@ -4453,14 +4445,12 @@ class QuasiquoteSuite extends ParseSuite {
       val code = "def f(...$pss): T = 1"
       val clause = Term.ParamClause.Quasi(1, Term.ParamClause.Quasi(0, tname("pss")))
       val tree = Defn.Def(Nil, tname("f"), List(pcg(clause)), Some(pname("T")), int(1))
-      interceptMessage[UnsupportedOperationException]("unsupported splicing position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("def, ellipsis as its parameter clauses, reprint") {
       val tree = stat("def f(...$pss): T = 1")
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(tree.reprint)
+      assertNoDiff(tree.reprint, "def f(...$pss): T = 1")
     }
 
     test("def, ellipsis as its parameter clauses, comment before the paren") {
@@ -4486,27 +4476,21 @@ class QuasiquoteSuite extends ParseSuite {
            |  Type.Name("Unit")
            |)
            |""".stripMargin
-      interceptMessage[UnsupportedOperationException]("unsupported splicing position")(
-        assertStruct(tree)(struct),
-      )
+      assertStruct(tree)(struct)
     }
 
     test("def, ellipsis as its parameter clause") {
       val code = "def f(..$ps): T = 1"
       val clause = Term.ParamClause.Quasi(0, Term.ParamClause.Quasi(0, tname("ps")))
       val tree = Defn.Def(Nil, tname("f"), List(pcg(clause)), Some(pname("T")), int(1))
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("def, ellipsis as its type parameter clause") {
       val code = "def f[..$ts]: T = 1"
       val clause = Type.ParamClause.Quasi(0, Type.ParamClause.Quasi(0, tname("ts")))
       val tree = Defn.Def(Nil, tname("f"), List(pcg(clause)), Some(pname("T")), int(1))
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("class, ellipses as its parameter clauses and the arguments of its parent") {
@@ -4515,72 +4499,56 @@ class QuasiquoteSuite extends ParseSuite {
       val args = Term.ArgClause.Quasi(1, Term.ArgClause.Quasi(0, tname("ass")))
       val ctor = Ctor.Primary(Nil, anon, List(params))
       val tree = Defn.Class(Nil, pname("C"), Nil, ctor, tplNoBody(init(pname("D"), args)))
-      interceptMessage[UnsupportedOperationException]("unsupported splicing position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("apply, ellipsis as its argument clauses") {
       val code = "f(...$ass)"
       val args = Term.ArgClause.Quasi(1, Term.ArgClause.Quasi(0, tname("ass")))
       val tree = Term.Apply(tname("f"), args)
-      interceptMessage[UnsupportedOperationException]("unsupported splicing position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("apply, ellipsis as its argument clause") {
       val code = "f(..$as)"
       val args = Term.ArgClause.Quasi(0, Term.ArgClause.Quasi(0, tname("as")))
       val tree = Term.Apply(tname("f"), args)
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("infix, ellipsis as its argument clause") {
       val code = "a op (..$as)"
       val args = Term.ArgClause.Quasi(0, Term.ArgClause.Quasi(0, tname("as")))
       val tree = Term.ApplyInfix(tname("a"), tname("op"), Type.ArgClause(Nil), args)
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("type application, ellipsis as its argument clause") {
       val code = "f[..$ts]"
       val args = Type.ArgClause.Quasi(0, Type.ArgClause.Quasi(0, tname("ts")))
       val tree = Term.ApplyType(tname("f"), args)
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("function, ellipsis as its parameter clause") {
       val code = "(..$ps) => 1"
       val clause = Term.ParamClause.Quasi(0, Term.ParamClause.Quasi(0, tname("ps")))
       val tree = Term.Function(clause, int(1))
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("function type, ellipsis as its parameter clause") {
       val code = "type F = (..$ts) => A"
       val clause = Type.FuncParamClause.Quasi(0, Type.FuncParamClause.Quasi(0, tname("ts")))
       val tree = Defn.Type(Nil, pname("F"), Nil, pfunc(clause, pname("A")), noBounds)
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("case, ellipsis as the argument clause of an extractor") {
       val code = "x match { case C(..$ps) => 1 }"
       val args = Pat.ArgClause.Quasi(0, Pat.ArgClause.Quasi(0, tname("ps")))
       val tree = tmatch(tname("x"), Case(Pat.Extract(tname("C"), args), None, int(1)))
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
     test("case, ellipsis as the argument clause of an infix extractor") {
@@ -4588,51 +4556,57 @@ class QuasiquoteSuite extends ParseSuite {
       val args = Pat.ArgClause.Quasi(0, Pat.ArgClause.Quasi(0, tname("ps")))
       val pat = Pat.ExtractInfix(patvar("a"), tname("C"), args)
       val tree = tmatch(tname("x"), Case(pat, None, int(1)))
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        assertTree(stat(code))(tree),
-      )
+      assertTree(stat(code))(tree)
     }
 
-    checkWrongReprint("def f(....$gs): T = 1")("def f..$gs: T = 1")
-    checkWrongReprint("def f(..$ps): T = 1")("unsupported unquoting position")
-    checkWrongReprint("def f(..$ps)(a: A): T = 1")("unsupported unquoting position")
-    checkWrongReprint("def f[..$ts](...$pss): T")("unsupported unquoting position")
-    checkWrongReprint("def f($p): T = 1")("unsupported unquoting position")
-    checkWrongReprint("def f(a: A, ..$ps): T = 1")("unsupported splicing position")
-    checkWrongReprint("def f(${p.q}, ..${ps.qs}): T = 1")("unsupported unquoting position")
+    checkReprint("def f(....$gs): T = 1")("def f(....$gs): T = 1")
+    checkReprint("def f(..$ps): T = 1")("def f(..$ps): T = 1")
+    checkReprint("def f(..$ps)(a: A): T = 1")("def f(..$ps)(a: A): T = 1")
+    checkReprint("def f[..$ts](...$pss): T")("def f[..$ts](...$pss): T")
+    checkReprint("def f($p): T = 1")("def f($p): T = 1")
+    checkReprint("def f(a: A, ..$ps): T = 1")("def f(a: A, ..$ps): T = 1")
+    checkReprint("def f(${p.q}, ..${ps.qs}): T = 1")("def f(${p.q}, ..${ps.qs}): T = 1")
     checkReprint("def f(a: $t): T = 1")("def f(a: $t): T = 1")
     checkReprint("def f(using $p): T = 1")("def f(using $p): T = 1")
-    checkWrongReprint("def f(/* c */ ...$pss): T = 1")("unsupported unquoting position")
-    checkWrongReprint("def f(...$pss /* c */): T = 1")("unsupported unquoting position")
-    checkWrongReprint("def f(..$ps) /* c */ (a: A): T = 1")("unsupported unquoting position")
-    checkWrongReprint("def f[/* c */ ..$ts]: T = 1")("unsupported unquoting position")
+    checkReprint("def f(/* c */ ...$pss): T = 1")("def f( /* c */ ...$pss): T = 1")
+    checkReprint("def f(...$pss /* c */): T = 1")("def f(...$pss /* c */ ): T = 1")
+    checkReprint("def f(..$ps) /* c */ (a: A): T = 1")("def f(..$ps /* c */ )(a: A): T = 1")
+    checkReprint("def f[/* c */ ..$ts]: T = 1")("def f[ /* c */ ..$ts]: T = 1")
     checkReprint("def f[$t]: T = 1")("def f[$t]: T = 1")
     checkReprint("def f[A, ..$ts]: T = 1")("def f[A, ..$ts]: T = 1")
     checkReprint("val ..$ps = 1")("val ..$ps = 1")
 
-    checkWrongReprint("class C[..$ts](...$pss) extends D(...$ass)")("unsupported unquoting position")
-
-    checkWrongReprint("class C extends D(...$ass) with E")("unsupported unquoting position")
-    checkWrongReprint("class C extends ($t)")("class C extends $t")
-    checkReprint("class C(val $q)")("class C(val $q)")
-
-    checkWrongReprint("class C { def this(...$pss) = this(...$ass) }")(
-      "unsupported unquoting position",
+    checkReprint("class C[..$ts](...$pss) extends D(...$ass)")(
+      "class C[..$ts](...$pss) extends D(...$ass)",
     )
 
-    checkWrongReprint("class C { $s => def f = 1 }")("class C { $s def f = 1 }")
-    checkWrongReprint("enum E { case A(...$pss) }")("unsupported unquoting position")
-    checkWrongReprint("extension (..$ps) def f = 1")("unsupported unquoting position")
+    checkReprint("class C extends D(...$ass) with E")("class C extends D(...$ass) with E")
+    checkReprint("class C extends ($t)")("class C extends ($t)")
+    checkReprint("class C(val $q)")("class C(val $q)")
 
-    checkWrongReprint(
+    checkReprint("class C { def this(...$pss) = this(...$ass) }")(
+      "class C { def this(...$pss) = this(...$ass) }",
+    )
+
+    checkReprint("class C { $s => def f = 1 }")("class C { $s => def f = 1 }")
+    checkReprint("enum E { case A(...$pss) }")("enum E { case A(...$pss) }")
+    checkReprint("extension (..$ps) def f = 1")("extension (..$ps) def f = 1")
+
+    checkReprint(
       """|extension (a: A)
          |  $b""".stripMargin,
-    )("extension (a: A) $b")
+    )(
+      """|extension (a: A)
+         |  $b""".stripMargin,
+    )
 
-    checkWrongReprint(
+    checkReprint(
       """|extension (a: A)
          |  ..$bs""".stripMargin,
-    )("extension (a: A) ..$bs")
+    )(
+      """|extension (a: A)
+         |  ..$bs""".stripMargin,
+    )
 
     checkReprint(
       """|extension (a: A) /* c */
@@ -4642,80 +4616,104 @@ class QuasiquoteSuite extends ParseSuite {
          |  ..$bs""".stripMargin,
     )
 
-    checkWrongReprint("@a(...$ass) def f = 1")("unsupported unquoting position")
-    checkWrongReprint("@$a def f = 1")("$a def f = 1")
-    checkWrongReprint("..@$as def f = 1")("..$as def f = 1")
-    checkWrongReprint("@($t) def f = 1")("@$t def f = 1")
+    checkReprint("@a(...$ass) def f = 1")("@a(...$ass) def f = 1")
+    checkReprint("@$a def f = 1")("@$a def f = 1")
+    checkReprint("..@$as def f = 1")("..@$as def f = 1")
+    checkReprint("@($t) def f = 1")("@($t) def f = 1")
 
-    checkWrongReprint("given (...$pss): T = 1")("unsupported splicing position")
-    checkWrongReprint("given (..$ps) => T = 1")("unsupported unquoting position")
-    checkWrongReprint("given ($p): T = 1")("unsupported unquoting position")
-    checkWrongReprint("given $t => T = 1")("given ($t) => T = 1")
-    checkWrongReprint("given ($p) => $t => T = 1")("unsupported unquoting position")
-    checkWrongReprint("given [A] => ($p) => T = 1")("unsupported unquoting position")
-    checkWrongReprint("given $n(...$pss): T = 1")("unsupported splicing position")
-    checkWrongReprint("given n(....$gs): T = 1")("unsupported splicing position")
-    checkWrongReprint("given n(using a: A)(..$ps): T = 1")("unsupported unquoting position")
-    checkWrongReprint("given n[..$ts](...$pss): T = 1")("unsupported splicing position")
-    checkWrongReprint("given [..$ts] => T = 1")("unsupported unquoting position")
-    checkWrongReprint("given C(...$ass) with {}")("unsupported unquoting position")
+    checkReprint("given (...$pss): T = 1")("given (...$pss) => T = 1")
+    checkReprint("given (..$ps) => T = 1")("given (..$ps) => T = 1")
+    checkReprint("given ($p): T = 1")("given ($p) => T = 1")
+    checkReprint("given $t => T = 1")("given $t => T = 1")
+    checkReprint("given ($p) => $t => T = 1")("given ($p) => $t => T = 1")
+    checkReprint("given [A] => ($p) => T = 1")("given [A] => ($p) => T = 1")
+    checkReprint("given $n(...$pss): T = 1")("given $n: (...$pss) => T = 1")
+    checkReprint("given n(....$gs): T = 1")("given n(....$gs): T = 1")
+    checkReprint("given n(using a: A)(..$ps): T = 1")("given n(using a: A)(..$ps): T = 1")
+    checkReprint("given n[..$ts](...$pss): T = 1")("given n: [..$ts] => (...$pss) => T = 1")
+    checkReprint("given [..$ts] => T = 1")("given [..$ts]: T = 1")
+    checkReprint("given C(...$ass) with {}")("given C(...$ass)")
     checkReprint("given $t with {}")("given $t with {}")
-    checkWrongReprint("given A with ($t)")("given A with $t")
-    checkWrongReprint("given A with $u { a }")("unsupported unquoting position")
+    checkReprint("given A with ($t)")("given A with ($t)")
+    checkReprint("given A with $u { a }")("given A with $u { a }")
 
-    checkWrongReprint("type T[..$ts] = A")("unsupported unquoting position")
-    checkWrongReprint("type T = [..$ts] =>> A")("unsupported unquoting position")
-    checkWrongReprint("type T = M[..$ts]")("unsupported unquoting position")
+    checkReprint("type T[..$ts] = A")("type T[..$ts] = A")
+    checkReprint("type T = [..$ts] =>> A")("type T = [..$ts] =>> A")
+    checkReprint("type T = M[..$ts]")("type T = M[..$ts]")
     checkReprint("type T = M[$t]")("type T = M[$t]")
-    checkWrongReprint("type T = M[$n = A]")("unsupported unquoting position")
+    checkReprint("type T = M[$n = A]")("type T = M[$n = A]")
     checkReprint("type T = (..$ts)")("type T = (..$ts)")
-    checkWrongReprint("type T = (..$ts) => A")("unsupported unquoting position")
-    checkWrongReprint("type T = A { ..$ss }")("type T = A ${$ss}")
-    checkWrongReprint("type F = (..$ts) ?=> A")("unsupported unquoting position")
-    checkWrongReprint("type F = [..$ts] => A => B")("unsupported unquoting position")
+    checkReprint("type T = (..$ts) => A")("type T = (..$ts) => A")
+    checkReprint("type T = A { ..$ss }")("type T = A { ..$ss }")
+    checkReprint("type F = (..$ts) ?=> A")("type F = (..$ts) ?=> A")
+    checkReprint("type F = [..$ts] => A => B")("type F = [..$ts] => A => B")
     checkReprint("type F = $a => A")("type F = $a => A")
     checkReprint("type F = (A, ..$ts) => A")("type F = (A, ..$ts) => A")
 
-    checkWrongReprint("new C(...$ass)")("unsupported unquoting position")
-    checkWrongReprint("new C(..$as)")("unsupported unquoting position")
+    checkReprint("new C(...$ass)")("new C(...$ass)")
+    checkReprint("new C(..$as)")("new C(..$as)")
     checkReprint("new $i")("new $i")
-    checkWrongReprint("new ($t)")("new $t")
+    checkReprint("new ($t)")("new ($t)")
     checkReprint("new $t(a)")("new $t(a)")
-    checkWrongReprint("(new $i).f")("unsupported unquoting position")
+    checkReprint("(new $i).f")("(new $i).f")
 
-    checkWrongReprint("f(...$ass)")("unsupported splicing position")
-    checkWrongReprint("f(..$as)")("unsupported unquoting position")
-    checkWrongReprint("f(..$as)(...$ass)")("unsupported splicing position")
-    checkWrongReprint("f(...$ass)(a)")("unsupported splicing position")
+    checkReprint("f(...$ass)")("f(...$ass)")
+    checkReprint("f(..$as)")("f(..$as)")
+    checkReprint("f(..$as)(...$ass)")("f(..$as)(...$ass)")
+    checkReprint("f(...$ass)(a)")("f(...$ass)(a)")
     checkReprint("f(a, ..$as)")("f(a, ..$as)")
-    checkWrongReprint("f(..$as /* c */)")("unsupported unquoting position")
-    checkWrongReprint("f(..$as).g")("unsupported unquoting position")
-    checkWrongReprint("-f(..$as)")("unsupported unquoting position")
-    checkWrongReprint("f((..$ps) => 1)")("unsupported unquoting position")
+    checkReprint("f(..$as /* c */)")("f(..$as /* c */ )")
+    checkReprint("f(..$as).g")("f(..$as).g")
+    checkReprint("-f(..$as)")("-f(..$as)")
+    checkReprint("f((..$ps) => 1)")("f((..$ps) => 1)")
 
-    checkWrongReprint("f { $p => 1 }")("unsupported unquoting position")
+    checkReprint("f { $p => 1 }")(
+      """|f {
+         |  $p => 1
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("f { (..$ps) => 1 }")("unsupported unquoting position")
+    checkReprint("f { (..$ps) => 1 }")(
+      """|f {
+         |  (..$ps) => 1
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("f { ..case $cs }")("unsupported unquoting position")
+    checkReprint("f { ..case $cs }")(
+      """|f {
+         |  ..case $cs
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("f[..$ts]")("unsupported unquoting position")
+    checkReprint("f[..$ts]")("f[..$ts]")
     checkReprint("f[A, ..$ts]")("f[A, ..$ts]")
 
-    checkWrongReprint("a op (..$as)")("unsupported unquoting position")
+    checkReprint("a op (..$as)")("a op (..$as)")
     checkReprint("a op (b, ..$as)")("a op (b, ..$as)")
     checkReprint("a op $b")("a op ($b)")
     checkReprint("$a $op $b")("$a $op ($b)")
-    checkWrongReprint("a op (..$as) op2 c")("unsupported unquoting position")
-    checkWrongReprint("a op[..$ts] b")("unsupported unquoting position")
-    checkWrongReprint("a + (..$q) * c")("a + ..$q * c")
-    checkWrongReprint("a :: (..$q) :: d")("a :: ..$q :: d")
+    checkReprint("a op (..$as) op2 c")("a op (..$as) op2 c")
+    checkReprint("a op[..$ts] b")("a op[..$ts] b")
+    checkReprint("a + (..$q) * c")("a + (..$q) * c")
+    checkReprint("a :: (..$q) :: d")("a :: (..$q) :: d")
     checkReprint("(..$q) :: d")("(..$q) :: d")
-    checkWrongReprint("??? $op")("unsupported unquoting position")
+    checkReprint("??? $op")("`???`$op")
 
-    checkWrongReprint("{ a op (..$as); (b) }")("unsupported unquoting position")
+    checkReprint("{ a op (..$as); (b) }")(
+      """|{
+         |  a op (..$as)
+         |  b
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("{ f(...$ass); { b } }")("unsupported splicing position")
+    checkReprint("{ f(...$ass); { b } }")(
+      """|{
+         |  f(...$ass)
+         |  {
+         |    b
+         |  }
+         |}""".stripMargin,
+    )
 
     checkReprint("{ $a; { b } }")(
       """|{
@@ -4726,53 +4724,84 @@ class QuasiquoteSuite extends ParseSuite {
          |}""".stripMargin,
     )
 
-    checkWrongReprint("{ class C $t; { a } }")("unsupported unquoting position")
+    checkReprint("{ class C $t; { a } }")(
+      """|{
+         |  class C $t
+         |
+         |  {
+         |    a
+         |  }
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("{ class C { $s => def f = 1 }; { b } }")("unsupported unquoting position")
+    checkReprint("{ class C { $s => def f = 1 }; { b } }")(
+      """|{
+         |  class C { $s => def f = 1 }
+         |  {
+         |    b
+         |  }
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("(..$ps) => 1")("unsupported unquoting position")
-    checkWrongReprint("(..$ps) ?=> 1")("unsupported unquoting position")
-    checkWrongReprint("($p) => 1")("unsupported unquoting position")
-    checkWrongReprint("$p => 1")("unsupported unquoting position")
-    checkWrongReprint("(a, $p) => 1")("unsupported unquoting position")
-    checkWrongReprint("(a, ..$ps) => 1")("unsupported splicing position")
-    checkWrongReprint("[..$ts] => (x: A) => 1")("unsupported unquoting position")
+    checkReprint("(..$ps) => 1")("(..$ps) => 1")
+    checkReprint("(..$ps) ?=> 1")("(..$ps) ?=> 1")
+    checkReprint("($p) => 1")("$p => 1")
+    checkReprint("$p => 1")("$p => 1")
+    checkReprint("(a, $p) => 1")("(a, $p) => 1")
+    checkReprint("(a, ..$ps) => 1")("(a, ..$ps) => 1")
+    checkReprint("[..$ts] => (x: A) => 1")("[..$ts] => (x: A) => 1")
     checkReprint("(..$ts)")("(..$ts)")
 
     checkReprint("$a.$b")("$a.$b")
 
-    checkWrongReprint("${a.b}")(
-      """|${{
-         |  a.b
-         |}}""".stripMargin,
-    )
+    checkReprint("${a.b}")("${a.b}")
 
-    checkWrongReprint("end $n")("unsupported unquoting position")
+    checkReprint("end $n")("end $n")
     checkReprint("import a.{..$is}")("import a.{..$is}")
 
-    checkWrongReprint("for { ..$es } yield 1")(
-      """|for ${$es}
+    checkReprint("for { ..$es } yield 1")(
+      """|for { ..$es }
          |yield 1""".stripMargin,
     )
 
-    checkWrongReprint("for { /* c */ ..$es } yield 1")(
-      """|for /* c */ ${$es}
+    checkReprint("for { /* c */ ..$es } yield 1")(
+      """|for { /* c */ ..$es }
          |yield 1""".stripMargin,
     )
 
-    checkWrongReprint("x match { case C(..$ps) => 1 }")("unsupported unquoting position")
-
-    checkWrongReprint("x match { case a C (..$ps) => 1 }")("unsupported unquoting position")
-
-    checkWrongReprint("x match { case a :: (..$q) :: d => 1 }")(
+    checkReprint("x match { case C(..$ps) => 1 }")(
       """|x match {
-         |  case a :: ..$q :: d => 1
+         |  case C(..$ps) => 1
          |}""".stripMargin,
     )
 
-    checkWrongReprint("x match { case $c }")("unsupported unquoting position")
+    checkReprint("x match { case a C (..$ps) => 1 }")(
+      """|x match {
+         |  case a C (..$ps) => 1
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("x match { case ${a; b}; case c => 1 }")("unsupported unquoting position")
+    checkReprint("x match { case a :: (..$q) :: d => 1 }")(
+      """|x match {
+         |  case a :: (..$q) :: d => 1
+         |}""".stripMargin,
+    )
+
+    checkReprint("x match { case $c }")(
+      """|x match {
+         |  case $c
+         |}""".stripMargin,
+    )
+
+    checkReprint("x match { case ${a; b}; case c => 1 }")(
+      """|x match {
+         |  case ${
+         |    a
+         |    b
+         |  }
+         |  case c => 1
+         |}""".stripMargin,
+    )
 
     checkReprint("x match { case 1 => $s }")(
       """|x match {
@@ -4788,29 +4817,40 @@ class QuasiquoteSuite extends ParseSuite {
          |}""".stripMargin,
     )
 
-    checkWrongReprint("x match { case 1 => { $s } }")(
+    checkReprint("x match { case 1 => { $s } }")(
       """|x match {
          |  case 1 =>
-         |    $s
+         |    {
+         |      $s
+         |    }
          |}""".stripMargin,
     )
 
-    checkWrongReprint("x match { case 1 => 2; ..case $cs }")("unsupported splicing position")
+    checkReprint("x match { case 1 => 2; ..case $cs }")(
+      """|x match {
+         |  case 1 => 2
+         |  ..case $cs
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("x match { ..case $cs }")("x match ${$cs}")
-    checkWrongReprint("x match { /* c */ ..case $cs }")("x match /* c */ ${$cs}")
-    checkWrongReprint("x match { ..case $cs /* c */ }")("x match ${$cs} /* c */")
+    checkReprint("x match { ..case $cs }")("x match { ..case $cs }")
+    checkReprint("x match { /* c */ ..case $cs }")("x match { /* c */ ..case $cs }")
+    checkReprint("x match { ..case $cs /* c */ }")("x match { ..case $cs /* c */ }")
 
-    checkWrongReprint("f(/* $c */ a)")("unsupported unquoting position")
-    checkWrongReprint("f(/* a ${b.c} d */ a)")("unsupported unquoting position")
+    checkReprint("f(/* $c */ a)")("f( /* $c */ a)")
+    checkReprint("f(/* a ${b.c} d */ a)")("f( /* a ${b.c} d */ a)")
 
-    checkWrongReprint(
+    checkReprint(
       """|f(
          |  a // $c
          |)""".stripMargin,
-    )("unsupported unquoting position")
+    )(
+      """|f(
+         |  a // $c
+         |)""".stripMargin,
+    )
 
-    checkWrongReprint(
+    checkReprint(
       """|{
          |  a
          |  /* $c
@@ -4818,7 +4858,15 @@ class QuasiquoteSuite extends ParseSuite {
          |   */
          |  b
          |}""".stripMargin,
-    )("unsupported unquoting position")
+    )(
+      """|{
+         |  a
+         |  /* $c
+         |
+         |   */
+         |  b
+         |}""".stripMargin,
+    )
 
     checkWrongReprint("(/* c */ ..$q)")("/* c */ (..$q)")
 
@@ -4829,14 +4877,21 @@ class QuasiquoteSuite extends ParseSuite {
          |}""".stripMargin,
     )
 
-    checkWrongReprint("package a { ..$ss }", source(_))("unsupported unquoting position")
-    checkWrongReprint("package a { /* c */ ..$ss }", source(_))("unsupported unquoting position")
+    checkReprint("package a { ..$ss }", source(_))("package a { ..$ss }")
+    checkReprint("package a { /* c */ ..$ss }", source(_))("package a { /* c */ ..$ss }")
     checkReprint("$s", parseRule(_, Parse.parseSelf))("$s")
 
     test("comment with an unquote, structure") {
       val tree = stat("f(/* $c */ a)")
-      interceptMessage[UnsupportedOperationException]("unsupported unquoting position")(
-        tree.structure,
+      assertStruct(tree)(
+        """|Term.Apply(
+           |  Term.Name("f"),
+           |  Term.ArgClause(List(
+           |    /* $c */
+           |    Term.Name("a")
+           |  ))
+           |)
+           |""".stripMargin,
       )
     }
   }
@@ -4874,27 +4929,31 @@ class QuasiquoteSuite extends ParseSuite {
          |}""".stripMargin,
     )
 
-    checkWrongReprint("def f[..$ts](..$ps)(...$pss): T")("unsupported unquoting position")
-    checkWrongReprint("def f($p, ..$qs): T")("unsupported unquoting position")
-    checkWrongReprint("$p => 1")("unsupported unquoting position")
-    checkWrongReprint("$_ => 1")("unsupported unquoting position")
-    checkWrongReprint("f(..$as)")("unsupported unquoting position")
+    checkReprint("def f[..$ts](..$ps)(...$pss): T")("def f[..$ts](..$ps)(...$pss): T")
+    checkReprint("def f($p, ..$qs): T")("def f($p, ..$qs): T")
+    checkReprint("$p => 1")("$p => 1")
+    checkReprint("$_ => 1")("$_ => 1")
+    checkReprint("f(..$as)")("f(..$as)")
 
-    checkWrongReprint("x match { case C(..$ps) => 1 }")("unsupported unquoting position")
-
-    checkWrongReprint("x match { case a :: (..$q) :: d => 1 }")(
+    checkReprint("x match { case C(..$ps) => 1 }")(
       """|x match {
-         |  case a :: ..$q :: d => 1
+         |  case C(..$ps) => 1
          |}""".stripMargin,
     )
 
-    checkWrongReprint("x match { case $c }")(
+    checkReprint("x match { case a :: (..$q) :: d => 1 }")(
       """|x match {
-         |  $c
+         |  case a :: (..$q) :: d => 1
          |}""".stripMargin,
     )
 
-    checkWrongReprint("x match { ..case $cs }")("x match ${$cs}")
+    checkReprint("x match { case $c }")(
+      """|x match {
+         |  case $c
+         |}""".stripMargin,
+    )
+
+    checkReprint("x match { ..case $cs }")("x match { ..case $cs }")
   }
 
   locally {
@@ -5185,9 +5244,10 @@ class QuasiquoteSuite extends ParseSuite {
       ))
     }
 
-    checkWrongReprint("{ $a; { b } }")(
+    checkReprint("{ $a; { b } }")(
       """|{
          |  $a
+         |
          |  {
          |    b
          |  }
@@ -5217,9 +5277,25 @@ class QuasiquoteSuite extends ParseSuite {
          |}""".stripMargin,
     )
 
-    checkWrongReprint("{ class C $t; { a } }")("unsupported unquoting position")
+    checkReprint("{ class C $t; { a } }")(
+      """|{
+         |  class C $t
+         |
+         |  {
+         |    a
+         |  }
+         |}""".stripMargin,
+    )
 
-    checkWrongReprint("{ a op (..$as); { b } }")("unsupported unquoting position")
+    checkReprint("{ a op (..$as); { b } }")(
+      """|{
+         |  a op (..$as)
+         |
+         |  {
+         |    b
+         |  }
+         |}""".stripMargin,
+    )
 
     checkReprint("{ implicit $p => 1 }")(
       """|{
@@ -5227,24 +5303,24 @@ class QuasiquoteSuite extends ParseSuite {
          |}""".stripMargin,
     )
 
-    checkWrongReprint("class C[..$ts](..$ps)(...$pss) extends D(..$as)")(
-      "unsupported unquoting position",
+    checkReprint("class C[..$ts](..$ps)(...$pss) extends D(..$as)")(
+      "class C[..$ts](..$ps)(...$pss) extends D(..$as)",
     )
 
-    checkWrongReprint("type T = A forSome { ..$ss }")("type T = A forSome ${$ss}")
-    checkWrongReprint("(..$ps) => 1")("unsupported unquoting position")
-    checkWrongReprint("$p => 1")("unsupported unquoting position")
-    checkWrongReprint("f(...$ass)")("unsupported splicing position")
-    checkWrongReprint("f(/* $c */ a)")("unsupported unquoting position")
+    checkReprint("type T = A forSome { ..$ss }")("type T = A forSome { ..$ss }")
+    checkReprint("(..$ps) => 1")("(..$ps) => 1")
+    checkReprint("$p => 1")("$p => 1")
+    checkReprint("f(...$ass)")("f(...$ass)")
+    checkReprint("f(/* $c */ a)")("f( /* $c */ a)")
     checkReprint("??? $op")("??? $op")
 
-    checkWrongReprint("x match { case a :: (..$q) :: d => 1 }")(
+    checkReprint("x match { case a :: (..$q) :: d => 1 }")(
       """|x match {
-         |  case a :: ..$q :: d => 1
+         |  case a :: (..$q) :: d => 1
          |}""".stripMargin,
     )
 
-    checkWrongReprint("x match { ..case $cs }")("x match ${$cs}")
+    checkReprint("x match { ..case $cs }")("x match { ..case $cs }")
   }
 
   locally {
@@ -5257,13 +5333,19 @@ class QuasiquoteSuite extends ParseSuite {
          |}""".stripMargin,
     )
 
-    checkWrongReprint("def f($p)(..$ps): T")("unsupported unquoting position")
+    checkReprint("def f($p)(..$ps): T")("def f($p)(..$ps): T")
 
-    checkWrongReprint("class C[..$ts](...$pss) extends D(...$ass)")("unsupported unquoting position")
+    checkReprint("class C[..$ts](...$pss) extends D(...$ass)")(
+      "class C[..$ts](...$pss) extends D(...$ass)",
+    )
 
-    checkWrongReprint("f(..$as)")("unsupported unquoting position")
+    checkReprint("f(..$as)")("f(..$as)")
 
-    checkWrongReprint("x match { case C(..$ps) => 1 }")("unsupported unquoting position")
+    checkReprint("x match { case C(..$ps) => 1 }")(
+      """|x match {
+         |  case C(..$ps) => 1
+         |}""".stripMargin,
+    )
   }
 
   Seq("2.13" -> dialects.Scala213, "3" -> dialects.Scala3).foreach { case (version, base) =>
