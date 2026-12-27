@@ -4872,10 +4872,10 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   private def selfOr(err: String => Self, quasiquote: Boolean = false): Self = {
     val startPos = currIndex
-    def withSelf(self: => Self) = {
+    def withSelf(self: Self) = {
       val hasArrow = acceptOpt[RightArrow]
       if (hasArrow) markSelfArrow(prevIndex) // before the self's own trailing scan
-      if (hasArrow || quasiquote && at[EOF]) self else err("expected `=>`")
+      if (hasArrow || quasiquote && at[EOF]) autoEndPos(startPos)(self) else err("expected `=>`")
     }
     def withName(name: Name) = {
       val declTpe = peekToken match {
@@ -4883,19 +4883,13 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
         case _: At if at[Colon] => null // possible ascription, not a type
         case _ => getDeclTpeOpt(fullTypeOK = false)
       }
-      if (declTpe eq null) err("missing type after self")
-      else withSelf(autoEndPos(startPos)(Self(name, declTpe)))
+      if (declTpe eq null) err("missing type after self") else withSelf(Self(name, declTpe))
     }
     currToken match {
       case t: Ident => withName(termName(t))
       case _: KwThis => withName(nameThis())
       case _: Underscore => withName(namePlaceholder())
-      case t: Unquote =>
-        if (peek[Colon]) withName(unquote[Name](t))
-        else {
-          val self = unquote[Self](t)
-          withSelf(self)
-        }
+      case t: Unquote => if (peek[Colon]) withName(unquote[Name](t)) else withSelf(unquote[Self](t))
       case _ => err("expected identifier, `this' or unquote")
     }
   }
