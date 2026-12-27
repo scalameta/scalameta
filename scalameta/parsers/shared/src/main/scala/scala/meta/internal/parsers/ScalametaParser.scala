@@ -1464,10 +1464,9 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   }
 
   private def makeTupleType(lpPos: Int, body: List[Type], zero: => Type): Type =
-    makeTuple(lpPos, body, zero, Type.Tuple.apply) { x =>
-      val single = maybeAnonymousLambda(x)
-      if (keepTupleType(single)) Left(single :: Nil) else Right(single)
-    }
+    makeTuple(lpPos, body, zero, Type.Tuple.apply)(x =>
+      if (keepTupleType(x)) Left(x :: Nil) else Right(maybeAnonymousLambda(x)),
+    )
 
   private def makeTupleType(lpPos: Int, body: List[Type]): Type = {
     def invalidLiteralUnitType =
@@ -1792,7 +1791,11 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
     def typeArgsInBrackets(): Type.ArgClause = typeClauseInBrackets(typeArg(), Type.ArgClause.apply)
 
     def infixTypeOrTuple(typeLoc: TypeLocation): Type =
-      if (!at[LeftParen]) infixType(typeLoc) else tupleInfixType(typeLoc)
+      if (!at[LeftParen]) infixType(typeLoc)
+      else tupleInfixType(typeLoc) match {
+        case t: Type.FunctionLikeType => t // `(A) => *` is a lambda only in parens
+        case t => maybeAnonymousLambda(t)
+      }
 
     @inline
     final def infixType(typeLoc: TypeLocation): Type =

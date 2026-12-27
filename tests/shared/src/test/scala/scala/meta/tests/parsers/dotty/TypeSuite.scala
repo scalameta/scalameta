@@ -486,13 +486,14 @@ class TypeSuite extends BaseDottySuite {
   private def tupleInfix(op: String) = pinfix(tupleAB, op, anonArg)
 
   test("type that starts with parens: infix") {
-    val tree = pinfix("A", "&", anonArg)
-    parseAndCheckTree[Type]("(A) & F[*]", "A & F[*]")(tree)
+    val tree = AnonymousLambda(pinfix("A", "&", anonArg))
+    runTestAssert[Type]("(A) & F[*]", "A & F[*]")(tree)
   }
 
   test("type that starts with parens: infix, positions") {
     val positions =
-      """|Type.ApplyInfix (A) & F[*]
+      """|Type.AnonymousLambda (A) & F[*]
+         |Type.ApplyInfix (A) & F[*]
          |Type.Apply F[*]
          |Type.ArgClause [*]
          |Type.AnonymousParam *
@@ -501,7 +502,7 @@ class TypeSuite extends BaseDottySuite {
   }
 
   test("type that starts with a tuple: infix, right-associative") {
-    val tree = tupleInfix("*:")
+    val tree = AnonymousLambda(tupleInfix("*:"))
     runTestAssert[Type]("(A, B) *: F[*]")(tree)
   }
 
@@ -511,48 +512,48 @@ class TypeSuite extends BaseDottySuite {
   }
 
   test("type that starts with parens: infix, `*` in the last of three operands") {
-    val tree = pinfix(pinfix("A", "&", "B"), "|", anonArg)
-    parseAndCheckTree[Type]("(A) & B | F[*]", "A & B | F[*]")(tree)
+    val tree = AnonymousLambda(pinfix(pinfix("A", "&", "B"), "|", anonArg))
+    runTestAssert[Type]("(A) & B | F[*]", "A & B | F[*]")(tree)
   }
 
   test("type that starts with a tuple: infix, `*` in the middle of three operands") {
-    val tree = pinfix(tupleAB, "|", pinfix(anonArg, "&", "C"))
+    val tree = AnonymousLambda(pinfix(tupleAB, "|", pinfix(anonArg, "&", "C")))
     runTestAssert[Type]("(A, B) | F[*] & C")(tree)
   }
 
   test("type that starts with parens: infix, `*` as rhs") {
-    val tree = pinfix("A", "&", anonParam)
-    parseAndCheckTree[Type]("(A) & *", "A & *")(tree)
+    val tree = AnonymousLambda(pinfix("A", "&", anonParam))
+    runTestAssert[Type]("(A) & *", "A & *")(tree)
   }
 
   test("type that starts with parens: infix, `*` as lhs") {
-    val tree = pinfix(anonParam, "&", "A")
-    parseAndCheckTree[Type]("(*) & A", "* & A")(tree)
+    val tree = AnonymousLambda(pinfix(anonParam, "&", "A"))
+    runTestAssert[Type]("(*) & A", "* & A")(tree)
   }
 
   test("type that starts with a tuple: infix, `*` as a tuple element") {
-    val tree = pinfix(Tuple(List(pname("A"), anonParam)), "&", "B")
+    val tree = AnonymousLambda(pinfix(Tuple(List(pname("A"), anonParam)), "&", "B"))
     runTestAssert[Type]("(A, *) & B")(tree)
   }
 
   test("type that starts with a tuple: infix, with `_` as a placeholder") {
     implicit val dialect: Dialect = dialects.Scala3Future
-    val tree = tupleInfix("&")
+    val tree = AnonymousLambda(tupleInfix("&"))
     runTestAssert[Type]("(A, B) & F[_]")(tree)
   }
 
   test("type that starts with parens: apply") {
-    val tree = anonArg
-    parseAndCheckTree[Type]("(F)[*]", "F[*]")(tree)
+    val tree = AnonymousLambda(anonArg)
+    runTestAssert[Type]("(F)[*]", "F[*]")(tree)
   }
 
   test("type that starts with parens: with") {
-    val tree = With("A", anonArg)
-    parseAndCheckTree[Type]("(A) with F[*]", "A with F[*]")(tree)
+    val tree = AnonymousLambda(With("A", anonArg))
+    runTestAssert[Type]("(A) with F[*]", "A with F[*]")(tree)
   }
 
   test("tuple type, `*` as an element") {
-    val tree = Tuple(List(pname("A"), anonParam))
+    val tree = AnonymousLambda(Tuple(List(pname("A"), anonParam)))
     runTestAssert[Type]("(A, *)")(tree)
   }
 
@@ -572,7 +573,7 @@ class TypeSuite extends BaseDottySuite {
   }
 
   test("tuple type, `*` as an element of a nested tuple") {
-    val tree = Tuple(List(pname("A"), Tuple(List(pname("B"), anonParam))))
+    val tree = Tuple(List(pname("A"), AnonymousLambda(Tuple(List(pname("B"), anonParam)))))
     runTestAssert[Type]("(A, (B, *))")(tree)
   }
 
@@ -582,44 +583,44 @@ class TypeSuite extends BaseDottySuite {
   }
 
   test("named tuple type, `*` as the only element") {
-    val tree = AnonymousLambda(TypedParam("a", anonParam, Nil))
-    parseAndCheckTree[Type]("(a: *)", "a: *")(tree)
+    val tree = Tuple(List(TypedParam("a", anonParam, Nil)))
+    runTestAssert[Type]("(a: *)")(tree)
   }
 
   test("type that starts with a tuple: infix, right side of a type") {
-    val tree = Defn.Type(Nil, pname("T"), Nil, tupleInfix("&"), noBounds)
+    val tree = Defn.Type(Nil, pname("T"), Nil, AnonymousLambda(tupleInfix("&")), noBounds)
     runTestAssert[Stat]("type T = (A, B) & F[*]")(tree)
   }
 
   test("type that starts with a tuple: infix, type bound") {
-    val tree = Decl.Type(Nil, pname("T"), Nil, hiBound(tupleInfix("&")))
+    val tree = Decl.Type(Nil, pname("T"), Nil, hiBound(AnonymousLambda(tupleInfix("&"))))
     runTestAssert[Stat]("type T <: (A, B) & F[*]")(tree)
   }
 
   test("type that starts with a tuple: infix, type of a val") {
-    val tree = Decl.Val(Nil, List(patvar("x")), tupleInfix("&"))
+    val tree = Decl.Val(Nil, List(patvar("x")), AnonymousLambda(tupleInfix("&")))
     runTestAssert[Stat]("val x: (A, B) & F[*]")(tree)
   }
 
   test("type that starts with a tuple: infix, parameter type") {
-    val params = List(tparam("x", tupleInfix("&")))
+    val params = List(tparam("x", AnonymousLambda(tupleInfix("&"))))
     val tree = Decl.Def(Nil, tname("f"), Nil, List(params), "C")
     runTestAssert[Stat]("def f(x: (A, B) & F[*]): C")(tree)
   }
 
   test("type that starts with a tuple: infix, type argument") {
-    val tree = papply("G", tupleInfix("&"))
+    val tree = papply("G", AnonymousLambda(tupleInfix("&")))
     runTestAssert[Type]("G[(A, B) & F[*]]")(tree)
   }
 
   test("type that starts with a tuple: infix, tuple element") {
-    val tree = Tuple(List(tupleInfix("&"), pname("C")))
+    val tree = Tuple(List(AnonymousLambda(tupleInfix("&")), pname("C")))
     runTestAssert[Type]("((A, B) & F[*], C)")(tree)
   }
 
   test("type that starts with parens: infix, function parameter") {
-    val tree = pfunc(pinfix("A", "&", anonArg))("B")
-    parseAndCheckTree[Type]("(A) & F[*] => B", "A & F[*] => B")(tree)
+    val tree = pfunc(AnonymousLambda(pinfix("A", "&", anonArg)))("B")
+    runTestAssert[Type]("(A) & F[*] => B", "A & F[*] => B")(tree)
   }
 
   test("type that starts with parens: function, `*` as the result") {
@@ -628,7 +629,7 @@ class TypeSuite extends BaseDottySuite {
   }
 
   test("function type, `*` as an element of a tuple result") {
-    val tree = pfunc("A")(Tuple(List(pname("B"), anonParam)))
+    val tree = pfunc("A")(AnonymousLambda(Tuple(List(pname("B"), anonParam))))
     runTestAssert[Type]("A => (B, *)")(tree)
   }
 
@@ -643,7 +644,7 @@ class TypeSuite extends BaseDottySuite {
   }
 
   test("type that starts with parens: function, `*` as an element of a tuple parameter") {
-    val tree = pfunc(Tuple(List(pname("A"), anonParam)))("B")
+    val tree = pfunc(AnonymousLambda(Tuple(List(pname("A"), anonParam))))("B")
     runTestAssert[Type]("((A, *)) => B")(tree)
   }
 
@@ -654,7 +655,7 @@ class TypeSuite extends BaseDottySuite {
 
   test("type lambda in parens: infix, tuple as lhs") {
     val tree = AnonymousLambda(tupleInfix("&"))
-    parseAndCheckTree[Type]("((A, B) & F[*])", "(A, B) & F[*]")(tree)
+    runTestAssert[Type]("((A, B) & F[*])", "(A, B) & F[*]")(tree)
   }
 
   test("type lambda in parens: infix lhs, tuple") {
@@ -663,17 +664,17 @@ class TypeSuite extends BaseDottySuite {
   }
 
   test("nested type arguments with `_`: tuple") {
-    val tree = papply("List", papply("Option", Tuple(List(pname("A"), anonParam))))
+    val tree = papply("List", papply("Option", AnonymousLambda(Tuple(List(pname("A"), anonParam)))))
     runTestAssert[Type]("List[Option[(A, _)]]")(tree)
   }
 
   test("nested type arguments with `_`: infix, tuple as lhs") {
-    val tree = papply("List", papply("Option", tupleInfix("&")))
+    val tree = papply("List", papply("Option", AnonymousLambda(tupleInfix("&"))))
     runTestAssert[Type]("List[Option[(A, B) & F[_]]]")(tree)
   }
 
   test("nested type arguments with `_`: function, tuple as a parameter") {
-    val param = Tuple(List(pname("A"), anonParam))
+    val param = AnonymousLambda(Tuple(List(pname("A"), anonParam)))
     val tree = papply("List", papply("Option", pfunc(param)("B")))
     runTestAssert[Type]("List[Option[((A, _)) => B]]")(tree)
   }

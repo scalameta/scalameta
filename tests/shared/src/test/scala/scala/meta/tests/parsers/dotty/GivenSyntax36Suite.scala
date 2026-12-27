@@ -1291,9 +1291,9 @@ class GivenSyntax36Suite extends BaseDottySuite {
 
   test("given an infix type that starts with a tuple, with a star") {
     val code = "given (A, *) ~> F = 1"
-    val layout = "given (A, *) ~> F = 1"
+    val layout = "given ((A, *) ~> F) = 1"
     val tuple = Type.Tuple(List(pname("A"), Type.AnonymousParam(None)))
-    val tree = alias(anon, pinfix(tuple, "~>", "F"))
+    val tree = alias(anon, Type.AnonymousLambda(pinfix(tuple, "~>", "F")))
     runTestAssert[Stat](code, layout)(tree)
   }
 

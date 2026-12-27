@@ -456,8 +456,8 @@ class MatchTypeSuite extends BaseDottySuite {
   )
 
   testCasePattern("(A, B) & Foo[*]")(
-    "(A, B) & Foo[*]" -> pinfix(tupleAB, "&", papply("Foo", placeholder)),
-    "(A, B) & Foo[*]" -> pinfix(tupleAB, "&", papply("Foo", placeholder)),
+    "(A, B) & Foo[*]" -> Type.AnonymousLambda(pinfix(tupleAB, "&", papply("Foo", placeholder))),
+    "(A, B) & Foo[*]" -> Type.AnonymousLambda(pinfix(tupleAB, "&", papply("Foo", placeholder))),
   )
 
   test("scrutinee of a match type that starts with a tuple") {
@@ -466,7 +466,7 @@ class MatchTypeSuite extends BaseDottySuite {
          |  case C => Int
          |}
          |""".stripMargin
-    val scrutinee = pinfix(tupleAB, "&", papply("Foo", placeholder))
+    val scrutinee = Type.AnonymousLambda(pinfix(tupleAB, "&", papply("Foo", placeholder)))
     val tpe = Type.Match(scrutinee, List(TypeCase("C", "Int")))
     runTestAssert[Stat](code)(Defn.Type(Nil, pname("M"), Nil, tpe, noBounds))
   }
