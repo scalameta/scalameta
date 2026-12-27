@@ -63,14 +63,14 @@ class PatSuite extends ParseSuite {
 
   test("x: ((A, _), B)") {
     implicit val dialect: Dialect = dialects.Scala3Future
-    val lhs = Type.Tuple(List(pname("A"), Type.AnonymousParam(None)))
+    val lhs = Type.AnonymousLambda(Type.Tuple(List(pname("A"), Type.AnonymousParam(None))))
     val tree = Typed(patvar("x"), Type.Tuple(List(lhs, pname("B"))))
     runTestAssert[Pat]("x: ((A, _), B)")(tree)
   }
 
   test("x: G[(A, B) & F[*]]") {
     val lhs = Type.Tuple(List(pname("A"), pname("B")))
-    val arg = pinfix(lhs, "&", papply("F", Type.AnonymousParam(None)))
+    val arg = Type.AnonymousLambda(pinfix(lhs, "&", papply("F", Type.AnonymousParam(None))))
     runTestAssert[Pat]("x: G[(A, B) & F[*]]")(Typed(patvar("x"), papply("G", arg)))
   }
 

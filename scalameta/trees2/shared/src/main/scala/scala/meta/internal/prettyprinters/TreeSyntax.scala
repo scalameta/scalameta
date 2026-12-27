@@ -662,7 +662,10 @@ object TreeSyntax {
         }
       case t: Type.ApplyInfix => printInfix(t, new InfixTyp(t), SimpleTyp)
       case t: Type.FuncParamClause => t.values match {
-          case arg :: Nil if (arg match {
+          case arg :: Nil if ((arg match {
+                case t: Type.AnonymousLambda => t.tpe
+                case t => t
+              }) match {
                 case _: Type.Tuple | _: Type.FunctionLikeType | _: Type.FunctionParamOrArg |
                     _: Type.PolyFunction => false
                 case _ => true
