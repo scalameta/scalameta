@@ -4592,20 +4592,24 @@ class QuasiquoteSuite extends ParseSuite {
 
     test("self type, unquote, position") {
       val Defn.Class(_, _, _, _, templ) = stat("class C { $s => def f = 1 }"): @unchecked
-      assertEquals(templ.body.selfOpt.map(_.text), Some("$s"))
+      assertEquals(templ.body.selfOpt.map(_.text), Some("$s =>"))
     }
 
     checkReprint(
       """|class C { $s => // c
          |  def f = 1
          |}""".stripMargin,
-    )("class C { $s => def f = 1 }")
+    )(
+      """|class C { $s => // c
+         |  def f = 1
+         |}""".stripMargin,
+    )
 
     checkReprint(
       """|class C { $s /* c */ =>
          |  def f = 1
          |}""".stripMargin,
-    )("class C { $s => def f = 1 }")
+    )("class C { $s => /* c */ def f = 1 }")
 
     checkReprint("enum E { case A(...$pss) }")("enum E { case A(...$pss) }")
     checkReprint("extension (..$ps) def f = 1")("extension (..$ps) def f = 1")
