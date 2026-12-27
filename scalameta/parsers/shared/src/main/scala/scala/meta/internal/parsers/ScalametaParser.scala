@@ -224,7 +224,6 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
       }
   }
 
-  private def tryParseOpt[A](bodyFunc: => Option[A]): Option[A] = tryParseIf(bodyFunc)(_.isDefined)
   private def tryParse[A >: Null <: AnyRef](bodyFunc: => A): A = tryParseIf(bodyFunc)(_ ne null)
   private def tryParseTry[A >: Null <: AnyRef](bodyFunc: => A): A = tryParse(tryOr(bodyFunc)(null))
 
@@ -4869,34 +4868,35 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
 
   def entrypointSelf(): Self = self(quasiquote = false)
 
-  private def self(quasiquote: Boolean): Self = selfEither(quasiquote) match {
-    case Right(self) => self
-    case Left(msg) => syntaxError(msg, at = currToken)
-  }
+  private def self(quasiquote: Boolean): Self = selfOr(syntaxError(_, at = currToken), quasiquote)
 
-  private def selfEither(quasiquote: Boolean = false): Either[String, Self] = {
+  private def selfOr(err: String => Self, quasiquote: Boolean = false): Self = {
     val startPos = currIndex
     def withSelf(self: => Self) = {
       val hasArrow = acceptOpt[RightArrow]
       if (hasArrow) markSelfArrow(prevIndex) // before the self's own trailing scan
-      Either.cond(hasArrow || quasiquote && at[EOF], self, "expected `=>`")
+      if (hasArrow || quasiquote && at[EOF]) self else err("expected `=>`")
     }
-    def withDeclTpe(name: Name)(declTpe: Option[Type]) =
-      if (declTpe eq null) Left("missing type after self")
+    def withName(name: Name) = {
+      val declTpe = peekToken match {
+        case _: Indentation | _: EOL => if (at[Colon]) null else None // possible fewer braces
+        case _: At if at[Colon] => null // possible ascription, not a type
+        case _ => getDeclTpeOpt(fullTypeOK = false)
+      }
+      if (declTpe eq null) err("missing type after self")
       else withSelf(autoEndPos(startPos)(Self(name, declTpe)))
-    def withName(name: Name) = withDeclTpe(name)(peekToken match {
-      case _: Indentation | _: EOL => if (at[Colon]) null else None // possible fewer braces
-      case _: At if at[Colon] => null // possible ascription, not a type
-      case _ => getDeclTpeOpt(fullTypeOK = false)
-    })
+    }
     currToken match {
       case t: Ident => withName(termName(t))
       case _: KwThis => withName(nameThis())
       case _: Underscore => withName(namePlaceholder())
       case t: Unquote =>
-        val self = unquote[Self](t)
-        if (at[Colon]) withName(self.asInstanceOf[Quasi].become[Name]) else withSelf(self)
-      case _ => Left("expected identifier, `this' or unquote")
+        if (peek[Colon]) withName(unquote[Name](t))
+        else {
+          val self = unquote[Self](t)
+          withSelf(self)
+        }
+      case _ => err("expected identifier, `this' or unquote")
     }
   }
 
@@ -5167,10 +5167,7 @@ final class ScalametaParser private (scannerTokens: ScannerTokens, originDialect
   }
 
   private def templateStatSeq(): Template.Body = {
-    val selfTreeOpt = tryParseOpt(selfEither() match {
-      case Right(self) => Some(self)
-      case _ => None
-    })
+    val selfTreeOpt = Option(tryParse(selfOr(_ => null)))
     val stats = listBy[Stat] { buf =>
       def getStats() = statSeqBuf(buf, templateStat)
       val wasIndented = getStats() // some stats could be indented relative to self-type
