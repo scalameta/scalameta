@@ -219,11 +219,7 @@ object TreeSyntax {
           t.value.isEmpty || t.value.head.isLower && patVarIsOk || isEscapableSoftKeyword(t, parent)
         case _ => false
       }
-      cantBeWrittenWithoutBackquotes(t) ||
-      (t.parent match {
-        case Some(p) => isAmbiguousInParent(t)(p)
-        case _ => false
-      })
+      cantBeWrittenWithoutBackquotes(t) || knownParent(t).nnHas(isAmbiguousInParent(t))
     }
 
     def guessHasExpr(t: Term.Return): Boolean = t.expr match {
@@ -303,10 +299,9 @@ object TreeSyntax {
     private def lastExpr(t: Tree): Tree = t match {
       case t: Term.ApplyUnary => lastExpr(t.arg)
       case _: Decl.Val | _: Decl.Var | _: Decl.Def | _: Defn.Type => t
-      case t: Term.ApplyInfix => t.argClause.values match {
-          case arg :: Nil => lastExpr(arg)
-          case _ => t
-        }
+      case t: Term.ApplyInfix =>
+        val arg = onlyArg(t.argClause)
+        if (arg eq null) t else lastExpr(arg)
       case t: Enumerator.Guard => lastExpr(t.cond)
       case t =>
         val body = lastBody(t)
@@ -379,7 +374,7 @@ object TreeSyntax {
             if (!dialect.allowXmlLiterals)
               throw new UnsupportedOperationException(s"$dialect doesn't support xml literals")
             val partsIter = t.parts.iterator.map { case Lit.String(part) => part }
-            val partsArgs = printPartsArgs(partsIter, t.args, "xml literal")(printBracedExpr(_))
+            val partsArgs = printPartsArgs(partsIter, t.args, "xml literal")(printBracedTerm)
             partsArgs
           }
         }
@@ -607,7 +602,7 @@ object TreeSyntax {
       case t: Term.New => new M(SimpleExpr) {
           def render = s(kw("new"), " ", t.init)
         }
-      case t: Term.EndMarker => s(kw("end"), " ", withComments(t.name)(t.name.value))
+      case t: Term.EndMarker => s(kw("end"), " ", withComments(t.name)(printBareName(t.name)))
       case t: Term.NewAnonymous =>
         val blank = hasBlankInsideBegComments(t.templ.body) ||
           hasBlankInsideEndComments(t.templ.inits)
@@ -630,16 +625,22 @@ object TreeSyntax {
         printParam(t)
       case t: Term.ParamClause =>
         val v = t.values
-        val modOpt = t.mod
-        val useParens = v match {
-          case head :: tail => tail.nonEmpty || !t.parent.is[Term] ||
-            modOpt.fold(head.decltpe.isDefined)(!_.is[Mod.Implicit])
-          case _ => true
-        }
-        val mod = o(modOpt, " ")
         if (v.isEmpty) emptyBlock(t, comments, "(", ")")
-        else if (useParens) delimited(t, "(", v, ")", mod)(printParam(_, mod.isEmpty))
-        else s(mod, rsepWith(v)(printParam(_, mod.isEmpty)))
+        else {
+          val modOpt = t.mod
+          val useParens = v match {
+            case head :: Nil =>
+              if (t.parent.is[Term]) modOpt match {
+                case Some(mod) => !mod.is[Mod.Implicit]
+                case _ => head.decltpe.isDefined
+              }
+              else true
+            case _ => true
+          }
+          val mod = o(modOpt, " ")
+          if (useParens) delimited(t, "(", v, ")", mod)(printParam(_, mod.isEmpty))
+          else s(mod, rsepWith(v)(printParam(_, mod.isEmpty)))
+        }
 
       // Type
       case _: Type.AnonymousName => m(Path, s(""))
@@ -787,7 +788,7 @@ object TreeSyntax {
           def render = s(w(t.mods, " "), t.name, printColonType(t.typ, Typ))
         }
       case t: Type.Assign => new M(SimpleTyp) {
-          def render = s(t.name.value, " ", kw("="), " ", p(Typ, t.rhs))
+          def render = s(printBareName(t.name), " ", kw("="), " ", p(Typ, t.rhs))
         }
       case t: Type.ParamClause => if (t.isEmpty) s() else delimited(t, "[", t.values, "]")(showTree)
       case t: Type.BoundsAlias => new M(SimpleTyp) {
@@ -858,7 +859,7 @@ object TreeSyntax {
         }
       case t: Pat.ExtractInfix => printInfix(t, new InfixPat(t), SimplePattern)
       case t: Pat.Interpolate => new M(SimplePattern) {
-          def render = printInterpolate(t.prefix, t.parts, t.args)(arg => printBracedExpr(arg))
+          def render = printInterpolate(t.prefix, t.parts, t.args)(printBracedExpr(_))
         }
       case t: Pat.Xml => new M(SimplePattern) {
           def render = {
@@ -996,7 +997,7 @@ object TreeSyntax {
           case tpe @ Type.Singleton(ref @ Term.This(_: Name.Anonymous)) =>
             withComments(tpe)(p(RefineTyp, ref))
           // without parentheses, an annotation at the end of the type would take the arguments
-          case tpe => p(if (t.argClauses.isEmpty) RefineTyp else SimpleTyp, tpe)
+          case _ => printInitType(t, if (t.argClauses.isEmpty) RefineTyp else SimpleTyp)
         }
         s(tpe, t.argClauses)
 
@@ -1071,7 +1072,7 @@ object TreeSyntax {
 
       // Mod
       case Mod.Annot(init) =>
-        s(kw("@"), withComments(init)(s(p(SimpleTyp, init.tpe), init.argClauses)))
+        s(kw("@"), withComments(init)(s(printInitType(init, SimpleTyp), init.argClauses)))
       case Mod.Private(within) => s(kw("private"), w("[", within, "]"))
       case Mod.Protected(within) => s(kw("protected"), w("[", within, "]"))
       case _: Mod.Implicit => kw("implicit")
@@ -1173,6 +1174,11 @@ object TreeSyntax {
         if (isTrailing) printEndComments(t) else printBegComments(t)
     }
 
+    private def printInitType(t: Init, og: TypeGroup): Show.Result = p(og, t.tpe)
+
+    private def hasNoArgs(t: Init): Boolean = t.argClauses.isEmpty
+    private def hasMod(t: Term.ParamClause): Boolean = t.mod.isDefined
+
     private def givenCond(pcg: Member.ParamClauseGroup): Show.Result =
       r("", " => ", " =>")(pcg.tparamClause +: pcg.paramClauses: _*)
 
@@ -1183,14 +1189,14 @@ object TreeSyntax {
         case Nil => ifEmpty
         case pcg :: Nil =>
           val pcs = pcg.paramClauses
-          pcs.nonEmpty && pcs.forall(_.mod.isEmpty)
+          pcs.nonEmpty && !pcs.exists(hasMod)
         case _ => true
       })
 
     private def templateParentType(t: Template): AnyRef = t.parent match {
       case Some(p: Defn.Given) =>
         val isNew = givenSigUsesNewSyntax(p.paramClauseGroups)(
-          t.inits.forall(_.argClauses.isEmpty) && !t.body.origin.tokensOpt.forall(
+          t.inits.forall(hasNoArgs) && !t.body.origin.tokensOpt.forall(
             _.rfindWideNotOrNull(_.is[Token.Trivia], -1).is[Token.KwWith], // still old syntax
           ),
         )
@@ -1209,10 +1215,10 @@ object TreeSyntax {
 
     // Multiples and optionals
     private def printApplyArgs(args: Term.ArgClause, beforeBrace: String): Show.Result =
-      args.values match {
-        case Seq(b @ (_: Term.Block | _: Term.PartialFunction))
+      onlyArg(args) match {
+        case b @ (_: Term.Block | _: Term.PartialFunction)
             if args.mod.isEmpty && !hasBlankComments(b) => s(beforeBrace, withComments(args)(b))
-        case Seq(f: Term.Function) if f.paramClause.mod.isDefined && args.mod.isEmpty =>
+        case f: Term.Function if hasMod(f.paramClause) && args.mod.isEmpty =>
           s(beforeBrace, withComments(args)(s("{ ", f, spn("}"))))
         case _ => s(args)
       }
@@ -1362,8 +1368,8 @@ object TreeSyntax {
       case _ => body
     }
 
-    private def isCaseBody(t: Tree): Boolean = t.parent match {
-      case Some(p: Case) => p.body eq t
+    private def isCaseBody(t: Tree): Boolean = knownParent(t) match {
+      case p: Case => p.body eq t
       case _ => false
     }
 
@@ -1455,11 +1461,10 @@ object TreeSyntax {
       val opBlank = opBlankInText || opBlankAfterComment && !ignoreBlankAfterComment
       // an operator may start a line after the lhs, so its comments need no parens
       if (dialect.allowInfixOperatorAfterNL && !opBlank && !lhsEnd.nnHas(hasBlankBeforeOrAfter) &&
-        (t.op.is[Quasi] || t.op.value.isIdentSymbolicNonBackquotedInfixOperator) &&
-        (!lhsBlankAfterComment || ignoreBlankAfterComment) && !lhsEnd.nnHas(hasBlankInside))
-        new M(sg) {
-          def render = s(p(sg, t.lhs), infixRest(t, sg))
-        }
+        mayBeSymbolicOp(t.op) && (!lhsBlankAfterComment || ignoreBlankAfterComment) &&
+        !lhsEnd.nnHas(hasBlankInside)) new M(sg) {
+        def render = s(p(sg, t.lhs), infixRest(t, sg))
+      }
       else {
         val needParens = parensNeeded(opBlank) || endsContextBoundAtOp(t)
         val owned = ownParens(t, t.lhs, needParens)
@@ -1503,9 +1508,9 @@ object TreeSyntax {
       case t: Term.ApplyInfix => s(" ", t.op, t.targClause, " ", printApplyArgs(t.argClause, ""))
       case t: Type.ApplyInfix => s(" ", t.op, " ", p(sg, t.rhs))
       case t: Pat.ExtractInfix =>
-        val rhs = t.argClause match {
-          case args @ Pat.ArgClause(pat :: Nil) if !pat.is[Lit.Unit] => withComments(args)(p(sg, pat))
-          case pats => s(pats)
+        val rhs = onlyArg(t.argClause) match {
+          case null | _: Lit.Unit => s(t.argClause)
+          case pat => withComments(t.argClause)(p(sg, pat))
         }
         s(" ", t.op, " ", rhs)
     }
@@ -1531,13 +1536,17 @@ object TreeSyntax {
     private def printByNameType(t: Type.ByNameType, arrow: String): Show.Result =
       printFunctionLikeType(t, null, arrow)
 
+    private def mayBeSymbolicOp(name: Name): Boolean = name.is[Quasi] ||
+      name.value.isIdentSymbolicNonBackquotedInfixOperator
+
+    private def printBareName(name: Name): Show.Result = name.value
     private def printMaybeBackquoted(name: Name, backquote: Boolean = false) =
       printBackquoted(name, backquote || guessIsBackquoted(name))
     private def printBackquoted(name: Name, isBackquoted: Boolean) =
       w("`", name.value, "`", isBackquoted)
 
     private def printSelectLhs(expr: Term, backquote: Boolean = false) = expr match {
-      case t: Term.New if t.init.argClauses.isEmpty => w("(", t, ")")
+      case t: Term.New if hasNoArgs(t.init) => w("(", t, ")")
       case t: Term.Name if backquote => withComments(t)(printBackquoted(t, isBackquoted = true))
       case t => p(SimpleExpr, t)
     }
@@ -1553,14 +1562,15 @@ object TreeSyntax {
       }
     }
 
-    private def printBracedExpr(t: Show.Result, useBraces: Boolean = true): Show.Result =
+    private def printBracedExpr(t: Show.Result, useBraces: Boolean): Show.Result =
       w("{", t, "}", useBraces)
-    private def printBracedExpr(t: Term): Show.Result = printBracedExpr(p(Expr, t), !t.is[Term.Block])
+    private def printBracedExpr(t: Show.Result): Show.Result = printBracedExpr(t, useBraces = true)
+    private def printBracedTerm(t: Term) = printBracedExpr(p(Expr, t), !t.is[Term.Block])
 
     // a block of one expression keeps its braces on one line
     private def printInterpolateArg(t: Term): Show.Result = t match {
       case b @ Term.Block((stat: Term) :: Nil) if !hasComments(b) => printBracedExpr(p(Expr, stat))
-      case _ => printBracedExpr(t)
+      case _ => printBracedTerm(t)
     }
 
     private def printInterpolate[A <: Tree](prefix: Term.Name, parts: List[Lit], args: Seq[A])(
@@ -1624,6 +1634,12 @@ object TreeSyntax {
 
     // the trees that print their leading comments inside the parens around their own output
     private var parensOwners: java.util.Set[Tree] = _
+
+    private def addParensOwner(tree: Tree): Unit = {
+      if (parensOwners eq null) parensOwners = newIdentitySet()
+      parensOwners.add(tree)
+    }
+
     private def hasParensOwner(tree: Tree): Boolean =
       (parensOwners ne null) && parensOwners.contains(tree)
 
@@ -1638,8 +1654,7 @@ object TreeSyntax {
         val c = ownBegComments(t)
         if ((c eq null) || first.begComment.isEmpty || (ownBegComments(first) ne null)) null
         else {
-          if (parensOwners eq null) parensOwners = newIdentitySet()
-          parensOwners.add(t)
+          addParensOwner(t)
           c
         }
       }
@@ -1884,10 +1899,10 @@ object TreeSyntax {
 
   }
 
-  private def hasBlankInside(c: Tree.Comments): Boolean = c.values
-    .exists(_.parts.exists(_.value.hasBlankLine))
+  private def hasBlankInside(c: Tree.Comment): Boolean = c.parts.exists(partText(_).hasBlankLine)
+  private def hasBlankInside(c: Tree.Comments): Boolean = c.values.exists(hasBlankInside(_))
   private def hasBlankNotBefore(c: Tree.Comments): Boolean = c.values
-    .exists(x => x.hasBlankAfter || x.parts.exists(_.value.hasBlankLine))
+    .exists(x => x.hasBlankAfter || hasBlankInside(x))
   private def hasBlank(c: Tree.Comments): Boolean = c.hasBlankBefore || hasBlankNotBefore(c)
   private def hasBlankAfterAny(c: Tree.Comments): Boolean = c.values.exists(_.hasBlankAfter)
 
@@ -1927,6 +1942,14 @@ object TreeSyntax {
   private def nlEndsStatIn(t: Tree): Boolean = t.parent match {
     case Some(p) => nlEndsStatIn(t, p)
     case _ => true
+  }
+
+  /** The argument of the clause if it is the only one, or null. */
+  private def onlyArg(t: Member.ArgClause): Tree = t.values.onlyOrNull
+
+  private def knownParent(t: Tree): Tree = t.parent match {
+    case Some(p) => p
+    case _ => null
   }
 
   /** false if parens change the tree */
@@ -2027,12 +2050,14 @@ object TreeSyntax {
     case Some(c) => s(open, printComments(c), close)
   }
 
+  private def partText(part: Lit.String): String = part.value
+
   private def printComment(
       t: Tree.Comment,
       pre: Show.Result = spn(),
       post: Show.Result = spc,
       layout: Boolean = true,
-  ): Show.Result = s(pre, Show.Comment(r(t.parts.map(_.value)), layout && fillsLine(t)), post)
+  ): Show.Result = s(pre, Show.Comment(r(t.parts.map(partText(_))), layout && fillsLine(t)), post)
 
   /** Whether a `//` comment fills its source line from column 0, as an IDE comments out a line. */
   private def fillsLine(t: Tree.Comment): Boolean = t.origin match {
@@ -2050,8 +2075,8 @@ object TreeSyntax {
     collect(xs, isLast)(x => printComment(x, post = printNewlines(x.getNewlinesAfter, spn())))
 
   private def printComments(xs: Iterable[Tree.Comment]): Show.Result = printComments(xs.iterator)
-  private def printBegComments(t: Tree.Comments): Show.Result =
-    s(newlinesBefore(t, force = true), printComments(t))
+  private def printBegComments(t: Tree.Comments, force: Boolean = true): Show.Result =
+    printLeading(t.values, if (force) t.newlinesBefore.max(1) else t.newlinesBefore)
   private def printEndComments(t: Tree.Comments): Show.Result =
     s(newlinesBefore(t, force = false), printComments(t))
 

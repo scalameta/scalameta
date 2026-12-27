@@ -154,6 +154,7 @@ package object trees {
   private[meta] def isQuasi(tree: Tree): Boolean = tree.isInstanceOf[Quasi]
 
   @inline
-  private[meta] def isQuasiOr(tree: Tree, check: => Boolean): Boolean = isQuasi(tree) || check
+  private[meta] def isQuasiOr[T <: Tree](tree: T)(check: T => Boolean): Boolean = isQuasi(tree) ||
+    check(tree)
 
 }
