@@ -240,6 +240,7 @@ object TreeSyntax {
         case Some(p: Source) => p.stats.lengthCompare(1) == 0
         case _ => true
       }
+      t.body.is[Quasi] ||
       hasComments(t.body) && (t.body.stats.nonEmpty || endCommentsInside(t.body)) ||
       !isOnlyChildOfOnlyChild(t)
     }
@@ -253,8 +254,11 @@ object TreeSyntax {
           _: Term.Xml | _: Term.Placeholder | _: Lit => !dialect.allowSignificantIndentation
       // if lambda prints in parentheses, without a blank a next `{` would read as an argument
       case _: Term.FunctionLike => !dialect.allowSignificantIndentation
-      case t: Stat.WithTemplate => t.templ.self.isEmpty && t.templ.stats.isEmpty
+      case t: Stat.WithTemplate => isQuasiOr(t.templ)(x =>
+          x.stats.isEmpty && x.body.selfOpt.forall(y => !y.is[Quasi] && y.isEmpty),
+        )
       case _: Term.ApplyInfix => true
+      case t: Quasi => delim == '{' && t.rank == 0 && !dialect.allowSignificantIndentation
       case _ => false
     }
 
@@ -325,15 +329,9 @@ object TreeSyntax {
     private def showTree(t: Tree): Show.Result = t match {
       // Bottom
       case t: Quasi =>
-        implicit val unquoteDialect: Dialect = dialect.unquoteParentDialect
-        if (null eq unquoteDialect)
+        if (null eq dialect.unquoteParentDialect)
           throw new UnsupportedOperationException(s"$dialect doesn't support unquoting")
-        if (t.rank > 0) s("." * (t.rank + 1), w("{", t.tree, "}", !t.tree.is[Quasi]))
-        else {
-          val allowBraceless = t.tree.is[Term.Name] || t.tree.is[Pat.Var] || t.tree.is[Term.This] ||
-            t.tree.is[Pat.Wildcard]
-          s("$", w("{", s(t.tree), "}", !allowBraceless))
-        }
+        if (t.tree.is[Quasi]) printEllipsis(t) else printUnquote(t)
 
       // Name
       case _: Name.This => s("this")
@@ -360,7 +358,7 @@ object TreeSyntax {
               case q: Term.Name // if it looks like a leading infix, don't use space
                   if dialect.allowInfixOperatorAfterNL &&
                     q.value.isIdentSymbolicNonBackquotedInfixOperator =>
-                "" -> t.name.value.isIdentSymbolicNonBackquotedInfixOperator
+                "" -> mayBeSymbolicOp(t.name)
               case _ => " " -> false
             }
             s(printSelectLhs(t.qual, backquote = backquoteExpr), sep, t.name)
@@ -457,7 +455,7 @@ object TreeSyntax {
         def block(pre: Show.Result, x: Show.Result) = s("{", w(" ", pre), x, n("}"))
         def bare(stats: List[Stat]) = printStats(stats, indent = false)
         def plain(stats: List[Stat]) = // a commented block must keep its braces for idempotency
-          if (!hasComments(t) && isCaseBody(t)) bare(stats)
+          if (!hasComments(t) && isCaseBody(t) && !stats.onlyOrNull.is[Quasi]) bare(stats)
           else new M(SimpleExpr) {
             def render = printBlock(t, stats)
           }
@@ -632,8 +630,11 @@ object TreeSyntax {
             case head :: Nil =>
               if (t.parent.is[Term]) modOpt match {
                 case Some(mod) => !mod.is[Mod.Implicit]
-                case _ => head.decltpe.isDefined
+                case _ => !head.is[Quasi] && head.decltpe.isDefined
               }
+              // in parentheses, the parser would read an unquoted type as a parameter
+              else if (!head.is[Quasi] && head.decltpe.is[Quasi]) head.mods.nonEmpty ||
+              !head.isNameAnonymous
               else true
             case _ => true
           }
@@ -970,7 +971,10 @@ object TreeSyntax {
         def init() = if (t.inits.nonEmpty) s(" extends ", rsep(t.inits)) else s("")
         s(printMods(t), kw("case"), " ", t.name, t.tparamClause, t.ctor, init())
 
-      case t: Defn.ExtensionGroup => s(kw("extension"), " ", o(t.paramClauseGroup), " ", t.body)
+      case t: Defn.ExtensionGroup =>
+        // on the same line, the parser would not read an unquote as the body
+        val needsNL = t.body.is[Quasi] && !ownBegComments(t.body).nnHas(_.hasBreakAfter)
+        s(kw("extension"), " ", o(t.paramClauseGroup), if (needsNL) i(t.body) else s(" ", t.body))
       case t: Defn.Object => s(printMods(t), r(" ")(kw("object"), t.name, t.templ))
       case t: Defn.Def => printDef(t, t.body)
       case t: Defn.Macro => printDef(t, beforeKeyword(t.body, "macro"))
@@ -1140,7 +1144,8 @@ object TreeSyntax {
             }
             val body = caseBodyStat(b)
             def allOneLiner = t.parent match {
-              case Some(p: Term.CasesBlock) => p.cases.forall(x => isOneLiner(caseBodyStat(x.body)))
+              case Some(p: Term.CasesBlock) => p.cases
+                  .forall(x => isQuasiOr(x)(y => isOneLiner(caseBodyStat(y.body))))
               case _ => isOneLiner(body)
             }
             // a detached comment after the case would follow a body on the arrow's line
@@ -1174,10 +1179,55 @@ object TreeSyntax {
         if (isTrailing) printEndComments(t) else printBegComments(t)
     }
 
-    private def printInitType(t: Init, og: TypeGroup): Show.Result = p(og, t.tpe)
+    private def printInitType(t: Init, og: TypeGroup): Show.Result = {
+      // without parentheses, the parser would read an unquoted type as the whole `Init`
+      val force = t.tpe.is[Quasi] && t.argClauses.isEmpty &&
+        (t.parent match {
+          case Some(p: Template) => !p.parent.is[Defn.Given] || (p.inits.head ne t)
+          case _ => true
+        })
+      p(og, t.tpe, force = force)
+    }
 
-    private def hasNoArgs(t: Init): Boolean = t.argClauses.isEmpty
-    private def hasMod(t: Term.ParamClause): Boolean = t.mod.isDefined
+    private def hasNoArgs(t: Init): Boolean = isQuasiOr(t)(_.argClauses.isEmpty)
+    private def hasMod(t: Term.ParamClause): Boolean = !t.is[Quasi] && t.mod.isDefined
+
+    // the parser lowers the rank by one for each list that the ellipsis replaces
+    private def dots(t: Quasi, lists: Int = 0) = s("." * (t.rank + 1 + lists), t.tree)
+
+    private def printEllipsis(t: Quasi): Show.Result = {
+      val res = printInDelimiters(t) { t =>
+        val beg = ownBegComments(t)
+        val end = ownEndComments(t)
+        if (beg ne null) addParensOwner(t)
+        s(
+          if (beg eq null) s() else printBegComments(beg, force = false),
+          dots(t, if (t.is[Member.ParamClauseGroup]) 2 else 1),
+          if (end eq null) s() else printEndComments(end),
+        )
+      }
+      if (null ne res) res
+      else t match {
+        case _: Term => m(Expr, dots(t))
+        case _: Pat => m(Pattern2, dots(t))
+        case _ => dots(t)
+      }
+    }
+
+    private def printUnquote(t: Quasi): Show.Result = {
+      val res = t.tree match {
+        case _: Term.Name | _: Term.This | _: Pat.Var | _: Pat.Wildcard => s("$", t.tree)
+        case x: Term => s("$", printInterpolateArg(x))
+        case x => s("$", printBracedExpr(x))
+      }
+      t match {
+        case _: Case | _: Term.CasesBlock => s(kw("case "), res)
+        case _: Mod.Annot => s(kw("@"), res)
+        // on its own, a self type parses without the arrow
+        case _: Self => if (t.parent.isEmpty) res else s(res, " =>")
+        case _ => m(Path, res)
+      }
+    }
 
     private def givenCond(pcg: Member.ParamClauseGroup): Show.Result =
       r("", " => ", " =>")(pcg.tparamClause +: pcg.paramClauses: _*)
@@ -1187,9 +1237,10 @@ object TreeSyntax {
     )(ifEmpty: => Boolean): Boolean = dialect.allowImprovedTypeClassesSyntax &&
       (pcgs match {
         case Nil => ifEmpty
-        case pcg :: Nil =>
-          val pcs = pcg.paramClauses
-          pcs.nonEmpty && !pcs.exists(hasMod)
+        case pcg :: Nil => !pcg.is[Quasi] && {
+            val pcs = pcg.paramClauses
+            pcs.nonEmpty && !pcs.exists(hasMod)
+          }
         case _ => true
       })
 
@@ -1280,6 +1331,7 @@ object TreeSyntax {
     ): Show.Result = s(printMods(t), kw("def "), t.name, t.paramClauseGroups, tpe, w(" = ", body))
 
     private def printParam(t: Term.Param, keepImplicit: Boolean = false): Show.Result = {
+      if (t.is[Quasi]) return showTree(t)
       val mods = if (keepImplicit) t.mods else t.mods.filterNot(isUsingOrImplicit)
       val nameType =
         if (t.isNameAnonymous) pOpt(ParamTyp, t.decltpe) else s(t.name, printColonTypeOpt(t.decltpe))
@@ -1539,7 +1591,8 @@ object TreeSyntax {
     private def mayBeSymbolicOp(name: Name): Boolean = name.is[Quasi] ||
       name.value.isIdentSymbolicNonBackquotedInfixOperator
 
-    private def printBareName(name: Name): Show.Result = name.value
+    private def printBareName(name: Name): Show.Result =
+      if (name.is[Quasi]) showTree(name) else name.value
     private def printMaybeBackquoted(name: Name, backquote: Boolean = false) =
       printBackquoted(name, backquote || guessIsBackquoted(name))
     private def printBackquoted(name: Name, isBackquoted: Boolean) =
@@ -1945,10 +1998,11 @@ object TreeSyntax {
   }
 
   /** The argument of the clause if it is the only one, or null. */
-  private def onlyArg(t: Member.ArgClause): Tree = t.values.onlyOrNull
+  private def onlyArg(t: Member.ArgClause): Tree = if (t.is[Quasi]) null else t.values.onlyOrNull
 
+  /** The parent if its members are readable, or null. */
   private def knownParent(t: Tree): Tree = t.parent match {
-    case Some(p) => p
+    case Some(p) if !p.isInstanceOf[Quasi] => p
     case _ => null
   }
 
@@ -2020,10 +2074,27 @@ object TreeSyntax {
       if (tc eq null) s() else out(tc)
     }
 
+  /** Prints a clause or a block in its delimiters, or returns null for any other tree. */
+  private def printInDelimiters(t: Quasi)(f: Quasi => Show.Result): Show.Result = t match {
+    case _: Type.ParamClause | _: Type.ArgClause => s("[", f(t), "]")
+    case _: Member.SyntaxValuesClause | _: Member.ParamClauseGroup => s("(", f(t), ")")
+    case _: Tree.Block => s("{ ", f(t), spn("}"))
+    case _ => null
+  }
+
+  private def hasEllipsisDelimiter(t: Tree): Boolean = t match {
+    case t: Quasi if t.tree.is[Quasi] =>
+      t match {
+        case _: Member.SyntaxValuesClause | _: Member.ParamClauseGroup | _: Tree.Block => true
+        case _ => false
+      }
+    case _ => false
+  }
+
   // an empty enclosure in parens or braces prints its comments inside its delimiters
   private def endCommentsInside(tree: Tree): Boolean =
     (tree match {
-      case _: Source => false
+      case _: Source | _: Quasi => false
       case t: Tree.Block => t.childrenCount == 0
       case t: Member.SyntaxValuesClause => t.isEmpty
       case _: Lit.Unit => true
@@ -2050,7 +2121,10 @@ object TreeSyntax {
     case Some(c) => s(open, printComments(c), close)
   }
 
-  private def partText(part: Lit.String): String = part.value
+  private def partText(part: Lit.String): String = part match {
+    case part: Quasi => "$" + part.tree.text
+    case _ => part.value
+  }
 
   private def printComment(
       t: Tree.Comment,
@@ -2158,6 +2232,7 @@ object TreeSyntax {
       val c = if (endCommentsInside(tree)) null else ownEndComments(tree)
       if (null eq c) s()
       else if (!layout) printEndCommentsPlain(c)
+      else if (hasEllipsisDelimiter(tree)) s() // `printEllipsis` prints them
       // what follows a modifier keeps its column, unless its tree continues after the comments
       else if (tree.is[Mod])
         i(printEndComments(c), c.newlinesBefore > 0 && !tree.parent.forall(_.is[Stat]))
